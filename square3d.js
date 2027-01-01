@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.1016.0';
-import { chapelBell } from './chapel-bell.js?v=2.1016.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1016.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1016.0';
-import { lights, coat } from './world-still.js?v=2.1016.0';
-import { shadows } from './world-shadow.js?v=2.1016.0';
-import { worldWater, worldStream } from './world-water.js?v=2.1016.0';
-import { wide } from './world-ground.js?v=2.1016.0';
+import { sails, LONG } from './mill-sails.js?v=2.1017.0';
+import { chapelBell } from './chapel-bell.js?v=2.1017.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1017.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1017.0';
+import { lights, coat } from './world-still.js?v=2.1017.0';
+import { shadows } from './world-shadow.js?v=2.1017.0';
+import { worldWater, worldStream } from './world-water.js?v=2.1017.0';
+import { wide } from './world-ground.js?v=2.1017.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -26,7 +26,7 @@ export function walkmap(w) {
     const fx = (x - w.x) / w.c - .5, fz = (z - w.z) / w.c - .5, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j; let S = 0, K = 0;
     for (const [a, b, q] of [[0, 0, (1 - u) * (1 - v)], [1, 0, u * (1 - v)], [0, 1, (1 - u) * v], [1, 1, u * v]]) { const I = i + a, J = j + b; if (I < 0 || J < 0 || I >= w.nx || J >= w.nz) continue; const h = E[J * w.nx + I]; if (h === 255) continue; S += h * q; K += q; } if (K > 1e-4) return w.lo + S / K * k;
     /* under a bench, a wall: as high as the ground beside it */
-    for (let r = 1; r < 6; r++) { S = K = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const I = i + a, J = j + b, h = Math.max(Math.abs(a), Math.abs(b)) === r && I >= 0 && J >= 0 && I < w.nx && J < w.nz ? B[J * w.nx + I] : 255; if (h !== 255) { S += h; K++; } } if (K) return w.lo + S / K * k; } return i < 0 || j < 0 || i >= w.nx || j >= w.nz ? 0 : w.lo + wide()[j * w.nx + i] * k;
+    for (let r = 1; r < 6; r++) { S = K = 0; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const I = i + a, J = j + b, h = Math.max(Math.abs(a), Math.abs(b)) === r && I >= 0 && J >= 0 && I < w.nx && J < w.nz ? B[J * w.nx + I] : 255; if (h !== 255) { S += h; K++; } } if (K) return w.lo + S / K * k; } const I = Math.max(0, Math.min(w.nx - 1, i)), J = Math.max(0, Math.min(w.nz - 1, j)); return Math.abs(I - i) + Math.abs(J - j) > 200 ? 0 : w.lo + wide()[J * w.nx + I] * k; /* a little outside, while the land beyond is still on its way: the edge goes on. It was 0, a wall of four metres for whoever glides there */
   }
   /* far from anywhere one can stand, inside a broad house or a rock: the nearest ground there is. Worked out once, when somebody asks */
   let wide_ = null; const wide = () => { if (wide_) return wide_; wide_ = Uint8Array.from(B); let q = []; for (let i = 0; i < n; i++) if (B[i] !== 255) q.push(i); while (q.length) { const o = []; for (const c of q) { const x = c % w.nx; for (const [m, t] of [[x > 0, c - 1], [x < w.nx - 1, c + 1], [c >= w.nx, c - w.nx], [c + w.nx < n, c + w.nx]]) if (m && wide_[t] === 255) { wide_[t] = wide_[c]; o.push(t); } } q = o; } return wide_; };

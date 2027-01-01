@@ -9,7 +9,7 @@
    How it stays light: however many houses, it is ONE drawing. All their points lie in one long list; each house has its far shape there for good and its nearer one while one is near; when one comes closer
    the nearer shape is written a few thousand points a picture, and only then takes the other's place. What isn't ahead isn't drawn. A house wears its own colours, so a few designs make a village. */
 import { THREE } from './impostor-3d/stage.js';
-import { open, shape } from './painted3d.js?v=2.1016.0';
+import { open, shape } from './painted3d.js?v=2.1017.0';
 const BASE = new URL('./places3d/', import.meta.url).href, VER = '?v=1' /* tools/files.js */, rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 export const fetchHomes = () => { const p = open(BASE + 'homes.gz' + VER); p.catch(() => {}); return p; };
 const lin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), rgb = h => [1, 3, 5].map(i => lin(parseInt(h.substr(i, 2), 16) / 255)), lum = c => c[0] * .3 + c[1] * .55 + c[2] * .15;

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1017.0] — 2027-01-02 AEDT — Glide off the village's edge while the land still loads
+
+- **square3d.js:** outside the walk map, up to a hundred metres, the height of the nearest edge; it was 0
+- **free-net.js:** the edge of the village before the land is laid holds on purpose, so the net leaves people there alone
+- **tests:** check-v2-free.js tries the edge with and without land
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1016.0] — 2026-12-30 AEDT — Everybody's shadow lies whole on banks and steps
 
 - **world-shadow.js:** the flat shadow of weak and medium devices (`dab`) went under the ground where it bends and ended there in a straight line. `lies` asks the ground round the feet, only while one moves; where it isn't one level piece the picture is laid over it point by point (`cloth`), the long one too
