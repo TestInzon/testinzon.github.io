@@ -8,7 +8,7 @@
 // (v2.399.0) Its guest has met shells and has today's: the first ones ever bring a pop-up over the page (tests/bell.mjs looks at how they come).
 import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { before, press } from "./press-kit.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FINE = [/SPAN\.blank not-hidden/ /* Origin's words that aren't hidden: there to read */, /DIV\.rs-cal#/ /* the calendar's frame: its days are the buttons */];
+const FINE = [/SPAN\.blank not-hidden/ /* Origin's words that aren't hidden: there to read */, /DIV\.vl sq#sq/ /* the world's own picture: while it still loads no button stands on it */, /DIV\.rs-cal#/ /* the calendar's frame: its days are the buttons */];
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
   try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }

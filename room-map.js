@@ -18,8 +18,8 @@ export const WALLS = [{ q: HP, min: -2.8, max: 2 }, { q: 0, min: -3.6, max: 3.6 
 export const KEEP = { a: { at: [1.12, -.35], r: [175, 214, 212, 203, 188, 159, 133, 196, 192, 166] }, b: { at: [.2, .35], r: [143, 153, 163, 166, 182, 182, 146, 134, 179, 196, 188, 96, 36] }, plate: 2.02, way: [-1.35, 1.95, 2.3], front: 2.75, left: -3.6, right: 3.6, stand: [-1.15, 1.5], before: .62 };
 export const REACH = { dolphin: [48, 49, 64, 72, 73, 100, 104, 107, 105, 93, 75, 0], cockatoo: [55, 71, 74, 82, 92, 89, 79, 69, 74, 73, 30, 0], kookaburra: [91, 106, 128, 125, 123, 119, 123, 125, 101, 44, 2, 0], wallaby: [120, 122, 111, 111, 97, 84, 84, 99, 93, 69, 51, 46, 55], wombat: [85, 77, 95, 97, 92, 86, 92, 90, 67, 77, 57, 0], koala: [57, 74, 94, 95, 108, 110, 106, 103, 98, 97, 47, 0], kangaroo: [96, 95, 94, 94, 93, 77, 79, 72, 71, 64, 63, 0], turtle: [52, 72, 87, 94, 89, 81, 84, 88, 72, 75, 57, 0], platypus: [110, 110, 108, 126, 111, 86, 88, 93, 79, 72, 22, 0], magpie: [99, 128, 158, 164, 165, 164, 158, 166, 155, 117, 32, 0] };
 /* Wally's row goes one further up: his own pose jumps right out of the picture, so nothing hangs above him (that is as high as anything can hang) */
-/* who reaches further than KEEP.b on a vehicle: Wally's long tail behind him on the glider */
-export const LONG = { wallaby: { 4: 205, 5: 209 } };
+/* who reaches further than KEEP.b on a vehicle: Wally's long tail behind him on the glider, Maggie's wing tip on the skateboard */
+export const LONG = { wallaby: { 4: 205, 5: 209 }, magpie: { 3: 173 } };
 /* the one piece each home is known by: nothing hangs or stands before it. Left, right, low, high, and how far it reaches into the room */
 export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [1.85, 3.4, .45, 2.85, -2.25], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.85, 3.45, 0, 2.85, -1.95], wallaby: [2.2, 3.55, 0, 2.25, -1.6] };
 /* every point of a mesh's faces, closer together than the grid is fine */

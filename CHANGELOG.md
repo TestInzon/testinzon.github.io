@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1077.0] — 2027-01-02 AEDT — My house, a phone on its side: the words under "Shells" stay inside
+
+- **shells.css:** in My house, under "Shells", the lines that say what shells are for ran out of the panel on a phone held sideways. The two columns were meant for the small window about the first shells, and only that has them now
+- **Checks that were wrongly red on a busy computer:** light.mjs took several drawings for one picture; loading.mjs reloaded Home before it had noted how high its cards are; family.mjs measured a press before it was drawn; scrollers.mjs compared what is chosen with what isn't; press.mjs and name-once.mjs looked for things 13 Universe doesn't have; night.mjs measured the menu at the side like a window
+- **room-map.js:** Maggie's wing tip on the skateboard has its room too (5 cm)
+- **Status:** On Test. Real phones untried. No Firebase change
 ## 🐛 [2.1076.0] — 2027-01-02 AEDT — Everybody sits in the car and on the motorbike, nobody shows through
 
 - **The owner,** with two pictures: "part of wally's back and tail are showing beyond his car", "Avatar is clipping the motorcycle seat", "for all characters and all vehicles"

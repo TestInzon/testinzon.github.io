@@ -22,8 +22,9 @@ const launch = async gl => puppeteer.launch({ executablePath: await chromium.exe
 /* counted in the page. The 3D is asked for but not drawn: nothing here looks at it, and without a chip drawing takes for ever */
 const counting = one => {
   try { localStorage.setItem("tp_one", one); localStorage.setItem("tp_lang", "en"); localStorage.setItem("tp_theme", "light"); localStorage.setItem("tp_acct_tips", "false"); localStorage.setItem("thirteenPagesKbHint", "done"); localStorage.setItem("rrgGuestProfile", JSON.stringify({ name: "Grace", avatarId: "wombat", description: "" })); localStorage.getItem("tp_house_guest") || localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })); } catch(e){}
-  const L = window.__light = { asked: 0, parts: 0, tris: 0, most: [0, 0], shaders: 0, mb: 0 }, raf = window.requestAnimationFrame.bind(window), seen = new WeakMap();
-  window.requestAnimationFrame = f => { L.asked++; return raf(f); }; (function look(){ if (L.parts > L.most[0]) L.most = [L.parts, Math.round(L.tris)]; L.parts = L.tris = 0; raf(look); })();
+  const L = window.__light = { asked: 0, parts: 0, tris: 0, shaders: 0, mb: 0 }, raf = window.requestAnimationFrame.bind(window), seen = new WeakMap();
+  window.requestAnimationFrame = f => { L.asked++; return raf(f); }; /* a busy computer puts several drawings into one picture now and then (My house: 121 parts "a picture" on 2 January 2027, and 30 a minute later): what counts is a quarter of the way down from the heaviest */
+  L.all = []; (function look(){ if (L.parts) L.all.push([L.parts, Math.round(L.tris)]); L.parts = L.tris = 0; raf(look); })();
   const P = (window.WebGL2RenderingContext || {}).prototype; if (!P) return; let on = null; const bind = P.bindTexture, link = P.linkProgram;
   const drew = (mode, n) => { L.parts++; if (mode === 4) L.tris += n / 3; };
   P.drawElements = function(m, n){ drew(m, n); L.dots = this.canvas.width * this.canvas.height; }; P.drawArrays = function(m, f, n){ drew(m, n); }; const fur = (n, k) => { if (n > 3000 && k > (L.fur || 0)) L.fur = k; }; P.drawElementsInstanced = function(m, n, t, o, k){ drew(m, n * k); fur(n, k); L.dots = this.canvas.width * this.canvas.height; }; P.drawArraysInstanced = function(m, f, n, k){ drew(m, n * k); fur(n, k); };
@@ -58,13 +59,13 @@ async function pages(){
   check("no fault on any page", !p.errs.length, p.errs[0]); await b.close();
 }
 // ── the 3D ──
-const heaviest = async (f, ms = 4000) => { await f.evaluate(() => { __light.most = [0, 0]; }); await sleep(ms); return f.evaluate(() => ({ parts: __light.most[0], triangles: __light.most[1], shaders: __light.shaders, chip: Math.round(__light.mb) })); };
+const heaviest = async (f, ms = 4000) => { await f.evaluate(() => { __light.all = []; }); await sleep(ms); for (let i = 0; i < 20 && await f.evaluate(() => __light.all.length < 12); i++) await sleep(1000); return f.evaluate(() => { const S = __light.all.sort((a, b) => b[1] - a[1]), m = S[S.length >> 2] || [0, 0]; return { parts: m[0], triangles: m[1], shaders: __light.shaders, chip: Math.round(__light.mb) }; }); };
 const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 100 }, ...a).then(() => true, () => false);
 async function scene(b, name, u, how){
   let p; try { p = await open(b, u, "0"); await how(p); now[name] = await heaviest(p); check(name + ": is drawn", now[name].parts > 5, [now[name], p.errs[0]]); } catch(e){ bad.push(name + ": " + String(e.message).slice(0, 200) + " " + (p && p.errs[0] || "")); } if (p) await p.close();
 }
 async function scenes(){
-  const b = await launch(true), drawn = p => until(p, () => __light.most[0] > 5, 60000);
+  const b = await launch(true), drawn = p => until(p, () => __light.all.some(x => x[0] > 5), 60000);
   await scene(b, "3D: My house", "/house.html", async p => { await drawn(p); await sleep(5000); });
   await scene(b, "3D: Home with the garage", "/home.html", async p => { await p.evaluate(() => { localStorage.setItem("tp_acct_homeRoom", "true"); location.reload(); }); await sleep(1500); await drawn(p); await sleep(5000); });
   await scene(b, "3D: Impostor's village, three players", "/impostor.html?3d=always", async p => { await until(p, () => typeof impState !== "undefined" && impState.db && RRG.ready, 20000); await p.evaluate(() => document.getElementById("impCreateBtn").click()); await until(p, () => impState.room && window.Imp3D, 20000); await p.evaluate(() => { impAddBot("medium"); impAddBot("easy"); }); await until(p, () => Imp3D.film && !Imp3D.film.cold, 60000); await sleep(4000); });
