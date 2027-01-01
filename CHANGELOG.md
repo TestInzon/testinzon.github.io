@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1027.0] — 2027-01-02 AEDT — Origin lets go of the page after a revealed word
+
+- **origin.html:** `smoothScrollBy` asked the page where it stood at every step, and the last half pixel was rounded away again and again: the glide never arrived. The page was held at that spot for good, the keys and the scroll bar sprang back, and the next chapter opened halfway down. It counts its own way now, ends within a pixel, and gives way at once to whoever moves the page
+- **tests/origin-glide.mjs:** five screens at their own pixel densities, English and Korean: reveal words, move the page, next chapter. On the version before 20 of 45 looks fail
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1026.0] — 2027-01-02 AEDT — One gets out of a boat where the boat is
 
 - **Getting out of a boat far from the harbour put one back where one had got in** (boat3d.js `off`, boats.js `leave`): whoever sits in a boat doesn't walk, so their last line on foot was still the one from the quay, and one picture after they got out it drew them back there. Now they stand where they step ashore, and their friends hear it at once. Whoever pushed the stick at that very moment never noticed.
