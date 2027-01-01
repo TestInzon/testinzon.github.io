@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1043.0] — 2027-01-02 AEDT — What still touches is written down, so that anything new stands out
+
+- **Why:** the big test before the opening measured 142,756 pictures of all ten characters. A few small touches stay open, a chin over a crank, a belly at a bench's edge for a moment, and every full run named them again
+- **tests/clip-allow.js:** each of them stands in KNOWN with where, how deep and why. Mended one day, its line goes
+- **Status:** Only a check, nothing changes for players
+
 ## ⚡ [2.1042.0] — 2027-01-02 AEDT — The village draws as little as before again
 
 - **Why:** the sand at the river's mouth, laid on its bank in v2.1036.0, was cut into small pieces all round the village instead of only there, and drawn even while nobody looked that way: weak devices drew a tenth more on the square. Found by tests/village-light.mjs
