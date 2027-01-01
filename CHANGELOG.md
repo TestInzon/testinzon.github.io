@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1022.0] — 2027-01-02 AEDT — No pale line and no straight edge in the sea, and warm sand in a cloud's shade
+
+- **A thin dotted line of sky showed on the sea where two pieces of water meet** (world-beyond.js, `sheet`): each piece of a land's water had a hem two centimetres wide, and from the land's side one looked over it. The hem is four metres wide now and goes in under the neighbour.
+- **North of the beach the water changed its colour along a straight line.** Towards the open sea the colour now goes over to the deep sea's within some fifty metres.
+- **Sand at the harbour and on the beach stays warm in a passing cloud's shade** (world-beyond.js, impostor-3d/world.js option `cloud`, square3d.js): it turned grey like concrete. Impostor's village keeps its own shade.
+- **Checks:** tests/seam.mjs, part 5, looks at every hem.
+
 ## 🐛 [2.1021.0] — 2027-01-02 AEDT — The hang glider takes off past a friend in front of you
 
 - **ride3d.js:** runway() and upright() know the people within fourteen metres (folk), as the ride itself does

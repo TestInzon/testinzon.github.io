@@ -5,14 +5,14 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.1021.0';
-import { chapelBell } from './chapel-bell.js?v=2.1021.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1021.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1021.0';
-import { lights, coat } from './world-still.js?v=2.1021.0';
-import { shadows } from './world-shadow.js?v=2.1021.0';
-import { worldWater, worldStream } from './world-water.js?v=2.1021.0';
-import { wide } from './world-ground.js?v=2.1021.0';
+import { sails, LONG } from './mill-sails.js?v=2.1022.0';
+import { chapelBell } from './chapel-bell.js?v=2.1022.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1022.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1022.0';
+import { lights, coat } from './world-still.js?v=2.1022.0';
+import { shadows } from './world-shadow.js?v=2.1022.0';
+import { worldWater, worldStream } from './world-water.js?v=2.1022.0';
+import { wide } from './world-ground.js?v=2.1022.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -65,7 +65,7 @@ export function walkmap(w) {
 /* how fast the water runs, and where to: the village's river goes round the park from west to east */
 const FLOW = { village: x => { const s = 7 / 38 * Math.cos(x / 38 + .4) + .2 * Math.cos(x / 15), l = Math.hypot(1, s); return [.42 / l, .42 * s / l]; } };
 export async function makeSquare(o = {}) {
-  const small = o.light ? '-light' : '' /* a weak device's own files, a good third smaller (tools/lighten.mjs) */, W = await world('square' + small), kit = { light: !!o.light }, P = makeWorld(W, kit, { still: 1, wave: W.bell ? [W.bell[0], W.bell[2]] : null, /* at dusk the lamps come on one after the other, from the chapel outwards */ skyLast: true, moon: [NIGHT.at[0], 4.1, NIGHT.at[2]] /* where its light and the shadows come from */, haze: o.planet ? [55, 420, .62] : [40, 330, .80], day: '#cfe4f2', night: '#4a4f8f', clear: 26, deep: ['#141a3e', '#2f7fa8'], skyD: ['#3f93e0', '#9fd3f3', '#ffe7c4'] }), map = wide(walkmap(W.walk)) /* beyond the village: world-ground.js */, group = P.group; map.trunks(!!o.light);
+  const small = o.light ? '-light' : '' /* a weak device's own files, a good third smaller (tools/lighten.mjs) */, W = await world('square' + small), kit = { light: !!o.light }, P = makeWorld(W, kit, { still: 1, wave: W.bell ? [W.bell[0], W.bell[2]] : null, /* at dusk the lamps come on one after the other, from the chapel outwards */ skyLast: true, moon: [NIGHT.at[0], 4.1, NIGHT.at[2]] /* where its light and the shadows come from */, haze: o.planet ? [55, 420, .62] : [40, 330, .80], day: '#cfe4f2', night: '#4a4f8f', cloud: '.68, .68, .64' /* sand stays warm in a cloud's shade: as in world-beyond.js */, clear: 26, deep: ['#141a3e', '#2f7fa8'], skyD: ['#3f93e0', '#9fd3f3', '#ffe7c4'] }), map = wide(walkmap(W.walk)) /* beyond the village: world-ground.js */, group = P.group; map.trunks(!!o.light);
   /* close by the ground has blades and grains, the water towards the sun blinds, and what stands right before the eye thins out instead of filling the picture */
   P.u.uRim = { value: 0 }; { const v = P.mats.plain.vertexShader, k = 'vN = night.rgb * night.rgb;'; if (!v.includes(k)) throw new Error('the world\'s material changed: ' + k); P.mats.plain.vertexShader = 'uniform float uRim; ' + v.replace(k, 'transformed.y -= uRim * smoothstep(108.6, 111.4, length((modelMatrix * vec4(position, 1.)).xz)) / length(modelMatrix[1].xyz); ' + k); } /* once the land beyond is there it takes over at the rim: the village's own outermost ground goes under it, or the two cut through each other in patches (square-walk.js, outside) */
   let thin = P.mats.plain; { const L = lights(); if (P.u.uSky) { L.uSky = P.u.uSky; L.uGrey = P.u.uGrey; } /* the sky has it already */ Object.assign(P.u, L); } const lean = new THREE.ShaderMaterial({ uniforms: P.u, vertexShader: thin.vertexShader, fragmentShader: thin.fragmentShader }); /* the same without what is only seen from close by: for weak devices, and quicker, because it never leaves a dot out */
