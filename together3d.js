@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1036.0';
-import './house-show3d.js?v=2.1036.0';
-import { MOVES, span } from './together-moves.js?v=2.1036.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1037.0';
+import './house-show3d.js?v=2.1037.0';
+import { MOVES, span } from './together-moves.js?v=2.1037.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself

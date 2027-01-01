@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1037.0] — 2027-01-02 AEDT — Five checks look at the right thing again
+
+- **Why:** the full run before the opening showed five checks that were red although nothing was wrong for players. A check that is wrongly red hides a real one
+- **bag-graphics:** on a phone on its side the bag may go on below the edge if the small arrow says so
+- **center:** a sign shown by force under another card isn't measured, and a frame is measured anew when its chosen word is bolder
+- **chat-button:** lets the name beside the button grow, not the picture before it
+- **frames:** a rule inside `:is( )` belongs to what stands before the bracket
+- **files:** asks for release A by its own number, and gives a slow computer a moment
+- **Status:** nothing changes for players
+
 ## 🐛 [2.1036.0] — 2027-01-02 AEDT — Nobody stands in a wall any more, on foot or on wheels
 
 - **Why:** the owner: "good practice for the whole world to feel realistic and not clipping through anything as much as possible". Feet were stopped by a circle of 22 centimetres, but a beak, a belly or an ear reaches up to 1.2 metres: whoever walked up to a house, a tree or a lamp stood in it up to the neck, and bonnets and boards went half a metre into walls
