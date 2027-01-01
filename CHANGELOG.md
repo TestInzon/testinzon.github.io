@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1042.0] — 2027-01-02 AEDT — The village draws as little as before again
+
+- **Why:** the sand at the river's mouth, laid on its bank in v2.1036.0, was cut into small pieces all round the village instead of only there, and drawn even while nobody looked that way: weak devices drew a tenth more on the square. Found by tests/village-light.mjs
+- **square-walk.js:** only the two flaps that really hang are laid anew, in as few pieces as it takes (4,000 instead of 34,000 on weak devices), and they are drawn only while that shore is in the picture. It looks the same
+- **tests/through.mjs:** also for Medium and Ultra low
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1041.0] — 2027-01-02 AEDT — The bell clock's white face follows its black edge in every corner
 
 - **timer.css:** the white face in the round's clock was rounder than its black edge minus the gap; it is the same curve now, at every size
