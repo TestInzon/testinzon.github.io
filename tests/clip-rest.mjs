@@ -22,7 +22,7 @@ export async function run(part, o = {}) {
   const wear = async id => { const L = await looksOf(id); return L[1] && L[1].length ? { acc: Object.fromEntries(L[1].map(k => ["a-" + k, "own"])) } : null; };
   /* 1 alone, on each kind of seat: what lies on it and how deep, measured from above on the painted models */
   const ray = new T.Raycaster(), up = new T.Vector3(), low = new T.Vector3(0, -1, 0);
-  for (const kind of ["campfire", "brazier", "spring", "ground"]) {
+  for (const kind of ["campfire", "pitstop", "spring", "ground"]) {
     const on = kind === "ground" ? "campfire" : kind, P = await pieces(on), [S, C] = stage(), G = world(S, C), s = SPOT(on), b = kind === "spring" || kind === "ground" ? TPRest.seats(s)[0] : TPRest.logs(s)[0], n = Math.sin(b.q), c = Math.cos(b.q);
     await G.add("me", { avatarId: of[part], me: true, at: [b.front[0], b.front[1], b.q] }); const m = G.me, at = b.open ? room(b, m, []).at : [b.at[0] + n * .5, b.at[1] + c * .5]; m.x = at[0]; m.z = at[1]; m.q = b.q; m.way = { k: "h", x: at[0], z: at[1], q: b.q }; G.do("me", "sit", now, { to: b.ground ? "0" : b.h + "o" }); for (let t = 0; t < 2; t += .05) { now += 50; G.step(.05); } S.updateMatrixWorld(true); L.frames++;
     let mesh = null; m.w.root.traverse(q => { if (q.isSkinnedMesh && /-body$/.test(q.name)) mesh = q; }); const k = skin(mesh), say = `${part}, ${kind}`; let deep = 0, where = null, touch = 0, feet = 9, step = Math.max(1, Math.floor(k.n / 5000));
