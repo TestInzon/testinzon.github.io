@@ -4,10 +4,11 @@
         avoid  [[x, z, r], …]   where somebody or something else stands
    1. White doves, five to a flock, on the grass beside the ways. Whoever comes close sends them up: they fly a round and settle again once it is quiet. (On the Mountain only white birds live.)
    2. Flat stones in small piles at the water's edge: one skips a stone over the water. By itself it jumps three or four times; pressed again at the moment it touches the water, it goes on, up to thirteen times.
-   3. The spring on the top: one drinks (Rv 22:17).
+   3. The well on the top: one drinks (Rv 22:17), and is quick and refreshed for two minutes (world-well.js, fount-core.js).
    4. The sound of the place: surf at the sea, small waves at the lake, falls and wind on the Mountain, the brook in the village; the loudest wins, and only one is ever heard.
    Everything here is this device's own: nothing of it goes over the wire. Three draws at most, and none while nothing of it is in reach. */
 import { THREE } from './impostor-3d/stage.js';
+import { drinks } from './world-well.js?v=2.1095.0';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = i => { const s = Math.sin(i * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 /* ── numbers without a picture (tests/check-v2-finds.js) ── */
 export const SKIP = { most: 13, first: 7, beat: .17, hop: k => 4.2 * .86 ** k, high: k => .72 * .84 ** k, long: k => .46 * .94 ** k };
@@ -15,7 +16,7 @@ export const SKIP = { most: 13, first: 7, beat: .17, hop: k => 4.2 * .86 ** k, h
 const AIR = { harvest: ['rp-harvest', .34, 118], circuit: ['rp-circuit', .30, 126], beach: ['rp-beach', .34, 112] };
 /* which of the sounds is heard: the loudest, but another one has to be a quarter louder than the one that plays, so that they don't take turns at the border */
 export function loudest(L, now) { let best = null; for (const s of L) { const k = s[1] * (s[0] === now ? 1.25 : 1); if (s[1] > .012 && (!best || k > best[2])) best = [s[0], s[1], k, s[2]]; } return best; }
-const DROP = '<path d="M12 3c3.6 4.6 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C6.4 10.6 8.4 7.6 12 3z"/>', STONE = '<ellipse cx="7" cy="8" rx="4.6" ry="2.4"/><path d="M2.5 17.5c2-1.6 3.6-1.6 5.4 0s3.6 1.6 5.6 0 3.6-1.6 5.4 0 1.8 1.2 2.6.7M14.5 9.5c1.2-1.7 2.6-1.7 3.8.2"/>';
+const STONE = '<ellipse cx="7" cy="8" rx="4.6" ry="2.4"/><path d="M2.5 17.5c2-1.6 3.6-1.6 5.4 0s3.6 1.6 5.6 0 3.6-1.6 5.4 0 1.8 1.2 2.6.7M14.5 9.5c1.2-1.7 2.6-1.7 3.8.2"/>';
 export function finds(o) {
   const { B, V, near } = o, K = B.kit, { P, id, W, mat, join, paint } = K, F = B.field, level = W.water, eye = new THREE.Vector3(), D = new THREE.Object3D(), g = new THREE.Group(), made = []; g.name = 'finds'; B.group.add(g); let gone = false, t = 0;
   const G = V.G, slope = (x, z) => Math.hypot(F.ground(x + 1, z) - F.ground(x - 1, z), F.ground(x, z + 1) - F.ground(x, z - 1)) / 2, clear = (x, z, r) => F.free(x, z) && !(window.TPSlide && window.TPSlide.near(x, z, r + 1.8)) && F.deck(x, z) === null && !F.solids(x, z, r).length && (o.avoid || []).every(a => Math.hypot(a[0] - x, a[1] - z) > a[2] + r) && B.benches.every(b => Math.hypot(b.at[0] - x, b.at[1] - z) > 3.5 + r);
@@ -72,8 +73,7 @@ export function finds(o) {
   piles.forEach((p, i) => near.add({ id: 'skip:' + i, at: [p.x, p.z], r: 2.7, icon: STONE, word: ['Skip a stone', '물수제비 뜨기'], can: () => !S && o.free(), go: () => skip(p) }));
 
   /* ── the spring ── */
-  const M = W.mountain, pool = (m => { const D = m && m[0] * m[3] - m[1] * m[2]; return m ? [M.x - 7.3 * m[1] / D, M.z + 7.3 * m[0] / D] /* where one sees it (world-ground.js, the hall's own metres) */ : [M.x + 7.3 * Math.sin(M.q), M.z + 7.3 * Math.cos(M.q)]; })(W.hall && W.hall.m); let drank = 0;
-  near.add({ id: 'spring', at: pool, r: 4.1, icon: DROP, word: ['Drink', '마시기'], can: () => o.free() && Math.abs(G.me.y - M.top) < 2 && t - drank > 5, go() { drank = t; const m = G.me; if (o.turn) o.turn(Math.atan2(pool[0] - m.x, pool[1] - m.z)); if (m.w && m.w.gesture) { m.w.gesture('pray'); setTimeout(() => { if (!gone && m.w) m.w.gesture(null); }, 2200); } o.play('e-ride-water-1', .35); near.say(['“Whoever is thirsty, let him come” (Rev 22:17)', '“목마른 자도 올 것이요” (계 22:17)'], { of: 'spring', rank: 2, ms: 5200 }); if (V.puffs && m.w && m.w.express) m.w.express('happy'); } });
+  const M = W.mountain, well = drinks({ B, V, near, ...o.well, free: o.free, turn: o.turn }), pool = well.pool; /* world-well.js */
 
   /* ── what one hears ── */
   let heard = null, wait = 0;
@@ -87,8 +87,8 @@ export function finds(o) {
 
   function draw() { const E = [...flocks].filter(f => (f.d = Math.min(Math.hypot(f.x - eye.x, f.z - eye.z))) < (low ? 70 : 100) && (f.d < 12 || K.sees(f.x, f.z))).sort((a, b) => a.d - b.d).slice(0, low ? 2 : 4); let n = 0; for (const f of E) for (const b of f.b) { D.position.set(b.at[0], b.at[1], b.at[2]); D.rotation.set(0, b.q, b.lean || 0, 'YXZ'); D.scale.setScalar(1); D.updateMatrix(); birds.setMatrixAt(n, D.matrix); I.setXYZ(n++, b.up, b.beat || 0, b.peck); } birds.count = n; birds.visible = n > 0; if (n) { birds.instanceMatrix.needsUpdate = true; I.needsUpdate = true; }
     rings.visible = live.length > 0; if (live.length) { live.forEach((r, i) => { const k = r.t / 1.9; D.position.set(r.x, level + .035, r.z); D.rotation.set(0, 0, 0); D.scale.set(.25 + 1.9 * r.k * Math.sqrt(k), 1, .25 + 1.9 * r.k * Math.sqrt(k)); D.updateMatrix(); rings.setMatrixAt(i, D.matrix); R_.setXY(i, 0, .85 * (1 - k) * Math.min(1, r.k)); }); rings.count = live.length; rings.instanceMatrix.needsUpdate = true; R_.needsUpdate = true; } }
-  const api = { doves: flocks, piles, get stone() { return S; }, last: 0, get best() { return best; }, get heard() { return heard; }, pool, now, skip,
-    step(dt) { if (gone || !G.me) return; dt = Math.min(dt, .05); t += dt; eye.copy(B.kit.eye); const m = G.me; if ((wait -= dt) < 0) { wait = .3; sound(); } if (Math.hypot(eye.x, eye.z) < 45 && !S) { birds.visible = rings.visible = false; return; } for (const f of flocks) if (Math.hypot(f.x - eye.x, f.z - eye.z) < 130) flock(f, dt); stone(dt); if (S && (!m || m.riding)) { S = null; one.visible = false; near.drop('skip:now'); } for (let i = live.length - 1; i >= 0; i--) if ((live[i].t += dt) > 1.9) live.splice(i, 1); draw(); },
-    end() { if (gone) return; gone = true; g.removeFromParent(); for (const x of made) x.dispose(); near.drop('spring'); near.drop('skip:now'); piles.forEach((_, i) => near.drop('skip:' + i)); if (o.amb) o.amb(null, 0); } };
+  const api = { doves: flocks, piles, get stone() { return S; }, last: 0, get best() { return best; }, get heard() { return heard; }, pool, well, now, skip,
+    step(dt) { if (gone || !G.me) return; dt = Math.min(dt, .05); t += dt; eye.copy(B.kit.eye); const m = G.me; well.step(dt); if ((wait -= dt) < 0) { wait = .3; sound(); } if (Math.hypot(eye.x, eye.z) < 45 && !S) { birds.visible = rings.visible = false; return; } for (const f of flocks) if (Math.hypot(f.x - eye.x, f.z - eye.z) < 130) flock(f, dt); stone(dt); if (S && (!m || m.riding)) { S = null; one.visible = false; near.drop('skip:now'); } for (let i = live.length - 1; i >= 0; i--) if ((live[i].t += dt) > 1.9) live.splice(i, 1); draw(); },
+    end() { if (gone) return; gone = true; g.removeFromParent(); for (const x of made) x.dispose(); well.end(); near.drop('skip:now'); piles.forEach((_, i) => near.drop('skip:' + i)); if (o.amb) o.amb(null, 0); } };
   return api;
 }

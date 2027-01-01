@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⛲ [2.1095.0] — 2027-01-02 AEDT — A covered well on the Mountain, and a drink that makes you faster
+
+- **Why:** the owner, with a picture: "Make this water basin look complete (elevated and covered). And water drinking animations, and allows user to move faster and energises"
+- **Cause:** the basin was built for Stamp the Word's film, where a river runs out of its open side. In the world there is no river, so it lay flat and broken open, and nobody had told the ground of it: one stood on the water
+- **The well** (tools/painted/fount.py, places3d/beyond/fount.gz, fount3d.js, fount-core.js): two steps, a whole rim, a small fountain, six pillars, a roof of blue tiles and gold with a lantern. It stands right of the way to the hall's door; in the middle its roof would hide the door. Stamp's film keeps its own basin
+- **Drinking** (together-moves.js, world-well.js): one press walks to the nearest free place of six, and all ten really reach the water: paws on the rim, beaks dip and tip back, Sunny flutters up to it, Finn bows. Friends see the same picture at the same moment. Whoever walks on is free at once
+- **Afterwards:** energised as at a campfire, and 30% faster on foot, in the water and in the air for two minutes, never more by drinking twice. A drop on the round map's rim runs out with the time. Races, vehicles and climbing know nothing of it. Friends' pages are told in the same line as the walking, so nobody jerks
+- **The camera** looks from the side while one drinks, and goes past a roof on pillars, not over it
+- **The picture** of the Mountain on its postcard and its song shows the well
+- **Names** no longer lie under the blue button (square.js)
+- **All other waters looked at:** fountain, village well, warm spring and farm pump are whole; the beach's three rock pools had no rocks and have them now (world-beyond.js)
+- **Prevention:** tests/check-v2-fount.js and tests/fount.mjs (in run-all.sh); the well is in the model checks
+- **Budget:** the Mountain's top at High draws 450,000 triangles instead of 438,000, still a third less than Village Square (tests/light.json)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## ✨ [2.1094.0] — 2027-01-02 AEDT — The Mountain's new well, second part: all ten know how to drink
 
 - **Why:** the owner: "And water drinking animations"

@@ -92,7 +92,7 @@ L.village = [
     tips: [
       { id: "doves", done: "find:doves", say: ["If you run at the white doves, they all fly a big round! And then they come back. They always come back.", "하얀 비둘기한테 뛰어가면 다 같이 한 바퀴 크게 날아요! 그러고 다시 와요. 꼭 다시 와요."] },
       { id: "stones", done: "find:skip", say: ["There are flat stones by the water. Press again when yours touches the water, and it hops on and on!", "물가에 납작한 돌이 있어요. 돌이 물에 닿을 때 또 누르면 계속 통통 튀어요!"] },
-      { id: "spring", done: "find:spring", say: ["Right on top of the Mountain there’s a spring, and you’re allowed to drink from it!", "산꼭대기에 샘이 있는데요, 마셔도 된대요!"] },
+      { id: "spring", done: "find:spring", say: ["Right on top of the Mountain there’s a well, and you’re allowed to drink from it! Nobody caught me for two whole minutes.", "산꼭대기에 샘이 있는데요, 마셔도 된대요! 마시고 나니까 2분 동안 아무도 저를 못 잡았어요."] },
       { id: "bell", done: "find:ring", say: ["The rope by the chapel rings the bell, and everybody hears it. I’ve rung it nine times. Today.", "예배당 옆에 있는 줄을 당기면 종이 울려요. 다 들려요. 저는 아홉 번 울렸어요. 오늘만요."] },
       { id: "tree", done: "find:water", say: ["If you say a verse to the tree in Village Square, it gets water! It’s going to have twelve fruits. TWELVE.", "마을 광장 나무 앞에서 말씀을 외우면 나무가 물을 마셔요! 나중에 열매가 열두 개 열린대요. 열두 개나요!"] },
       { id: "mill", done: "find:mill", say: ["The gate at the mill is too heavy for one. If you’re alone, call your helper. The helper is in your bag. Not IN it.", "물레방아 수문은 혼자서는 무거워요. 혼자면 도우미를 부르세요. 도우미는 가방에 있어요. 진짜로 들어 있는 건 아니고요."] },

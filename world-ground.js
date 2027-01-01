@@ -77,7 +77,9 @@ export async function field({ head: w, P }, breathe, kin) {
   /* steps are as smooth to walk as a ramp */
   const stairs = (x, z) => { if (!B || (x - B.x) ** 2 + (z - B.z) ** 2 > 400) return 0; let S = 0, n = 0; for (const [a, b] of [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]) { const h = built(x + a, z + b); if (h <= STEP) { S += h; n++; } } return n ? S / n : 0; };
   const water = w.water ?? -1e9, river = w.river || null, at = (x, z) => has(x, z) ? K[Math.round((z - z0) / s) * nx + Math.round((x - x0) / s)] : 6;
-  const L = { w, H, K, ground, has, put, shade, decks, deck, cells, leaves, build, houses,
+  /* a roof on pillars, open all round: { x, z, r, y }. Whoever is under it, or about to be, is looked at from under it too: for the eye it isn't there (square-walk.js), the pillars thin out by themselves */
+  const arbours = kin ? kin.arbours : [], arbour = (x, z, y) => { for (const a of arbours) if (Math.hypot(x - a.x, z - a.z) < a.r + 1 && y < a.y) return (X, Z) => (X - a.x) ** 2 + (Z - a.z) ** 2 < a.r * a.r; return null; };
+  const L = { w, H, K, ground, has, put, shade, decks, deck, cells, leaves, build, houses, arbours, arbour,
     built, /* may something so many metres high pass beneath the bridge there (a boat with its mast)? */ under(x, z, high) { for (const d of decks) if (d.pass) { const a = x - d.x, b = z - d.z; if (Math.abs(a) > d.half + 3 || Math.abs(b) > d.half + 3) continue; const sn = Math.sin(d.q), cs = Math.cos(d.q), l = a * sn + b * cs, m = a * cs - b * sn; if (Math.abs(m) < d.wide + 1 && Math.abs(l) < d.pass && ground(x, z) < water - .8 && d.y + d.up * l + d.high * (d.bow || flat)(Math.max(0, Math.abs(l) - 1.2) / d.half) /* a mast stands in the middle of its boat, more than a metre from its side */ - .72 - water >= high) return true; } return false; },
     height: (x, z) => { const d = deck(x, z); return d === null ? ground(x, z) + Math.max(stairs(x, z), low(x, z)) : d; },
     kind: (x, z) => deck(x, z) !== null || built(x, z) > .3 || houses.length && low(x, z) > .12 || houses.length && cellOf(x, z) ? 'stone' : KIND[at(x, z)],
