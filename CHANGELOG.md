@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1099.0] — 2027-01-02 AEDT — The check of a skipped win waits for the piece
+
+- **tests/win.mjs:** on a busy computer a won piece is fetched a moment after the show was skipped; the check read once and too early (one of four runs). It waits for it now, six seconds at most. Nothing changes for players
+- **Status:** On Test, not on Live. No Firebase change
 ## 🐛 [2.1098.0] — 2027-01-02 AEDT — No house's name lies on the Settings wheel on the smallest phones
 
 - **Why:** found by our own check (tests/first-minute.mjs) at 320 wide: a house's name that made room for the round map was pushed onto the new Settings wheel at the other side
