@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1034.0] — 2027-01-02 AEDT — Stamp the Word on tablets and an open Fold: the words to tap are in sight again
+
+- **timer.css:** in a room, on screens 601 to about 900 wide held upright, the verse stood up to 162 px too low and lay over the words to tap. Since the big clock got its own row at the top, the verse was given a place under it; that place is only for phones, where the verse stays in sight while the words scroll. Wider, it pushed the verse down
+- **tests:** round-rows.mjs opens a round of Stamp and Fast & Victorious at 18 sizes, English and Korean: no part over another, nothing moved out of its row, every word and button free where a finger lands (8 sizes wrong before, none now)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1033.0] — 2027-01-02 AEDT — Blue buttons in reach on small phones, and more small finds in 13 Overworld
 
 - **Why:** every way through 13 Overworld was played from a first visit to the last open place, in English and Korean, 320 to 1360 wide, before the opening on January 3

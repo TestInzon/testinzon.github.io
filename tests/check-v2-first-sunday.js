@@ -38,5 +38,7 @@ const common = read("app-common.js"), cut = (s, a) => { const i = s.indexOf(a); 
   check("What's that verse again?: the red button is a full red in both looks", /\[data-theme="dark"\] \.where-page :is\(#studySheet, #hostSheet\)\{[^}]*--st-red:#B3261E/.test(read("study-room.css")));
   // Korean: "님" stands right behind the name everywhere
   const gap = fs.readdirSync(root).filter(f => f.endsWith(".js")).filter(f => /\{[a-z]+\} 님/.test(read(f))); check("님 stands right behind the name", !gap.length, gap);
+  // Stamp: the verse stays in sight on phones only; a "top" for it anywhere wider pushes it down over the words to tap (round-rows.mjs looks at it)
+  check("the clock's room moves Stamp's verse only where it stays in sight", /@media \(max-width:600px\)\{ html\.tt-own body\.game-page\.stamp-page\.in-round \.st-verse\{ top:/.test(read("timer.css")) && read("timer.css").split(".st-verse{ top:").length === 2);
   console.log("check-v2-first-sunday: " + pass + " passed" + (fail ? ", " + fail + " FAILED" : "")); process.exit(fail ? 1 : 0);
 })();
