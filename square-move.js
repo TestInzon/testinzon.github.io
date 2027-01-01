@@ -115,11 +115,12 @@ export function moves(o) {
     quit(p) { p.sim = p.next = p.mv = null; },
     /* what is drawn of somebody keeps clear of what stands there. Everybody is as narrow as a post for the sums (M.r), so that nobody is ever held up anywhere, and as wide as they are in the picture: beside a wall
        half a head went into it, a beak through every trunk (stress test, 2 Jan 2027). So the picture alone stands a little to the side, softly, on each page for itself; where there is no room on either side it stays. [aside x, aside z, up] */
+    reach(p, dx, dz) { const E = WIDE[p.w.id] || WIDE.koda, l = Math.hypot(dx, dz) || 1, c = (Math.sin(p.q) * dx + Math.cos(p.q) * dz) / l; return Math.hypot(c * (c < 0 ? E[3] : E[0]), Math.sqrt(Math.max(0, 1 - c * c)) * E[2]); },
     keep(p, dt) {
-      const k = p.kp || (p.kp = { x: 0, z: 0, y: 0, a: 0, b: 0, c: 0, n: 0, X: 1e9, Z: 0, Y: 0, Q: 0 }), s_ = p.mv && p.mv.s, how = s_ ? s_.mode : 'ground', a_ = p.act;
-      if (p.riding || p.cr || a_ && (a_.free && a_.still || a_.rope) || /^(sprout|chute|nap|dive)$/.test(how) || !ground.known) { k.a = k.b = k.c = 0; k.X = 1e9; }
-      else { const v = Math.hypot(p.vx, p.vz), x = p.x + p.vx * .07, z = p.z + p.vz * .07; if (Math.abs(x - k.X) + Math.abs(z - k.Z) + Math.abs(p.y - k.Y) > .03 || Math.abs(turnTo(k.Q, p.q)) > .06 || ++k.n > 20) { k.X = x; k.Z = z; k.Y = p.y; k.Q = p.q; k.n = 0; aside(p, k, x, z, how === 'climb' || how === 'ledge'); } }
-      const e = 1 - Math.exp(-dt * 13); k.x += (k.a - k.x) * e; k.z += (k.b - k.z) * e; k.y += (k.c - k.y) * e; if (Math.abs(k.x) + Math.abs(k.z) < .004 && !k.a && !k.b) k.x = k.z = k.y = 0; return k.x || k.z ? [k.x, k.z, k.y] : null;
+      const k = p.kp || (p.kp = { x: 0, z: 0, y: 0, a: 0, b: 0, c: 0, s: 1, m: 1, n: 0, X: 1e9, Z: 0, Y: 0, Q: 0 }), s_ = p.mv && p.mv.s, how = s_ ? s_.mode : 'ground', a_ = p.act;
+      if (p.riding || p.cr || a_ && (a_.free && a_.still || a_.rope) || /^(sprout|chute|nap|dive)$/.test(how) || !ground.known) { k.a = k.b = k.c = 0; k.m = 1; k.X = 1e9; }
+      else { const x = p.x + (p.cx || 0) * k.m + p.vx * .07, z = p.z + (p.cz || 0) * k.m + p.vz * .07; if (Math.abs(x - k.X) + Math.abs(z - k.Z) + Math.abs(p.y - k.Y) > .03 || Math.abs(turnTo(k.Q, p.q)) > .06 || ++k.n > 20) { k.X = x; k.Z = z; k.Y = p.y; k.Q = p.q; k.n = 0; aside(p, k, x, z, how === 'climb' || how === 'ledge'); } }
+      const e = 1 - Math.exp(-dt * 13); k.x += (k.a - k.x) * e; k.z += (k.b - k.z) * e; k.y += (k.c - k.y) * e; k.s += (k.m - k.s) * e; if (Math.abs(k.x) + Math.abs(k.z) < .004 && !k.a && !k.b) k.x = k.z = 0; return k.x || k.z || k.s < .99 || Math.abs(k.y) > .002 ? [k.x, k.z, k.y, k.s] : null;
     },
     floor: p => p.mv && p.mv.s ? (x, z) => H.floor(x, z, p.mv.s.y + .1) : null,
     wear, shape
@@ -129,8 +130,8 @@ export function moves(o) {
   const aside = (p, k, x, z, climbs) => { const E = WIDE[p.w.id] || WIDE.koda, y = p.y, N = 16; let ox = 0, oz = 0;
     for (let turn = 0; turn < 4; turn++) { let sx = 0, sz = 0, L = null; for (let i = 0; i < N; i++) { const a = i * Math.PI * 2 / N + turn * .1, dx = Math.sin(a), dz = Math.cos(a), t = a - p.q, c = Math.cos(t), n = Math.sin(t) * E[2], far = Math.hypot(c * (c < 0 ? E[3] : climbs ? E[1] : E[0]), n), low = c < 0 ? far : Math.hypot(c * E[1], n); let q = 0; for (let d = .18; ; d += .12) { const D = Math.min(d, far), w = H.wall(x + ox + dx * D, z + oz + dz * D, y + .5); if (w > y + .5 && (D <= low || w > y + .95)) { q = (w > y + .95 ? far : low) - Math.max(.02, D - .06); break; } if (d >= far) break; } if (q <= 0) continue; (L = L || []).push([dx, dz, q]); sx -= dx * q; sz -= dz * q; }
       if (!L) break; const l = Math.hypot(sx, sz); if (l < .02) break; sx /= l; sz /= l; let m = 0; for (const [dx, dz, q] of L) m = Math.max(m, -(dx * sx + dz * sz) * q); ox += sx * m; oz += sz * m; }
-    const l = Math.hypot(ox, oz), c = l > 1 ? 1 / l : 1; k.a = ox * c; k.b = oz * c; k.c = 0; if (l < .01) { k.a = k.b = 0; return; }
-    const s_ = p.mv && p.mv.s; if (!s_ || s_.on) { const d = H.floor(p.x + k.a, p.z + k.b, y + .3) - y; if (d > -.55 && d < .4) k.c = d; else if (d <= -.55) { k.a *= .5; k.b *= .5; } } };
+    const l = Math.hypot(ox, oz), c = l > 1 ? 1 / l : 1; k.a = ox * c; k.b = oz * c; k.c = 0; k.m = 1; const cx = p.cx || 0, cz = p.cz || 0; if (l < .01) { k.a = k.b = 0; if (!cx && !cz) return; }
+    const s_ = p.mv && p.mv.s; if (!s_ || s_.on) { const on = m => H.floor(p.x + cx * m + k.a, p.z + cz * m + k.b, y + .3) - y, d = on(1), good = d => d > -.55 && d < .4; if (good(d)) k.c = d; else if (cx || cz) { /* beside an edge nobody is moved out into the air to make room */ k.m = 0; for (const m of [.66, .33, 0]) { const e = on(m); if (good(e)) { k.m = m; k.c = e; break; } } if (!k.m && !good(on(0))) k.a = k.b = 0; } else if (d <= -.55) { k.a *= .5; k.b *= .5; } } };
   const LATE = 300; function other(p, t, dt) {
     let new_ = null; while (p.next && p.next.length && t - LATE >= p.next[0].m.t) new_ = p.next.shift(); if (new_) { p.sim = new_.sim; if (!p.mv) p.mv = { flat: 0, roll: -1, cam: p.y }; const n = p.sim.at(t - LATE), e = [p.x - n.x, p.y - n.y, p.z - n.z]; p.mv.e = Math.hypot(...e) < 8 ? e : null; } if (!p.sim) return null; const s_ = p.sim.at(t - LATE), e = p.mv.e; p.mv.s = s_; const a = answer(p, s_, 0);
     /* a new line never moves anybody at once: what it says otherwise is made up for within a quarter of a second */

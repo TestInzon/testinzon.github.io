@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1038.0';
-import './house-show3d.js?v=2.1038.0';
-import { MOVES, span } from './together-moves.js?v=2.1038.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1039.0';
+import './house-show3d.js?v=2.1039.0';
+import { MOVES, span } from './together-moves.js?v=2.1039.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -61,9 +61,13 @@ export function company(o) {
       w.step = this.afoot = () => { if (o.mover && w.bones.root) w.bones.root.position.x = w.bones.root.position.z = 0; const H = o.shell; if (H && H.low(this)) { H.crawl(this, w, this.dt || 0); this.body.loose(); return; } if (this.cr) H ? H.up(this, w) : this.cr = null; /* Lumi, with a friend on the shell or waiting for one (shell-ride.js) */ if (!(this.act && this.act.free) && !(this.mv && o.mover && o.mover.wear(this, w, this.dt || 0))) this.body.wear(this.x + this.ax, this.z + this.az, this.q); else this.body.loose(); if (this.act && this.act.wear) this.act.wear(this, w); if (this.feels > 0) feel(w, this.feels); }; S.add(w.root, this.spot); this.set();
     }
     set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; const y = this.y + (this.ay || 0); r.position.set(x, y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, y + .035, z); }
-    /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */
-    apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.cx = (this.cx || 0) + (a * m - (this.cx || 0)) * k; this.cz = (this.cz || 0) + (b * m - (this.cz || 0)) * k;
-      const w = o.mover && o.mover.keep ? o.mover.keep(this, dt) : null; this.ax = this.cx + (w ? w[0] : 0); this.az = this.cz + (w ? w[1] : 0); this.ay = w ? w[2] : 0; }
+    /* o.soft: nobody ever stops anybody; two on one spot are only drawn apart, on each page for itself. Whoever runs by needs a narrow gap; whoever stands there gets room for the whole figure, wings, ears and tail (o.mover.reach: eight who arrived on one spot stood in each other, 2 Jan 2027).
+       Worked out from where they are drawn, so that a whole group finds room, and each is drawn back to their own spot as soon as there is some */
+    apart(dt) { let a = 0, b = 0; const x = this.x + (this.cx || 0), z = this.z + (this.cz || 0), R = o.mover && o.mover.reach, loose = q => !q.act && !q.riding && !q.cr && !q.helper /* a helper keeps its own small distance */, mine = R && loose(this), v = Math.hypot(this.vx, this.vz);
+      for (const p of P.values()) if (p && p !== this && !Object.hasOwn(p, 'step') /* carried, on a shell or in a boat */) { let dx = x - p.x - (p.cx || 0), dz = z - p.z - (p.cz || 0), d = Math.hypot(dx, dz); if (d > 2.4 || Math.abs(this.y - p.y) > 1.5) continue; if (d < .02) { const q = (this.id < p.id ? 0 : Math.PI) + (this.id.length + p.id.length + this.id.charCodeAt(this.id.length - 1) + p.id.charCodeAt(p.id.length - 1)) * 2.4; dx = Math.sin(q); dz = Math.cos(q); d = 1; } const e = Math.hypot(x - p.x - (p.cx || 0), z - p.z - (p.cz || 0)); dx /= d; dz /= d;
+        let need = .8; if (mine && loose(p)) need += Math.max(0, R(this, -dx, -dz) + R(p, dx, dz) - .1 - need) * clamp(1.25 - Math.max(v, Math.hypot(p.vx, p.vz)) * .5, 0, 1); const n = need - e; if (n > 0) { const k = this === me ? .5 : p === me ? 1.5 : 1; /* I stay nearly where I steer to, the others make room */ a += dx * n * k; b += dz * n * k; } }
+      const h = Math.min(dt, .05); let cx = (this.cx || 0) * (1 - h * 1.2) + a * h * 7, cz = (this.cz || 0) * (1 - h * 1.2) + b * h * 7; const l = Math.hypot(cx, cz), m = (this === me ? .7 : 1.35) / l; if (m < 1) { cx *= m; cz *= m; } if (l < .004 && !a && !b) cx = cz = 0; this.cx = cx; this.cz = cz;
+      const w = o.mover && o.mover.keep ? o.mover.keep(this, dt) : null; const k = w ? w[3] : 1; this.ax = this.cx * k + (w ? w[0] : 0); this.az = this.cz * k + (w ? w[1] : 0); this.ay = w ? w[2] : 0; }
     /* where they should be just now, from their own last line; mine is my own page's */
     aim(t) { return this.way.k === 'm' ? { x: this.x, z: this.z, q: this.q, vx: 0, vz: 0, going: false } : W.at(this.way, this === me ? t : t - LATE); }
     step(dt, t) {

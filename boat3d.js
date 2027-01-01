@@ -7,7 +7,7 @@
        B.draw(dt)                 once a picture, before the company's own step
    People aboard keep their own place in the world (x, z, y, q), so everything they do elsewhere works here too: waving, fishing, looking at each other. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched, mod } from './fish3d.js?v=2.1038.0';
+import { fetched, mod } from './fish3d.js?v=2.1039.0';
 const T = window.TPBoat, FILES = new URL('./boats/', import.meta.url).href, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const q_ = new THREE.Quaternion(), u_ = new THREE.Quaternion(), UP = V(0, 1, 0), e_ = new THREE.Euler(), a_ = V(), b_ = V(), c_ = V(), M4 = new THREE.Matrix4();
 let paint = null; const look = lite => paint || (paint = mod(lite));
@@ -48,6 +48,8 @@ class Boat {
 }
 /* how far below their own zero each one's trousers are when they sit (metres, measured at 1.02), so that nobody floats over a cushion or sinks into it */
 const UNDER = { koda: .07, roo: .025, wommy: .148, lumi: .079, koki: .073, paddy: .103, kiki: .113, maggie: .012, wally: .032, finn: -.022 }, SOFT = .02;
+/* whoever steers sits right before the stern: long tails hang down before it instead of out through the planks (tests/boat-seats.mjs, 2 Jan 2027) */
+const UP_ = { six: { paddy: -1.05, roo: -1.05, wally: -1.3, kiki: -1.2, maggie: -.65 }, sail: { paddy: -.45, roo: -.45, wally: -.85, kiki: -.45 } };
 /* the boats that lie or sail a little way off: all of one kind in one drawing. 0: the boat with its sail set and its tiller, put together from its own files; 1: from farther off, a few faces (tools/blender/boats/far.py) */
 class Herd {
   constructor(o) { this.o = o; this.M = new Map(); }
@@ -71,7 +73,7 @@ export function boats(o) {
   function aboard(p, dt, t) {
     const a = on.get(p.id); if (!a) return; const b = a.b, act = p.act, up = !!(act && (act.rod || !act.sits)); a.up = near(a.up, up ? 1 : 0, 7, dt); a.t = Math.min(1, a.t + dt / .55);
     const s = seat(b, a.seat, false), f = seat(b, a.seat, true), k = a.up, low = SOFT - (UNDER[p.w.id] ?? .07), h = a.t < 1 ? 1 - a.t : 0, u = a.t * a.t * (3 - 2 * a.t), X = s.x + (f.x - s.x) * k, Z = s.z + (f.z - s.z) * k, Y = (s.y - low) * (1 - k) + f.y * k + Math.sin(k * Math.PI) * .30; p.x = a.from ? a.from.x + (X - a.from.x) * u : X; p.z = a.from ? a.from.z + (Z - a.from.z) * u : Z; p.y = (a.from ? a.from.y + (Y - a.from.y) * u : Y) + Math.sin(a.t * Math.PI) * .55; p.ax = p.az = 0; p.vx = p.vz = 0; p.going = false;
-    const want = act && act.face ? act.face(p) : s.q; if (want != null) p.q += turnTo(p.q, want) * (1 - Math.exp(-dt * (a.t < 1 ? 9 : 11))); const pose = up ? null : a.seat === 0 ? 'drive' : 'sit'; if (!act && (a.pose !== pose || a.held !== b.holds)) { a.pose = pose; a.held = b.holds; p.w.pose(pose); p.w.hold(a.seat === 0 && b.holds ? b.holds : null); } if (act) a.pose = 'act';
+    const want = act && act.face ? act.face(p) : s.q; if (want != null) p.q += turnTo(p.q, want) * (1 - Math.exp(-dt * (a.t < 1 ? 9 : 11))); const pose = up ? null : a.seat === 0 ? 'drive' : 'sit'; if (!act && (a.pose !== pose || a.held !== b.holds)) { a.pose = pose; a.held = b.holds; p.w.pose(pose); p.w.hold(a.seat === 0 && b.holds ? b.holds : null); p.w.aside = a.seat === 0 && UP_[b.kind][p.w.id] || null; } if (act) a.pose = 'act';
     p.in = 1; if (act && t > act.end) p.stop(); p.set(); p.spot.visible = false; p.eyes(); p.w.update(dt, t / 1000);
   }
   return {

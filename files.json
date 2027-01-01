@@ -1,4 +1,4 @@
-{"v":"2.1038.0","f":{
+{"v":"2.1039.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -3442,7 +3442,7 @@
 "blessings.js":"M9oJJt9j9uu",
 "blessings3d.js":"wEnipn3Odls",
 "boat-core.js":"obFu4Gas7we",
-"boat3d.js":"1QWve6yefku",
+"boat3d.js":"iKooppWzfuq",
 "boats.js":"QGqnqx7Tpwk",
 "boats/sail-cloth-lite.fish.gz":"1eytAcdk77e",
 "boats/sail-cloth.fish.gz":"jEhCu1d5esb",
@@ -5165,7 +5165,7 @@
 "spray.js":"5jkJVAHS5ew",
 "sprint-dust.js":"Vc2pgUbq23u",
 "sprint.js":"07jUe8FR1sp",
-"square-move.js":"_yun8_hLzpy",
+"square-move.js":"_GrAxIoN108r",
 "square-net.js":"hjR-ROPLh7r",
 "square-open.js":"fmuz9jrQ6s9",
 "square-ride.js":"9ETWtdIyf1h",
@@ -5212,7 +5212,7 @@
 "together-moves.js":"DKxmqOUw8py",
 "together.js":"WJjumwDT8gh",
 "together2d.js":"3L1HYnHT6fp",
-"together3d.js":"tnwbGkJ5oo4",
+"together3d.js":"IUZK0jyNppn",
 "tops.js":"7MmCIdsX3au",
 "translations-korean.js":"y8lGxufS1gny",
 "translations-niv1984.js":"CDUqZwha1d39",

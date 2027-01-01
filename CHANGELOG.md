@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1039.0] — 2027-01-02 AEDT — Everybody has room on one spot, and no tail goes through a boat
+
+- **Why:** the owner: "good practice for the whole world to feel realistic and not clipping through anything as much as possible". Eight people who arrived in 13 Overworld on one spot stood in each other, ears in bellies, and whoever steered a boat had their tail out through its stern
+- **together3d.js, square-move.js:** whoever stands there gets room for the whole figure, each of the ten their own; worked out from where they are drawn, so that a whole group finds room. Only the picture moves, I myself stay nearly where I steer to, whoever runs by is hardly moved, nobody is moved out over an edge or into a wall. Somebody carried on Lumi's shell or sitting in a boat pushes nobody any more
+- **boat3d.js:** at the wheel and at the tiller the long tails of Paddy, Roo, Wally, Kiki and Maggie hang inside the boat
+- **tests:** one-spot.mjs and boat-seats.mjs (new, in the full run): eight on one spot, any two of the ten, an edge, somebody running through; all ten in all nine seats. rooms.mjs begins each knock from a standstill, felt.mjs knows the small ledge behind Stamp's hall on weak devices
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1038.0] — 2027-01-02 AEDT — The verse in the sand fits a phone, and two small finds in races
 
 - **Why:** the second half of playing every way through 13 Overworld before the opening on January 3: the beach, races, boats, diving, moves, newcomers by night
