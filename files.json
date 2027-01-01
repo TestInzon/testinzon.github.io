@@ -1,4 +1,4 @@
-{"v":"2.1046.0","f":{
+{"v":"2.1047.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -5133,8 +5133,8 @@
 "ride-two.js":"JPVHM77igan",
 "ride-ui.js":"629G690Zl6a",
 "ride.css":"TojZ68sQ55r",
-"ride.js":"CF_TpagZ4ly",
-"ride3d.js":"WNFx4xDu2sly",
+"ride.js":"c5uf1Gyk4mo",
+"ride3d.js":"PRw4SR4W2tgy",
 "room-core.js":"do71misM4z0",
 "room-map.js":"sED17JqWba7",
 "room.css":"XA2UzE_Vdct",
@@ -5168,7 +5168,7 @@
 "square-move.js":"_GrAxIoN108r",
 "square-net.js":"hjR-ROPLh7r",
 "square-open.js":"YCr-Q3iK6s8",
-"square-ride.js":"9ETWtdIyf1h",
+"square-ride.js":"zGh3_-6yf59",
 "square-see.js":"yZ1JuXVU3s8",
 "square-walk.js":"EkMklUE71iib",
 "square-water.js":"NiqqQgFo8a6",

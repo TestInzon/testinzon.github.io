@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🏍️ [2.1047.0] — 2027-01-02 AEDT — A vehicle that comes when called can be seen
+
+- **Mended:** out in the world, at Harvest, on the beach, by the lake, on the Mountain or at the circuit, a vehicle that was called couldn't be seen until one got on. It was there, but on foot the world still reckoned from where the last ride had ended, and whatever stood more than ninety metres from there was left out of the picture. So were friends' parked vehicles out there, and one heard them too softly or not at all.
+- **Better:** a called vehicle stops where one sees it: not behind a stall, a wall or a tree, and it comes from a side one isn't looking at.
+- **Checks:** tests/called.mjs looks at the picture itself: every vehicle called, left behind and a friend's parked, in six places, by day and at night, once with the vehicle in it and once without. Until now they were only looked at in the middle of the village or with somebody on them.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## [2.1046.0] - 2027-01-02
 
 ### Changed
