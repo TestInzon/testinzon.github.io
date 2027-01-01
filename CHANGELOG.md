@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1048.0] — 2027-01-02 AEDT — One testing account has all 13 pages
+
+- **One testing account has all 13 pages (the owner: "let that account have all 13 pages already").** Signed in to it, the book in the world is filled in the account itself, on Test and, until January 3, noon in Sydney, on only13.pages.dev. It walks into Stamp's hall like anybody with 13 pages and keeps what it takes there. No piece and no shells come along. The way in without pages (v2.1044.0) is gone. Only a mark of the account's id stands in the code.
+
 ## 🏍️ [2.1047.0] — 2027-01-02 AEDT — A vehicle that comes when called can be seen
 
 - **Mended:** out in the world, at Harvest, on the beach, by the lake, on the Mountain or at the circuit, a vehicle that was called couldn't be seen until one got on. It was there, but on foot the world still reckoned from where the last ride had ended, and whatever stood more than ninety metres from there was left out of the picture. So were friends' parked vehicles out there, and one heard them too softly or not at all.

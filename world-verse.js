@@ -473,15 +473,20 @@ function sealed(brings){
   el.classList.remove("is-snug"); fit(); var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });
 }
 document.addEventListener("tp-lang-change", function(){ if (!X || !X.text) return; if (X.state === "read") read(); else if (X.state === "ask" && !($("#wvBox") || {}).value) draw(); });
-var taken = {}, again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });
-root.addEventListener("online", function(){ setTimeout(function(){ handAll(); metIn(); rvIn(); }, 1500); });
-/* A testing account that may walk into Stamp's hall without the thirteen pages (the owner, 2 Jan 2027: "Allow me to test getting inside the stamp building"). Only at these addresses, each until its
-   moment (the one that opens to everybody: until it does, 3 January 2027, noon in Sydney), and only signed in under that one name, which nobody else can have: its mark stands here, not the name. What
-   is taken in there stays on this page alone: nothing is written to the account, and a page opened anew has all twelve waiting again. */
-var VISIT = ["1o8k2zk-b6mt5x"], VISIT_AT = { "testinzon.github.io": Infinity, "testin13.pages.dev": Infinity, "only13.pages.dev": Date.UTC(2027, 0, 3, 1, 0) };
+var taken = {}, again = 0; if (root.TPShells) TPShells.onChange(function(){ handAll(); fillIn(); if (Date.now() - again > 4000){ again = Date.now(); metIn(); rvIn(); } });
+root.addEventListener("online", function(){ setTimeout(function(){ handAll(); metIn(); rvIn(); fillIn(); }, 1500); }); setTimeout(fillIn, 1200);
+/* One testing account holds all thirteen pages (the owner, 2 Jan 2027: "let that account have all 13 pages already"). Signed in to it, the book is filled the first time the world is open, in the account
+   itself, so Stamp's hall lets it in like anybody with 13. Only at these addresses, each until its moment (the one that opens to everybody: until it does, 3 January 2027, noon in Sydney). The mark is made
+   of the account's id, so a new name changes nothing, and nobody can read from it who that is. Nothing else comes along: no piece from a merchant or the hall, and the noticeboard's shells for 13 pages
+   count as paid. Pages it has stay as they are. */
+var FULL = ["1age3gb-l00qvc"], FULL_AT = { "testinzon.github.io": Infinity, "testin13.pages.dev": Infinity, "only13.pages.dev": Date.UTC(2027, 0, 3, 1, 0) }, filling = false;
 function markOf(s){ var a = 0xdeadbeef ^ s.length, b = 0x41c6ce57 ^ s.length, i, c; for (i = 0; i < s.length; i++){ c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (b >>> 0).toString(36) + "-" + (a >>> 0).toString(36); }
-function visits(){ return typeof RRG !== "undefined" && (RRG.serverNow() || Date.now()) < (VISIT_AT[location.hostname] || 0) && !!RRG.user && !RRG.user.isAnonymous && !!RRG.username && VISIT.indexOf(markOf(String(RRG.username()).trim().toLowerCase())) >= 0 && pagesNow().length < ROAD.length; }
-root.TPWorld = { core: CORE, visits: visits, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
-  /* which of the twelve are taken, those on their way to the account too */ got: function(){ return Object.assign(gotOf(house()), taken); }, take: function(p){ taken[p] = 1; if (visits()) return Promise.resolve(); return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ take(h, p, Date.now()); }); }).catch(function(){ delete taken[p]; }); },
-  hall: function(){ if (visits()){ BLESSINGS.forEach(function(b){ taken[b] = 1; }); return Promise.resolve(); } return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
+function filled(h, now){ if (ROAD.every(function(p){ return hasIt(h, p); })) return false; var w = world(h), j = h.jobs = h.jobs || {}; w.pages = w.pages || {}; ROAD.forEach(function(p){ if (!w.pages[p]) w.pages[p] = now; if (w.q) delete w.q[p]; }); (j.done = j.done || {}).pages = 1; return true; }
+function fillIn(){
+  var u = typeof RRG !== "undefined" && RRG.user, t = u && RRG.serverNow && RRG.serverNow() || Date.now(); if (filling || !u || u.isAnonymous || !(t < (FULL_AT[location.hostname] || 0)) || FULL.indexOf(markOf(u.uid)) < 0 || ROAD.every(function(p){ return hasIt(house(), p); })) return;
+  filling = true; TPShells.wear(function(h){ filled(h, t); }).then(function(){ setTimeout(function(){ filling = false; }, 4000); });
+}
+root.TPWorld = { core: CORE, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
+  /* which of the twelve are taken, those on their way to the account too */ got: function(){ return Object.assign(gotOf(house()), taken); }, take: function(p){ taken[p] = 1; return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ take(h, p, Date.now()); }); }).catch(function(){ delete taken[p]; }); },
+  hall: function(){ return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
 })(typeof window !== "undefined" ? window : globalThis);

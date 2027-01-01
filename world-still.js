@@ -17,7 +17,7 @@
      whatever else is put into the scene, stands still and is solid is found by itself (enrol). What is drawn elsewhere than its numbers say (loose) must be a herd, or say why not:
      without(scene, X)   what stands there without a shadow, for the tests. userData.noShadow = 'the reason' is the way out */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { bodies } from './world-lit.js?v=2.1047.0';
+import { bodies } from './world-lit.js?v=2.1048.0';
 const N = 8, NEAR = 128, FAR = 512, LIFT = 10 /* heights are kept above zero */, V2 = (x = 0, y = 0) => new THREE.Vector2(x, y), step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const lights = () => ({ ...bodies(), uSky: { value: new THREE.Vector4(0, 0, 1, 0) }, uGrey: { value: 0 }, sEye: { value: new THREE.Vector3() }, sT: { value: 0 }, sMap: { value: null }, sBox: { value: new THREE.Vector4(0, 0, 1, .002) }, sOn: { value: new THREE.Vector3() }, cNear: { value: null }, cFar: { value: null }, cAt: { value: new THREE.Vector4(0, 0, 52, 210) }, cHow: { value: new THREE.Vector4(0, 0, 0, 0) }, cUse: { value: new THREE.Vector4(0, 0, 0, 0) }, cFeet: { value: new THREE.Vector4(0, -1e3, 0, 0) } });
 export const COVER = `

@@ -34,7 +34,7 @@ root.TPHallDoor = function(o){
   /* from the land's numbers into the hall's own, and back */
   function inn(x, z){ var a = x - M.x, b = z - M.z; return [a * cs - b * sn, a * sn + b * cs]; } function out(x, z){ return [M.x + x * cs + z * sn, M.z - x * sn + z * cs]; }
   var AT = out(0, 1.5), MID = out(0, -.1);
-  function pages(){ return root.TPWorld ? TPWorld.pages().length : 0; } function full(){ return !!root.TPWorld && (pages() === TPWorld.core.ROAD.length || !!TPWorld.visits && TPWorld.visits()); }      // visits: a testing account, only on Test
+  function pages(){ return root.TPWorld ? TPWorld.pages().length : 0; } function full(){ return !!root.TPWorld && pages() === TPWorld.core.ROAD.length; }
   function mine(){ var m = V.G.me; if (!m) return null; return { d: Math.hypot(m.x - MID[0], m.z - MID[1]), h: Math.abs((m.y === undefined ? V.map.height(m.x, m.z) : m.y) - V.map.height(AT[0], AT[1])), full: full() }; }
   function free(){ return !o.riding() && !(root.TPFloat && TPFloat.now); }
   function files(L){ return L.reduce(function(p, f){ return p.then(function(){ return new Promise(function(ok, no){ var css = /css$/.test(f), e; if (document.querySelector((css ? "link[href^='" : "script[src^='") + f + "']")) return ok(); e = document.createElement(css ? "link" : "script"); if (css){ e.rel = "stylesheet"; e.href = f + o.ver; } else e.src = f + o.ver; e.onload = ok; e.onerror = function(){ e.remove(); no(new Error(f)); }; document.head.appendChild(e); }); }); }, Promise.resolve()); }
