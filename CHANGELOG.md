@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1097.0] — 2027-01-02 AEDT — The race cars, looked at once more: Roo's foot, Wommy's hip, Wally's wattle
+
+- **Wally's car:** the yellow balls of the wattle stood in the air round their branch. Each hangs on a twig now, part of the car's one mesh (models3d.js)
+- **Roo's foot and Wommy's hip** reached a few centimetres through the inside of their own race car, under the rim. Roo draws the feet in a little more, Wommy's cabin is as wide as the rim allows (race3d.js, models3d.js)
+- **The older measure of the race cars** seated everybody 40 centimetres under their seat since v2.1076.0 and so cried out about all ten. It seats them now the way the race does (tests/clip-race.mjs)
+- **What may touch** in a car is written down with what one sees there, after a look at the deepest ones from four sides (tests/clip-allow.js)
+- **Status:** On Test, not on Live. Real phones untried. No Firebase change
+
 ## ✨ [2.1096.0] — 2027-01-02 AEDT — The great door celebrates with whoever recites there
 
 - **Why:** the owner: "celebrate the wins heavily!"

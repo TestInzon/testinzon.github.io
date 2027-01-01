@@ -6,7 +6,7 @@ const BASE = new URL('./vehicles3d/', import.meta.url).href, version = '?v=5'; /
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), done = new Map();
 /* how each stuff takes the light: roughness, how much of a mirror it is, how much of its own colour it keeps */
 const STUFF = { paint: [.38, .30, 1], plastic: [.55, .10, 1], rubber: [.9, .03, 1], metal: [.42, .55, .8], glass: [.1, .5, 1], cloth: [1, 0, 1], wood: [.6, .08, 1], light: [.25, .35, 1.12], chrome: [.2, 1, .5] };
-function read(buf) {
+function read(buf, name) {
   const V = new DataView(buf), n = V.getUint32(4, true), B = new Uint8Array(buf), head = JSON.parse(new TextDecoder().decode(B.subarray(8, 8 + n))); let at = 8 + n; if (B[0] !== 86 || B[1] !== 51) throw new Error('not a model');
   const two = c => { const o = new Uint16Array(c), a = at, b = at + c; for (let i = 0; i < c; i++) o[i] = B[a + i] | B[b + i] << 8; at += 2 * c; return o; }, parts = {};
   for (const [name, nv, nf] of head.parts) {
@@ -15,23 +15,40 @@ function read(buf) {
     const h = two(nf * 3), idx = nv > 65535 ? new Uint32Array(nf * 3) : new Uint16Array(nf * 3); for (let i = 0, top = 0; i < idx.length; i++) { idx[i] = top - h[i]; if (!h[i]) top++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere(); parts[name] = { g, ink, sky };
   }
-  if (head.spec && head.spec.cy && parts.body) wall(head, parts.body);
+  if (head.spec && head.spec.cy && parts.body) wall(head, parts.body, name);
+  if (/^wally/.test(name || '') && parts.body) twigs(parts.body);
   return { ...head, parts, looks: new Map() };
 }
 /* the cabin's wall: under a car's rim there was a gap above the painted body, and whoever sat inside showed through it, or came out beside the car (the owner, 2 Jan 2027, with a picture). A band in
    the rim's own stuff goes all round from the rim down into the body, outside and inside. It is added to the car's one mesh, so nothing more has to be drawn */
-const RIM = [.02, .625, .5], OUT = .055;      // the wall stands under the rim's outer half, so that whoever sits inside has all the room there is
-function wall({ spec }, p) {
+const RIM = [.02, .625, .5], ROOM = { wommy: .08 };   // the wall stands under the rim's outer half, so that whoever sits inside has all the room there is; a wombat is as wide as its seat
+function wall({ spec }, p, name) {
+  const OUT = ROOM[(name || '').replace('-lite', '')] || .055;
   const P = p.g.attributes.position, n = P.count, seg = n < 7600 ? 20 : 32, top = spec.cy - .02, foot = spec.cy - .46; let ink = 0, best = 9; for (let i = 0; i < n; i++) { const d = Math.hypot(P.getX(i) - RIM[0], P.getY(i) - spec.cy - .09, Math.abs(P.getZ(i)) - RIM[2]); if (d < best) { best = d; ink = p.ink[i]; } }
   const pos = [], idx = [], sky = []; for (const [k, out] of [[1, 1], [.965, -1]]) for (const [y, light] of [[top, out > 0 ? .55 : .5], [foot, .25]]) for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pos.push(RIM[0] + Math.cos(a) * (RIM[1] + OUT) * k, y, Math.sin(a) * (RIM[2] + OUT) * k); sky.push(light); }
   for (const [b, flip] of [[0, false], [2, true]]) for (let i = 0; i < seg; i++) { const a = n + b * (seg + 1) + i, c = a + seg + 1, q = [a, a + 1, c, a + 1, c + 1, c]; idx.push(...(flip ? [q[0], q[2], q[1], q[3], q[5], q[4]] : q)); }
+  add(p, pos, idx, sky, ink);
+}
+/* more points and faces in a model's one mesh, all in one of its own stuffs; idx counts on from the points it has */
+function add(p, pos, idx, sky, ink) {
+  const P = p.g.attributes.position, n = P.count;
   const all = new Float32Array(n * 3 + pos.length); all.set(P.array); all.set(pos, n * 3); const I = [...p.g.index.array, ...idx], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); p.g = g;
   const join = (a, more) => { const o = new a.constructor(a.length + more.length); o.set(a); o.set(more, a.length); return o; }; p.ink = join(p.ink, sky.map(() => ink)); p.sky = join(p.sky, sky);
+}
+/* the wattle on Wally's car: its soft balls stood round the branch with nothing to hold them (seen from behind on the owner's picture, 2 Jan 2027). Each gets its twig from the branch. Where the balls stand: hopper() in tools/blender/cars.py */
+function twigs(p) {
+  const B = [[-1.30, 1.10], [-1.52, 1.28], [-1.70, 1.60], [-1.60, 1.88]], P = p.g.attributes.position, n = P.count, pos = [], idx = [], sky = []; let ink = 0, best = 9; for (let i = 0; i < n; i++) { const d = Math.hypot(P.getX(i) + 1.30, P.getY(i) - 1.10, P.getZ(i)); if (d < best) { best = d; ink = p.ink[i]; } }
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, to = [-1.56 + Math.cos(a) * (.06 + .012 * i), 1.52 + .028 * i, Math.sin(a) * (.10 + .010 * i)]; let from = null, far = 9;
+    for (let k = 0; k < 3; k++) for (let t = 0; t <= 1; t += .1) { const x = B[k][0] + (B[k + 1][0] - B[k][0]) * t, y = B[k][1] + (B[k + 1][1] - B[k][1]) * t, d = Math.hypot(x - to[0], y + .07 - to[1]); if (d < far) { far = d; from = [x, y, 0]; } }
+    const way = new THREE.Vector3(to[0] - from[0], to[1] - from[1], to[2]).normalize(), u = new THREE.Vector3(.3, .2, .9).cross(way).normalize(), v = way.clone().cross(u), b = n + pos.length / 3;
+    for (const [q, r] of [[from, .020], [to, .012]]) for (let k = 0; k < 4; k++) { const c = Math.cos(k * Math.PI / 2) * r, s = Math.sin(k * Math.PI / 2) * r; pos.push(q[0] + u.x * c + v.x * s, q[1] + u.y * c + v.y * s, q[2] + u.z * c + v.z * s); sky.push(.8); }
+    for (let k = 0; k < 4; k++) { const l = (k + 1) % 4; idx.push(b + k, b + l, b + 4 + k, b + l, b + 4 + l, b + 4 + k); } }
+  add(p, pos, idx, sky, ink);
 }
 export function model(name) {
   let p = files.get(name); if (p) return p;
   const get = e => fetch(BASE + name + e + version).then(r => { if (!r.ok) throw new Error('model missing: ' + name); return r.arrayBuffer(); });
-  p = (SQUEEZED ? get('.v3d.gz').then(b => { const h = new Uint8Array(b, 0, 2); return h[0] === 86 ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).catch(() => get('.v3d')) : get('.v3d')).then(read).then(m => { done.set(name, m); return m; });
+  p = (SQUEEZED ? get('.v3d.gz').then(b => { const h = new Uint8Array(b, 0, 2); return h[0] === 86 ? b : new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).catch(() => get('.v3d')) : get('.v3d')).then(b => read(b, name)).then(m => { done.set(name, m); return m; });
   files.set(name, p); p.catch(() => { files.delete(name); }); return p;
 }
 /* one part in somebody's colours; the same colours are made once */

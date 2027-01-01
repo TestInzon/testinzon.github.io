@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1096.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1096.0';
-import { fit, model } from './models3d.js?v=2.1096.0';
-import { makeRoad, bump } from './race-road.js?v=2.1096.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1096.0';
-import { AIR, airOf } from './race-air.js?v=2.1096.0';
+import { loadCharacter } from './characters3d.js?v=2.1097.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1097.0';
+import { fit, model } from './models3d.js?v=2.1097.0';
+import { makeRoad, bump } from './race-road.js?v=2.1097.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1097.0';
+import { AIR, airOf } from './race-air.js?v=2.1097.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -545,7 +545,7 @@ const held = a => clamp(a, -.12, .12);
 /* the covers have room for a wheel to come up .04. A body that sinks further on its springs is held there, so no tyre shows through (the owner, 29 Dec 2026). w: where the wheels stand */
 const lifted = (bob, pitch, w, key) => Math.max(0, -.04 - bob - Math.sin(pitch) * w.fx, (key === 'kiki' ? 0 : -.04) - bob - Math.sin(pitch) * w.rx);
 const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
-const LEGS = { wommy: .44, lumi: .5, koki: .66, koda: .56, paddy: .56, kiki: .5, roo: .85, wally: .56, maggie: .5 };   // (Wally's a little further forward too: they went into the hem of a long costume, 29 Dec 2026)   feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
+const LEGS = { wommy: .5, lumi: .5, koki: .66, koda: .56, paddy: .56, kiki: .5, roo: .76, wally: .56, maggie: .5 };   // (Wally's a little further forward too: they went into the hem of a long costume, 29 Dec 2026)   feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
 /* each one's own tail, as much of it as their car has room for under the seat, and how much higher than the seat a round body sits, so that nothing of anybody is seen below the car (tests/clip-seat.mjs, 2 Jan 2027) */
 const TAILS = { wally: .28, maggie: .28, kiki: .42, paddy: .33, roo: .40 }, HIGHER = { wommy: .11, roo: .03, wally: .06 };
 /* how far forward a driver is thrown when the car brakes: a kookaburra's bill reaches over the wheel, so not as far */
