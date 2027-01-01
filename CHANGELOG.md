@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1063.0] — 2027-01-02 AEDT — Paddy's Sense finds everybody, and each sign stands right above them
+
+- **Why:** the owner, with a picture from the race day circuit: "I feel like the annotations are way too far up above the sensed objects/people, and not everyone is getting sensed and the annotation circle and arrow are slightly disjointed?"
+- **sense3d.js:** the signs are page elements now, one drop each. lay() puts them right above what they mean, or as near as the round map, the buttons, names and other signs allow; those out of the picture wait in a row at its edge, whom there is no room for is counted there
+- **square.js:** felt() asks everybody in the picture (V.G.people), the villagers who are outside (S.folk.all), those who stand about, things, boats and one's own parked ride. topAt() knows how high a thing is. Left out, with reasons, in the words above felt()
+- **tests/check-v2-sense.js (new):** eight screen sizes, 480 crowds of signs; sense.mjs as before
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## ✨ [2.1062.0] — 2027-01-02 AEDT — The big map moves like every map app, and two small hands show how
 
 - One finger moves the big map now, and what it holds stays under it. Two fingers turn it: twisting them or sliding them together, up and down tilts it. A pinch zooms where the fingers are, also while turning. Let go in the middle of a movement and it runs out softly.
