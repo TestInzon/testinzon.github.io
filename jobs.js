@@ -108,7 +108,7 @@ root.TPJobs = function(o){
   /* over: the asker says thanks, the card gets its stamp and the shells come. n: where that is, "" beside myself */
   function finish(k, n, words, extra){
     var x = C.of(k), pays = Object.assign({ id: x.id, k: x.day }, extra); return TPShells.job(pays).then(function(r){
-      if (!r && !paid(x.day, x.id)){ near.say(t("again"), { rank: 1, ms: 4000 }); return false; } change(function(s){ delete s.on[k]; if (s.way && s.way.k === k) s.way = null; }); var got = r ? r.parts.reduce(function(a, q){ return a + q.n; }, 0) : 0; stamped(n, l(x.job.name), words, got); return true; });
+      if (!r && !paid(x.day, x.id)){ near.say(t("again"), { rank: 1, ms: 4000 }); return false; } change(function(s){ delete s.on[k]; if (s.way && s.way.k === k) s.way = null; }); near.say("", { of: "job" }); /* "Next: bring it to the dove" waits while one talks, and came back after the job was done (Jan 2, 2027) */ var got = r ? r.parts.reduce(function(a, q){ return a + q.n; }, 0) : 0; stamped(n, l(x.job.name), words, got); return true; });
   }
   function talk(n, x){
     x = x || {}; var s = n ? spot(n) : null, me = function(){ var m = V.G.me; return m ? [m.x, m.z] : null; }; if (f) f.end();

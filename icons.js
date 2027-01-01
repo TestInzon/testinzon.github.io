@@ -28,7 +28,7 @@
     "home.statAvg": "trend", "home.statWords": "letters", "home.inviteToGame": "gamepad", "home.viewProfile": "user", "fp.visit": "garage", "fr.cheer": "heart",
     "home.removeFriend": "trash", "home.pickShowdown": "gamepad", "home.pickImpostor": "mask", "home.pickStamp": "stamp",
     "home.requestsCount": "inbox", "home.sentCount": "outbox",
-    "profile.title": "user", "profile.editMode": "pencil", "profile.changeChar": "repeat", "profile.cementH": "star",
+    "profile.title": "user", "photos.title": "picture", "profile.editMode": "pencil", "profile.changeChar": "repeat", "profile.cementH": "star",
     "trackers.verses": "book", "trackers.holding": "shield", "trackers.words": "search", "home.guestCounters": "book", "game.playNow": "play", "set.preview": "play",
     // Fast & Victorious and Stamp the Word
     "sd.chosenPassage": "book", "sd.randomDraw": "dice", "sd.mpH": "users", "sd.createMatch": "plus", "sd.joinWithCode": "key",

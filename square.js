@@ -344,7 +344,7 @@ S.arrive = arrive;
 function arrive(alone){
   var T = alone ? null : /[?&]with=([0-9a-z]{6,11})\.([0-5])(?:&|$)/.exec(location.search), s = T ? parseInt(T[1], 36) % 2147483646 + 1 : 0, R = T ? function(){ s = s * 16807 % 2147483647; return s / 2147483647; } : Math.random, some = null, n = T ? +T[2] : 0; if (T) for (var j = 0; j < 9; j++) R();
   function side(i, x, z, q){ var d = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * 1.35; return [x + Math.cos(q) * d, z - Math.sin(q) * d]; }
-  for (var i = 0; i < 160; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]) && roomFor(p[0], p[1]); }) : !V.map.free(x, z) || !roomFor(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
+  for (var i = 0; i < 600; i++){ var a = (R() - .5) * 2.2, r = 8 + R() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r, q = Math.atan2(-x, -z); if (T ? ![0, 1, 2, 3, 4, 5].every(function(k){ var p = side(k, x, z, q); return V.map.free(p[0], p[1]) && roomFor(p[0], p[1]); }) : !V.map.free(x, z) || !roomFor(x, z)) continue; if (T){ var me_ = side(n, x, z, q); some = some || [me_[0], me_[1], q]; if (V.roomy(x, z, q)) return [me_[0], me_[1], q]; } else { some = [x, z, q]; if (V.roomy(x, z, q)) break; } }
   return some || [0, 12, Math.PI];
 }
 function laid(){ flat = true; TPOpening.end(); document.body.classList.add("is-flat"); $("sqFlat").classList.remove("hidden"); paint(); tree(); }

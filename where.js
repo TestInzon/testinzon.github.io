@@ -117,7 +117,7 @@ var S = {
   aimPlace: { en: "{n} of {t} in a row", ko: "연달아 {t}절 중 {n}절" },
   aimLand:  { en: "{n} of {t} chapters", ko: "{t}장 중 {n}장" },
   aimCity:  { en: "Chapter {c}: {n} of {t} verses", ko: "{c}장: {t}절 중 {n}절" },
-  aimAll:   { en: "{n} of {t} rounds", ko: "{t}판 중 {n}판" },
+  aimAll:   { en: "{n} of {t} round", ko: "{t}판 중 {n}판" },
   aimFast:  { en: "{n} of {t} verses", ko: "{t}절 중 {n}절" },
   aimUp:    { en: "{n} of {t} times", ko: "{t}번 중 {n}번" },
   aimOnce:  { en: ", {n} found once", ko: ", 한 번 찾은 곳 {n}" },

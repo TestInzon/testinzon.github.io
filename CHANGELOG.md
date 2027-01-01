@@ -14,6 +14,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔎 [2.1049.0] — 2027-01-02 AEDT — Fifteen small things that only pictures showed
+
+- **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". 699 pictures of every page, looked at one by one, with an account that has friends, a request, an invite and verses
+- **The menu counted wrong:** one friend request said "11" beside Friends, one invite "11" beside Home. `rrgDraw` laid the new number beside the old one whenever somebody else had written it in between; it writes over it now (app-common.js)
+- **Friends on an open Fold:** the name of whoever asks stood with one letter on each line. The row goes by the width of its own card now, not by the width of the screen (app.css)
+- **Settings on an open Fold:** the fourth app icon stood outside its blue box
+- **The first look into 13 Universe** flew straight through the well's roof; it goes over whatever stands on its way, and one arrives where no lamp or roof stands right beside the eye, on a phone held upright too (square-walk.js, square.js)
+- **What's that verse again?:** the empty bars of the achievements were white on white, the "+40" of the day's shells mint on light blue, and "0 of 1 rounds" is "0 of 1 round"
+- **A job that is done** took its thanks and then went on saying "Next: bring it to the dove"; the line goes with the job now (jobs.js)
+- **The last friends in the list:** their menu opened below the screen's edge, "Remove friend" out of sight; it opens upwards there (friends.html)
+- **From Settings to a game's achievements** one landed a screen too high, because the word lists above came a moment later (profile.html)
+- **Small:** "Selected" under "No music" stands in line with the words; Photos and "Your Impostor lists" have their sign like the other headings; no empty line under the last invite on Home
+- **Prevention:** tests/full-account.mjs opens the pages with a full account in ten widths from 320 to 1440, both languages: no torn word, nothing out of its card, the red numbers right, nothing written twice side by side, the last friend's menu in sight. tests/first-minute.mjs glide follows the first look step by step. Both run in run-all.sh
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.1048.0] — 2027-01-02 AEDT — One testing account has all 13 pages
 
 - **One testing account has all 13 pages (the owner: "let that account have all 13 pages already").** Signed in to it, the book in the world is filled in the account itself, on Test and, until January 3, noon in Sydney, on only13.pages.dev. It walks into Stamp's hall like anybody with 13 pages and keeps what it takes there. No piece and no shells come along. The way in without pages (v2.1044.0) is gone. Only a mark of the account's id stands in the code.

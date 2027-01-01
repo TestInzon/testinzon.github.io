@@ -144,7 +144,7 @@ function paintPanel(){
   if (!box) return;
   if (!box.firstChild) box.innerHTML = '<h2></h2><div class="ol-body"></div><div class="ol-made"></div><div class="ol-foot"></div>';
   var was = view, all = O.all(); view = view === "lists" ? "" : view;
-  box.children[0].textContent = t("title");
+  put(box.children[0], RRG.ic("mask") + esc(t("title")));
   put(box.children[1], !O.known() && !all.length ? "" : listsHTML()); put(box.children[2], el && !el.hidden ? "" : noteHTML()); put(box.children[3], !O.known() && !all.length ? "" : makeHTML() + guestSay());
   view = was; if (!all.length || all.some(function(l){ return l.words.some(function(x){ return x.b; }); })) if (!root.IMPOSTOR_BANK) bank().then(function(ok){ if (ok) paint(); });
 }

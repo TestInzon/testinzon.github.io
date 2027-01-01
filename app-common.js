@@ -8343,6 +8343,9 @@ function rrgDraw(el, html, made){
     if (n.nodeType !== 1){ if (o.nodeValue !== n.nodeValue) live.nodeValue = n.nodeValue; return; }
     new Set(o.getAttributeNames().concat(n.getAttributeNames())).forEach(function(a){ const v = n.getAttribute(a); if (o.getAttribute(a) === v) return; if (v === null) live.removeAttribute(a); else live.setAttribute(a, v); });
     if (o.innerHTML === n.innerHTML && o.childNodes.length === n.childNodes.length){ n.childNodes.forEach(function(k, i){ k._live = o.childNodes[i]._live; same(o.childNodes[i], k); }); return; }
+    // A count or a word that somebody else wrote anew (badge.textContent = "1") is a new piece of text: writing over it, never beside it ("11" for one request).
+    const words = function(x){ return Array.from(x.childNodes).every(function(k){ return k.nodeType === 3; }); };
+    if (words(n) && words(live)){ live.textContent = n.textContent; if (n.firstChild) n.firstChild._live = live.firstChild; return; }
     kids(live, o, n);
   };
   if (!el.__src || !el.__src.live.some(function(n){ return n.parentNode === el; })){ el.textContent = ""; next.content.childNodes.forEach(function(n){ el.appendChild(grow(n)); }); }

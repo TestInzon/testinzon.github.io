@@ -72,10 +72,11 @@ button.wh-bk:not(:disabled):is(:active, [data-held]) span{ transform:translateY(
 .wh-ch.all span{ color:#33200A; text-shadow:none; } .wh-ch.in span{ box-shadow:0 0 0 3px #FFF; } .wh-ch.lit span{ box-shadow:0 0 0 2px var(--glow), 0 0 18px 4px rgba(255,205,60,.7); }
 
 /* ── the achievements here, and how far along: gold is known for good, pale was found once ── */
+html[data-theme="dark"] body.where-page .sh-drop i{ color:#0B4F39; }   /* the "+40" under the pill: its ground is light blue here */
 .wh-aims ul{ list-style:none; margin:0; padding:0; display:grid; gap:18px 28px; }
 .wh-aim{ display:flex; gap:12px; align-items:flex-start; } .wh-aim .tp-badge{ flex:none; width:48px; height:48px; } .wh-aim:not(.got) .tp-badge{ filter:grayscale(1); opacity:.6; }
 .wh-aim > div{ flex:1; min-width:0; } .wh-aim b, .wh-aim div > span, .wh-aim em{ display:block; } .wh-aim div > span{ font-size:.88rem; line-height:1.4; color:var(--gs-ink-2); word-break:keep-all; text-wrap:pretty; }
-.wh-aim i{ display:block; height:10px; margin:7px 0 4px; border-radius:999px; background:linear-gradient(90deg, var(--glow) var(--sure), rgba(255,210,74,.4) var(--sure) var(--once), var(--gs-sink) var(--once)); }
+.wh-aim i{ display:block; height:10px; margin:7px 0 4px; border-radius:999px; background:linear-gradient(90deg, var(--glow) var(--sure), rgba(255,210,74,.4) var(--sure) var(--once), var(--gs-line) var(--once)); }
 .wh-aim em{ font-style:normal; font-size:.88rem; font-weight:600; font-variant-numeric:tabular-nums; }
 
 /* ── a round ── the verse on a sheet of old paper, the shelf or the open book beside it */
