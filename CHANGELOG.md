@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1081.0] — 2027-01-02 AEDT — The tool that takes the pictures of 13 Universe's page
+
+- **What changed:** tools/square-picture.mjs takes the pictures behind 13 Universe's page (ONLY=page) and on Home's card (ONLY=card) into assets/universe/, and writes down where each head is. They came with v2.1078.0, the tool follows. tests/universe.mjs compares the time of day on the page and in the world again. Nothing changes for players
+
 ## 🐛 [2.1080.0] — 2027-01-02 AEDT — No fishing inside a house: every action knows where it has no place
 
 - **The owner:** "shouldn't be able to fish while indoors (best to find and fix logic bugs like this during the next stress test ok)". Every button decided for itself where it has no place, and each had forgotten another one
