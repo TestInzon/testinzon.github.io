@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1059.0] — 2027-01-02 AEDT — Flags wave calmly, however long the page is open
+
+- At the harbour each gust was multiplied by the age of the page, so the flags raced after some minutes. All flags and pennants of 13 Universe share one calm recipe now (`CLOTH` in land-light.js), about half as fast, fuller in a gust.
+- Flags on Stamp's hall and the boats' sails are as calm; the light on the river bed no longer draws together over time.
+- New: `tests/check-v2-wind.js` and `tests/wind.mjs` (half a minute, ten minutes, an hour).
+
 ## 🧪 [2.1058.0] — 2027-01-02 AEDT — Origin may weigh one kilobyte more
 
 - **Why:** with the row for 13 Universe's page in its menu Origin's code weighs 657 KB, one more than tests/light.mjs allowed (656)

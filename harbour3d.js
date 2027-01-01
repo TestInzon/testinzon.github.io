@@ -5,7 +5,7 @@
      H.step()   once a picture      H.end()
    The boats that lie here are the rental boats (BERTHS in square-water.js, boat3d.js); the pieces: tools/painted/harbour.py. Three drawings in all: what is built, the cloth, the words. */
 import { THREE } from './impostor-3d/stage.js';
-import { TAIL, HAZE, OUT, HIGH } from './land-light.js?v=2.1058.0';
+import { TAIL, HAZE, OUT, HIGH, CLOTH as WIND } from './land-light.js?v=2.1059.0';
 /* the three boards of the signpost: how high, how much each is turned (SIGNS in tools/painted/harbour.py). All point down the river: every way out leads there first */
 const SIGNS = [[2.42, .10], [1.96, -.06], [1.50, .05]], WORDS = [['The open sea', '넓은 바다'], ['The beach', '바닷가'], ['The lake', '호수']], INK = ['#ffffff', '#4a2c10', '#ffffff'], CLOTH = ['#c4493a', '#fbf1dc', '#3f86b5', '#e8b13c', '#3f9a92'], POLE = 4.3, FILES = l => ['harbour' + (l ? '-s' : '') + '.gz'];
 export const harbourFiles = l => FILES(l).map(n => new URL('./places3d/' + n + '?v=1', import.meta.url).href);
@@ -22,7 +22,7 @@ async function emblems(keep, light) {
 }
 export async function harbour(o) {
   const { P, id, S, mat, u, light, eye, head } = o, made = [], keep = x => { made.push(x); return x; }, group = new THREE.Group(), D = new THREE.Object3D(), [cx, cz, turn, deck] = head.at, col = new THREE.Color(); group.name = 'harbour'; await S.more(harbourFiles(light)); if (o.gone()) return null;
-  const DAY = `mix(day * vec3(.30, .36, .62) + vec3(.012, .035, .035), day, max(uDay, ${HIGH}))`, WIND = 'float gust(vec2 p){ return .5 + .5 * sin(p.x * .05 + p.y * .03 - uT * .9 + sin(uT * .31) * 1.4); } ', still = q => { q.frustumCulled = false; q.matrixAutoUpdate = false; group.add(q); return q; };
+  const DAY = `mix(day * vec3(.30, .36, .62) + vec3(.012, .035, .035), day, max(uDay, ${HIGH}))`, still = q => { q.frustumCulled = false; q.matrixAutoUpdate = false; group.add(q); return q; };
   /* what is built, in one drawing; a strong device has it finer while one is near */
   const L = head.things.map(([name, x, y, z, q]) => { D.position.set(x, y, z); D.rotation.set(0, q, 0); D.scale.setScalar(1); D.updateMatrix(); return { name, m: D.matrix.clone() }; }), all = [S.built(L, 1, true)], box = new THREE.Box3(); all[0].name = 'harbour'; all[0].matrixAutoUpdate = false; for (const e of L) box.expandByPoint(D.position.setFromMatrixPosition(e.m)); box.expandByVector(D.position.set(14, 5, 14));
   if (!light) { await new Promise(go => setTimeout(go, 0)); const q = S.built(L, 0, true); q.name = 'harbour'; q.matrixAutoUpdate = false; q.visible = false; all.push(q); }
@@ -35,8 +35,8 @@ export async function harbour(o) {
       for (let i = 0; i < m; i++) { const v = p(i / m), w = p((i + 1) / m), c = p((i + .5) / m), up = q => [q[0], q[1] + .025, q[2]], r = [.35, .30, .28]; col.set(CLOTH[n++ % 5]); const t = [col.r, col.g, col.b]; put([v[0] * .96 + w[0] * .04, v[1], v[2] * .96 + w[2] * .04], t, 0); put(w, t, 0); put([c[0], c[1] - .34, c[2]], t, 1); for (const q of [v, w, up(w), v, up(w), up(v)]) put(q, r, 0); } }
     const g = keep(new THREE.BufferGeometry()), at = (k, v, c) => g.setAttribute(k, new THREE.Float32BufferAttribute(v, c)); at('position', X, 3); at('tone', C, 3); at('lie', K, 3); at('mark', U, 2); g.setIndex(ix);
     const q = new THREE.Mesh(g, mat('attribute vec3 tone, lie; attribute vec2 mark; varying vec3 vC; varying vec4 vN; varying vec2 vB; ' + WIND + `void main(){ vC = tone; vB = mark; vec4 w = modelMatrix * vec4(position, 1.); float g_ = gust(w.xz);
-      if (lie.z < -5.) { vN = vec4(0.); w.xz += lie.x * vec2(.92, .38) * (.10 + .16 * g_ + .07 * sin(uT * 7. + w.x * 3. + w.z * 2.)); }
-      else { float k = lie.x / 1.5, a = lie.x * 4.6 - uT * (4.2 + 1.6 * g_) + w.x * 1.7 + lie.y * .8, s = sin(a) * (.05 + .11 * k) * step(.001, k), co = cos(lie.z), si = sin(lie.z); vec3 q = vec3(lie.x * (.93 + .05 * g_), lie.y - (1. - g_) * k * k * .42, s), m = vec3(-cos(a) * (.05 + .11 * k) * 4.6, 0., 1.); w.xyz += vec3(co * q.x + si * q.z, q.y, -si * q.x + co * q.z); vN = vec4(normalize(vec3(co * m.x + si * m.z, 0., -si * m.x + co * m.z)), 1.); }` + TAIL,
+      if (lie.z < -5.) { vN = vec4(0.); w.xz += lie.x * vec2(.92, .38) * hang_(w.xz, g_); }
+      else { float co = cos(lie.z), si = sin(lie.z); vec3 m, q = flag_(lie.xy, g_, w.xz, m); w.xyz += vec3(co * q.x + si * q.z, q.y, -si * q.x + co * q.z); vN = vec4(normalize(vec3(co * m.x + si * m.z, 0., -si * m.x + co * m.z)), 1.); }` + TAIL,
       `varying vec3 vC; varying vec4 vN; varying vec2 vB; uniform sampler2D uF; uniform vec3 uSu; void main(){ vec3 c = vC; if (vB.x >= 0.) { float k = floor(vB.x), s = vB.x - k; vec4 e = texture2D(uF, vec2((k + (gl_FrontFacing ? s : 1. - s)) / 4., vB.y)); c = mix(c, e.rgb, e.a); } c *= .98; if (vN.w > .5) { vec3 n = normalize(gl_FrontFacing ? vN.xyz : -vN.xyz); float l = clamp(dot(normalize(n + vec3(0., .35, 0.)), normalize(uSu)) * .5 + .52, 0., 1.); c *= mix(vec3(.50, .58, .72), vec3(1.12, 1.08, 1.), l); } vec3 day = c, col = ${DAY}; ${HAZE}` + OUT, { uniforms: { uF: { value: await emblems(keep, light) } }, set: { side: THREE.DoubleSide } })); q.name = 'harbour-cloth'; q.userData.noShadow = 'cloth in the wind; the poles have one'; still(q); group.cloth = q; }
   /* what the signpost says, on both sides of its boards */
   let said = ''; const lang = () => typeof RRG !== 'undefined' && RRG.langPref() === 'ko' ? 1 : 0, c = document.createElement('canvas'), W = 512, R = 120, g2 = c.getContext('2d'), tex = keep(new THREE.CanvasTexture(c)); c.width = W; c.height = R * 6; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = light ? 1 : 8;

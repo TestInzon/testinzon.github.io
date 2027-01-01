@@ -1,11 +1,21 @@
 /* land-light.js · the light, the haze and the window of the village and of the land round it, for whatever stands there and is drawn by a shader of its own
    (world-beyond.js, painted3d.js, world-woods.js, village-painted.js). By the same sums as the village's own (impostor-3d/world.js), so that no seam shows at any hour. */
-import { COVER } from './world-still.js?v=2.1058.0';
+import { COVER } from './world-still.js?v=2.1059.0';
 /* the bench I sit on hides nobody: it is part of the picture (the owner, 30 Dec 2026: "it would have been great photo opportunity if it's showing"). uSit: its middle and half its width, uSitA: the way it runs; w = 0: I sit on none */
 const MINE = `uniform vec4 uSit; uniform vec3 uSitA; bool mine_(vec3 p) { if (uSit.w <= 0.) return false; vec3 s = p - uSit.xyz; float a = dot(s, uSitA); return abs(a) < uSit.w && length(s - uSitA * a) < .82; } `;
 export const HEAD = MINE + 'uniform float uDay, uDim, uT; uniform vec3 uHz, uHn, uHd; varying vec3 vP; varying float vD; ' + COVER, HAZE = 'col *= still(vP, vD, uDay); rainy(col, vP, vD, uDay); float hz = 1. - exp(-pow(max(0., vD - uHz.x) / uHz.y, 1.15)); hz = min(hz, uHz.z) * (1. - .3 * uDay); col = mix(col, mix(uHn * mix(1., uDim, .6), uHd, uDay), hz); ';
 export const NIGHT = 'vec3(.17, .235, .43)', HIGH = '(.86 * smoothstep(104., 150., vP.y))' /* on top of the Mountain it never gets dark (the owner; Rv 22:5) */;
 export const TAIL = ' vP = w.xyz; vec4 p = viewMatrix * w; vD = -p.z; gl_Position = projectionMatrix * p; }', OUT = 'gl_FragColor = vec4(col, 1.);\n#include <colorspace_fragment>\n}';
+/* cloth in the wind: one recipe for every flag and every string of pennants, heavy and calm, fuller in a gust (the owner, 2 Jan 2027: "Flags like here sometimes wave too fast"). After HEAD.
+     gust(where)            0 to 1: how hard it blows there just now, with the weather's wind
+     flag_(l, g, o, n)      l: metres along from the pole (to 1.5) and up; o: where its pole stands; gives the point, and in n which way it faces there
+     hang_(p, g)            how far what hangs on a string swings
+   uT is the age of the page: it stands beside plain numbers only. Times a gust, or anything else that changes, and the whole age of the page is pushed back and forth with it: the harbour's flags did that, calm in
+   the first minute and racing after ten. A gust is added to the wave instead. tests/check-v2-wind.js reads every shader for it, tests/wind.mjs measures it through an hour */
+export const CLOTH = `float gust(vec2 p){ return min(1., (.5 + .5 * sin(p.x * .05 + p.y * .03 - uT * .55 + sin(uT * .23) * 1.4)) * (.45 + .55 * uSky.z)); }
+vec3 flag_(vec2 l, float g, vec2 o, out vec3 n){ float k = l.x / 1.5, a = l.x * 4.2 - uT * 2.9 + g * 1.5 + o.x * 1.7 + l.y * .8, e = l.x * 7.1 - uT * 4.1 + o.y * 1.3 - l.y * 1.4, d = (.04 + .12 * k) * (.55 + .55 * g) * step(.001, k), f = .024 * k * (.4 + g);
+  n = normalize(vec3(-cos(a) * d * 4.2 - cos(e) * f * 7.1, 0., 1.)); return vec3(l.x * (.93 + .05 * g), l.y - (1. - g) * k * k * .42, sin(a) * d + sin(e) * f); }
+float hang_(vec2 p, float g){ return .10 + .17 * g + (.025 + .045 * g) * sin(uT * 2.7 + p.x * 3. + p.y * 2.); } `;
 /* what comes between the eye and whoever it follows opens a window on them, as in the village */
 export const WINDOW = `float dt_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec3 fl_ = cross(dFdx(vP), dFdy(vP)); float lies_ = step(.8, abs(fl_.y) / max(length(fl_), 1e-9)); /* the planks one walks on hide nobody: a bridge had a hole behind the heels (29 Dec 2026) */ if (!mine_(vP)) { if (vD < 3.4 && (uMe.w > -.5 || vD < .3) && lies_ < .5 && dt_ > (vD - 1.2) / 2.2) discard; if (uMe.w > 0. && vD < uMe.w + .35) { vec3 w_ = uMe.xyz - uEye, q_ = vP - uEye; float k_ = clamp(dot(q_, w_) / dot(w_, w_), 0., 1.); vec3 d_ = q_ - w_ * k_; float o_ = length(vec3(d_.x, d_.y * .6, d_.z)) / (.30 + .62 * k_); /* as wide as a character and no wider: a pillar and a bush beside one had holes (30 Dec 2026) */ if (o_ < 1. && (vD < uMe.w - .6 ? lies_ < .5 || q_.y > w_.y * k_ : vP.y > uMe.y - .62) && dt_ > .05 + .95 * smoothstep(.72, 1., o_)) discard; } } ` /* and whoever stands in the middle of a crown isn't hidden by the leaves right round them; what lies at their feet stays */;
 /* a crown hides whoever climbs behind it with its flat top, too: there nothing counts as a plank */
