@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1056.0] — 2027-01-02 AEDT — The first device has its place back once the second one has gone
+
+- **Before:** one account in 13 Universe on two devices: the newest one has the place, the first walks alone with a line that says so. It went on walking alone for good, even long after the other device was closed
+- **square.js:** whoever moves on there is looked for, every twenty seconds at most, and stands among the others again once the other device has gone. Seen by friends only: the same
+- **Checks:** tests/away.mjs plays it: the other device keeps the place as long as it is there, and not a moment longer
+- **Status:** On Test. Two real devices untried. No Firebase change
 ## ✨ [2.1055.0] — 2027-01-02 AEDT — 13 Universe has a page of its own
 
 - **Why:** the owner: "make a 13 Universe landing page with all things 13 Universe including the Garage. In the top left pill just name as “Universe”"

@@ -8,11 +8,11 @@
    What there is to do in it: hall-inside.js. */
 import { THREE, TAU, HP, P, merge, paint, soft, beam, clamp, lerp, ease, easeOut, back as out_, rnd, tex } from './podium3d-kit.js?v=2';
 import { hall, ROOM } from './stamp-hall.js';
-import { golden } from './golden3d.js?v=2.1055.0';
-import { hallFloor } from './hall-floor.js?v=2.1055.0';
-import { stand } from './hall-stands.js?v=2.1055.0';
-import { shadows } from './world-shadow.js?v=2.1055.0';
-import { ROOM as FAR } from './planet3d.js?v=2.1055.0';
+import { golden } from './golden3d.js?v=2.1056.0';
+import { hallFloor } from './hall-floor.js?v=2.1056.0';
+import { stand } from './hall-stands.js?v=2.1056.0';
+import { shadows } from './world-shadow.js?v=2.1056.0';
+import { ROOM as FAR } from './planet3d.js?v=2.1056.0';
 const UP = new THREE.Vector3(0, 1, 0), SUN = [-.62, .70, .30];      // where the sun stands: at the windows on the left
 const X = 9.9, Z0 = ROOM.back + .75, Z1 = ROOM.front - .55, S = { x: 0, z: ROOM.back + 4.6, r: [4.76, 4.21, 3.66], up: .42, drum: 2.98, top: 3.6 };      // where one can walk; the great stone: three steps and the round block on them
 const POTS = [[-6.6, ROOM.back + 3.2, 1.02], [6.6, ROOM.back + 3.2, 1.02], [-9.1, ROOM.back + 8.75, .82], [9.1, ROOM.back + 8.75, .82], [-9.1, ROOM.back + 20.4, .82], [9.1, ROOM.back + 20.4, .82]];
