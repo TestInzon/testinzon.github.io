@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1041.0] — 2027-01-02 AEDT — The bell clock's white face follows its black edge in every corner
+
+- **timer.css:** the white face in the round's clock was rounder than its black edge minus the gap; it is the same curve now, at every size
+- **Checks that were red for nothing:** icon-edge (the note beside the conch has a wider picture), inside (a row's three dots draw nothing round), scrollers ("no shadow" said in two ways), shape (Stamp's blessings fill the window), night (Fast & Victorious' lobby is longer than the screen, so the bots' button is scrolled to first)
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1040.0] — 2027-01-02 AEDT — "Graphics" is one word again in the bag on a phone held sideways
 
 - **Why:** found in the last round through the bag before the opening on January 3, on a phone held sideways

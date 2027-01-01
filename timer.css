@@ -24,7 +24,7 @@
 .tt-in, .tt-plate{ position:absolute; inset:0; } .tt-in{ transform-origin:50% -60%; }   /* struck, it swells downwards: the bells stay on the screen */
 .tt-plate{ box-sizing:border-box; border:calc(var(--tth) * .062) solid #0A0D14; border-radius:calc(var(--tth) * .36); background:var(--ttc); color:var(--tti); box-shadow:0 0 0 2px #FFF, 4px 5px 0 1px #0A0D14; display:flex; align-items:center; justify-content:center; overflow:hidden; transition:background-color .3s ease; }
 /* its face: white with dark figures, so that they read on any page; in the last ten seconds the whole clock is red */
-.tt-face{ position:absolute; inset:calc(var(--tth) * .078); border-radius:calc(var(--tth) * .25); background:#FFF; box-shadow:0 0 0 2px #0A0D14, inset 0 calc(var(--tth) * .05) 0 rgba(10,13,20,.12); transition:opacity .2s ease; }
+.tt-face{ position:absolute; inset:calc(var(--tth) * .078); border-radius:calc(var(--tth) * .22); background:#FFF; box-shadow:0 0 0 2px #0A0D14, inset 0 calc(var(--tth) * .05) 0 rgba(10,13,20,.12); transition:opacity .2s ease; }
 .tt[data-heat="1"] .tt-face{ background:#FFF1BF; } .tt:is([data-heat="2"], [data-heat="3"], .tt-words) .tt-face{ opacity:0; }
 .tt-num{ position:relative; top:.02em; left:-.05em; display:flex; align-items:center; justify-content:center; font-family:var(--font-comic); font-weight:400; font-size:calc(var(--tth) * .8); line-height:1; }   /* on the smallest clock too the figures keep clear of its face above and below (tests/timer.mjs) */
 .tt-num b{ font-weight:400; width:.54em; text-align:center; } .tt-num b.c{ width:.3em; }   /* every figure has the same room: the clock doesn't twitch */
