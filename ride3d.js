@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1020.0';
-import { model } from './models3d.js?v=2.1020.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1020.0';
-import { pack } from './ride-pack.js?v=2.1020.0';
-import { friend } from './ride-two.js?v=2.1020.0';
-import { spray, parted } from './spray.js?v=2.1020.0';
-import { stride } from './walk3d.js?v=2.1020.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1021.0';
+import { model } from './models3d.js?v=2.1021.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1021.0';
+import { pack } from './ride-pack.js?v=2.1021.0';
+import { friend } from './ride-two.js?v=2.1021.0';
+import { spray, parted } from './spray.js?v=2.1021.0';
+import { stride } from './walk3d.js?v=2.1021.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -338,9 +338,11 @@ export function rides(o) {
   const splash = (x, z, n) => { const k = G.kind(x, z), D = DUST[k] || DUST.road, y = G.y(x, z); if (dust) for (let i = 0; i < n; i++) { const a = i / n * 6.283; dust.puff(x + Math.cos(a) * .5, y + .12, z + Math.sin(a) * .5, Math.cos(a) * 1.7, .7, Math.sin(a) * 1.7, .45, .7, .5, D[0]); } };
 
   /* which way to run: as they stand if that lifts them off, else the nearest way round that does, tried out in thought (a wall, a stall, a fountain in the way). null: nowhere here */
-  const runway = (x, z, q, two) => { for (let i = 0; i < 16; i++) { const a = q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .3927, s = T.start('glider', x, z, a, G.y(x, z)); s.want = 1.8; s.earn = earned; s.with = two || null; for (let k = 0; k < 24 && !(s.air && s.h > 2.4); k++) T.step(s, {}, G, .1); if (s.air && s.h > 2.2) return a; } return null; };
+  /* whoever stands about: a run that ends before a friend's nose is no run-up */
+  const folk = (x, z) => { const P = [], p0 = me(); for (const [id, p] of Co.people) if (p && p !== p0 && id[0] !== '~' && !p.riding && Math.hypot(p.x - x, p.z - z) < 14) P.push({ id, x: p.x, z: p.z }); return { people: P }; };
+  const runway = (x, z, q, two) => { const near = folk(x, z); for (let i = 0; i < 16; i++) { const a = q + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .3927, s = T.start('glider', x, z, a, G.y(x, z)); s.want = 1.8; s.earn = earned; s.with = two || null; for (let k = 0; k < 24 && !(s.air && s.h > 2.4); k++) T.step(s, {}, G, .1, near); if (s.air && s.h > 2.2) return a; } return null; };
   /* no room to run: the wind takes them up from the spot instead. Only where the last lift is spent it can't */
-  const upright = (x, z, q) => { const y = G.y(x, z), s = T.start('glider', x, z, q, y); s.want = 1.8; s.straight = true; s.earn = earned; for (let k = 0; k < 24 && !(s.air && s.h > 2.4); k++) T.step(s, {}, G, .1); return s.air; };
+  const upright = (x, z, q) => { const y = G.y(x, z), near = folk(x, z), s = T.start('glider', x, z, q, y); s.want = 1.8; s.straight = true; s.earn = earned; for (let k = 0; k < 24 && !(s.air && s.h > 2.4); k++) T.step(s, {}, G, .1, near); return s.air; };
   /* down again after a flight: straight on, on foot, with the speed one came in with. The wing folds meanwhile */
   const perch = a => { if (o.afoot && st.v > .5) return afoot(a, st, G.y(st.x, st.z)); const p = me(), k = st, was = a.ride; puff = k.puff; st = null; e = null; Z.offSoon = false; I.brake = false; if (a.guest) unseat2(a, false); if (was && was.kind === 'glider') { sitDown(a, true); shed(a, was); stow(a); } else alight(a); p.x = k.x; p.z = k.z; p.q = k.q; p.y = Math.min(was ? was.y : 1e3, G.y(p.x, p.z) + .6); p.way = window.TPWay.stands(p.x, p.z, p.q, now()); p.vx = Math.sin(k.q) * k.v; p.vz = Math.cos(k.q) * k.v; p.set(); if (o.said) o.said(window.TPWay.write(p.way)); if (o.landed) o.landed(p, k.v); if (o.runs && k.v > 2.4 && Math.hypot(I.fwd || 0, I.side || 0, I.go || 0) > .3) o.runs(); };
   /* out of a jump, off a roof, down a wall: from there, and not from the ground */

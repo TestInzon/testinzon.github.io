@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1021.0] — 2027-01-02 AEDT — The hang glider takes off past a friend in front of you
+
+- **ride3d.js:** runway() and upright() know the people within fourteen metres (folk), as the ride itself does
+- **tests/stuck.mjs:** Land is pressed on the Fly button
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1020.0] — 2027-01-02 AEDT — Villagers sit on the bench, not through it
 
 - **folk.js:** `under(b)`, the ground under a bench: the village's map counts a bench as ground, the land out there doesn't; the seat's height was taken off in both, so outside the village everybody who sat down was half a metre too low. Now the grass round the bench is asked
