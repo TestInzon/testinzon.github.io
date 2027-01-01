@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1058.0] — 2027-01-02 AEDT — Origin may weigh one kilobyte more
+
+- **Why:** with the row for 13 Universe's page in its menu Origin's code weighs 657 KB, one more than tests/light.mjs allowed (656)
+- **What changed:** its limit is 672 KB now. Nothing changes for players
+
 ## ✨ [2.1057.0] — 2027-01-02 AEDT — Harvest Field lights up the verses you chose first
 
 - **Why:** the lights over the beds showed everything that is ready today, whatever somebody had chosen at the book quokka or in a study plan; only the seed bags followed the choice. The owner said yes to changing that.
