@@ -4139,6 +4139,7 @@ const RRG_STRINGS = {
   "home.saveProfile":  { en: "Save profile", ko: "프로필 저장" },
   "home.statsH":       { en: "My stats", ko: "내 기록" },
   "home.noGames":      { en: "No games recorded yet.", ko: "아직 기록된 게임이 없어요." },
+  "home.noRaces":      { en: "No Fast & Victorious races yet.", ko: "아직 빠른 승리 기록이 없어요." },
   "home.statsGuestNote": { en: "Sign in to save your stats and personal trackers between visits. As a guest, this session's memorised verses are counted below your profile — just for this session.", ko: "로그인하면 기록과 진도표가 방문할 때마다 저장돼요. 게스트인 동안은 이번 세션에 외운 구절만 프로필 아래에 표시돼요." },
   "home.invitesH":     { en: "Game invites", ko: "게임 초대" },
   "home.friendsH":     { en: "Friends", ko: "친구" },

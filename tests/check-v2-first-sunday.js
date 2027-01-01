@@ -40,5 +40,7 @@ const common = read("app-common.js"), cut = (s, a) => { const i = s.indexOf(a); 
   const gap = fs.readdirSync(root).filter(f => f.endsWith(".js")).filter(f => /\{[a-z]+\} 님/.test(read(f))); check("님 stands right behind the name", !gap.length, gap);
   // Stamp: the verse stays in sight on phones only; a "top" for it anywhere wider pushes it down over the words to tap (round-rows.mjs looks at it)
   check("the clock's room moves Stamp's verse only where it stays in sight", /@media \(max-width:600px\)\{ html\.tt-own body\.game-page\.stamp-page\.in-round \.st-verse\{ top:/.test(read("timer.css")) && read("timer.css").split(".st-verse{ top:").length === 2);
+  // My profile: two games of Impostor and "No games recorded yet." stood on one page
+  check("My stats: no games is only said to somebody who has played none", /stamp && stamp\.words \|\| s && s\.impostor && s\.impostor\.n \? "home\.noRaces" : "home\.noGames"/.test(read("profile.html")) && /"home\.noRaces": +\{ en: "[^"]+", ko: "[^"]+" \}/.test(read("app-common.js")));
   console.log("check-v2-first-sunday: " + pass + " passed" + (fail ? ", " + fail + " FAILED" : "")); process.exit(fail ? 1 : 0);
 })();

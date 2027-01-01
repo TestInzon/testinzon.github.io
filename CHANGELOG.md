@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1035.0] — 2027-01-02 AEDT — My stats no longer says "No games" to somebody who has played
+
+- **profile.html, app-common.js:** My stats counts the races of Fast & Victorious first. Whoever had only played Impostor or Stamp the Word still read "No games recorded yet." there, Stamp's own numbers right below it. They read "No Fast & Victorious races yet." now, 아직 빠른 승리 기록이 없어요 in Korean. Somebody who has played nothing reads the same as before
+- **tests:** check-v2-first-sunday.js
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1034.0] — 2027-01-02 AEDT — Stamp the Word on tablets and an open Fold: the words to tap are in sight again
 
 - **timer.css:** in a room, on screens 601 to about 900 wide held upright, the verse stood up to 162 px too low and lay over the words to tap. Since the big clock got its own row at the top, the verse was given a place under it; that place is only for phones, where the verse stays in sight while the words scroll. Wider, it pushed the verse down
