@@ -18,4 +18,6 @@ for (const pl of ["village", "study", "library", "train", "lodge", "bridge", "ca
   /* in the snow and at the camp a treetop frames the corner */ check(pl + ": nothing stands right before the lens as the flight begins", worst > ({ lodge: .22, camp: .22 }[pl] || .3), worst.toFixed(2)); if (process.env.SHOW) console.log(pl, (sum / n).toFixed(1), worst.toFixed(2));
 }
 check("water: a glint smaller than a dot of the screen fades out", (code.match(/\* near/g) || []).length >= 1 && /fwidth\(q\.y\)/.test(code)); check("the pages take the calm files", +/VER = '\?v=(\d+)'/.exec(code)[1] >= 5);
+/* the pieces of the village's ground meet without a crack (2 Jan 2027: the sky shone through on weak phones, 4 cm wide and 12 m long) */
+{ const r = require("child_process").spawnSync("python3", [path.join(root, "tools/seal.py"), "look", "square-light", "square"], { encoding: "utf8" }); if (/ModuleNotFoundError/.test(r.stderr)) console.log("the ground's cracks: NOT ASKED, no numpy here"); else check("the village's ground has no open crack (python3 tools/seal.py square square-light closes them)", r.status === 0, (r.stdout + r.stderr).slice(0, 600)); }
 console.log("check-v2-places-light: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);
