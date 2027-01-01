@@ -13,6 +13,7 @@
 var FAR = 5000, OUT = 18.55, ICONS = { take: "<path d='M12 3.500l1.900 5 5.300.3-4.200 3.300 1.400 5.200L12 14.300l-4.400 3 1.400-5.200-4.200-3.300 5.300-.3zM6 20.500h12'/>", read: "<path d='M12 6.500C10 4.800 7 4.300 3.500 4.500v13.500c3.500-.2 6.500.3 8.500 2 2-1.700 5-2.200 8.500-2V4.500C17 4.300 14 4.800 12 6.500zM12 6.500V20'/>", out: "<path d='M6 20.500V7.500a6 6 0 0 1 12 0v13M3.500 20.500h17M9.500 13h7M13.500 10l3 3-3 3'/>" };
 var W = { take: ["Take it", "받기"], crown: ["The crown", "면류관 받기"], read: ["Read about it", "읽어 보기"], again: ["Watch it again", "다시 보기"], out: ["Go out", "나가기"],
   first: ["Twelve golden blessings are waiting for you. Take each one from its place!", "금빛 열두 가지 복이 기다리고 있어요. 제자리에서 하나씩 받으세요!"],
+  visit: ["Test visit: take all twelve! Nothing is kept, so you can try it again.", "시험 방문이에요. 열두 가지를 모두 받아 보세요! 저장되지 않아서 다시 해 볼 수 있어요."],
   some: ["Welcome back! {n} are still waiting for you.", "다시 왔네요! 아직 {n}개가 기다리고 있어요."], one: ["Welcome back! One is still waiting for you.", "다시 왔네요! 하나가 아직 기다리고 있어요."],
   last: ["Only the crown is left, up there before the window.", "이제 창 앞의 면류관만 남았어요."], wait: ["The crown comes last. {n} more to go!", "면류관은 맨 마지막이에요. {n}개 남았어요!"], wait1: ["The crown comes last. One more to go!", "면류관은 맨 마지막이에요. 하나 남았어요!"],
   stuck: ["The doors are stuck. Try again in a moment.", "문이 잘 안 열려요. 잠시 뒤에 다시 해 보세요."] };
@@ -41,7 +42,7 @@ root.TPHallInside = function(o){
   function clear(x, z){ var ok = true; V.G.people.forEach(function(p){ if (p && p !== V.G.me && Math.hypot(p.x - x, p.z - z) < .8) ok = false; }); /* and who is there but isn't drawn yet, roughly */ var N = root.TPSquare && TPSquare.net; if (N && N.crowd) N.crowd().forEach(function(p){ if (Math.hypot(p.x - x, p.z - z) < 1) ok = false; }); return ok; }
   function enter(){
     if (!free() || inside()) return Promise.resolve(false);
-    return through(function(){ var d = H.M.DOOR.in, x = [0, -.95, .95, -1.9, 1.9].filter(function(a){ return clear(FAR + a, d[1]); })[0] || 0; o.down([FAR + x, d[1], Math.PI]); armed = false; }).then(function(ok){ if (!ok) return false; var n = left().length; play("chapelBell", { soft: true }); if (n) o.near.say(n === 12 ? W.first : n === 1 ? W.one : both("some", n), { of: "hall", ms: 5200 }); return true; });
+    return through(function(){ var d = H.M.DOOR.in, x = [0, -.95, .95, -1.9, 1.9].filter(function(a){ return clear(FAR + a, d[1]); })[0] || 0; o.down([FAR + x, d[1], Math.PI]); armed = false; }).then(function(ok){ if (!ok) return false; var n = left().length; play("chapelBell", { soft: true }); if (n) o.near.say(TPWorld.visits && TPWorld.visits() ? W.visit : n === 12 ? W.first : n === 1 ? W.one : both("some", n), { of: "hall", ms: 5200 }); return true; });
   }
   function leave(){ if (!free() || !inside()) return Promise.resolve(false); return through(function(){ var a = o.door.out(0, 3.2) /* on the flat before the steps, turned aside along the front: straight on the eye would stand in the wall behind me */; o.door.opens(); o.down([a[0], a[1], o.door.q - 1.25]); armed = false; }); }
 

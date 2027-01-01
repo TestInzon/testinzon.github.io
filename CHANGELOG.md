@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1044.0] — 2027-01-02 AEDT — A testing account walks into Stamp's hall on Test without the 13 pages
+
+- **world-verse.js:** VISIT, one testing account; only at the Test address and signed in under that name (TPWorld.visits). What it takes in the hall stays on the open page: the account isn't written to, and a page opened anew has all twelve waiting again
+- **hall-door.js, hall-inside.js:** the doors open for it, and it hears that nothing is kept
+- **tests/hall-inside.mjs visit:** that account goes in and its collection stays as it was; anybody else, and the same name on Live, stays outside
+- **Status:** On Test only, by address. No Firebase change
+
 ## 🧪 [2.1043.0] — 2027-01-02 AEDT — What still touches is written down, so that anything new stands out
 
 - **Why:** the big test before the opening measured 142,756 pictures of all ten characters. A few small touches stay open, a chin over a crank, a belly at a bench's edge for a moment, and every full run named them again
