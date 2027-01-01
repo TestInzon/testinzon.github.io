@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## [2.1046.0] - 2027-01-02
+
+### Changed
+- 🧪 The testing account that gets into Stamp's hall without the 13 pages is another one now; the one of v2.1044.0 no longer does. It works on Test, and on only13.pages.dev until the opening on January 3, noon in Sydney, then it ends there by itself. Only a mark of the account stands in the code, not its name. Nothing taken in there is kept, and everybody else still needs the 13 pages.
 ## 🌏 [2.1045.0] — 2027-01-02 AEDT — "13 Overworld" is called "13 Universe" everywhere
 
 - **Why:** the owner: "13 Overworld → 13 Universe (though it is the 13 overworld as well internally)"
