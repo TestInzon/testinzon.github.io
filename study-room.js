@@ -698,12 +698,12 @@ async function share(){
 /* the games' own invite (app-common.js, writeGameInvite): one per friend and activity, noted so that it goes with the room */
 async function invite(f){
   if (HUB && RRG.writeGameInvite) return RRG.writeGameInvite(f, page.game, S.code);
-  var sent = json("rrgSentInvites") || {}, key = f + "|" + page.game, was = sent[key], db = O.db(), me = person();
+  var key = f + "|" + page.game, was = (json("rrgSentInvites") || {})[key], sent, db = O.db(), me = person();
   try {
     if (was && was !== S.code) await db.ref("users/" + f + "/invites/" + was).remove().catch(function(){});
     await db.ref("users/" + f + "/invites/" + S.code).set({ from: me ? me.name : "", fromUid: O.uid(), game: page.game, code: S.code, ts: Date.now() });
   } catch(e){ return false; }
-  sent[key] = S.code; put("rrgSentInvites", JSON.stringify(sent)); return true;
+  sent = json("rrgSentInvites") || {}; sent[key] = S.code; put("rrgSentInvites", JSON.stringify(sent)); return true;
 }
 
 /* ── the dock ── who is here, and the switch, at the page's left edge as the text size stands at its right */

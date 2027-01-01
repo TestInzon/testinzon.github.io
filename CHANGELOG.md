@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1028.0] — 2027-01-02 AEDT — Messages and invites never lie on a button, and every invite can be taken back
+
+- **app-common.js, study-room.js:** several friends invited at once each wrote back the list of sent invites as it stood before the others: only the last could be cancelled, and the rest outlived the room. The list is read again right before it is written
+- **app-common.js, app.css:** what floats stands above the lobby's bar also when the bar comes later (an achievement in the air on the way back from a match); an invite does too; above "Leave game" on phones; and at the top while "Leave game?" is asked
+- **Words:** an invite is seen "on any page", no longer "on their homepage", which hasn't been true since the bell (English and Korean)
+- **tests:** on-top.mjs, check-v2-first-sunday.js
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1027.0] — 2027-01-02 AEDT — Origin lets go of the page after a revealed word
 
 - **origin.html:** `smoothScrollBy` asked the page where it stood at every step, and the last half pixel was rounded away again and again: the glide never arrived. The page was held at that spot for good, the keys and the scroll bar sprang back, and the next chapter opened halfway down. It counts its own way now, ends within a pixel, and gives way at once to whoever moves the page

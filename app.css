@@ -1432,6 +1432,10 @@ html.rrg-booted #homeMain.hidden{ display:block !important; }
   box-shadow:var(--pill-shadow); padding:10px 18px; font-weight:600; font-size:.95rem;
   opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; width:max-content; max-width:92vw; text-align:center; }
 .rrg-toast.show{ opacity:1; transform:translate(-50%, 0); }
+/* on a phone "Leave game" and the chat stand in the two lower corners once a match is over: a message stands above them */
+@media (max-width:1099px){ body.game-page:not(.rdbar-on):has(.leave-wrap:not([hidden])) .rrg-toast{ bottom:calc(76px + env(safe-area-inset-bottom, 0px)); } }
+/* while "Leave game?" is asked at the foot, a message that lands says it at the top: it lay on "Close the whole game" (tests/on-top.mjs) */
+body.game-page:has(.leave-wrap .confirm-box:not([hidden])) .rrg-toast{ top:calc(76px + env(safe-area-inset-top, 0px)); bottom:auto !important; }
 /* The profile achievements section: the whole registry, earned
    entries full-colour with date + program, the rest greyed. */
 .ach-section{ margin-top:14px; text-align:left; }

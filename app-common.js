@@ -2549,6 +2549,17 @@ if (window.TPAch) TPAch.setup(function(list, ms){
   if (window.TPSfx) window.TPSfx.play("achievement");   // v2.50.0
   rrgToastShow(list[0].line || TPAch.words(list, rrgT), list.map(function(x){ return x.art; }), ms);
 });
+// In a lobby the bar with Leave and Start stands at the foot: what floats stands above it, never on its buttons
+// (tests/on-top.mjs). It follows the bar, which can come while a message is up: back from a match with an
+// achievement in the air, or an invite that arrived on the results.
+function rrgAboveBar(el){
+  const foot = document.getElementById("pgBar");
+  const place = function(){ el.style.bottom = foot && !foot.hidden && foot.offsetHeight ? Math.round(innerHeight - foot.getBoundingClientRect().top + 12) + "px" : ""; };
+  place();
+  if (!foot || el._foot) return;
+  el._foot = new MutationObserver(place); el._foot.observe(foot, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  if (window.ResizeObserver) new ResizeObserver(place).observe(foot);
+}
 function rrgToastShow(msg, arts, ms, inRoom){
   try {
     let el = document.getElementById("rrgToast");
@@ -2560,8 +2571,7 @@ function rrgToastShow(msg, arts, ms, inRoom){
       document.body.appendChild(el);
     }
     if (window.TPAch) TPAch.paint(el, msg, arts, inRoom && botWords(msg)); else if (inRoom) el.innerHTML = botWords(msg); else el.textContent = msg;
-    // In a lobby the bar with Leave and Start stands at the foot: above it, never on its buttons (tests/on-top.mjs)
-    const foot = document.getElementById("pgBar"); el.style.bottom = foot && !foot.hidden && foot.offsetHeight ? Math.round(innerHeight - foot.getBoundingClientRect().top + 12) + "px" : "";
+    rrgAboveBar(el);
     void el.offsetWidth; // restart the fade if it was mid-dismiss
     el.classList.add("show");
     if (RRG._toastTimer) clearTimeout(RRG._toastTimer);
@@ -3010,8 +3020,7 @@ RRG.writeGameInvite = async function(friendUid, game, code){
   const me = RRG.identity();
   const myName = (me && me.name) || rrgT("invite.fromFallback");
   const key = friendUid + "|" + game;
-  const ledger = rrgSentInvitesRead();
-  const prev = ledger[key];
+  const prev = rrgSentInvitesRead()[key];
   if (prev && prev !== code){
     try { await RRG._db.ref("users/" + friendUid + "/invites/" + prev).remove(); } catch(e){}
   }
@@ -3020,6 +3029,9 @@ RRG.writeGameInvite = async function(friendUid, game, code){
       from: myName, fromUid: RRG.user.uid, game: game, code: code, ts: Date.now()
     });
   } catch(e){ return false; }
+  // Read it again here: several friends are invited at once, and each used to write back the list as it
+  // stood before the others. Only the last one could be cancelled, and the rest outlived the room.
+  const ledger = rrgSentInvitesRead();
   ledger[key] = code;
   rrgSentInvitesWrite(ledger);
   return true;
@@ -3406,6 +3418,7 @@ function rrgInviteBannerSync(){
     (others > 0 ? '<a class="ib-more" href="home.html#invitesPanel">' + rrgT("banner.more", { n: others }) + "</a>" : "");
   st.shown = code;
   el.hidden = false;
+  rrgAboveBar(el);
   void el.offsetWidth; // restart the fade-in if it was mid-dismiss
   el.classList.add("show");
 }
@@ -4169,7 +4182,7 @@ const RRG_STRINGS = {
   "home.offlineCount": { en: "Offline · {n}", ko: "오프라인 · {n}" },
   "home.noneOnline":   { en: "No friends online right now.", ko: "지금 온라인인 친구가 없어요." },
   "home.allOnline":    { en: "Everyone is online", ko: "모두 온라인이에요" },
-  "home.inviteNote":   { en: "Invite {name} to a game — a lobby opens with you as host, and the invite lands on their homepage.", ko: "{name}님을 게임에 초대하세요 — 내가 호스트인 로비가 열리고, 초대가 상대 홈페이지에 도착해요." },
+  "home.inviteNote":   { en: "Invite {name} to a game — a lobby opens with you as host, and they see the invite on any page.", ko: "{name}님을 게임에 초대하세요 — 내가 호스트인 로비가 열리고, 친구는 어느 페이지에서든 초대를 볼 수 있어요." },
   "home.invitedYou":   { en: "<b>{from}</b> invited you to a 13 Pages {game} room", ko: "<b>{from}</b>님이 13 Pages {game} 방에 초대했어요" },
   "home.roomCodeLine": { en: "Room code: ", ko: "방 코드: " },
   "home.join":         { en: "Join", ko: "참가" },
@@ -4674,7 +4687,7 @@ const RRG_STRINGS = {
   "sd.mpLoadFailed":   { en: "Multiplayer couldn’t load its free Firebase service in this browser. Solo play works exactly as normal.", ko: "이 브라우저에서 멀티플레이용 무료 Firebase 서비스를 불러오지 못했어요. 혼자 플레이는 평소처럼 정확히 돼요." },
   "sd.mpNotConfigured": { en: "Multiplayer isn’t switched on yet — this test copy still needs its free Firebase settings. Solo play works exactly as normal.", ko: "멀티플레이가 아직 켜지지 않았어요 — 이 테스트 사본에는 아직 무료 Firebase 설정이 필요해요. 혼자 플레이는 평소처럼 돼요." },
   "sd.mpReady":        { en: "Multiplayer is ready: create a match, or join one with a room code.", ko: "멀티플레이 준비 완료: 경기를 만들거나 방 코드로 참가하세요." },
-  "sd.roomCreatedInvited": { en: "Room created — your friend has been invited. They'll see it on their homepage.", ko: "방을 만들었어요 — 친구를 초대했어요. 상대 홈페이지에 보일 거예요." },
+  "sd.roomCreatedInvited": { en: "Room created — your friend has been invited. They'll see it on any page.", ko: "방을 만들었어요 — 친구를 초대했어요. 어느 페이지에서든 보일 거예요." },
   "sd.roomCreatedShare": { en: "Room created. The invite couldn't be sent just then — share the room code instead: {code}", ko: "방을 만들었어요. 방금 초대를 보내지 못했어요 — 대신 방 코드를 공유하세요: {code}" },
   "sd.sessionOtherTab": { en: "That session belongs to another tab — this tab can't pick it up. If the room is still open, join again with its code: {code}", ko: "그 세션은 다른 탭의 것이에요 — 이 탭에서는 이어받을 수 없어요. 방이 아직 열려 있으면 코드로 다시 참가하세요: {code}" },
   /* v2.23.0 (defect-hunt AC3): the account-switch refusal — the
@@ -4690,7 +4703,7 @@ const RRG_STRINGS = {
   // ko is Muse's draft, awaiting a native proofread.
   "sd.addFriendsToInvite": { en: "Add friends to invite them here", ko: "친구를 추가하면 여기서 초대할 수 있어요" },
   "sd.tickFriend":     { en: "Tick at least one friend to invite.", ko: "초대할 친구를 한 명 이상 체크하세요." },
-  "sd.invitesSentTo":  { en: "Invites sent to {n} {noun} — they'll see it on their homepage.", ko: "{n}명에게 초대를 보냈어요 — 상대 홈페이지에 보일 거예요." },
+  "sd.invitesSentTo":  { en: "Invites sent to {n} {noun} — they'll see it on any page.", ko: "{n}명에게 초대를 보냈어요 — 어느 페이지에서든 보일 거예요." },
   "sd.friendNoun1":    { en: "friend", ko: "친구" },
   "sd.friendNounN":    { en: "friends", ko: "친구" },
   "sd.invitesSent":    { en: "Invites sent", ko: "초대를 보냈어요" },
@@ -4954,7 +4967,7 @@ const RRG_STRINGS = {
   "sd.lv.codeCaption": { en: "Friends join with this code.", ko: "친구는 이 코드로 들어와요." },
   "sd.lv.copyInvite":  { en: "Copy invite", ko: "초대 복사" },
   "sd.lv.inviteFriends": { en: "Invite friends", ko: "친구 초대" },
-  "sd.lv.inviteNote":  { en: "Tick friends, then send. The invite shows on their homepage.", ko: "친구를 체크하고 보내세요. 상대 홈페이지에 초대가 떠요." },
+  "sd.lv.inviteNote":  { en: "Tick friends, then send. They see it on any page of 13 Pages.", ko: "친구를 체크하고 보내세요. 친구는 13 Pages 어느 페이지에서든 초대를 볼 수 있어요." },
   "sd.lv.sendInvites": { en: "Send invites", ko: "초대 보내기" },
   "sd.lv.addBot":      { en: "Add bot", ko: "봇 추가" },
   "sd.lv.easy":        { en: "Easy", ko: "쉬움" },
@@ -8054,11 +8067,11 @@ function rrgAddButtonHTML(record){
   if (state === "friends") return ' <span class="note">' + rrgT("fr.friendsNote") + '</span>';
   if (state === "in" && record.uid){
     return ' <span class="note">' + rrgT("fr.requestedYou") + '</span>' +
-      '<button type="button" class="small" data-reqaccept="' + escapeHTML(record.uid) + '">' + rrgLabel("fr.accept") + '</button> ' +
-      '<button type="button" class="small" data-reqdecline="' + escapeHTML(record.uid) + '">' + rrgLabel("fr.decline") + '</button>';
+      '<button type="button" class="small" title="' + rrgT("fr.accept") + '" data-reqaccept="' + escapeHTML(record.uid) + '">' + rrgLabel("fr.accept") + '</button> ' +
+      '<button type="button" class="small" title="' + rrgT("fr.decline") + '" data-reqdecline="' + escapeHTML(record.uid) + '">' + rrgLabel("fr.decline") + '</button>';
   }
   if (state === "out") return ' <span class="note">' + rrgT("fr.requestSent") + '</span>';
-  return ' <button type="button" class="small" data-addfriend="' + escapeHTML(record.friendCode) + '">' + rrgT("fr.sendRequest") + '</button>';
+  return ' <button type="button" class="small" title="' + rrgT("fr.sendRequest") + '" data-addfriend="' + escapeHTML(record.friendCode) + '">' + rrgT("fr.sendRequest") + '</button>';
 }
 
 // ── Shared shell (v2.1.0): minimal top bar + collapsible left sidebar ──
