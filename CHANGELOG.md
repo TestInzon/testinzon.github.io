@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1102.0] — 2027-01-02 AEDT — Nobody swims sitting down
+
+- **Why:** found by pressing everything in any order with the last three of the ten characters (tests/states.mjs monkey): whoever had sat down on the grass and came into the water went on sitting there
+- **What changed (square.js):** sitting ends with the ground, as dancing and posing do already
+- **Prevention:** tests/states.mjs lays somebody who sits, and somebody who dances, into the sea
+- **Status:** On Test, not on Live. No Firebase change. 3D on our own copy only, real phones unchecked
 ## 🧪 [2.1101.0] — 2027-01-02 AEDT — The feelings' check waits until the face is drawn
 
 - **tests/feel.mjs:** with something in both hands only the face shows a feeling. The check looked after 600 ms, too early on a busy computer, and said it was wrong. It looks as soon as the face is there now
@@ -160,7 +166,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **The owner:** "shouldn't be able to fish while indoors (best to find and fix logic bugs like this during the next stress test ok)". Every button decided for itself where it has no place, and each had forgotten another one
 - **world-may.js (new):** one table for all of it: 16 things somebody can be doing (standing, sitting, falling, climbing, on the slide, swimming, diving, driving, flying, aboard, fishing, racing …) and three places (out of doors, a house, Stamp's hall), with an answer for each of 41 actions. near.js, the buttons above Jump, a bird's third jump, the bag and the vehicles ask it. An action without a row is only possible on one's feet out of doors
 - **Found with it, all mended:** fishing, doors, benches, bells and campfires were reached through a house's wall; birds and gliders flew out through the wall (no Fly button in a house now, as in Stamp's hall); a photo or a feeling indoors walked one out through the wall (square-ride.js, square-walk.js, room-core.js: into and out of a house only by its door); a vehicle came onto the open sea, under water or onto the slide; one could start to dance or sit while swimming, climbing or falling, and danced on under water; a photo on a wall, on the slide or in the water set one standing in the air; the telescope went up in the middle of a fall, a climb or a flight; a key held while the telescope goes up walked one on into the lake; once one had sat on a bench, every vehicle offered "Stand up" (ride3d.js, together3d.js)
-- **Prevention:** tests/check-v2-may.js fails when an action or a state has no answer in the table, and every upload asks it (tools/hooks/pre-push); tests/states.mjs brings somebody into every state in the real world and tries what the table forbids, and with `monkey` presses anything in any order (4,400 presses, nine characters)
+- **Prevention:** tests/check-v2-may.js fails when an action or a state has no answer in the table, and every upload asks it (tools/hooks/pre-push); tests/states.mjs brings somebody into every state in the real world and tries what the table forbids, and with `monkey` presses anything in any order (4,400 presses, seven characters; the other three two hours later)
 - **Status:** On Test, not on Live. No Firebase change. 3D on our own copy only, real phones unchecked
 ## 🔎 [2.1079.0] — 2027-01-02 AEDT — No more dots on the faces under a tree, no corners in wet sand
 
