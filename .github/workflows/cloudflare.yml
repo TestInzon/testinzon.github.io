@@ -1,0 +1,42 @@
+# Puts the site on Cloudflare Pages, a minute or two after every push.
+#   main  goes to MAIN_GOES_TO. Until the opening (Sunday 3 January 2027, noon in Sydney) that is only13, where the site is tested.
+#         From then on it is testin13: change that one word, and nothing else.
+#   live  (a branch, from the opening on) goes to only13, which everybody visits: push to it the commit of main that was agreed on.
+# Needs one secret, CLOUDFLARE_API_TOKEN, that may edit Cloudflare Pages and nothing else. Without it nothing is uploaded, and nothing fails.
+# Uploads don't count as Cloudflare's builds (500 a month), and only files that changed travel.
+name: To Cloudflare
+on:
+  push:
+    branches: [main, live]
+permissions:
+  contents: read
+concurrency:            # one at a time for each: an upload under way is finished, and of those waiting only the newest goes
+  group: to-cloudflare-${{ github.ref_name }}
+  cancel-in-progress: false
+env:
+  MAIN_GOES_TO: only13
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: 698d0b57cba9c7f6934a3221a97b8538
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every page can load all of its scripts
+        run: node tests/check-v2-loads.js
+      - name: Lay the site out
+        run: |
+          if [ "$GITHUB_REF_NAME" = live ]; then echo "SITE=only13" >> "$GITHUB_ENV"; hide=; else echo "SITE=$MAIN_GOES_TO" >> "$GITHUB_ENV"; hide=--hidden; fi
+          node tools/cloudflare.mjs "$RUNNER_TEMP/site" $hide
+      - name: Upload
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: ${{ runner.temp }}
+        run: npx --yes wrangler@4.90.0 pages deploy site --project-name "$SITE" --branch main --commit-hash "$GITHUB_SHA" --commit-message "$(grep -o '?v=[0-9.]*' site/release.js | head -1)" --commit-dirty=true
+      - name: The new version answers
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          want=$(grep -o '?v=[0-9.]*' release.js | head -1)
+          for i in $(seq 20); do got=$(curl -s "https://$SITE.pages.dev/release.js?look=$i$GITHUB_RUN_ID" | grep -o '?v=[0-9.]*' | head -1); [ "$got" = "$want" ] && { echo "$SITE has $want"; exit 0; }; sleep 6; done
+          echo "$SITE still says $got, wanted $want"; exit 1

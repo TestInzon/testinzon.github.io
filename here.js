@@ -12,7 +12,7 @@
   "use strict";
   var COUNTER = "wss://here-6f36b990d0.pages.dev", MINUTE = 60000;
   try {
-    var host = w.location.hostname, site = host === "13pages.github.io" ? "/live" : /^[a-z0-9-]+\.github\.io$/.test(host) ? "/test" : "", nav = w.navigator;
+    var host = w.location.hostname, site = /^(13pages\.github\.io|only13\.pages\.dev)$/.test(host) ? "/live" : /^([a-z0-9-]+\.github\.io|testin13\.pages\.dev)$/.test(host) ? "/test" : "", nav = w.navigator;
     if (!COUNTER || !site || nav.webdriver || typeof w.WebSocket !== "function") return;
     var line = null, beat = 0, again = 0, bye = 0, away = 0, wait = MINUTE / 2, turn = null, asked = null, answered = true;
 

@@ -24,7 +24,7 @@
   try {
     if (window.tpVisit || window.tpLeaving) return;   // counted already, or on the way to another page
     var host = window.location.hostname;
-    var site = host === "13pages.github.io" ? "13pages" : /^[a-z0-9-]+\.github\.io$/.test(host) ? "revelation-reciting-game" : "";
+    var site = /^(13pages\.github\.io|only13\.pages\.dev)$/.test(host) ? "13pages" : /^([a-z0-9-]+\.github\.io|testin13\.pages\.dev)$/.test(host) ? "revelation-reciting-game" : "";   // Live and Test, at GitHub and at Cloudflare
     var m = /^\/([a-z-]*)(?:\.html)?$/.exec(window.location.pathname), page = m && (m[1] || "index");
     if (!site || !page || !Object.prototype.hasOwnProperty.call(PAGES, page) || (window.top !== window && !window.TPInside)) return;   // inside our own page that stays (one-app.js) each page counts as ever
     window.tpVisit = true;

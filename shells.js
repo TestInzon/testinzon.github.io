@@ -232,8 +232,9 @@
   function dayNo(ms, offMin){ return Math.floor((ms - offMin * 60000) / DAY); }
   function weekNo(day){ return Math.floor((day + 3) / 7); }          // weeks begin on Monday
   // To try things before Live: shells of their own (house/test), given and counted at the Test address only
-  var TEST_AT = "testinzon.github.io";
-  function onTest(){ return !!root.location && root.location.hostname === TEST_AT; }
+  // (the owner, 2 Jan 2027, on only13.pages.dev: "let's us start testing on it". testing.json closes it there and on Test alike, before the reset)
+  var TEST_AT = ["testinzon.github.io", "testin13.pages.dev", "only13.pages.dev"];
+  function onTest(){ return !!root.location && TEST_AT.indexOf(root.location.hostname) >= 0; }
   function trial(h){ return onTest() && h && h.test ? Math.max(0, num(h.test.left)) : 0; }
   function balance(h){ var p = (h && h.purse) || {}; return Math.max(0, num(p.earned) - num(p.spent)) + trial(h); }
   // Days missed, forgiven or not. Only days that had reviews waiting count, and two a week are free.

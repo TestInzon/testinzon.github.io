@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1100.0] — 2027-01-02 AEDT — 13 Pages works at its new addresses on Cloudflare
+
+- **Why:** the owner: "get Live there ready asap, bc no one has that address anyway and let's us start testing on it". Live moves to only13.pages.dev, Test to testin13.pages.dev
+- **Which address is which:** here.js, visits.js, homescreen.js, admin.js and shells.js know both. only13.pages.dev is Live: it counts as Live and wears the plain name on the home screen. The 7,000 shells to test with are there too until the reset; testing.json closes them everywhere at once, as planned
+- **tools/cloudflare.mjs:** lays out what goes along: everything players use, no tests, tools or notes. Cloudflare sends /home.html on to /home by itself, and much of the site goes by the whole name, so every page is answered where it always was. A wrong address says so, in English and Korean
+- **.github/workflows/cloudflare.yml:** after every push to main the site goes to only13.pages.dev, until the opening; afterwards to testin13.pages.dev, by one word. It needs a key in the repository's settings; until that is there, it uploads nothing
+- **Prevention:** tests/check-v2-cloudflare.js: nothing players need stays behind, no page gets a detour, and all files agree on which address is Live and which is Test
+- **Firebase:** both addresses are on its sign-in list since 2 January, with the owner's yes, so that signing in with Google and the links in emails work there. Nothing else was changed
+- **Status:** testinzon.github.io stays as it is
+
 ## 🧪 [2.1099.0] — 2027-01-02 AEDT — The check of a skipped win waits for the piece
 
 - **tests/win.mjs:** on a busy computer a won piece is fetched a moment after the show was skipped; the check read once and too early (one of four runs). It waits for it now, six seconds at most. Nothing changes for players

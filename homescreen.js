@@ -74,7 +74,7 @@
   // (Chromium, WebApkUpdateManager.java).
   var PICS = "?i=4";   // raised when the pictures change (tools/build-app-icons.py)
   var ICONS = ["line-black", "line-blue", "solid-black", "solid-blue"];
-  var test = /^testinzon\./.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
+  var test = /^(testinzon\.github\.io|testin13\.pages\.dev)$/.test(w.location.hostname), tag = test ? "-test" : "", worn = "", first = "";
   function icon(){
     try {
       if (w.TPSeat && w.TPSeat.ofOther && w.TPSeat.ofOther("appIcon")) return ICONS[0];

@@ -101,8 +101,7 @@ check("what was removed for later isn't on the site", !/balloon|\bscooter\b|\bbo
 {
   const T = globalThis.TPShellsCore, here = globalThis.location, at = h => { Object.defineProperty(globalThis, "location", { value: h && { hostname: h }, configurable: true, writable: true }); };
   const on = { shells: 7000, closed: 0 };
-  at("testinzon.github.io");
-  check("for testing: 7,000 at the Test address", T.mayTry(on) === 7000);
+  ["only13.pages.dev", "testin13.pages.dev", "testinzon.github.io"].forEach(x => { at(x); check("for testing: 7,000 at " + x, T.mayTry(on) === 7000); });
   check("for testing: none once closed, and none without an answer", !T.mayTry({ shells: 7000, closed: 1 }) && !T.mayTry({ shells: 0, closed: 0 }) && !T.mayTry(null));
   const h = T.giveTest({}, 7000);
   check("for testing: once, beside the purse", T.balance(h) === 7000 && !h.purse && !h.day && T.giveTest(h, 7000) === null);
@@ -110,7 +109,7 @@ check("what was removed for later isn't on the site", !/balloon|\bscooter\b|\bbo
   check("for testing: spent before earned ones", T.balance(b) === 5800 && !b.purse);
   const m = T.buy({ purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, test: { had: 7000, left: 20 } }, "c-koala-sun");
   check("for testing: the rest comes out of the purse", m.test.left === 0 && m.purse.spent === 20 && T.balance(m) === 30);
-  ["13pages.github.io", "localhost", "testinzon.github.io.evil.com", undefined].forEach(x => { at(x); check("for testing: not at " + (x || "no address"), !T.mayTry(on) && T.balance(h) === 0 && T.buy(h, "c-koala-sun") === null); });
+  ["13pages.github.io", "localhost", "testinzon.github.io.evil.com", "abc.only13.pages.dev", undefined].forEach(x => { at(x); check("for testing: not at " + (x || "no address"), !T.mayTry(on) && T.balance(h) === 0 && T.buy(h, "c-koala-sun") === null); });
   at(here && here.hostname);
   const src = read("shells.js");
   check("for testing: the switch is asked anew, and a reset account is left out", /fetch\("testing\.json\?t=" \+ Date\.now\(\), \{ cache: "no-store" \}\)/.test(src) && /if \(!n \|\| a\[1\]\.val\(\)\) return null;/.test(src) && /freshStart/.test(src));
