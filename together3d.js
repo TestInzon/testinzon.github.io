@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1035.0';
-import './house-show3d.js?v=2.1035.0';
-import { MOVES, span } from './together-moves.js?v=2.1035.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1036.0';
+import './house-show3d.js?v=2.1036.0';
+import { MOVES, span } from './together-moves.js?v=2.1036.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -60,9 +60,10 @@ export function company(o) {
       this.body = stride(w, o.calm, this.landed = (v, f) => { if (o.foot) o.foot(this, v, f); if (o.stepped && Math.hypot(this.x - (me || this).x, this.z - (me || this).z) < 7) o.stepped(this.id === (me && me.id), v, this.z > 3.2, this); });
       w.step = this.afoot = () => { if (o.mover && w.bones.root) w.bones.root.position.x = w.bones.root.position.z = 0; const H = o.shell; if (H && H.low(this)) { H.crawl(this, w, this.dt || 0); this.body.loose(); return; } if (this.cr) H ? H.up(this, w) : this.cr = null; /* Lumi, with a friend on the shell or waiting for one (shell-ride.js) */ if (!(this.act && this.act.free) && !(this.mv && o.mover && o.mover.wear(this, w, this.dt || 0))) this.body.wear(this.x + this.ax, this.z + this.az, this.q); else this.body.loose(); if (this.act && this.act.wear) this.act.wear(this, w); if (this.feels > 0) feel(w, this.feels); }; S.add(w.root, this.spot); this.set();
     }
-    set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; r.position.set(x, this.y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, this.y + .035, z); }
+    set() { const r = this.w.root, L = this.left /* off a bench: forward and down again */, u = L ? clamp((now() - L.t) / 320, 0, 1) : 1, up = L ? L.y * (1 - u * u * u) : 0, b = (this.act && this.act.back || 0) /* onto a bench */ + (L ? L.b * (1 - u * u * (3 - 2 * u)) : 0); if (u >= 1) this.left = null; const x = this.x + this.ax - Math.sin(this.q) * b, z = this.z + this.az - Math.cos(this.q) * b; const y = this.y + (this.ay || 0); r.position.set(x, y + (this.act && this.act.dy || 0) + up, z); r.rotation.y = this.q; this.spot.position.set(x, y + .035, z); }
     /* o.soft: nobody ever stops anybody; two on one spot are only drawn a little apart, on each page for itself */
-    apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.ax += (a * m - this.ax) * k; this.az += (b * m - this.az) * k; }
+    apart(dt) { let a = 0, b = 0; for (const p of P.values()) if (p && p !== this) { let dx = this.x - p.x, dz = this.z - p.z; const d = Math.hypot(dx, dz), n = .8 - d; if (n <= 0) continue; if (d < .02) { dx = this.id < p.id ? 1 : -1; dz = 0; } const l = Math.hypot(dx, dz); a += dx / l * n * .5; b += dz / l * n * .5; } const l = Math.hypot(a, b), k = 1 - Math.exp(-dt * 6), m = l > .55 ? .55 / l : 1; this.cx = (this.cx || 0) + (a * m - (this.cx || 0)) * k; this.cz = (this.cz || 0) + (b * m - (this.cz || 0)) * k;
+      const w = o.mover && o.mover.keep ? o.mover.keep(this, dt) : null; this.ax = this.cx + (w ? w[0] : 0); this.az = this.cz + (w ? w[1] : 0); this.ay = w ? w[2] : 0; }
     /* where they should be just now, from their own last line; mine is my own page's */
     aim(t) { return this.way.k === 'm' ? { x: this.x, z: this.z, q: this.q, vx: 0, vz: 0, going: false } : W.at(this.way, this === me ? t : t - LATE); }
     step(dt, t) {

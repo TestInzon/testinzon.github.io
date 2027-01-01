@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1035.0';
-import { model } from './models3d.js?v=2.1035.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1035.0';
-import { pack } from './ride-pack.js?v=2.1035.0';
-import { friend } from './ride-two.js?v=2.1035.0';
-import { spray, parted } from './spray.js?v=2.1035.0';
-import { stride } from './walk3d.js?v=2.1035.0';
+import { VEHICLES, mount, HANG } from './vehicles3d.js?v=2.1036.0';
+import { model } from './models3d.js?v=2.1036.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1036.0';
+import { pack } from './ride-pack.js?v=2.1036.0';
+import { friend } from './ride-two.js?v=2.1036.0';
+import { spray, parted } from './spray.js?v=2.1036.0';
+import { stride } from './walk3d.js?v=2.1036.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -150,7 +150,9 @@ class Ride {
   }
   /* where it is now, and everything that follows from it. o: { x, z, q, v, w, h, ground, a, rides } */
   step(dt, o) {
-    const G = this.G || this.o.ground, V = this.V, calm = this.o.calm, first = !this.t; this.t += dt; const sx = Math.sin(o.q), sz = Math.cos(o.q); this.x = o.x; this.z = o.z; this.q = o.q; this.v = o.v; this.w = o.w; this.h = o.h || 0;
+    const G = this.G || this.o.ground, V = this.V, calm = this.o.calm, first = !this.t; this.t += dt; if (T.keep && G.block && T.LOW[this.kind]) { /* off the walls it would reach into (ride-core.js, keep) */
+      if (first || Math.hypot(o.x - this.kx, o.z - this.kz) > .05 || Math.abs(o.q - this.kq) > .03 || (this.kn = (this.kn || 0) + 1) > 30) { this.kx = o.x; this.kz = o.z; this.kq = o.q; this.kn = 0; this.kto = o.alt == null && !(o.h > .3) ? T.keep({ kind: this.kind, x: o.x, z: o.z, q: o.q, air: false, with: o.with, two: this.two }, G) : null; } const e = first ? 1 : 1 - Math.exp(-dt * 11); this.ka = (this.ka || 0) + ((this.kto ? this.kto[0] : 0) - (this.ka || 0)) * e; this.kb = (this.kb || 0) + ((this.kto ? this.kto[1] : 0) - (this.kb || 0)) * e; if (Math.abs(this.ka) + Math.abs(this.kb) > .004) o = Object.assign({}, o, { x: o.x + this.ka, z: o.z + this.kb }); }
+    const sx = Math.sin(o.q), sz = Math.cos(o.q); this.x = o.x; this.z = o.z; this.q = o.q; this.v = o.v; this.w = o.w; this.h = o.h || 0;
     // its wheels on the ground: how it lies along and across, and a little flight over a hilltop taken fast
     const LOW = T.LOW[this.kind] || 0, at = this.on = LOW && G.roll ? (x, z) => G.roll(x, z, LOW) : G.y, L = V.long * .72, W = Math.max(.3, V.wide * .8), y0 = G.y(o.x, o.z), ya = at(o.x + sx * L, o.z + sz * L), yb = at(o.x - sx * L, o.z - sz * L), yl = at(o.x + sz * W, o.z - sx * W), yr = at(o.x - sz * W, o.z + sx * W), flying = this.h > .04 || this.kind === 'feet' || o.alt != null;
     const gy = flying ? y0 : Math.max((ya + yb) / 2, y0 - .25, LOW && G.roll ? at(o.x, o.z) - .24 : -1e9 /* a rock between the axles: the floor stays clear of it */); let vg = first ? 0 : clamp((gy - (this.gy ?? gy)) / Math.max(dt, .004), -9, 9); this.gy = gy;

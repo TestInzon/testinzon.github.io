@@ -115,6 +115,15 @@ function hits(s, G, x, z, q){
     for (var i = 0; i < (r > .7 ? 17 : 9); i++){ var o = i < 8 ? RIM[i] : i > 8 ? RIN[i - 9] : [0, 0], a = px + o[0] * r, b = pz + o[1] * r; if (!can(s, G, a, b) || y0 != null && steep(s, G.y(a, b) - y0, Math.hypot(a - x, b - z))){ c++; n[0] -= o[0] || 0; n[1] -= o[1] || 0; if (i === 8){ n[0] -= sx * j * 2; n[1] -= sz * j * 2; } } } }
   if (!c) return null; var l = Math.hypot(n[0], n[1]); return l < 1e-6 ? { x: -sx * Math.sign(s.v || 1), z: -sz * Math.sign(s.v || 1), c: c } : { x: n[0] / l, z: n[1] / l, c: c };
 }
+/* and the picture of it: a board, a bonnet, a tail reach up to half a metre further than what rolls, and stood in the wall one stopped at (tests/through.mjs). So it is drawn a little to the side, off whatever it
+   would reach into, at most three quarters of a metre; how it rides stays as it was, so nobody is held by it. Between two walls it stays in the middle. → [x, z] or null */
+var DRAWN = { car: [1.68, 1.0], motorbike: [1.60, .58], skateboard: [1.27, .50], hoverboard: [1.32, .52] }, AROUND = [[1, 0], [.97, .7], [.97, -.7], [.6, 1], [.6, -1], [0, 1], [0, -1], [-.6, 1], [-.6, -1], [-.97, .7], [-.97, -.7], [-1, 0]];
+function keep(s, G){
+  var D = DRAWN[s.kind]; if (!D || s.air || !G.block) return null; var S = shape(s, s.x, s.z, s.q), two = s.with || s.two, L = Math.max(D[0], S.long), W = two ? S.wide : D[1], sx = Math.sin(s.q), sz = Math.cos(s.q), ax = 0, az = 0, best = null, was = 99;
+  for (var k = 0; k < 10; k++){ var nx = 0, nz = 0, c = 0; for (var i = 0; i < AROUND.length; i++){ var f = AROUND[i][0] * L, r = AROUND[i][1] * W, a = f * sx + r * sz, b = f * sz - r * sx; if (!can(s, G, S.x + ax + a, S.z + az + b)){ var l = Math.hypot(a, b); nx -= a / l; nz -= b / l; c++; } }
+    if (c < was){ was = c; best = [ax, az]; } if (!c) break; var n = Math.hypot(nx, nz); if (n < .35) break; ax += nx / n * .085; az += nz / n * .085; }
+  return best && (best[0] || best[1]) ? best : null;
+}
 /* how steep it goes on ahead: metres up for each metre on */
 function slopeAt(s, G){ var d = Math.max(.6, KINDS[s.kind].long * .8), sx = Math.sin(s.q) * d, sz = Math.cos(s.q) * d, a = can(s, G, s.x + sx, s.z + sz) ? G.y(s.x + sx, s.z + sz) : null, b = can(s, G, s.x - sx, s.z - sz) ? G.y(s.x - sx, s.z - sz) : null, m = G.y(s.x, s.z); if (a == null) a = b == null ? m : 2 * m - b; if (b == null) b = 2 * m - a; return clamp((a - b) / (2 * d), -.7, .7); }
 
@@ -390,5 +399,5 @@ function off(e, now, s){ var a = e.at(now); return { far: Math.hypot(a.x - s.x, 
 /* is a new line due? Seldom: only when the others would see it somewhere else, or it has gone on long without a word. close: another ride is
    near enough to meet, so they want to know better */
 function due(e, now, s, last, close){ if (!e) return true; var gone = now - last, m = e.m, rests = still(s); if ((m.with || null) !== (s.with || null)) return true; if (s.news){ s.news = false; return true; } if (rests && (m.v || m.u || m.w || m.h != null && s.kind !== "feet")) return gone > 120; if (rests){ var o_ = off(e, now, s); return (o_.far > .12 || o_.h > .3) && gone > 200; } if ((m.h != null) !== s.air) return true; if (gone < (close ? 260 : 480)) return false; var o = off(e, now, s), v = Math.abs(s.v), k = close ? .45 : 1; return o.far > (.40 + v * .085) * k || o.turn > (s.air ? .30 : .34) * k + (v < 1.5 ? .15 : 0) || o.h > 1.4 || now - m.t > COAST - 500; }
-root.TPRide = { trick: trick, LONG: LONG, KINDS: KINDS, LOW: LOW, AIR: AIR, WING: WING, FEET: FEET, FLIES: FLIES, HIGH: FLIES_, floorAt: floorAt, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, onward: onward, hits: hits, space: space, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
+root.TPRide = { trick: trick, LONG: LONG, KINDS: KINDS, LOW: LOW, AIR: AIR, WING: WING, FEET: FEET, FLIES: FLIES, HIGH: FLIES_, floorAt: floorAt, GROUND: GROUND, LETTER: LETTER, start: start, step: step, still: still, told: told, climbed: climbed, deep: deep, can: can, write: write, read: read, seen: seen, off: off, due: due, boing: boing, onward: onward, hits: hits, keep: keep, space: space, shape: shape, sit: sit, sits: sits, gap: gapOf, turnTo: turnTo, COAST: COAST };
 })(typeof window !== "undefined" ? window : globalThis);

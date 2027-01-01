@@ -14,6 +14,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1036.0] — 2027-01-02 AEDT — Nobody stands in a wall any more, on foot or on wheels
+
+- **Why:** the owner: "good practice for the whole world to feel realistic and not clipping through anything as much as possible". Feet were stopped by a circle of 22 centimetres, but a beak, a belly or an ear reaches up to 1.2 metres: whoever walked up to a house, a tree or a lamp stood in it up to the neck, and bonnets and boards went half a metre into walls
+- **square-move.js, together3d.js:** everybody's picture keeps its own width from walls, trunks and posts, each of the ten their own, also while climbing. Only the picture moves aside: where one can go stays as it was, so nobody is held by it
+- **ride-core.js, ride3d.js:** the same for car, motorbike, skateboard and hoverboard
+- **square-walk.js:** at the river's mouth two flaps of the village's old sand hung a metre over the bank; the sand lies on its bank now
+- **rest3d.js, world-ground.js:** round the warm spring on the Mountain one steps onto the stones instead of wading through them
+- **village-painted.js:** the open half door of the boathouse and what stands on its rack are there for feet and wheels
+- **world-ground.js:** two benches, by the beach road and on Harvest Field, stood in a slope up to their seats; they look for an evener spot now
+- **world-beach.js:** a pine stood where one is looked at from while sitting by the beach and filled the picture with its branches; it stands aside
+- **square.js:** one turns round before sitting down: the tails of Roo and Wally went through the back of the bench
+- **tests:** through.mjs (new) runs all ten and four vehicles at walls, trunks and posts and measures what goes in. felt.mjs and unseen.mjs know the houses one can walk into. bench.mjs and clip-helper.mjs measure again instead of giving up
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1035.0] — 2027-01-02 AEDT — My stats no longer says "No games" to somebody who has played
 
 - **profile.html, app-common.js:** My stats counts the races of Fast & Victorious first. Whoever had only played Impostor or Stamp the Word still read "No games recorded yet." there, Stamp's own numbers right below it. They read "No Fast & Victorious races yet." now, 아직 빠른 승리 기록이 없어요 in Korean. Somebody who has played nothing reads the same as before
