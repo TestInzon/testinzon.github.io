@@ -15,9 +15,11 @@
       turning on goes back out.
       Where the device can, the one in front is the real 3D model (avatar3d.js; the owner,
       26 Dec 2026: "so that the user can start zooming in and out and rotating the avatar
-      here"): a drag on it turns it, two fingers, the wheel or + and - go from the whole
-      body to the eyes, a tap goes to the face and back. A swipe beside it and the arrows
-      turn the ring. Its picture stands there until the model is ready, and wherever there
+      here"). A swipe always brings the next one, on the model too: a new player on a small
+      phone swiped, as everybody does first, and only spun the one she had (2 Jan 2027).
+      The round button at the top turns it, two fingers, the wheel or + and - go from the
+      whole body to the eyes, a tap goes to the face and back. Close by, where no other one
+      is in sight, a drag turns it. The arrows stand in the ring itself, always in view. Its picture stands there until the model is ready, and wherever there
       is no 3D it stays, with the picture of the face for a close look.
    2. TPCharacter.open({ from, scene, title, go, onDone }) is the quick window, the
       same on every page. All of it is optional:
@@ -40,7 +42,7 @@ window.TPCharacter = (function(){
     wait: ["No connection yet. It saves by itself when you're back online.", "아직 연결이 없어요. 다시 연결되면 저절로 저장돼요."],
     later: ["The others see {who} when this game is over.", "이번 게임이 끝나면 다른 사람에게도 {who}로 보여요."],
     near: ["{who}. See the face up close", "{who}. 얼굴 가까이 보기"], far: ["{who} up close. Back to all characters", "가까이 본 {who}. 모든 캐릭터로 돌아가기"],
-    closer: ["Closer", "가까이 보기"], away: ["Further away", "멀리 보기"], turn: ["Drag to turn", "끌어서 돌리기"],
+    closer: ["Closer", "가까이 보기"], away: ["Further away", "멀리 보기"], turn: ["Drag to turn", "끌어서 돌리기"], round: ["Turn around", "돌려 보기"],
     choose: ["Choose {who}", "{who} 선택"], prev: ["Previous character", "이전 캐릭터"], next: ["Next character", "다음 캐릭터"]
   };
   // what stands behind each, softly: its own colour, light enough for both looks of the page
@@ -111,7 +113,7 @@ window.TPCharacter = (function(){
       var b = document.createElement("button"), who = H().name(id);
       b.type = "button"; b.className = "car-card"; b.setAttribute("data-avatar", id);
       b.innerHTML = '<span class="car-face"><img src="' + esc(face(id, eye)) + '" alt="" width="84" height="84" decoding="sync" draggable="false"></span><span class="car-lens" aria-hidden="true"><span class="tp-ic tp-ic-search" aria-hidden="true"></span></span><span class="avatar-name">' + esc(who) + '</span><span class="avatar-species">' + esc(H().species(id)) + "</span>";
-      b.addEventListener("click", function(ev){ if (ids[sel] === id){ if (!model || !ev.detail) near(); } else select(id, true); });
+      b.addEventListener("click", function(ev){ if (ids[sel] === id){ if (!ev.detail || ev.timeStamp - tapped > 400) near(); } else select(id, true); });
       stage.appendChild(b); return b;
     });
     var nav = document.createElement("div"); nav.className = "car-nav";
@@ -124,7 +126,8 @@ window.TPCharacter = (function(){
     function wideFan(){
       var w = cards[0].offsetWidth || 128, half = (stage.clientWidth || 320) / 2, sure = function(turn, deep, big, x){      // a card turned and set back, so that its middle is seen x points beside the middle
         var a = turn * Math.PI / 180, d = deep * wide, back = 900 / (900 + d * Math.cos(a)), on = w * .5 * big * back * Math.cos(a); x = x(on); return { f: [(x / back - d * Math.sin(a)) / w * 100, turn, deep, big, 1], x: x, on: on }; };
-      var one = sure(28, 96, .66, function(on){ return Math.min(half - on - 8, w * .5 + on + 26); }), two = sure(36, 110, .58, function(on){ return one.x + one.on + on * .8; }), f = two.f; f[4] = two.x + two.on < half ? .75 : 0;
+      var low = stage.clientHeight && stage.clientHeight < 216; box.classList.toggle("car-low", !!low); var big = Math.min(.66, Math.max(.5, (stage.clientHeight - (low ? 100 : 108)) / (cards[(sel + 1) % n].offsetHeight || 1)));      // between the round buttons above and below them, also where the ring is low
+      var one = sure(28, 96, big, function(on){ return Math.min(half - on - 8, w * .5 + on + 26); }), two = sure(36, 110, big * .88, function(on){ return one.x + one.on + on * .8; }), f = two.f; f[4] = two.x + two.on < half ? .75 : 0;
       return [[0, 0, 0, 1, 1], one.f, f].concat([f, f, f].map(function(q){ return [q[0], q[1], q[2] + 4, q[3], 0]; }));
     }
     function draw(){
@@ -146,6 +149,13 @@ window.TPCharacter = (function(){
     nav.querySelector("[data-car-prev]").addEventListener("click", function(){ turn(-1); });
     nav.querySelector("[data-car-next]").addEventListener("click", function(){ turn(1); });
     box.addEventListener("keydown", function(ev){ if (ev.key === "ArrowLeft" || ev.key === "ArrowRight"){ ev.preventDefault(); turn(ev.key === "ArrowLeft" ? -1 : 1); } });
+    // on a computer the arrow keys work at once, also before anything in the ring was pressed; not while somebody writes or another window lies over it
+    function keys(ev){
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight" || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return; var a = document.activeElement; if (!box.contains(top)){ document.removeEventListener("keydown", keys); return; }
+      if (a && a !== document.body && a.checkVisibility && a.checkVisibility() || !top.checkVisibility || !top.checkVisibility()) return; var r = stage.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!e || !top.contains(e)) return;
+      ev.preventDefault(); turn(ev.key === "ArrowLeft" ? -1 : 1);
+    }
+    document.addEventListener("keydown", keys);
     // ── the eyes (v2.296.0) ── the first is the character's own colour; a pick goes with the person when the character changes
     function paintEyes(){
       if (!core) return; var had = eyes.contains(document.activeElement); eyes._of = ids[sel];
@@ -194,10 +204,10 @@ window.TPCharacter = (function(){
     function by(d){ var S = [0, .38, FACE, 1], at = V.at(), n = d > 0 ? S.filter(function(s){ return s > at + .05; })[0] : S.filter(function(s){ return s < at - .05; }).pop(); zoomTo(n === undefined ? (d > 0 ? 1 : 0) : n); }
     function wayBack(on){ if (watcher){ watcher.onclose = null; watcher.destroy(); watcher = null; } if (on && window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = function(){ watcher = null; far(); }; } catch(e){ watcher = null; } }
     function pads(){
-      if (!pad){ if (!model) return; pad = document.createElement("div"); pad.className = "car-pad"; pad.innerHTML = '<button type="button" data-z="1" aria-label="' + t("closer") + '"><span class="tp-ic tp-ic-plus" aria-hidden="true"></span></button><button type="button" data-z="-1" aria-label="' + t("away") + '"><span class="tp-ic tp-ic-minus" aria-hidden="true"></span></button><span class="car-hint" aria-hidden="true"></span>'; stage.appendChild(pad);
-        pad.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b && model){ by(+b.getAttribute("data-z")); if (b.classList.contains("off")) pad.querySelector("button:not(.off)").focus({ preventScroll: true }); } }); pad.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); }); }
+      if (!pad){ if (!model) return; pad = document.createElement("div"); pad.className = "car-pad"; pad.innerHTML = '<button type="button" data-z="1" aria-label="' + t("closer") + '"><span class="tp-ic tp-ic-plus" aria-hidden="true"></span></button><button type="button" data-z="-1" aria-label="' + t("away") + '"><span class="tp-ic tp-ic-minus" aria-hidden="true"></span></button><button type="button" class="car-round" data-turn aria-label="' + t("round") + '"><span class="tp-ic tp-ic-turn" aria-hidden="true"></span></button><span class="car-hint" aria-hidden="true"></span>'; stage.appendChild(pad);
+        pad.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b && model && b.hasAttribute("data-turn")) V.nudge(Math.PI / 1.2); else if (b && model){ by(+b.getAttribute("data-z")); if (b.classList.contains("off")) pad.querySelector("button:not(.off)").focus({ preventScroll: true }); } }); pad.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); }); }
       var z = V ? V.at() : 0, B = pad.querySelectorAll("button"); [z > .97, z < .03].forEach(function(off, i){ B[i].classList.toggle("off", off); B[i].tabIndex = off ? -1 : 0; B[i].setAttribute("aria-label", t(i ? "away" : "closer")); });
-      var h = pad.querySelector(".car-hint"); h.textContent = t("turn"); h.classList.toggle("off", !model || turned());
+      var h = pad.querySelector(".car-hint"); h.textContent = t("turn"); B[2].setAttribute("aria-label", t("round")); h.classList.toggle("off", !model || !model.close || turned());
     }
     function turned(yes){ try { if (yes) localStorage.setItem("tp_turned", "1"); return turned.is = turned.is || !!yes || localStorage.getItem("tp_turned") === "1"; } catch(e){ return turned.is = turned.is || !!yes; } }
     // what the frame shows of the picture: from just above the head to just under the chin, and whatever is worn on it, whole
@@ -257,11 +267,11 @@ window.TPCharacter = (function(){
     }, true);
     box.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && (close || model && model.close)){ ev.preventDefault(); ev.stopPropagation(); far(); } }, true);
     // under the finger
-    // One finger on the character turns it, two bring it closer, a tap goes to the face and back. Beside it the finger moves the ring.
-    var hand = null, F = new Map();
+    // One finger moves the ring, wherever it lies; two bring the character closer, a tap goes to its face and back. Close by, one finger turns it.
+    var hand = null, tapped = -1e4, F = new Map();
     function gap(){ var a = Array.from(F.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; }
     stage.addEventListener("pointerdown", function(ev){
-      if (ev.button || !model) return; var on = model.close || cards[sel].contains(ev.target); if (!on && !F.size && !g) return; if (g && g.on) return;
+      if (ev.button || !model) return; if (!model.close && !F.size && !g) return; if (g && g.on) return;
       if (g){ F.set(g.id, { x: g.last, y: ev.clientY }); hand = { x: g.last, y: ev.clientY, v: 0, at: ev.timeStamp, far: true }; g = null; }
       F.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); try { stage.setPointerCapture(ev.pointerId); } catch(e){}
       if (F.size === 2){ hand.pinch = gap(); hand.z = V.at(); hand.far = true; V.hold(); } else if (F.size === 1) hand = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, v: 0, at: ev.timeStamp, t0: ev.timeStamp, far: false };
@@ -270,7 +280,7 @@ window.TPCharacter = (function(){
     stage.addEventListener("pointermove", function(ev){
       if (!hand || !F.has(ev.pointerId)) return; ev.stopImmediatePropagation(); F.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); if (!model) return;
       if (F.size === 2){ zoomTo(hand.z + Math.log(gap() / hand.pinch) / V.range()); return; } if (F.size > 2) return;
-      if (!hand.far){ var mx = Math.abs(ev.clientX - hand.x0), my = Math.abs(ev.clientY - hand.y0); if (hand.page || Math.hypot(mx, my) < 6) return; if (!model.close && ev.pointerType === "touch" && my > mx){ hand.page = true; return; }      /* up or down: that finger moves the page */ hand.far = true; hand.x = ev.clientX; hand.y = ev.clientY; V.hold(); stage.classList.add("is-turned"); }
+      if (!hand.far){ var mx = Math.abs(ev.clientX - hand.x0), my = Math.abs(ev.clientY - hand.y0); if (Math.hypot(mx, my) < 6) return; hand.far = true; hand.x = ev.clientX; hand.y = ev.clientY; V.hold(); stage.classList.add("is-turned"); }
       var dx = ev.clientX - hand.x, ms = ev.timeStamp - hand.at; if (ms > 0) hand.v = .6 * dx / ms + .4 * hand.v; hand.at = ev.timeStamp; V.turn(dx, ev.clientY - hand.y); hand.x = ev.clientX; hand.y = ev.clientY;
       if (!hand.told && Math.abs(ev.clientX - hand.x0) > 40){ hand.told = true; turned(true); pads(); }
     });
@@ -278,7 +288,7 @@ window.TPCharacter = (function(){
       if (!F.has(ev.pointerId)) return; ev.stopImmediatePropagation(); F.delete(ev.pointerId); if (!hand) return;
       if (F.size === 1 && model){ var l = Array.from(F.values())[0]; hand.x = hand.x0 = l.x; hand.y = l.y; hand.v = 0; if (V.at() < .1) zoomTo(0); return; } if (F.size) return;
       var h = hand; hand = null; stage.classList.remove("is-turned"); if (!model) return; if (h.far){ V.let_go(ev.type === "pointerup" && ev.timeStamp - h.at < 80 ? h.v : 0); return; }
-      if (ev.type === "pointerup" && !h.page && ev.timeStamp - h.t0 < 600){ if (model.close) far(); else near(); }
+      if (ev.type === "pointerup" && ev.timeStamp - h.t0 < 600){ tapped = ev.timeStamp; far(); }
     };
     stage.addEventListener("pointerup", off); stage.addEventListener("pointercancel", off);
     stage.addEventListener("touchmove", function(ev){ if (ev.cancelable && model && hand && (ev.touches.length > 1 || model.close || hand.far)) ev.preventDefault(); }, { passive: false });
@@ -311,7 +321,7 @@ window.TPCharacter = (function(){
     return {
       getSelected: function(){ return ids[sel]; }, setSelected: function(id, withEye){ select(id, false); if (withEye !== undefined) setEye(withEye, false); },
       getEye: function(){ return eye; }, getLook: function(){ return H().look(ids[sel], eye); }, near: function(){ near(true); }, far: function(){ far(); }, isNear: function(){ return !!close || !!(model && model.close); }, cheer: function(){ if (model) V.react("finish"); return !!model; }, model: function(){ return V; },
-      end: function(){ document.removeEventListener("tp-gfx", lay); leave(); var v = V; V = null; opening = null; solid = false; if (v) v.end(); },
+      end: function(){ document.removeEventListener("tp-gfx", lay); document.removeEventListener("keydown", keys); leave(); var v = V; V = null; opening = null; solid = false; if (v) v.end(); },
       refresh: function(){ faces(); if (close) layers(); name(); draw(); },
       stage: stage, card: function(id){ return cards[find(id)]; }
     };

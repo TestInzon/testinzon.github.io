@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1052.0] — 2027-01-02 AEDT — A swipe brings the next character, on the smallest phone too
+
+- **character.js:** once the character in the middle was there in 3D, a finger on it only turned it, although the page said "swipe". A new player on a small phone could not find the others. A swipe brings the next one now wherever it begins, and follows the finger. Turning has a round button of its own, and close up, where no other one is in sight, a drag turns it as before. Two fingers and a tap go closer as before. On a computer the arrow keys work at once
+- **character.css:** the arrows stand inside the ring, left and right; on a small phone they lay below the edge of the screen. On a low ring the neighbours are a little smaller, so nothing touches
+- **app-common.js, index.html:** "Swipe to see them all. Yours goes with your name everywhere.", two lines in place of five
+- **tests:** swipe.mjs signs up with real fingers on 320 and 360 wide, with 3D and without, and swipes every row in My house and Impostor; ring3d.mjs
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🎨 [2.1051.0] — 2027-01-02 AEDT — Every speech bubble ends in a short, sharp point
 
 - **Emotes, words, villagers:** the pointer under a bubble was long, hollow like a drip, always a little bent, and ended in a round knob. Now it is short, with a broad foot and nearly straight sides to one sharp point, straight down to the head below it

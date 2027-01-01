@@ -49,15 +49,15 @@
 .car-stage.is-live > .car-card.front.is-me::after{ opacity:0; }
 .car-stage.is-live > .car-card.front:focus-visible{ outline:none; } .can-3d .car-top:has(.is-live > .car-card.front:focus-visible)::after{ content:""; position:absolute; inset:0 0 auto; height:var(--car-h); box-sizing:border-box; z-index:27; border-radius:var(--car-r); outline:3px solid var(--accent, #0064D1); outline-offset:2px; pointer-events:none; }
 .car-stage.is-turned, .car-stage.is-turned > .car-card.front{ cursor:grabbing; }
-.can-3d .car-stage > .car-card{ top:45%; }
+.can-3d .car-stage > .car-card{ top:50%; }
 .is-close > .car-card:not(.front){ opacity:0 !important; pointer-events:none; }
 .car-stage.is-close{ cursor:grab; touch-action:none; } .car-stage.is-close > .car-card{ touch-action:none; }
 .car-pad{ position:absolute; inset:0; z-index:26; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .2s ease, visibility .2s; } .is-live > .car-pad{ opacity:1; visibility:visible; }
-.car-pad:not(#cp#cp#cp) > button{ position:absolute; right:8px; bottom:8px; width:var(--btn, 44px); height:var(--btn, 44px); min-width:0; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; pointer-events:auto; cursor:pointer; touch-action:manipulation; transition:opacity .2s ease, visibility .2s; }
-.car-pad:not(#cp#cp#cp) > button + button{ right:60px; }
+.car-pad:not(#cp#cp#cp) > button{ position:absolute; right:8px; top:8px; width:var(--btn, 44px); height:var(--btn, 44px); min-width:0; min-height:0; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--border-strong, #C9D6E4); background:var(--panel, #fff); color:var(--ink, #101418); box-shadow:none; pointer-events:auto; cursor:pointer; touch-action:manipulation; transition:opacity .2s ease, visibility .2s; }
+.car-pad:not(#cp#cp#cp) > button + button{ right:60px; } .car-pad:not(#cp#cp#cp) > button.car-round{ right:auto; left:8px; }
 .car-pad > button.off, .car-hint.off{ opacity:0; visibility:hidden; pointer-events:none; }
 .car-pad .tp-ic{ margin:0; width:18px; height:18px; }
-.car-hint{ position:absolute; left:10px; bottom:14px; padding:5px 11px; border-radius:999px; background:color-mix(in srgb, var(--panel, #fff) 86%, transparent); color:var(--ink, #101418); font-size:.82rem; font-weight:500; line-height:1.25; white-space:nowrap; transition:opacity .3s ease, visibility .3s; }
+.car-hint{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); padding:5px 11px; border-radius:999px; background:color-mix(in srgb, var(--panel, #fff) 86%, transparent); color:var(--ink, #101418); font-size:.82rem; font-weight:500; line-height:1.25; white-space:nowrap; transition:opacity .3s ease, visibility .3s; }
 .can-3d .cp-scene{ background-position:100% 60%; background-size:auto 118%; filter:blur(1.5px); }   /* the part of the room beside the one who lives there: it stands in front itself */
 .car-stage > .car-card .avatar-name{ font-size:max(.82rem, calc(var(--car-w) * .118)); font-weight:700; color:var(--ink-mid, #3D4C5C); }
 .car-stage > .car-card .avatar-species{ font-size:max(.68rem, calc(var(--car-w) * .083)); font-weight:500; color:var(--ink-light, #5B6B7B); margin-top:calc(var(--car-w) * -.04); }
@@ -66,6 +66,12 @@
 .car-stage > .car-card:focus-visible{ outline:3px solid var(--accent, #0064D1); outline-offset:3px; }
 .car-nav{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; }
 .car-nav > .car-arrow{ flex:none; width:44px; height:44px; min-width:0; min-height:0; margin:0; padding:0; border-radius:50%; font-size:1.15rem; line-height:1; }
+/* with the model there is room for them in the ring, left and right under the neighbours: in sight on the smallest phone too, where the line below is off the screen */
+.can-3d .car-nav > .car-arrow{ position:absolute; z-index:28; top:calc(var(--car-h) - 52px); left:8px; } .can-3d .car-nav > .car-arrow[data-car-next]{ left:auto; right:8px; }
+.can-3d .car-nav{ min-height:32px; margin-top:8px; }
+/* a low ring (the smallest phones, a phone on its side): the round buttons go to its edge and the neighbours do without their second line, which stands below it */
+.car-low .car-stage .avatar-species{ display:none; } .car-low .car-pad:not(#cp#cp#cp) > button{ top:4px; right:4px; } .car-low .car-pad:not(#cp#cp#cp) > button + button{ right:54px; } .car-low .car-pad:not(#cp#cp#cp) > button.car-round{ right:auto; left:4px; }
+.car-low .car-nav > .car-arrow{ top:calc(var(--car-h) - 48px); left:4px; } .car-low .car-nav > .car-arrow[data-car-next]{ left:auto; right:4px; }
 .car-front-name{ font-weight:700; font-size:1.08rem; min-width:150px; text-align:center; color:var(--ink, #101418); }
 
 /* ── the eyes ── (v2.296.0, from app.css) */

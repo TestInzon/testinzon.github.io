@@ -4027,7 +4027,7 @@ const RRG_STRINGS = {
   "signin.checkClean": { en: "Friendly — nothing rude", ko: "친근하게 — 무례한 표현은 안 돼요" },
   "signin.checkUnique": { en: "Not taken by another player", ko: "다른 플레이어가 쓰지 않는 이름" },
   "signin.chooseChar": { en: "Choose your character", ko: "캐릭터 고르기" },
-  "signin.charSub":    { en: "Spin the carousel — tap a character, use the arrows, or swipe. Your character appears next to your name everywhere you play.", ko: "캐러셀을 돌려 보세요 — 캐릭터를 누르거나, 화살표를 쓰거나, 밀어서 고르세요. 캐릭터는 플레이하는 모든 곳에서 이름 옆에 함께해요." },
+  "signin.charSub":    { en: "Swipe to see them all. Yours goes with your name everywhere.", ko: "옆으로 밀면 모두 볼 수 있어요. 고른 캐릭터는 어디서나 이름과 함께해요." },
   "signin.addDesc":    { en: "Add a description", ko: "소개 추가하기" },
   "signin.descSub":    { en: "One short line under your name, so friends know it's you. You can skip this and add it later.", ko: "이름 아래 한 줄 소개로 친구들이 나를 알아볼 수 있게 하세요. 건너뛰고 나중에 추가해도 돼요." },
   "signin.descLabel":  { en: "Description", ko: "소개" },
