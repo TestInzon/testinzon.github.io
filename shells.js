@@ -1160,7 +1160,7 @@
     var by = {}, order = ["together", "solo", "review", "streak", "chapter", "friend", "verse", "warm", "double", "gift", "badge", "welcome", "guest"];
     var rounds = line.parts.filter(function(p){ return p.k === "together"; });
     line.parts.forEach(function(p){ by[p.k] = num(by[p.k]) + p.n; });
-    var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k === "together" && rounds.length > 1 ? "togethers" : k, { n: by[k], m: (rounds[0] || {}).people })) + "</span>"; });
+    var text = order.filter(function(k){ return by[k]; }).map(function(k){ return "<span>" + esc(w(k === "together" && rounds.length > 1 ? "togethers" : k, { n: by[k], m: (rounds[0] || {}).people }).replace(/ (?=[+\d.,]+$)/, "\u00a0")) + "</span>"; });   /* a number stays with its words: alone on a line it said nothing (phones) */
     if (line.owe) text.push("<span>" + esc(w("owe", { n: line.owe })) + "</span>");
     if (!line.got) return icon() + '<span class="sh-why"><span>' + esc(w(line.note)) + "</span></span>";
     return icon() + '<b class="sh-n">' + esc(w("plus", { n: fmt(line.got) })) + '</b><span class="sh-why">' + text.join("") + "</span>";

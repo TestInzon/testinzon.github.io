@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1030.0] — 2027-01-02 AEDT — Small things a first visitor stumbled over
+
+- **friends.html:** the friends' card says "No friends yet" also while somebody has asked; it stood there empty
+- **fast-victorious.html, stamp.html:** a co-host reads that they can start the match, not that the host will. Fast & Victorious has the ⋯ on its cards like the other two games; Stamp's opens the player's menu between rounds and at the end too, for looking somebody up and for a friend request; it did nothing there
+- **shells.css, shells.js:** the window with the welcome shells fits a phone on its side, and the number keeps to its word
+- **fast-victorious.html:** as a round opens on a phone held sideways the page goes down to the typing box; it lay under the window's edge
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1029.0] — 2027-01-02 AEDT — Everybody's name can be read, in every lobby and beside every round
 
 - **app.css, lobby.css, big-room.css:** whoever isn't a friend yet had two buttons beside the name ("Send request", or Accept and Decline), and the name was left with one letter or none: on a computer beside a round, on a phone's lobby, and worst in a lobby of more than ten, where the buttons lay over the next card. They are round signs now, as one button already was on a phone; the words stay for screen readers and under the mouse. ⋯ stays beside everybody, without its ring where a row has other signs; only on a big room's narrow cards it steps back, and a press on the card opens the same menu

@@ -61,7 +61,7 @@ for (const f of ["fast-victorious.html", "stamp.html"]){
 }
 check("the button that goes on is pinned to the bottom", /\.setup-go\{ position:sticky; bottom:0/.test(frame));
 check("a new visitor sees the game's name, then the form: nothing hidden keeps its height", /html\.sd-guest-setup #stageMain > :not\(#sdHero\)[^{]*\{ display:none !important; \}/.test(css) && !/html\.sd-guest-setup #stageRoot[^{]*\{ visibility:hidden/.test(css));
-check("the host is told to start; the others, who they wait for", /mpState\.isHost \? "sd\.inLobbyHost" : "sd\.inLobby"/.test(read("stamp.html")) && (read("fast-victorious.html").match(/mpState\.isHost \? "sd\.shareCodeHost" : "sd\.shareCode"/g) || []).length === 3);
+check("the host is told to start; the others, who they wait for", /mpCanManage\(\) \? "sd\.inLobbyHost" : "sd\.inLobby"/.test(read("stamp.html")) && (read("fast-victorious.html").match(/mpCanManage\(\) \? "sd\.shareCodeHost" : "sd\.shareCode"/g) || []).length === 3);
 
 // ── 4 · A phone's page is never wider than the phone ──
 // Stamp's title landed from 1.7 times its size: the page grew, Sign in was cut

@@ -34,6 +34,12 @@
 .sh-quiet{ flex:0 0 auto; min-height:48px; padding:0 20px; border:1px solid var(--border-strong); border-radius:999px; background:var(--panel); color:var(--ink); box-shadow:none; font:inherit; font-weight:600; cursor:pointer; }
 .sh-quiet:hover{ background:var(--inset); color:var(--ink); }
 .sh-pop .note{ margin:12px 0 0; text-align:center; }
+/* a phone on its side: shell and title in one row, both sentences side by side, so the buttons are in view without scrolling */
+@media (max-height:480px) and (min-width:560px){
+  .sh-pop .tc-card{ width:min(640px, 100%); } .sh-pop .tc-body{ padding:16px 20px 14px; }
+  .sh-pop .sh-big{ display:inline-block; width:44px; height:44px; margin:0 10px 0 0; vertical-align:middle; } .sh-pop .tc-title{ display:inline; vertical-align:middle; }
+  .sh-say{ grid-template-columns:1fr 1fr; gap:16px; margin:14px 0; }
+}
 
 /* ── Today's gift and the week: My house, the bell's list ── */
 [data-shells-day][hidden]{ display:none; }
