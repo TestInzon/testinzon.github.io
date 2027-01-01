@@ -79,6 +79,8 @@ elif __name__=='__main__' and sys.argv[2:3]==['borrow']: # pack.py DIR borrow ci
 elif __name__=='__main__' and sys.argv[2:]==['rest']: # where one rests: campfire, billy, pit stop, warm spring (rest.py): OUT/rest.gz and rest-s.gz
     import rest as X; made={(n,l):one(n,l,X.made(n,l)) for n in X.NAMES for l in (0,1)}; X.K.lod(0); made['awning',0]=made['awning',0][:2]+(walls(X.awning()),) # what the pit stop's posts and canvas are for feet and wings
     print({n:[made[n,l][0]['t'] for l in (0,1)] for n in X.NAMES}); save_(sys.argv[1]+'/rest.gz',(0,1),made,X.NAMES); save_(sys.argv[1]+'/rest-s.gz',(1,),made,X.NAMES)
+elif __name__=='__main__' and sys.argv[2:]==['fount']: # the drinking well on the Mountain's top (fount.py): OUT/fount.gz and fount-s.gz
+    import fount as X; made={(n,l):one(n,l,X.made(n,l)) for n in X.NAMES for l in (0,1)}; print({n:[made[n,l][0]['t'] for l in (0,1)] for n in X.NAMES}); save_(sys.argv[1]+'/fount.gz',(0,1),made,X.NAMES); save_(sys.argv[1]+'/fount-s.gz',(1,),made,X.NAMES)
 elif __name__=='__main__' and sys.argv[2:3]==['rooms']: # the inside of the houses one can walk into, and their doors (rooms.py): OUT/room-NAME.gz and room-NAME-s.gz, each fetched when somebody comes near such a house
     import rooms as X; from concurrent.futures import ProcessPoolExecutor as E_; names=sys.argv[3:] or list(X.ROOM)
     def job(a): n,l=a; return one(n,l,X.made(n,l))

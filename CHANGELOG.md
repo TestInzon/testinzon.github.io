@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1089.0] — 2027-01-02 AEDT — The Mountain's new well, first part: its model and the sound of a sip
+
+- **Why:** the owner: "Make this water basin look complete (elevated and covered)". It comes up in three parts, the checks before an upload are shorter that way
+- **What:** places3d/beyond/fount.gz and fount-s.gz (tools/painted/fount.py, pack.py), `built` in painted3d.js takes a turned normal (`n`), sfx.js knows `sip`. Nothing uses them yet
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1088.0] — 2027-01-02 AEDT — A right verse while fishing keeps the rod in the hands
 
 - **Why:** found by our own check on what had gone up (tests/fish-again.mjs, 12 of 16 red). Since wins are celebrated in the world (v2.1071.0) whoever said the verse of a fish right raised both arms in the middle of it: the rod was gone, the window closed half drawn, and fishing was over
