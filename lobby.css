@@ -185,7 +185,7 @@ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .desc-line{ display
   background:var(--inset); color:var(--ink-mid); border:1px solid var(--border-strong); }
 .seat-badge::before{ width:.95em; height:.95em; }
 .seat-badge.is-host{ --lv3-i:var(--lv3-i-crown); background:var(--comic-gold); color:var(--ink-line); border-color:var(--ink-line); }
-.seat-badge.is-cohost{ --lv3-i:var(--lv3-i-star); background:var(--accent-tint); color:var(--accent); border-color:var(--accent-border); }
+.seat-badge.is-cohost{ --lv3-i:var(--lv3-i-star); background:linear-gradient(var(--accent-tint), var(--accent-tint)), var(--comic-paper, var(--card, #fff)); color:var(--accent); border-color:var(--accent-border); }
 body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-badge{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); border-width:2px; }
 body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-pill{ margin:0; }
 body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card .seat-pill.pill-off{ background:var(--inset); color:var(--ink-mid); border-color:var(--border-strong); }
@@ -387,6 +387,12 @@ body.game-page.in-round:not(.gs) .sd-chat-pill{ box-shadow:var(--comic-shadow-sm
   body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(button[data-addfriend]) .seat-main{ padding-right:30px; }
   body.game-page :is(#lobbyPanel, #soloPlayers).lv3 .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ padding-right:64px; }
 }
+/* two buttons in the corner left somebody who isn't a friend yet one letter on a phone ("B…" for Ben, at 390 px too): the name has the line under the face
+   to itself, as wide as the card. On the narrowest phones one button was already too much ("A…" for Anna). tests/names-whole.mjs reads every name */
+@media (max-width:519px){ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ flex-basis:100%; padding-right:0; } }
+@media (max-width:374px){ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > .seat-card:has(.row-menu-btn) .seat-main{ flex-basis:100%; padding-right:0; } }
+/* the host's row at the foot: "Start match" ran out of a 360 window at the right */
+@media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(#mpStartBtn:not(.hidden)), body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn:not(.hidden)){ gap:7px; } body.game-page .pg-bar-main:has(#mpStartBtn:not(.hidden)) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar #mpStartBtn{ padding-left:10px; padding-right:10px; font-size:1rem; } }
 /* v2.360.0: "Waiting for the host to start" in two lines on the narrow phones too, not three of two words */
 @media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(.lv3-wait){ gap:8px; } body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn.hidden){ gap:8px; } body.game-page .pg-bar-main:has(#mpStartBtn.hidden) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar .lv3-wait{ gap:6px; padding:0 6px; font-size:.86rem; } }
 /* v2.114.0: on the narrowest phones Start match ran off the screen. */

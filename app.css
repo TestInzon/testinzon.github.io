@@ -2064,7 +2064,7 @@ body.menu-drawer.sb-drawer-open .sidebar{ transform:none; opacity:1; visibility:
    it, so ten players no longer push the chat box off the page. */
 #impRail{ height:calc(100dvh - 92px); top:76px; }
 #stageRoot[data-rail="collapsed"] #impRail{ height:auto; }   /* closed it ends under its button, as in the other two games */
-#impRailPlayersSlot{ max-height:46%; }
+#impRailPlayersSlot{ max-height:46%; } #stageRoot:not([data-beat="debate"]) #impRailPlayersSlot{ max-height:56%; }   /* only the debate needs the room for its chat: before and after it five players are all in sight */
 #impRailSessionSlot{ display:none; }   /* the same points already stand beside each name */
 #impRail .chat-row input{ min-width:0; }
 #impRoundArea.imp-guessing > :is(#impCategoryLine, #impTopic), #impRoundArea.imp-guessing > #impGrid{ display:none; }
@@ -2213,6 +2213,37 @@ body.game-page .sd-rail-players .seat-card .seat-badge::before{ width:14px; heig
 body.game-page .sd-rail-players .seat-card button.row-menu-btn,
 body.game-page .sd-rail-players .seat-card button.bot-remove{ flex:none; width:28px; min-width:0; height:28px; min-height:0; padding:0;
   border-width:2px; border-radius:50%; box-shadow:none; font-size:.85rem; line-height:1; }
+/* Somebody who isn't a friend yet had no name here at all: "Send request" in two lines took its room, and in a congregation that is nearly everybody. Every button
+   in a row beside a round, and in a phone's Players sheet, is one round sign (as on a phone's lobby card); its words stay for screen readers and under the mouse.
+   tests/names-whole.mjs reads every name */
+body.game-page .sd-rail-players .seat-card button:is([data-addfriend], [data-reqaccept], [data-reqdecline]){ flex:none; width:26px; min-width:0; height:26px; min-height:0; margin:0; padding:0;
+  font-size:0; gap:0; border-width:2px; border-radius:50%; box-shadow:none; display:inline-flex; align-items:center; justify-content:center; }
+body.game-page .sd-rail-players .seat-card button[data-addfriend]::before{ content:""; width:16px; height:16px; background:currentColor;
+  -webkit-mask:var(--lv3-i-userplus) center / contain no-repeat; mask:var(--lv3-i-userplus) center / contain no-repeat; }
+body.game-page .sd-rail-players .seat-card button:is([data-reqaccept], [data-reqdecline]) .tp-ic{ font-size:14px; margin:0; }
+body.game-page .sd-rail-players .seat-card:has(:is([data-addfriend], [data-reqaccept])) .seat-pill{ padding-inline:7px; }
+body.game-page .sd-rail-players .seat-card:has([data-reqaccept]) .player-line{ gap:4px; }
+/* a name that still doesn't fit takes the line, its words and buttons the next: what somebody is doing (.lv-say) changes all the time and never counts */
+body.game-page .sd-rail-players .seat-card .player-line{ flex-wrap:wrap; justify-content:flex-end; row-gap:2px; }
+body.game-page .sd-rail-players .seat-card .seat-main{ max-width:calc(100% - 42px); } body.game-page .sd-rail-players .seat-card .lv-say{ width:0; min-width:100%; overflow:hidden; text-overflow:ellipsis; }
+body.game-page .sd-rail-players .seat-card .seat-pill{ min-width:56px; text-align:center; }
+/* where a row has more signs than one, ⋯ stands without its ring and everything closer together, so that the row stays one line */
+body.game-page :is(.sd-rail-players, .sd-sheet-slot) .seat-card:has(:is([data-addfriend], [data-reqaccept], .bot-remove)) button.row-menu-btn:not(#r#r){ width:16px; border-color:transparent; background:none; box-shadow:none; }
+body.game-page :is(.sd-rail-players, .sd-sheet-slot) .seat-card:has(:is([data-addfriend], [data-reqaccept], .bot-remove)) .player-line{ gap:4px; }
+body.game-page :is(.sd-rail-players, .sd-sheet-slot) .seat-card:has(:is([data-addfriend], [data-reqaccept], .bot-remove)) .seat-pill{ min-width:0; padding-inline:6px; }
+@media (max-width:699px){
+  body.game-page .sd-sheet-slot .seat-card button:is([data-addfriend], [data-reqaccept], [data-reqdecline]){ flex:none; width:34px; min-width:0; height:34px; min-height:0; margin:0; padding:0;
+    font-size:0; gap:0; border-width:2px; border-radius:50%; box-shadow:none; display:inline-flex; align-items:center; justify-content:center; }
+  body.game-page .sd-sheet-slot .seat-card button[data-addfriend]::before{ content:""; width:16px; height:16px; background:currentColor;
+    -webkit-mask:var(--lv3-i-userplus) center / contain no-repeat; mask:var(--lv3-i-userplus) center / contain no-repeat; }
+  body.game-page .sd-sheet-slot .seat-card button:is([data-reqaccept], [data-reqdecline]) .tp-ic{ font-size:14px; margin:0; }
+  body.game-page .sd-sheet-slot .seat-card button:is(.row-menu-btn, .bot-remove){ flex:none; width:34px; min-width:0; height:34px; min-height:0; margin:0; padding:0; border-width:2px; border-radius:50%; box-shadow:none; }
+  body.game-page .sd-sheet-slot .seat-card .p-long{ display:none; }   /* as in the list beside a round */
+  body.game-page .sd-sheet-slot .seat-card .player-line{ flex-wrap:wrap; justify-content:flex-end; row-gap:2px; } body.game-page .sd-sheet-slot .seat-card .seat-main{ max-width:calc(100% - 46px); } body.game-page .sd-sheet-slot .seat-card .lv-say{ width:0; min-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  body.game-page .sd-sheet-slot .seat-card .player-line{ gap:7px; } body.game-page .sd-sheet-slot .seat-card .seat-main{ flex:1 1 auto; min-width:0; }
+  body.game-page .sd-sheet-slot .seat-card .seat-badge{ font-size:0; padding:0; border:0; background:none; } body.game-page .sd-sheet-slot .seat-card .seat-badge::before{ width:15px; height:15px; font-size:15px; color:var(--comic-gold, #C98A00); }
+}
+@media (max-width:339px){ body.game-page .sd-sheet-slot .seat-card button:is([data-addfriend], [data-reqaccept], [data-reqdecline], .row-menu-btn, .bot-remove){ width:30px; height:30px; } body.game-page .sd-sheet-slot .seat-card .player-line{ gap:5px; } body.game-page .sd-sheet-slot .seat-card .seat-pill{ padding-inline:7px; } }
 /* results: the recap already lists every place, round and total, so the
    same table no longer sits above it giving the podium away. */
 body.stamp-page #stageRoot[data-stage="results"]:has(#recapPanel:not(.hidden)) #leaderboardPanel table.leaderboard{ display:none; }

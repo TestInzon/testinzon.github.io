@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1029.0] — 2027-01-02 AEDT — Everybody's name can be read, in every lobby and beside every round
+
+- **app.css, lobby.css, big-room.css:** whoever isn't a friend yet had two buttons beside the name ("Send request", or Accept and Decline), and the name was left with one letter or none: on a computer beside a round, on a phone's lobby, and worst in a lobby of more than ten, where the buttons lay over the next card. They are round signs now, as one button already was on a phone; the words stay for screen readers and under the mouse. ⋯ stays beside everybody, without its ring where a row has other signs; only on a big room's narrow cards it steps back, and a press on the card opens the same menu
+- **live.css:** in Fast & Victorious on a phone the names over the road stand in the sky, no longer on one's own car
+- **timer.css:** the big clock no longer covers "Waiting for the others"
+- **impostor-ui.css, app.css:** all five players stand in the list beside Impostor's table; the sound button keeps off "Round 1"
+- **tests/names-whole.mjs:** both races, English and Korean, 320 to 1440 pixels, rooms of six and of fourteen: every name is whole, nothing lies on one, nothing hangs out of the window
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1028.0] — 2027-01-02 AEDT — Messages and invites never lie on a button, and every invite can be taken back
 
 - **app-common.js, study-room.js:** several friends invited at once each wrote back the list of sent invites as it stood before the others: only the last could be cancelled, and the rest outlived the room. The list is read again right before it is written

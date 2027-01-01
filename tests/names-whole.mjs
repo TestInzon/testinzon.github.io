@@ -1,0 +1,74 @@
+// tests/names-whole.mjs — everybody has a name, also those who aren't friends yet (found in the stress test of 2 Jan 2027: beside a
+// round on a computer "Send request" took the whole row, so in a congregation nearly everybody stood there without a name; in the
+// phone's lobby a name was cut to one letter). Every check before played with guests, who see no such button. In a real browser
+// with the network off: both races, English and Korean, signed in, in a room with a friend, somebody new, somebody who asked and a
+// bot, and a phone also with twelve people: in the lobby, beside the round, in the phone's Players sheet. Names must be whole, no
+// two signs of a row may lie on each other, the card's black line never runs through a badge. And on the road: the tags of whoever
+// is behind never lie on one's own car (Fast & Victorious, phones), the clock never on "Waiting for the others".
+//   node tests/names-whole.mjs          TP_SAVE=dir keeps pictures. Without a browser it says NOT RUN.
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase } from "./pretend-room.mjs";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SAVE = process.env.TP_SAVE;
+let puppeteer, chromium;
+for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
+  try { const q = createRequire(path.join(dir, "x.js")); puppeteer = (await import(q.resolve("puppeteer-core"))).default; chromium = (await import(q.resolve("@sparticuz/chromium"))).default; break; } catch (e){ puppeteer = null; }
+}
+if (!puppeteer || !chromium){ console.log("names-whole: NOT RUN, no browser here. After a change to a player's row, look at it with somebody who isn't a friend yet, in the lobby, beside the round and in the phone's Players sheet."); process.exit(0); }
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+await new Promise(f => srv.listen(0, "127.0.0.1", f)); const base = "http://127.0.0.1:" + srv.address().port;
+const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: "shell", args: ["--no-sandbox", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
+let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : " " + JSON.stringify(x))); }, sleep = ms => new Promise(r => setTimeout(r, ms));
+const until = (p, f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 100 }, ...a).then(() => true, () => false);
+const SIZES = [[320, 568], [360, 640], [430, 932], [768, 1024], [1104, 884], [1440, 900]], AV = ["koala", "wombat", "turtle", "kangaroo", "magpie"];
+const NAMES = ["Hannah", "Joanna", "김하늘", "Ruth", "Esther", "민준", "Caleb", "Naomi", "지우", "Silas", "Titus", "Phoebe"], LONG = ["Bartholomew", "Alexandria K", "김하늘별빛", "Christopher", "Bartholomew"];
+// every row of the list, wherever it stands now: is the name whole, and do its signs keep apart?
+const rows = () => { const out = { n: 0, cut: [], on: [], badge: [] }, box = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  document.querySelectorAll("#mpPlayerList .seat-card[data-player-row]").forEach(c => { if (!c.checkVisibility()) return; out.n++; const b = c.querySelector(".seat-name b") || c.querySelector(".seat-name"), r = document.createRange(); r.selectNodeContents(b); const w = r.getBoundingClientRect(), who = b.textContent.trim();
+    let seen = { left: -1e4, right: 1e4 }; for (let e = b; e && e !== c.parentElement; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible" || e === c){ const q = e.getBoundingClientRect(); seen = { left: Math.max(seen.left, q.left), right: Math.min(seen.right, q.right) }; }
+    if (w.width < 4 || w.left < seen.left - 1 || w.right > seen.right + 1) out.cut.push(who + " " + Math.round(w.width) + " of " + Math.round(seen.right - Math.max(seen.left, w.left)));
+    const s = [...c.querySelectorAll("button, .seat-pill")].filter(x => x.checkVisibility() && x.getBoundingClientRect().width > 2).map(x => [x, x.getBoundingClientRect()]);
+    s.forEach(([x, q], i) => { if (box(q, w)) out.on.push(who + " under " + (x.className || x.textContent)); s.slice(i + 1).forEach(([y, z]) => { if (box(q, z)) out.on.push(who + ": " + (x.className || x.textContent) + " on " + (y.className || y.textContent)); }); });
+    const g = c.querySelector(".seat-badge.is-cohost"); if (g && getComputedStyle(g).fontSize !== "0px"){ const k = getComputedStyle(g), solid = x => /^rgb\(/.test(x); if (!solid(k.backgroundColor) && !/rgb\(/.test(k.backgroundImage.split("linear-gradient").pop())) out.badge.push(who + " " + k.backgroundImage + " " + k.backgroundColor); } });
+  return out; };
+const jobs = []; for (const g of ["fast-victorious", "stamp"]) for (const lang of ["en", "ko"]) if (!process.argv[2] || (g + lang).includes(process.argv[2])) jobs.push([g, lang]);
+await Promise.all([...Array(2)].map(async () => { let j; while ((j = jobs.shift())){ const [g, lang] = j, me = g + " " + lang, c = await b.createBrowserContext(), p = await c.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message.slice(0, 160)));
+  const shot = async n => { if (SAVE && !/typing/.test(n)) await p.evaluate(() => document.querySelector("#mpPlayerList").scrollIntoView({ block: "center" })); if (SAVE) await p.screenshot({ path: path.join(SAVE, (me + " " + n).replace(/\W+/g, "-") + ".png") }); };
+  const sizes = async (what, list, least, f) => { for (const [w, h] of list){ await p.setViewport({ width: w, height: h }); await sleep(350); if (f) await f(w, h); const n = me + " " + w + ": " + what, r = await p.evaluate(rows);
+    check(n + ", everybody is there", r.n >= least, r.n); check(n + ", every name is whole", !r.cut.length, r.cut); check(n + ", nothing lies on anything", !r.on.length, r.on); check(n + ", a badge has a ground of its own", !r.badge.length, r.badge);
+    const bar = await p.evaluate(() => { const f = document.getElementById("pgBar"); return f && f.checkVisibility() ? [...f.querySelectorAll("button")].filter(x => x.checkVisibility()).filter(x => { const q = x.getBoundingClientRect(); return q.left < 4 || q.right > innerWidth - 4; }).map(x => x.id + " " + Math.round(x.getBoundingClientRect().right)) : []; }); check(n + ", the buttons at the foot stand in the window", !bar.length, bar); await shot(w + " " + what); } };
+  try {
+    await p.evaluateOnNewDocument(pretendFirebase); await p.evaluateOnNewDocument(l => { localStorage.setItem("tp_lang", l); localStorage.setItem("tp_tips", "off"); localStorage.setItem("tp_house_guest", JSON.stringify({ born: 1, told: 1, purse: { earned: 50, spent: 0, today: 0, dayAt: 1 }, gift: { n: 0, k: Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), at: Date.now(), a: 5 } })); localStorage.setItem("rrgGuestProfile", '{"name":"Esther","avatarId":"dolphin","description":""}'); }, lang);
+    await p.setViewport({ width: 390, height: 844 }); await p.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]); await p.goto(base + "/" + g + ".html", { waitUntil: "load" });
+    await p.evaluate(() => document.getElementById("modeMultiBtn").click()); await until(p, () => mpState.enabled && mpState.serverOffsetMs !== null, 15000); await p.evaluate(() => document.getElementById("mpCreateBtn").click()); check(me + ": a room", await until(p, () => mpState.active && mpState.room, 15000));
+    // signed in, as far as a row can tell: one friend, one new, one who asked, one whom I asked
+    await p.evaluate(() => { RRG.user = RRG.user || { uid: "me-acct", getIdToken: () => Promise.resolve("x") }; RRG.profile = Object.assign({}, RRG.profile, { friendCode: "MEMEME", name: "Esther" }); RRG.friendState = u => ["friends", "", "in", "out"][+String(u).slice(1) % 4] || "none"; });
+    const put = o => p.evaluate(o => mpState.roomRef.update(o), o), id = i => "players/seat" + String(i).padStart(2, "0"), seat = (i, names) => ({ name: names[i % names.length], avatarId: AV[i % 5], isHost: false, isCoHost: i === 1, online: true, joinedAt: Date.now() + i, uid: "u" + i, friendCode: "CODE" + String(i).padStart(2, "0") });
+    const some = (names, k) => { const o = {}; for (let i = 0; i < k; i++) o[id(i)] = seat(i, names); return o; };
+    await put({ ...some(NAMES, 4), "players/bot1": { name: "Lydia", avatarId: "cockatoo", isBot: true, online: true, joinedAt: Date.now() + 50, level: "medium" } }); await sleep(600);
+    await sizes("the lobby", SIZES, 6);
+    await put(some(NAMES, 12)); await sleep(500); await sizes("the lobby with more than ten", SIZES, 12);
+    const gone = {}; for (let i = 4; i < 12; i++) gone[id(i)] = null; await put(gone); await sleep(300);
+    await p.evaluate(() => document.getElementById("mpStartBtn").click()); await sleep(900); await p.evaluate(() => { try { mpSkipFilm(); } catch (e){} try { mpSkipFlight(); } catch (e){} });
+    check(me + ": the round opens", await until(p, () => mpState.room.status === "playing" && document.getElementById("stageRoot").dataset.stage === "round", 30000)); await sleep(600);
+    // and as it opens one sees where to type, on a phone held sideways too
+    if (g === "fast-victorious") for (const [w, h] of [[844, 390], [568, 320], [360, 640], [1280, 640]]){ await p.setViewport({ width: w, height: h }); await sleep(300); const r = await p.evaluate(async () => { window.scrollTo(0, 0); sdFocusTyping(); await new Promise(r => setTimeout(r, 300)); const q = document.getElementById("typeInput").getBoundingClientRect(); return { top: Math.round(q.top), seen: Math.round(Math.min(innerHeight, q.bottom) - Math.max(56, q.top)) }; }); check(me + " " + w + "x" + h + ": the typing box is in sight as the round opens", r.seen >= 60, r); await shot(w + " typing"); }
+    const F = g === "stamp" ? "stWords" : "progressWords", total = await p.evaluate(() => typeof stRaceTotal === "function" ? stRaceTotal(mpState.room) : sdRaceTotal()), on = {}; for (let i = 0; i < 4; i++) on[id(i) + "/" + F] = [2, 1, 1, 0][i];
+    await p.evaluate(() => { sessionStorage.setItem("tp_rail_collapsed", "0"); sdApplyStage(); });   // the list stands open, whatever the width it was first shown at
+    await put(on); await sleep(500); const wide = SIZES.filter(s => s[0] >= 1100), slim = SIZES.filter(s => s[0] < 1100); await sizes("beside the round", wide, 6);
+    await put(Object.fromEntries(LONG.slice(0, 4).map((n, i) => [id(i) + "/name", n]))); await sleep(400); await sizes("beside the round, long names", wide, 6); await put(Object.fromEntries(NAMES.slice(0, 4).map((n, i) => [id(i) + "/name", n])));
+    await sizes("the Players sheet", slim, 6, async () => { await p.evaluate(() => sdSheetSet(true, "players")); await sleep(450); });
+    await put(some(NAMES, 12)); await sleep(500); await sizes("the Players sheet with more than ten", slim, 12, async () => { await p.evaluate(() => sdSheetSet(true, "players")); await sleep(450); }); const back = {}; for (let i = 4; i < 12; i++) back[id(i)] = null; await put(back);
+    await p.evaluate(() => sdSheetSet(false)); await sleep(300);
+    if (g === "fast-victorious"){
+      // three behind, out of the picture: their tags keep clear of my own car and its name
+      await p.evaluate(k => { const t = document.getElementById("typeInput"); t.value = getPassage().tokens.slice(0, k).map(x => x.raw).join(" ") + " "; t.dispatchEvent(new Event("input", { bubbles: true })); }, Math.round(total * .45)); await put({ [id(0) + "/" + F]: Math.round(total * .5), [id(1) + "/" + F]: 2, [id(2) + "/" + F]: 1, [id(3) + "/" + F]: 0 });
+      for (const [w, h] of slim){ await p.setViewport({ width: w, height: h }); await sleep(1500); const r = await p.evaluate(() => { const m = document.querySelector(".rb-marker.is-me"); if (!m || !m.checkVisibility()) return { tags: 0, on: [] }; const L = [...m.querySelectorAll("*")].filter(e => e.getClientRects().length && e.getBoundingClientRect().width < 200).map(e => e.getBoundingClientRect()).concat([...document.querySelectorAll(".rb-label.is-me, .rb-name.is-me")].map(e => e.getBoundingClientRect())), T = [...document.querySelectorAll(".rb-edge")].filter(e => e.checkVisibility()).map(e => [e.textContent, e.getBoundingClientRect()]);
+        return { tags: T.length, on: T.filter(([, q]) => L.some(c => Math.min(c.right, q.right) - Math.max(c.left, q.left) > 2 && Math.min(c.bottom, q.bottom) - Math.max(c.top, q.top) > 2)).map(x => x[0]) }; }); check(me + " " + w + ": no tag lies on my own car", !r.on.length, r); await shot(w + " road"); }
+      // I'm done, the others aren't: the clock comes, and the words under it can be read
+      await p.setViewport({ width: 360, height: 640 }); await p.evaluate(() => { const t = document.getElementById("typeInput"); t.value = getPassage().tokens.map(x => x.raw).join(" "); t.dispatchEvent(new Event("input", { bubbles: true })); });
+      const clock = await until(p, () => document.getElementById("stageRoot").dataset.beat === "waiting" && document.querySelector(".tt:not([hidden]):not(.tt-words) .tt-clock"), 15000); check(me + ": the clock runs while I wait", clock);
+      for (const [w, h] of slim.slice(0, 3)){ await p.setViewport({ width: w, height: h }); await sleep(1200); const r = await p.evaluate(() => { const q = document.querySelector(".tt:not([hidden]) .tt-clock").getBoundingClientRect(), t = [...document.querySelectorAll("#waitingPanel h2, #waitingPanel h3")].find(e => e.checkVisibility()).getBoundingClientRect(); return { clock: Math.round(q.bottom), words: Math.round(t.top), y: scrollY }; }); check(me + " " + w + ": the clock stands above \"Waiting for the others\"", r.words >= r.clock - 2, r); await shot(w + " waiting"); }
+    }
+  } catch (e){ check(me + ": plays through", false, String(e.message).slice(0, 200)); }
+  check(me + ": no fault in the page", !errs.length, errs.slice(0, 3)); await c.close(); } }));
+bad.slice(0, 40).forEach(x => console.log("FAIL  names-whole: " + x)); console.log("names-whole: " + pass + "/" + (pass + bad.length) + ", every player's name in both races"); await b.close(); srv.close(); process.exit(bad.length ? 1 : 0);

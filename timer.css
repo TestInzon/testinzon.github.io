@@ -55,6 +55,7 @@
 /* its own room at the top of the page, for as long as a round has a timer from its start */
 /* what else stays at the top of the page while it scrolls stands under the clock's strip */
 html.tt-on body.in-round .rrg-toast{ top:max(64px, var(--tt-foot) + 8px); }   /* "Grace finished first!" under the clock, not over it */
+@media (max-width:699px){ html.tt-on:not(.tt-room) body.game-page.in-round #stageRoot[data-stage="round"][data-beat="waiting"]{ margin-top:max(0px, calc(var(--tt-foot, 0px) - 78px)); } }   /* somebody who is done and waits has nothing to type: "Waiting for the others" goes down out from under the clock */
 html.tt-own body.game-page.stamp-page.in-round .st-verse{ top:calc(var(--tt-foot) + 4px); }
 html.tt-own #stageRoot[data-beat="debate"] #imp3d{ top:var(--tt-foot); }
 html.tt-room #stageRoot{ margin-top:var(--tt-room, 0px); } html.tt-room{ scroll-padding-top:var(--tt-room, 0px); }   /* and what a page scrolls to stops under it */

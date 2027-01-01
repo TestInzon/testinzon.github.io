@@ -1,7 +1,7 @@
 /* big-room.css — v2.652.0 · a room of more than ten (big-room.js), in both games' lobbies, rails and
    results. A room of up to ten has none of these classes and looks as before. */
 /* ── the seats: small rows, face at the left, instead of cards ── */
-body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big{ grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:10px; }
+body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big{ grid-template-columns:repeat(auto-fill, minmax(176px, 1fr)); gap:10px; }
 body.game-page #lobbyPanel.lv3 :is(#mpPlayerList.is-big, .tm-seats) li.seat-card{ min-height:52px; padding:6px 8px; border-radius:12px; margin:0; }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .player-line{ flex-direction:row; align-items:center; justify-content:flex-start; text-align:left; gap:7px; flex-wrap:nowrap; }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:36px; height:36px; padding:2px; }
@@ -12,11 +12,19 @@ body.game-page #lobbyPanel.lv3 .is-big > .seat-card:has(.seat-main > .tm-chip) .
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-badge.is-cohost{ background:var(--comic-paper); }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .lv-say{ height:1.25em; margin-right:0; }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .lv-say:empty{ display:none; }   /* the row's height stands, so nothing jumps */
-body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .row-menu-btn{ position:static; flex:none; width:26px; height:26px; }
-body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button[data-addfriend]{ position:static; flex:none; width:28px; height:28px; min-height:0; padding:0; font-size:0; border-radius:50%;
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .row-menu-btn{ position:static; flex:none; width:24px; height:24px; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button[data-addfriend]{ position:static; flex:none; width:24px; height:24px; min-height:0; padding:0; font-size:0; border-radius:50%;
   display:inline-flex; align-items:center; justify-content:center; --lv3-i:var(--lv3-i-userplus); }
 body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button[data-addfriend]::before{ content:""; width:15px; height:15px; background:currentColor;
   -webkit-mask:var(--lv3-i) center / contain no-repeat; mask:var(--lv3-i) center / contain no-repeat; }
+/* somebody who asked to be my friend: two round signs as well. "Accept" and "Decline" in words covered the name and the seat beside it (tests/names-whole.mjs).
+   Three signs leave no room beside a name: there ⋯ steps back, and a press on the card opens the same menu, as it always did */
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button:is([data-reqaccept], [data-reqdecline]){ position:static; flex:none; width:28px; min-width:0; height:28px; min-height:0; margin:0; padding:0; font-size:0; gap:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button:is([data-reqaccept], [data-reqdecline]) .tp-ic{ font-size:14px; margin:0; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:has([data-reqaccept]) .row-menu-btn{ display:none; }
+body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:has(:is([data-addfriend], .bot-remove)) .row-menu-btn{ width:16px; border-color:transparent; background:none; box-shadow:none; }
+@media (max-width:699px){ body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:has(:is([data-addfriend], .bot-remove)) .row-menu-btn{ display:none; } }
 body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .bot-remove{ position:static; flex:none; width:26px; height:26px; }
 body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card:not(#x):has(button) .seat-main{ padding-right:0; }
 body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big li.seat-open{ min-height:52px; }
@@ -50,12 +58,12 @@ body.game-page #stageMain .tm-many-set .tm-count > button{ min-width:42px; }
 .tm-offer{ font-weight:600; color:var(--ink); }
 .tm-bar.is-offer .tm-acts, .tm-bar.is-offer .tm-mine:empty{ display:none; }
 /* ── the rail and the sheet in a round: names only, one line each ── */
-body.game-page :is(.sd-rail-players, #sheetPlayers) .is-big li.seat-card, body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-seats li.seat-card{ min-height:0; padding:4px 8px; margin-top:4px; }
-body.game-page :is(.sd-rail-players, #sheetPlayers) :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:26px; height:26px; }
-body.game-page :is(.sd-rail-players, #sheetPlayers) li.tm-group{ border:0; padding:0 0 6px; }
-body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-seats{ gap:0; }
-body.game-page :is(.sd-rail-players, #sheetPlayers) .tm-group .seat-main > .tm-chip{ display:none; }
-body.game-page :is(.sd-rail-players, #sheetPlayers) .is-big .seat-card .lv-say{ display:none; }   /* the pill beside it says enough of thirty */
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) .is-big li.seat-card, body.game-page :is(.sd-rail-players, #sheetPlayersSlot) .tm-seats li.seat-card{ min-height:0; padding:4px 8px; margin-top:4px; }
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:26px; height:26px; }
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) li.tm-group{ border:0; padding:0 0 6px; }
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) .tm-seats{ gap:0; }
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) .tm-group .seat-main > .tm-chip{ display:none; }
+body.game-page :is(.sd-rail-players, #sheetPlayersSlot) .is-big .seat-card .lv-say{ display:none; }   /* the pill beside it says enough of thirty */
 body.game-page .sd-rail-players:has(.is-big){ max-height:min(46%, 400px); }   /* the rest is the chat's: thirty people talk */
 @media (max-width:699px){
   body.game-page #lobbyPanel.lv3 #mpPlayerList.is-big{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:11px 8px; }
@@ -72,8 +80,10 @@ body.game-page .sd-rail-players:has(.is-big){ max-height:min(46%, 400px); }   /*
   body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .player-line{ gap:4px; }
   body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:24px; height:24px; padding:1px; }
   body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-name{ font-size:.82rem; }
+  body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card button:is([data-addfriend], [data-reqaccept], [data-reqdecline], .bot-remove){ width:24px; height:24px; }
   body.game-page #stageMain #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .row-menu-btn{ width:18px; height:26px; border-color:transparent; background:none; box-shadow:none; }
 }
+@media (max-width:339px){ body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .player-line{ gap:3px; } body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .avatar-img{ width:20px; height:20px; } body.game-page #lobbyPanel.lv3 :is(.is-big, .tm-seats) .seat-card .seat-name{ font-size:.78rem; } }
 /* ── the race: eight on the road, everybody on the lines under it ── */
 .rb-pack{ display:grid; gap:3px; margin:2px -4px 10px; padding:0 4px; overflow-x:clip; }   /* v2.658.0: a face's box is as wide as its way and moves along it, so its far end must not make the page wider */
 .rb-lane{ display:flex; align-items:center; gap:7px; }

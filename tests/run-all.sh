@@ -34,7 +34,7 @@ wait
 # the bell and its list, and all that can stand beside the pill, at every width; and a friend who waves
 ( one node tests/ending.mjs; one node tests/press.mjs; one node tests/bell.mjs; one node tests/calls.mjs; one node tests/cheer.mjs ) &
 # what a panel holds stays inside it, in a low window too; and a room of thirty in both games, nothing wider than the window
-( one node tests/inside.mjs; one node tests/chat-button.mjs; one node tests/big-room.mjs; one node tests/on-top.mjs; one node tests/race-names.mjs ) &
+( one node tests/inside.mjs; one node tests/chat-button.mjs; one node tests/big-room.mjs; one node tests/on-top.mjs; one node tests/race-names.mjs; one node tests/names-whole.mjs ) &
 wait
 # whole Impostor rounds as somebody who only watches: the page stays where it is, what is asked is on the screen, the reminder comes
 one node tests/still-round.mjs
@@ -69,7 +69,7 @@ wait
 # the big timer: there, whole, right and clear of every button in each moment with a time limit
 ( one node tests/timer.mjs; one node tests/previews.mjs; one node tests/vehicles.mjs; one node tests/handbook.mjs ) &   # and the handbook from every place that offers it, and the tips in the openings
 # the files that stay on the device: a release while pages stand open, a slow line, a full device, and the switch that takes it all off again
-( one node tests/files.mjs; one node tests/smooth-check.mjs; one node tests/origin-light.mjs; one node tests/light.mjs; one node tests/blur.mjs ) &   # and the smoothness check a player starts in Settings; and Origin, which makes its chapters one by one; and what is farther away in the 3D films is softer
+( one node tests/files.mjs; one node tests/smooth-check.mjs; one node tests/origin-light.mjs; one node tests/origin-glide.mjs; one node tests/light.mjs; one node tests/blur.mjs ) &   # and the smoothness check a player starts in Settings; and Origin, which makes its chapters one by one; and what is farther away in the 3D films is softer
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
 ( one node tests/stops.mjs; one node tests/house-light.mjs; one node tests/slow.mjs ) &   # and Impostor never holds the page while its table is made; the notice of a slow device covers nothing, and Ultra low draws no 3D
