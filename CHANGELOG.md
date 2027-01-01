@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1025.0] — 2027-01-02 AEDT — Small phones no longer fetch 13 Overworld's big file for nothing
+
+- **Why:** seen while counting what one person downloads in an evening. A small phone with four cores or fewer fetched the large file of 13 Overworld (873 KB), didn't use it, and then fetched the small one (553 KB) it really needs, later than it could have
+- **Cause:** the line that asks for everything early stands before the page's viewport line, and until then a phone calls its window 980 wide. It asks for the screen's size as well now (tools/files.js, WEAK)
+- **Swept:** no other page asks for a size up there. tests/check-v2-at-once.js looks at every page; tests/at-once.mjs opens 13 Overworld as a phone, too
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1024.0] — 2027-01-02 AEDT — The meadow without cracks on older browsers, too
 
 - **places3d/square.w3d, square-light.w3d:** the same as their squeezed twins again; v2.1019.0 had written only those
