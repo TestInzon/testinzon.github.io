@@ -7,7 +7,7 @@
        B.draw(dt)                 once a picture, before the company's own step
    People aboard keep their own place in the world (x, z, y, q), so everything they do elsewhere works here too: waving, fishing, looking at each other. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched, mod } from './fish3d.js?v=2.1025.0';
+import { fetched, mod } from './fish3d.js?v=2.1026.0';
 const T = window.TPBoat, FILES = new URL('./boats/', import.meta.url).href, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const q_ = new THREE.Quaternion(), u_ = new THREE.Quaternion(), UP = V(0, 1, 0), e_ = new THREE.Euler(), a_ = V(), b_ = V(), c_ = V(), M4 = new THREE.Matrix4();
 let paint = null; const look = lite => paint || (paint = mod(lite));
@@ -83,7 +83,7 @@ export function boats(o) {
     sit(p, id, i, still) { const b = L.get(id); if (!b) return; const was = on.get(p.id); if (was && was.b === b && was.seat === i) return; p.stop(); p.body.off(); p.w.hold(null); on.set(p.id, { b, seat: i, t: still ? 1 : 0, up: 0, from: still ? null : { x: p.x, z: p.z, y: p.y }, pose: '' }); p.aboard = [b.K.stand[i][3] || .34, b.K.low || 1.95]; p.riding = id; if (was) return; p.step_ = p.step; p.step = (dt, t) => aboard(p, dt, t); p.w.step0 = p.w.step; p.w.step = () => { if (p.act && p.act.wear) p.act.wear(p, p.w); }; },
     /* somebody fishes over the far side because the seats there are taken: the rod goes up over the others' heads */
     across(p, k) { const a = on.get(p.id); if (a) p.aboard = [k ? .88 : a.b.K.stand[a.seat][3] || .34, a.b.K.low || 1.95]; },
-    off(p, to) { const a = on.get(p.id); if (!a) return; on.delete(p.id); p.aboard = p.riding = 0; p.rock = null; p.stop(); p.w.hold(null); p.w.pose('stand'); delete p.step; p.w.step = p.w.step0; p.spot.visible = true; if (to) { p.x = to[0]; p.z = to[1]; } },
+    off(p, to) { const a = on.get(p.id); if (!a) return; on.delete(p.id); p.aboard = p.riding = 0; p.rock = null; p.stop(); p.w.hold(null); p.w.pose('stand'); delete p.step; p.w.step = p.w.step0; p.spot.visible = true; if (to) { p.x = to[0]; p.z = to[1]; /* and there they stand: their own last line on foot is from before they came aboard, and would throw them back to that quay */ const t = o.clock ? o.clock() : Date.now(), e = window.TPWay.at(p.way, t); if (p === Co.me || Math.hypot(e.x - p.x, e.z - p.z) > 12) p.way = window.TPWay.stands(p.x, p.z, p.q, t); } },
     /* after the people have been placed: the boats, and whoever sits in one leans with it */
     draw(dt) { for (const b of L.values()) { b.draw(dt); b.wane(dt); b.signs(dt); if (b.leaving && b.there < .02) { b.end(); L.delete(b.id); } } sort(); for (const [id, a] of on) { const p = Co.people.get(id); if (!p) { on.delete(id); continue; } const b = a.b, d = p.q - b.q, k = a.t * a.t; q_.setFromEuler(e_.set(b.rx * k, 0, b.rz * k)); u_.setFromAxisAngle(UP, d); q_.multiply(u_).premultiply(u_.invert()); (p.rock = p.rock || new THREE.Quaternion()).copy(q_); /* what they hold leans with them (fish3d.js) */ o.put(p.w.root, p.x + p.ax, p.y, p.z + p.az, p.q, q_); } }, end() { for (const id of [...on.keys()]) { const p = Co.people.get(id); if (p) this.off(p); } for (const b of L.values()) b.end(); L.clear(); herd.end(); }
   };

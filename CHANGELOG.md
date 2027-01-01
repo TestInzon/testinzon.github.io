@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1026.0] — 2027-01-02 AEDT — One gets out of a boat where the boat is
+
+- **Getting out of a boat far from the harbour put one back where one had got in** (boat3d.js `off`, boats.js `leave`): whoever sits in a boat doesn't walk, so their last line on foot was still the one from the quay, and one picture after they got out it drew them back there. Now they stand where they step ashore, and their friends hear it at once. Whoever pushed the stick at that very moment never noticed.
+- **The same for friends and helpers who came along**, when the shared list takes them out of a boat.
+- **Checks:** tests/harbour.mjs sails to the lake, gets out and looks where one stands a moment later. It sailed there before, too, but stopped looking once the boat had arrived.
+
 ## 🐛 [2.1025.0] — 2027-01-02 AEDT — Small phones no longer fetch 13 Overworld's big file for nothing
 
 - **Why:** seen while counting what one person downloads in an evening. A small phone with four cores or fewer fetched the large file of 13 Overworld (873 KB), didn't use it, and then fetched the small one (553 KB) it really needs, later than it could have
