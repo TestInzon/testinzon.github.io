@@ -7,7 +7,7 @@
      today             the noticeboard's three jobs, which of them one has taken or done (jobs-core.js, TPShells.jobs)
      places            every open place with its postage stamp (TPSongs, TPMusic.SONGS) and what one has from there: song, page, keepsake, and whether shells wait there today
      my house          the same door as in the bell's list, with the picture My house took last (TPShells.door)         my book             the page out of the bag (TPMyBook)
-   The picture behind is the one the world opens with (square.html, TP_STILL): whoever goes in sees no other one, and it changes with the world's day and night.
+   The picture behind is Village Square as the world opens, by day and by night, with more paving below (tools/square-picture.mjs, ONLY=page). It is moved until everybody on it has a whole face (place).
    A NEW PLACE comes by itself once it has its song (music.js) and its name (KEEPS in shells.js). A place with a quest of its own for every day: also into QUEST here, as in DAILY in square.js.
    Checked by tests/check-v2-universe.js and tests/universe.mjs. */
 (function(root){
@@ -78,12 +78,32 @@ function paint(){
 }
 function seals(){ if (root.TPCosy) [].forEach.call(document.querySelectorAll(".un-sign, .un-card"), function(e){ TPCosy.seal(e); }); }
 /* the picture goes with the world's clock and with the window */
-function still(n){ var s = "assets/square/open-" + (innerWidth / innerHeight < .6 ? "tall" : "wide") + "-" + ((n || TPDay.now()).dark ? "night" : "day") + ".webp?v=2", i = $("unStill"); if (i.getAttribute("src") === s) return; i.src = s; i.classList.toggle("dark", /night/.test(s)); }
+/*FACES*/var FACES = {"wide":[[195,394,234,437],[368,361,455,440],[555,359,615,430],[620,287,666,343],[743,365,795,462],[770,291,796,324]],"tall":[[137,369,377,437],[652,368,815,429],[832,307,961,355]]};/*END*/      // where each head is, ears and hat included, in thousandths of the picture: from left, from above, to right, to below
+var SIZE = { wide: [1800, 1300], tall: [900, 2100] }, put_ = null;
+/* A card that covers half a face, or an edge that cuts one (the owner, 26 Dec 2026, of Home: "I can't see all of wommys face"): the picture is moved, and if need be drawn a little larger, until whoever
+   is to be seen has the whole face clear of the name board, the cards and the bar, as many of them as there is room for. Nobody at all is better than half of somebody. The name board counts as tall as it
+   gets with friends and one's spot on it, so nothing moves when they come. Not done again when a phone's own bar comes and goes while one scrolls */
+function place(){
+  if (!$("unStill").parentNode || !$("unSign")) return;
+  var i = $("unStill"), kind = /-tall-/.test(i.src) ? "tall" : "wide", W = innerWidth, H = innerHeight, full = i.parentNode.clientHeight; if (put_ && put_[0] === kind && put_[1] === W && Math.abs(put_[2] - H) < 140) return; put_ = [kind, W, H];
+  var P = SIZE[kind], F = FACES[kind], off = function(e, more){ var r = e.getBoundingClientRect(), y = root.scrollY; return [r.left - 10, Math.min(r.top, more ? r.bottom - more : r.top) + y - 10, r.right + 10, r.bottom + y + 14]; };
+  /* the bar at the top, wider than it is now: a name, a bell, friends may still come. The name board, as it is at its largest and, for whoever is quite hidden behind it, at its smallest */
+  var sign = $("unSign"), board = off(sign, (W < 350 ? 336 : W < 640 ? 326 : 258) + ($("tpBack") ? 54 : 0)), least = [board[0], board[3] - 24 - 190, board[2], board[3]];
+  var inWay = [board, [0, -99, 216, 66], [W - (W < 400 ? 150 : 236), -99, W, 66]].concat([].map.call(document.querySelectorAll(".un-card"), function(e){ return off(e); })).filter(function(r){ return r[1] < H; });
+  var c = Math.max(W / P[0], full / P[1]), best = null;
+  for (var k = 1; k < 1.62; k += .06){ var w = P[0] * c * k, h = P[1] * c * k; for (var a = 0; a <= 20; a++) for (var b = 0; b <= 40; b++){ var x = (w - W) * a / 20, y = (h - full) * b / 40, n = -Math.abs(a - 10) * .12 - b * .06 - (k - 1) * 9;
+    for (var f = 0; f < F.length; f++){ var l = F[f][0] * w / 1000 - x, t = F[f][1] * h / 1000 - y, r = F[f][2] * w / 1000 - x, u = F[f][3] * h / 1000 - y, gone = r < 0 || l > W || u < 0 || t > H, hid = false, feet = u + (u - t) * 1.1, lone = u < 0 && feet > 0 && r > 0 && l < W, cut = l < 5 || t < 5 || r > W - 5 || u > H - 5;
+      for (var q = 0; q < inWay.length; q++){ var o = inWay[q], m = q ? o : least; if (l > m[0] + 16 && r < m[2] - 16 && t > m[1] + 18 && u < m[3] - 24){ hid = true; lone = feet > o[3]; } else if (l < o[2] && r > o[0] && t < o[3] && u > o[1]) cut = true; }
+      n += gone || hid ? (lone ? -14 : 0) /* a body without a head looks out */ : cut ? -60 : 10 * Math.min(1, (u - t) / 44); if (n < (best ? best[0] : -1e9) - 60) break; }
+    if (!best || n > best[0]) best = [n, w, h, x, y]; if (h - full < 1) break; } }
+  i.style.cssText = "width:" + best[1].toFixed(1) + "px;height:" + best[2].toFixed(1) + "px;left:" + (-best[3]).toFixed(1) + "px;top:" + (-best[4]).toFixed(1) + "px"; i.classList.add("placed");
+}
+function still(n){ var s = "assets/universe/page-" + (innerWidth / innerHeight < .6 ? "tall" : "wide") + "-" + ((n || TPDay.now()).dark ? "night" : "day") + ".webp?v=1", i = $("unStill"); if (i.getAttribute("src") !== s){ i.src = s; i.classList.toggle("dark", /night/.test(s)); } place(); }
 
 if (!$("unMain")) return;
 if (root.TP_SQUARE === false){ rrgGo("home.html"); return; }
 TPMyBook.open = TPMusic.SONGS.map(function(s){ return s.song; }).filter(function(p){ return TPWorldCore.ROAD.indexOf(p) >= 0; }); TPMyBook.listen();
-renderShell(); RRG.applyI18n(document); paint(); TPDay.on(still); addEventListener("resize", function(){ still(); });
+renderShell(); RRG.applyI18n(document); paint(); still(); TPDay.on(still); addEventListener("resize", function(){ still(); });
 TPSpot.on(paint); TPSongs.on(paint); TPShells.onChange(paint); document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); renderShell(); paint(); });
 RRG.init(); RRG.onChange(function(){ renderShell(); if (may()) paint(); });
 })(window);

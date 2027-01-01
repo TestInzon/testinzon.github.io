@@ -5,7 +5,7 @@ let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fai
 (async () => {
   const { shows } = await import("../tools/square-shows.mjs"), now = shows(root), was = JSON.parse(read("tools/square-picture.json"));
   for (const k in now) check(k + " changed after the pictures of Village Square were taken", now[k] === was[k], AGAIN);
-  const pics = ["wide-day", "wide-night", "tall-day", "tall-night"].map(n => "assets/square/open-" + n + ".webp").concat("assets/square/village-square.webp");
+  const pics = ["wide-day", "wide-night", "tall-day", "tall-night"].map(n => "assets/square/open-" + n + ".webp").concat(["wide-day", "wide-night", "tall-day", "tall-night"].map(n => "assets/universe/page-" + n + ".webp") /* behind 13 Universe's own page */, "assets/universe/home-card.webp", "assets/square/village-square.webp");
   for (const f of pics) { const b = fs.existsSync(path.join(root, f)) ? fs.statSync(path.join(root, f)).size : 0; check(f + " is there, and light enough for a slow line (190 KB)", b > 2e4 && b < 19e4, b); }
   /* every other place shows the same picture and no old copy of it */
   const v = ["square.js", "way-out.js"].map(f => (/village-square\.webp(\?v=\d+)/.exec(read(f)) || [])[1]); check("the same number at the picture everywhere", v[0] && v[0] === v[1], v.join());

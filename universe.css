@@ -1,9 +1,11 @@
 /* universe.css · 13 Universe's own page (universe.html, universe.js): cards of paper over the picture the world opens with
-   Colours, edges and the pressed look are the family's (cosy.css): this sheet only says where things stand. The picture lies still behind everything and is the very one of the
-   loading page (square.css, .sq-still), at the same place, so that going in changes nothing but the cards. */
+   Colours, edges and the pressed look are the family's (cosy.css): this sheet only says where things stand. The picture lies still behind everything:
+   Village Square as the world opens, moved so that every friend to be seen has a whole face (universe.js, place). */
 html:has(body.un-page){ background:#A39D96; } html:has(body.un-page):has(.un-back .dark){ background:#625E86; }
 body.un-page{ width:auto; max-width:none; margin:0; padding:0; background:none; } body.un-page #projBg{ display:none; }
-.un-back{ position:fixed; z-index:-1; left:0; top:0; width:100%; height:100lvh; overflow:hidden; } .un-back img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 50%; background:linear-gradient(#7DBEF0, #CFE6F6 26%, #86A97C 33%, #8FAA84 38%, #B5AFA7 45%, #A39D96); } .un-back img.dark{ background:linear-gradient(#3B3A86, #57539A 26%, #3F6569 33%, #45666B 38%, #716C93 45%, #625E86); }
+.un-back{ position:fixed; z-index:-1; left:0; top:0; width:100%; height:100lvh; overflow:hidden; background:linear-gradient(#7DBEF0, #CFE6F6 26%, #86A97C 33%, #8FAA84 38%, #B5AFA7 45%, #A39D96); } .un-back:has(.dark){ background:linear-gradient(#3B3A86, #57539A 26%, #3F6569 33%, #45666B 38%, #716C93 45%, #625E86); }
+/* its place and size come from universe.js (place): nobody's face under a card or cut by an edge. It is seen once it lies there */
+.un-back img{ position:absolute; display:block; max-width:none; opacity:0; transition:opacity .25s ease-out; } .un-back img.placed{ opacity:1; }
 .un{ container:un / inline-size; box-sizing:border-box; display:grid; grid-template-columns:minmax(0, 1fr); gap:30px; width:100%; max-width:1560px; margin:0 auto; padding:0 26px calc(48px + env(safe-area-inset-bottom, 0px)); color:var(--ink); }
 .un h1, .un h2, .un p, .un ul{ margin:0; } .un ul{ padding:0; list-style:none; }
 /* the wax edge stands out by 10 px round each card (cosy.js), so each has its room */

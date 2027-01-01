@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1078.0] — 2027-01-02 AEDT — Nobody's face hides behind a card on 13 Universe's page
+
+- **Found by:** the main chat, looking at the page's pictures: on a phone only the koala's hat and the top of the turtle's head looked out above the card, the wombat was cut by the edge, and on a computer the card lay over half of the koala's face
+- **Cause:** the page used the loading picture of the world as it is. There the friends stand low, because nothing but a small bar lies below them
+- **On the page:** new pictures of the same view with more paving below (assets/universe/page-*.webp). universe.js knows where each head is on them and moves the picture until everybody to be seen has a whole face, clear of the name board, the cards, the bar at the top and the edges. Nothing moves when friends or one's spot appear
+- **On Home:** the same fault on the 13 Universe card on wide windows: the koala stood behind the words in the dark. A picture with everybody further to the right (assets/universe/home-card.webp) from 620 px on
+- **My house:** looked at too, its own check already keeps whoever stands there clear of the panel
+- **So it doesn't return:** tests/universe.mjs measures every head at 19 window sizes, English and Korean, and on Home's card at 8; tools/square-picture.mjs takes the pictures anew (ONLY=page, ONLY=card) and writes down where the heads are
+- **Names that are drawn** (the postmark on the arrival stamp, signs, pictures): looked through, all say 13 Universe; tests/check-v2-overworld.js asks for the postmark by name now.
+- Not yet seen on a real phone
+
 ## 🐛 [2.1077.0] — 2027-01-02 AEDT — My house, a phone on its side: the words under "Shells" stay inside
 
 - **shells.css:** in My house, under "Shells", the lines that say what shells are for ran out of the panel on a phone held sideways. The two columns were meant for the small window about the first shells, and only that has them now

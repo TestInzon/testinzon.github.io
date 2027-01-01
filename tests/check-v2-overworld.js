@@ -21,12 +21,14 @@ function texts(f, s) {
 /* whatever the page can show: every string of a script and everything between two tags or in an attribute, notes left out. A name of a file, an id or a key (no space, no big letter) is no text */
 const OLD = /\bOver-?world\b|\bover world\b|OVERWORLD|오버 ?월드/;
 function shown(f, s) { if (/\.html$/.test(f)) s = s.replace(/<!--[\s\S]*?-->/g, " "); return s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|\s)\/\/ .*$/gm, " ").replace(/^\s*\/\/.*$/gm, " "); }
-let seen = 0, world = 0; const files = fs.readdirSync(root).filter(f => /\.(js|html|json|webmanifest|txt)$/.test(f) && !/^translations-|^files\.json$/.test(f));
+let seen = 0, world = 0; const files = fs.readdirSync(root).concat(fs.readdirSync(path.join(root, "impostor-3d")).map(f => "impostor-3d/" + f)).filter(f => /\.(js|html|json|webmanifest|txt)$/.test(f) && !/^translations-|^files\.json$/.test(f));
 files.forEach(f => { const s = fs.readFileSync(path.join(root, f), "utf8"), left = shown(f, s), at = OLD.exec(left); check(f + ": the old name stands where players can read it: " + (at ? left.slice(Math.max(0, at.index - 50), at.index + 40).replace(/\s+/g, " ") : ""), !at);
   if (!/\.(js|html)$/.test(f)) return; [...new Set(texts(f, s))].forEach(t => { if (/13 Universe|13 유니버스/.test(t)) world++;
   if (/universe|유니버스/i.test(t)) check(f + ': the name is written "13 Universe", 13 유니버스: ' + t.slice(0, 90), !/universe/i.test(t.replace(/13 Universe/g, "").replace(ALONE, "")) && !/유니버스/.test(t.replace(/13 유니버스/g, "").replace(ALONE, "")));
   if (SAYS.test(t)) { seen++; check(f + ': neither "the village" nor "마을" alone, but 13 Universe or Village Square: ' + t.slice(0, 120), !SAYS.test(t.replace(NAMES, "").replace(THINGS, "")) && !/\bthe Village Square\b/i.test(t)); } }); });
 check("the texts were found (" + seen + " of the square, " + world + " of the world)", seen > 25 && world > 45);
+/* names that are drawn, not written: on a canvas, a sign or round a postmark. They come from the same strings as above; the postmark on the stamp one arrives with is asked by name (the main chat, 2 Jan 2027) */
+{ const W = require("../arrive.js").W; check("the postmark says 13 Universe, 13 유니버스", String(W.mark) === "13 Universe,13 유니버스"); }
 check("the page's own title", /<title[^>]*>[^<]*13 Universe/.test(fs.readFileSync(path.join(root, "square.html"), "utf8")));
 /* what is recorded: the words behind every voice stand in these two, so no voice says the old name */
 ["world-voice.js", "impostor-cine.js"].filter(f => fs.existsSync(path.join(root, f))).forEach(f => check(f + ": no voice says it", !OLD.test(shown(f, fs.readFileSync(path.join(root, f), "utf8")))));
