@@ -23,6 +23,7 @@ var W = {
   missed: ["Nothing is lost. {r} waits for you tomorrow.", "잃은 것은 없어요. {r} 말씀이 내일 다시 기다려요."], missP: ["Read it once more. Tomorrow it’s ready again.", "한 번 더 읽어 보세요. 내일 다시 할 수 있어요."],
   back1: ["Ready again tomorrow.", "내일 다시 만나요."], backN: ["Ready again in {n} days.", "{n}일 뒤에 다시 만나요."], ok: ["Done", "완료"],
   first: ["Every bed is a verse of Revelation. The ones with a bag of seed are a good start.", "밭 한 자리가 계시록의 한 구절이에요. 씨앗 자루가 있는 곳부터 해 보세요."], light: ["The beds with a light are ready today.", "빛나는 곳은 오늘 다시 할 수 있어요."],
+  lightOwn: ["The verses you chose light up first.", "내가 고른 구절이 먼저 빛나요."], ownDone: ["All the verses you chose are done for today. Now the others light up.", "내가 고른 구절은 오늘 다 했어요. 이제 다른 구절이 빛나요."],
   off: ["No connection just now, so your field can’t be read. It’s all still there.", "지금은 연결이 끊겨 밭을 불러올 수 없어요. 모두 그대로 있어요."]
 };
 var SEED = '<path d="M12 21v-8M12 13c0-4 3-6.5 7-6.5 0 4.2-2.8 6.5-7 6.5zM12 16c0-3-2.4-5-6-5 0 3.4 2.2 5 6 5z"/>', EAR = '<path d="M12 21V9M12 9c-1.8-1.2-1.8-4 0-6 1.8 2 1.8 4.8 0 6zM12 13.5c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 13.5c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8zM12 18c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 18c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8z"/>';
@@ -35,13 +36,13 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": 
 function html(s){ return '<div class="wv-got"><p role="status">' + esc(s) + "</p></div>"; }
 
 root.TPField = { W: W, open: async function(o){
-  var C = root.TPFieldCore, M = await import("./world-field.js" + (o.ver || "")), V = o.V, dead = false, F = M.field3d({ B: o.B, V: V, land: o.land, calm: o.calm }), store = null, owner = "", busy = false, shown = "", wait = 0, today = 0, told = false, inside = false;
+  var C = root.TPFieldCore, M = await import("./world-field.js" + (o.ver || "")), V = o.V, dead = false, F = M.field3d({ B: o.B, V: V, land: o.land, calm: o.calm }), store = null, owner = "", busy = false, shown = "", wait = 0, today = 0, told = false, inside = false, light = { due: {}, lit: {}, own: 0 }, said_ = 0;
   var R = function(){ return root.TPReview; }, me = function(){ return V.G.me; };
   function source(){ return root.TPVerses ? TPVerses.now() : null; }
   /* the store of Your verses, read when one comes near and whenever something in it may have changed */
   var reading = null; function read(){ if (dead || !R() || typeof RRG === "undefined" || !RRG.ready) return Promise.resolve(); if (reading) return reading; return reading = R().load().then(function(r){ reading = null; if (dead) return; store = r.store; owner = r.owner; paint(); }, function(){ reading = null; if (!store && inside && !told){ told = true; o.near.say(W.off, { of: "field", rank: 1, ms: 5200 }); } }); }
-  function paint(){ if (!store) return; today = R().day(Date.now()); var due = {}; R().portion(store, today).now.forEach(function(k){ due[k] = 1; }); F.all(function(k){ return C.look(store.r[k], due[k]); }); F.bags(C.next(source(), store, 3)); shown = ""; }
-  function lookOf(k){ var b = F.by.get(k); return b ? b.look : { stage: 0 }; }
+  function paint(){ if (!store) return; today = R().day(Date.now()); var was = light.own, src = source(); light = C.lights(src, R().dueKeys(store, today), R().portion(store, today).now); F.all(function(k){ return C.look(store.r[k], light.due[k], !!light.lit[k]); });
+    /* the last of the chosen ones is said, and the others light up: said once, and only to whoever has just done it */ if (was && !light.own && Date.now() - said_ < 4000 && Object.keys(light.lit).length){ var d = said_; setTimeout(function(){ if (!dead && !busy && d === said_) say("ownDone", {}, 4600); }, 6200); } F.bags(C.next(source(), store, 3)); shown = ""; }
   function days(k){ return Math.max(1, store.r[k].d - today); }
   function say(w, p, ms){ o.near.say(both(w, p), { of: "field", rank: 2, ms: ms || 5200 }); }
 
@@ -74,7 +75,7 @@ root.TPField = { W: W, open: async function(o){
       judged: function(j){ if (res) return; how = !j ? false : j.ok ? true : j.look ? "near" : false; res = R().said(store, owner, k, how, how === true ? j.tr : R().trOf(store, k), !!j && (how === true || R().tried(j.grade))); },
       right: function(){ if (res && !res.early) seen(function(){ var now = C.look(store.r[k], false), up = now.stage > L.stage; if (up) act(now.stage === 5 ? "reap" : "grow", b); F.grow(k, now, up ? 1500 : 700); o.play(now.stage === 5 && up ? "goalDone" : up ? "treeUp" : "correct"); }); return how === true ? TPQuest.pays("harvest") : ""; },
       done: function(){ busy = false; shown = ""; if (!res || res.early) return; var was = L.stage, now = C.look(store.r[k], false), n = days(k); if (how === false){ F.set(k, now); say("missed", { r: k }); return refresh(); }
-        if (now.stage > was) say(pairOf(W.grew, now.stage), { r: k, n: n }, 6000); else say(how === "near" ? "nearly" : "again", { r: k, n: n }); refresh(); }
+        if (now.stage > was) say(pairOf(W.grew, now.stage), { r: k, n: n }, 6000); else say(how === "near" ? "nearly" : "again", { r: k, n: n }); said_ = Date.now(); refresh(); }
     }).then(function(r){ if (r === false && !TPWorld.shown()) free(f); }, function(){ free(f); });
   }
   function refresh(){ setTimeout(function(){ if (!dead && !busy) paint(); }, 1800); }      // the next one may have become ready; what just grew is seen to grow first
@@ -89,7 +90,7 @@ root.TPField = { W: W, open: async function(o){
 
   var mid = [o.land.w.mid[0], o.land.w.mid[1] - 70];
   function step(dt){ if (dead) return; F.step(dt); wait -= dt; if (wait > 0) return; wait = .15; var m = me(); if (!m) return; var d = Math.hypot(m.x - mid[0], m.z - mid[1]), was = inside; inside = d < 95; if (inside && !was) read(); if (!inside){ if (shown){ shown = ""; o.near.drop("field"); } return; }
-    if (store && R().day(Date.now()) !== today) paint(); draw(); if (store && d < 58 && !busy) o.near.say(Object.keys(store.r).some(function(k){ return lookOf(k).due; }) ? W.light : W.first, { hint: Object.keys(store.r).some(function(k){ return lookOf(k).due; }) ? "fieldLight" : "field", rank: 3 }); }
+    if (store && R().day(Date.now()) !== today) paint(); draw(); if (store && d < 58 && !busy) { var any = Object.keys(light.lit).length > 0; o.near.say(any ? light.own ? W.lightOwn : W.light : W.first, { hint: any ? light.own ? "fieldOwn" : "fieldLight" : "field", rank: 3 }); } }
   var again = function(){ if (!busy) read(); }, langs = function(){ shown = ""; }, acc = "";
   document.addEventListener("tp-review-closed", again); document.addEventListener("tp-verses-added", again); document.addEventListener("tp-verses-change", paint); document.addEventListener("tp-lang-change", langs);
   if (typeof RRG !== "undefined" && RRG.onChange) RRG.onChange(function(){ if (dead) return; var w = (RRG.ready ? 1 : 0) + "|" + (RRG.user ? RRG.user.uid : ""); if (w !== acc){ acc = w; store = null; read(); } });

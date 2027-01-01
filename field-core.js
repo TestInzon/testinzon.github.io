@@ -5,8 +5,9 @@
    There is no second memory of verses here: a bed only shows the record of Your verses (review.js), and saying a verse at its bed is its review.
      stage  0 not learned (wheat like all round it)   1 sown   2 the blade   3 the ear   4 the full grain in the ear   5 harvested, a sheaf stands there      (Mark 4:28-29)
      TPFieldCore.stage(record)   the farthest it ever came: nothing here withers, and nothing gets smaller
-     TPFieldCore.look(record, due)  → { stage, tired, due }     tired: the last answer was a miss, so it leans until it is right again
+     TPFieldCore.look(record, due, lit)  → { stage, tired, due, lit }     tired: the last answer was a miss, so it leans until it is right again; lit: a light stands over it
      TPFieldCore.beds(book)      → [{ k: "5:9", c, v, x, z }] from the land's file (tools/world/harvestland.py: a strip for each chapter on either side of the road, like an open book)
+     TPFieldCore.lights(source, due, now)  → { due: { k: 1 }, lit: { k: 1 }, own: n }     which beds can be said today, and which of them shine: the chosen verses before all others
      TPFieldCore.at(beds, x, z)  the bed one stands at, or null        TPFieldCore.next(source, store, n)  the verses with a bag of seed on their bed
    Checked by tests/check-v2-field.js. */
 (function(root){
@@ -18,7 +19,7 @@ function stage(r){
   if (!r) return 0; var b = 1, top = 1; log(r).forEach(function(w){ b = w === "p" ? Math.min(LAST, b + 1) : w === "m" ? 1 : b; top = Math.max(top, b); });
   return Math.max(top, Math.min(LAST, r.b || 1));
 }
-function look(r, due){ return { stage: stage(r), tired: !!(r && r.n), due: !!(r && due) }; }
+function look(r, due, lit){ return { stage: stage(r), tired: !!(r && r.n), due: !!(r && due), lit: !!(r && (lit === undefined ? due : lit)) }; }
 function beds(book){
   var o = []; (book.strips || []).forEach(function(s){ for (var v = 0; v < s[4]; v++) o.push({ k: s[0] + ":" + (v + 1), c: s[0], v: v + 1, x: s[1] + s[3] * book.x * Math.floor(v / 2), z: s[2] + book.z * (v % 2) }); }); return o;
 }
@@ -34,11 +35,16 @@ function next(source, store, n){
   var all = source && source.keys || [], last = had.reduce(function(m, k){ return m && (r[m].d - DAYS[(r[m].b || 1) - 1]) > (r[k].d - DAYS[(r[k].b || 1) - 1]) ? m : k; }, ""), i = all.indexOf(last);
   return all.slice(i + 1).concat(all.slice(0, i + 1)).filter(free).slice(0, n);
 }
+/* What shines today. The owner, 2 Jan 2027, to "light up your chosen verses first": "yes". due: every verse whose day has come, the oldest first; now: today's ten at most (Your verses' own number).
+   With verses chosen at the book quokka, or a study plan, those of them that are ready shine alone, as many as the day still asks for; once they are said the others light up. Without a light a
+   bed of today's ten can still be said: nothing is taken away */
+function lights(source, due, now){ var o = { due: {}, lit: {}, own: 0 }, mine = {}; now.forEach(function(k){ o.due[k] = 1; }); if (source && source.m !== "all" && source.keys) source.keys.forEach(function(k){ mine[k] = 1; });
+  var L = due.filter(function(k){ return mine[k]; }).slice(0, now.length); o.own = L.length; (L.length ? L : now).forEach(function(k){ o.lit[k] = o.due[k] = 1; }); return o; }
 /* how many stand at each stage, of a chapter or of all: { n: verses, 1: …, 5: … } */
 function sum(L, store, c){ var o = { n: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; L.forEach(function(b){ if (c && b.c !== c) return; o.n++; var s = stage(store.r[b.k]); if (s) o[s]++; }); return o; }
 /* where one stands while saying it: on the grass beside the bed, never in it. A chapter's strip is two beds deep, so the grass lies before its odd verses and behind its even ones */
 function beside(b, x){ return [Math.max(b.x - WIDE * .55, Math.min(b.x + WIDE * .55, x)), b.z + (b.v % 2 ? -1 : 1) * (DEEP + .52)]; }
-var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, sum: sum };
+var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, lights: lights, sum: sum };
 //__FIELD_END__
 root.TPFieldCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

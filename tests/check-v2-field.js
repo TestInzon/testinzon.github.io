@@ -37,6 +37,13 @@ check("a study plan's next verses, in its order", String(C.next({ m: "plan", key
 check("a plan that is learned asks for nothing", C.next({ m: "plan", keys: ["1:1"] }, { r: { "1:1": {} } }).length === 0);
 check("without a plan: what follows the newest one", String(C.next({ m: "all", keys: all }, { r: { "3:20": { b: 1, d: 50 }, "1:1": { b: 1, d: 20 } } })) === "3:21,3:22,4:1", C.next({ m: "all", keys: all }, { r: { "3:20": { b: 1, d: 50 }, "1:1": { b: 1, d: 20 } } }));
 
+/* what shines today (2 Jan 2027): the chosen verses before all others, and nothing that could be said before is taken away */
+{ const due = ["1:1", "2:2", "3:3", "4:4", "5:5", "6:6"], now = ["1:1", "2:2", "3:3", "4:4"], lit = s => { const o = C.lights(s, due, now); return [Object.keys(o.lit).sort().join(), o.own, now.every(k => o.due[k]) && Object.keys(o.lit).every(k => o.due[k])]; };
+  check("nothing chosen: today's own shine, as before", String(lit({ m: "all", keys: all })) === "1:1,2:2,3:3,4:4,0,true" && String(lit(null)) === "1:1,2:2,3:3,4:4,0,true");
+  check("chosen verses shine alone first, also one that today's ten would have left for tomorrow", String(lit({ m: "set", keys: ["3:3", "5:5", "9:9"] })) === "3:3,5:5,2,true"); check("never more lights than the day asks for", lit({ m: "plan", keys: due })[1] === 4);
+  check("once they are said the others light up", String(lit({ m: "plan", keys: ["9:9"] })) === "1:1,2:2,3:3,4:4,0,true"); check("a day that is done asks for nothing more", Object.keys(C.lights({ m: "plan", keys: due }, due, []).lit).length === 0);
+  const l = C.look({ b: 2, d: 1 }, true, false); check("without a light a bed can still be said", l.due && !l.lit && C.look({ b: 2, d: 1 }, true).lit); }
+
 /* learning step by step, all 404 verses in all three versions */
 require("../world-verse.js"); const g = {}; global.window = g; for (const f of ["translations-niv2011.js", "translations-niv1984.js", "translations-korean.js"]) new Function("window", read(f))(g); const tok = new Function(src.slice(src.indexOf("//__PURE_START__"), src.indexOf("//__PURE_END__")) + "; return tokeniseWords;")(), core = globalThis.TPWorldCore; let worst = 0, most = 0;
 for (const v in g.__TRANS_PARTS) for (const ch of g.__TRANS_PARTS[v]) for (const [n, text] of ch.verses) { const T = tok(text), S = core.learnSteps(T, v === "korean" ? 13 : 24), last = S[S.length - 1]; most = Math.max(most, S.length); if (!last.type || S.slice(0, -1).some(s => s.type || !(s.b > s.a) || s.b > T.length || s.a < 0 || !(s.hide > 0 && s.hide < 100)) || S.length === 4 && (S[0].b !== S[1].a || S[1].b !== T.length || Math.abs(S[0].b / T.length - .5) > .21)) { worst++; if (worst < 4) console.log(v, ch.chapter + ":" + n, T.length, JSON.stringify(S)); } }

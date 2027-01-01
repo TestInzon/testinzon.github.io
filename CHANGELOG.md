@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1057.0] — 2027-01-02 AEDT — Harvest Field lights up the verses you chose first
+
+- **Why:** the lights over the beds showed everything that is ready today, whatever somebody had chosen at the book quokka or in a study plan; only the seed bags followed the choice. The owner said yes to changing that.
+- **Now:** with verses chosen, those of them that are ready shine alone, as many as the day still asks for. Once they are said the others light up, and one line says so.
+- **Nothing is taken away:** a bed of today's ten without a light can still be said when one stands at it. With nothing chosen everything is as before.
+- **field-core.js:** `lights(source, due, now)`; `look` knows `lit` beside `due`. **world-field.js** draws the light for `lit`.
+- **Checked by:** tests/check-v2-field.js; tests/field.mjs (new, in run-all), on a computer in English and a phone in Korean.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1056.0] — 2027-01-02 AEDT — The first device has its place back once the second one has gone
 
 - **Before:** one account in 13 Universe on two devices: the newest one has the place, the first walks alone with a line that says so. It went on walking alone for good, even long after the other device was closed
