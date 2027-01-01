@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1092.0] — 2027-01-02 AEDT — The Settings wheel steps aside for the list of things to do
+
+- **Why:** found by our own check (tests/near-all.mjs more): on a phone held sideways, with four things to do in one place, the opened list reached up under the new Settings wheel, in Korean with the long words
+- **What changed (world-screen.css):** in low windows the wheel fades out while that list is open, as it does beside the other things that need its corner
+- **Also:** tests/check-v2-near.js knows that a merchant with a verse to give says so in its own words
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
 ## 📝 [2.1091.0] — 2027-01-02 AEDT — Settings say how to boost and drift
 
 - **New in Settings, Controls:** Shift, or Boost, is faster in the air and on wheels, and Jump held in a bend drifts. Until now the page said only birds boost. Space brakes a motorbike, as before.
