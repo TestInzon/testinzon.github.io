@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1103.0] — 2027-01-02 AEDT — The eye goes through the well, not onto its roof
+
+- **Why:** seen in the clip of the new well: whoever walked out at its other side had nothing but blue tiles in the picture
+- **Cause:** the eye was let under the roof only while the person stood under it themselves; three steps farther the roof was an obstacle again, and obstacles are passed over
+- **Now:** a roof on pillars counts for everybody within reach of the eye; over its floor the eye stays under the eaves (`cap` in world-ground.js, square-walk.js) and goes down and up softly
+- **Prevention:** tests/fount.mjs eye
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1102.0] — 2027-01-02 AEDT — Nobody swims sitting down
 
 - **Why:** found by pressing everything in any order with the last three of the ten characters (tests/states.mjs monkey): whoever had sat down on the grass and came into the water went on sitting there
