@@ -5,7 +5,7 @@
 // painted bright for a moment while it opens, if a word stands under 4.5 to 1 (3 to 1 for large ones), if the page is bright
 // before its first picture, or if a window nobody knows yet would come out white. A new window: one line in WINDOWS.
 //   node tests/night.mjs [part of a name]   TP_SAVE=dir keeps pictures, TP_SAY=1 says every number. Needs a browser, as tests/center.mjs does.
-import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase, pretendSession } from "./pretend-room.mjs";
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module"; import { fileURLToPath } from "url"; import { pretendFirebase, pretendSession } from "./pretend-room.mjs"; import { TALL } from "./roomy-kit.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SAVE = process.env.TP_SAVE, SAY = process.env.TP_SAY, only = process.argv[2] || "";
 let puppeteer, chromium;
 for (const dir of [process.env.TP_BROWSER, root, path.join(root, ".."), "/home/claude/rig"].filter(Boolean)){
@@ -91,7 +91,7 @@ async function one(o){ const [name, sel, open, , arg] = o.W, say = `${name}, ${o
   try { if (o.at === "lobby") await lobby(p); if (o.at === "round") await round(p);
     await p.evaluate(watch, sel, LUM); let err = ""; await p.evaluate(open, arg).catch(e => err = e.message.split("\n")[0]); await p.waitForFunction(s => [...document.querySelectorAll(s)].some(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })), { timeout: 5000 }, sel).catch(() => p.evaluate(open, arg).then(() => sleep(1500)).catch(() => {})); await sleep(name === "a short message" ? 350 : 900);
     const r = await p.evaluate(box, sel); if (!r || r.width < 8 || r.height < 8){ check(say + ": it opens", false, err || r); return; } pass++;
-    const png = await p.screenshot({ encoding: "base64" }), s = await shine(png, r), all = await shine(png, null), n = await p.evaluate(() => { __night.off = 1; return __night; }), low = await p.evaluate(words, sel, LUM);
+    const why = name === "the page itself" ? "" : await p.evaluate(TALL, sel); check(say + ": as tall as what it holds", !why, why); const png = await p.screenshot({ encoding: "base64" }), s = await shine(png, r), all = await shine(png, null), n = await p.evaluate(() => { __night.off = 1; return __night; }), low = await p.evaluate(words, sel, LUM);
     if (SAVE) fs.writeFileSync(SAVE + "/" + [o.at, o.theme, o.w, name].join("-").replace(/[^a-z0-9]+/gi, "-") + ".png", Buffer.from(png, "base64")); if (SAY) console.log(say, JSON.stringify(s), "ever " + n.max.toFixed(2), n.max > .16 ? n.by : "", low.join(" | "));
     check(say + ": its ground is as dark as the game's", s.mean <= .22 && s.bright <= .28, s); check(say + ": and never bright while it opens", n.max <= .2, [n.max.toFixed(2), n.by]); check(say + ": its words are easy to read", !low.length, low.slice(0, 5)); check(say + ": the whole screen stays dark", all.mean <= .2, all); check(say + ": no errors", !p.errs.length && !err, [p.errs, err]);
   } catch (e){ check(say, false, e.message.slice(0, 200)); } finally { await p.browserContext().close(); } }

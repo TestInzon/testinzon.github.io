@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1053.0] — 2027-01-02 AEDT — Whoever was away comes back to 13 Universe, if there is room
+
+- **The owner:** "it says that my place has been taken even though I am kind of the only one in there", "even though the site capacity is well under 100"
+- **Why:** after 15 quiet minutes 13 Universe put everybody out, full or not, and the window always said that somebody else had the place
+- **square.js:** after 15 minutes one's figure goes without a word. A press, or looking at the tab again, and one stands there again by itself. Only when all hundred places are taken by then does the window come, and it says so in true words, in Korean too. One walks on alone, and has a place again within a minute once somebody leaves
+- **square-net.js:** whoever arrives takes an empty place first. The place of somebody who only dozes goes last, the one who has been silent longest first
+- **That window** was twice as tall as its words on phones: two rules pulled it from its top and its foot at once (square.css, world-screen.css, cosy.css)
+- **Checks:** tests/away.mjs plays it with room and without, and measures every window of 13 Universe on five screens. tests/night.mjs and tests/family.mjs measure the other windows: none is taller than what it holds
+- **Status:** On Test. Real phones untried. No Firebase change
 ## 🐛 [2.1052.0] — 2027-01-02 AEDT — A swipe brings the next character, on the smallest phone too
 
 - **character.js:** once the character in the middle was there in 3D, a finger on it only turned it, although the page said "swipe". A new player on a small phone could not find the others. A swipe brings the next one now wherever it begins, and follows the finger. Turning has a round button of its own, and close up, where no other one is in sight, a drag turns it as before. Two fingers and a tap go closer as before. On a computer the arrow keys work at once

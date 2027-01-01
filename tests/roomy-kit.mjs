@@ -15,3 +15,13 @@ export const ROOMY = sel => {
   if (who && free > 48) out.push(`short: ${Math.round(hid)} px of ${name(who)} are out of sight, and the window could be ${Math.round(free)} px taller`);
   const last = Math.max(...[...win.querySelectorAll("*")].filter(e => e.checkVisibility() && q(e).height && !e.children.length).map(e => q(e).bottom)); if (!who && r.bottom - last > 40 + parseFloat(getComputedStyle(win).paddingBottom)) out.push(`empty: ${Math.round(r.bottom - last)} px under what it holds`);
   return out; };
+
+// TALL, for any window, not only one with a list: it is as tall as what it holds (the owner, 2 January 2027, of "You were away for a while": "the size of the box is really
+// tall with too much empty space"). In the page with the window itself or its selector: "" or what is wrong. What stands from the top of the screen to its foot (a menu at the side) is left out.
+//   foot    more than 40 px stand empty under the last thing in it          gap     more than 120 px between two things, one under the other
+export const TALL = sel => {
+  const win = typeof sel === "string" ? [...document.querySelectorAll(sel)].find(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) : sel; if (!win) return "it isn't open";
+  const r = win.getBoundingClientRect(), c = getComputedStyle(win), L = []; if (r.height > innerHeight * .92) return "";
+  for (const e of win.querySelectorAll("*")){ if (e.closest(".cosy-seal, .cosy-wood") || e.parentElement && e.parentElement.closest("svg") || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const g = getComputedStyle(e), own = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || e.matches("img, svg, canvas, button, input, select, textarea, hr, video") || (/url|gradient/.test(g.backgroundImage) || !/, 0\)$|transparent/.test(g.backgroundColor)) && e.getBoundingClientRect().height < r.height * .8; if (!own) continue; const q = e.getBoundingClientRect(); if (q.height > 1 && q.width > 1 && q.bottom > r.top && q.top < r.bottom) L.push([q.top, q.bottom]); }
+  if (!L.length) return ""; L.sort((a, b) => a[0] - b[0]); let end = r.top, gap = 0; for (const [a, b] of L){ if (end > r.top) gap = Math.max(gap, a - end); end = Math.max(end, b); }
+  const foot = r.bottom - end - parseFloat(c.paddingBottom) - parseFloat(c.borderBottomWidth); return [foot > 40 ? Math.round(foot) + " px stand empty at its foot" : "", gap > 120 ? Math.round(gap) + " px stand empty in its middle" : ""].filter(Boolean).join(", "); };
