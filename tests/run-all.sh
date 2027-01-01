@@ -24,6 +24,8 @@ wait
 # First where things are and how they look:
 # the harbour: its berths, its boards under one's feet, the ways to the sea, the beach and the lake
 ( one node tests/harbour.mjs ) &
+# no line as if drawn with a ruler in all the water of 13 Universe, by day and by night (five minutes; the other levels: node tests/lines.mjs water medium,high)
+( one node tests/lines.mjs water low ) &
 # the bottles out on the sea: every place reached by boat, right, missed, past the day's ten
 ( one node tests/bottles.mjs ) &
 # Harvest Field: which beds shine, what is shared there

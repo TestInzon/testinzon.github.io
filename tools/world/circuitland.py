@@ -5,7 +5,9 @@ Writes OUT/circuit.land.gz and OUT/circuit.webp, circuit-s.webp."""
 import sys; from kit import *
 from PIL import Image
 OUT=sys.argv[1]; RIM=-4.6; WATER=-6.3; S=1.5; rg=np.random.default_rng(31); CM=np.array([142.,312.]); V=lambda P:[(CM[0]+p[0],CM[1]+p[1]) for p in P]
-BOX=(10.5,192.,274.5,432.); NX=int(round((BOX[2]-BOX[0])/S))+1; NZ=int(round((BOX[3]-BOX[1])/S))+1
+INNER=(10.5,192.,274.5,432.) # where things grow
+BOX=(10.5,192.,316.5,474.) # and the sea round it: the shore reached the old box's edge, and its shallow water ended there in a straight line (the owner, 2 Jan 2027; tests/seam.mjs, part 6). The north can't grow, the village's land begins there: see `steep`
+NX=int(round((BOX[2]-BOX[0])/S))+1; NZ=int(round((BOX[3]-BOX[1])/S))+1
 # ---------- the track: corners [x, y, radius] of the game's own outline, turned so that its straight lies in the north and one drives it the same way round ----------
 K_=1.1; PTS=[(104,0,15.5),(104,31,15.5),(42,31,12),(58,62,12),(36,92,14),(6,78,12),(2,48,13),(-28,54,14),(-50,34,15),(-52,0,15)]; HALF=5.4
 def track():
@@ -24,9 +26,12 @@ WAYS=[curve(V(p)) for p in ([(68,-75),(84,-71),(99,-60),(112,-47),(122,-36),(132
 RL=Line(ROAD); WL=[Line(w) for w in WAYS]; WIDER=(.55,0,0); ways=lambda x,z:np.min(np.stack([w.near(x,z)[0]-e for w,e in zip(WL,WIDER)]),0); YARD=15.; POND=(CM[0]-70,CM[1]+31,15.); MOUND=(CM[0]+64,CM[1]+58)
 APRON=(CM[0]-34,CM[1]-66.5,CM[0]+58,CM[1]-50) # level tarmac between the pits and the straight
 def rect(x,z,R): return np.maximum(np.maximum(R[0]-x,x-R[2]),np.maximum(R[1]-z,z-R[3])) # below 0: inside
+CUT=[1] # 0 while the trees and boulders are laid, so that each stays where it is
+def steep(x,z): return CUT[0]*smooth(24,3,z-BOX[1])*smooth(216,178,x) # 1 at the northern edge: the shore lies a little farther in there and falls off faster, so that the sea is deep where this land ends
+def west(x,z): return CUT[0]*5*smooth(22,3,x-BOX[0])*smooth(3.5,11,RL.near(x,z,900.)[0]) # the same towards Harvest Field, whose own floor rises to meet it (edges.py harvest): no sand lies at the edge but under the bridge
 def coast(x,z): # below 0: land
     X,Z=x-CM[0],z-CM[1]; a=np.arctan2(Z/.93,X); r=np.hypot(X,Z/.93); d=r-(127+3*np.sin(2*a+2.2)+4*np.sin(5*a+.4)+2.5*np.sin(9*a+2)); d=smin(d,np.hypot(X+112,(Z+66)*1.1)-19,16); d=smin(d,np.hypot(X-85,Z+88)-10.5,8); # a cape for the bridge to the beach road
-    return d+1.6*noise(x/11+5,z/11)+4*noise(x/37+9,z/37+2)*smooth(18,34,RL.near(x,z,900.)[0])*smooth(16,32,tnear(x,z)[0])
+    return d+8.5*steep(x,z)+west(x,z)+1.6*noise(x/11+5,z/11)+4*noise(x/37+9,z/37+2)*smooth(18,34,RL.near(x,z,900.)[0])*smooth(16,32,tnear(x,z)[0])
 # how high the track runs: up over the hill in the south, down again, and one hump on the back straight
 def hill(x,z): return 1.3*noise(x/45+2,z/45+5)+5.0*np.exp(-((x-CM[0]+14)**2+(z-CM[1]-34)**2)/(2*24**2))+2.2*np.exp(-((x-CM[0]-60)**2+(z-CM[1]-4)**2)/(2*16**2))
 TY=gaussian_filter(np.maximum(hill(TR[:,0],TR[:,1]),-.35),9,mode='wrap'); s_=np.arange(LAP); flat=smooth(60,34,np.minimum(s_,LAP-s_)); TY=TY*(1-flat)+.05*flat; HUMP=int(np.argmin(np.hypot(TR[:,0]-CM[0]+52,TR[:,1]-CM[1]+16.5*1.0))); TY=RIM+1.45+TY+.95*np.exp(-((s_-HUMP)/3.4)**2)
@@ -43,7 +48,7 @@ def land(x,z,full=False,raw=False):
     k=1-smooth(-1,9,np.minimum(yr-YARD,ap)); y=y*(1-k)+(RIM+1.5)*k
     k=1-smooth(HALF+1.2,HALF+13,dt); y=y*(1-k)+np.interp(et,np.arange(LAP+1),np.append(TY,TY[0]))*k # level across the road and a step beside it
     p=np.hypot(x-POND[0],z-POND[1])-POND[2]-1.6*np.sin(3*np.arctan2(z-POND[1],x-POND[0])+2.4); wet=p; k=1-smooth(0,8,wet); y=y*(1-k)+np.minimum(y,WATER+.13*np.clip(wet,0,9))*k; y=np.where(wet<0,np.minimum(y,WATER-.10-2.6*smooth(0,-9,p)-.5*smooth(0,-1.6,wet)),y)
-    rise=smooth(-15,-1,c); shore=WATER+.115*np.clip(-c,0,40); sea=WATER-.12*np.clip(c,0,3)-6.5*smooth(2,30,c); y=np.where(c<0,y*(1-rise)+np.minimum(y,shore)*rise,np.minimum(y,sea))
+    rise=smooth(-15,-1,c); shore=WATER+.115*np.clip(-c,0,40); sea=WATER-.12*np.clip(c,0,3)-6.5*smooth(2,30-7*steep(x,z),c); y=np.where(c<0,y*(1-rise)+np.minimum(y,shore)*rise,np.minimum(y,sea))
     dry=(c<-.6)&(wet>.6); y=np.where(dry,np.maximum(y,WATER+np.minimum(.10*np.minimum(-c,wet),.7)),y)
     for px_,pz_,pr,pf,py_ in PADS: k=1-smooth(pr,pr+pf,np.hypot(x-px_,z-pz_)); k=k*smooth(HALF+.3,HALF+1.6,dt); y=y*(1-k)+py_*k
     lo=np.minimum((dr-1.9),(dw-1.35)); y=y-.13*(1-smooth(-.5,.9,lo))*(c<-1)*(wet>1)*smooth(HALF+1,HALF+4,dt)*smooth(-1,1,np.minimum(yr-YARD,ap))
@@ -99,7 +104,7 @@ def grow():
     def set_(x,z,d): cell.setdefault((int(x//5),int(z//5)),[]).append((x,z,d))
     keep=[(v[0],v[1],4.6) for v in REST]+[(v[0],v[1],v[3]) for v in STAND.values()]+[(b[0],b[1],2.4) for b in BE]+[(q[0],q[1],1.4) for q in LA]+[(p[0],p[1],r) for n,r in (('stand',7.5),('pits',11),('wheel',11),('board',5),('tent',3.2),('flag',1),('tyres',1.6),('bale',1.6),('rostrum',2)) for p in PARK[n]]
     ok=lambda x,z,m:all(math.hypot(x-a,z-b)>r+m for a,b,r in keep) and all(not ((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])>0 and abs((x-b[0])*math.cos(b[2])-(z-b[1])*math.sin(b[2]))<2+.4*((x-b[0])*math.sin(b[2])+(z-b[1])*math.cos(b[2])) and math.hypot(x-b[0],z-b[1])<24) for b in BE)
-    N=26000; X=rg.uniform(BOX[0],BOX[2],N); Z=rg.uniform(BOX[1],BOX[3],N); Y,I=land(X,Z,True); sl=slope(X,Z); w=noise(X/21+5,Z/21)+.5*noise(X/8,Z/8+3); u=rg.random((N,4))
+    N=26000; X=rg.uniform(INNER[0],INNER[2],N); Z=rg.uniform(INNER[1],INNER[3],N); Y,I=land(X,Z,True); sl=slope(X,Z); w=noise(X/21+5,Z/21)+.5*noise(X/8,Z/8+3); u=rg.random((N,4))
     for i in range(N):
         x,z=X[i],Z[i]
         if I['c'][i]>-8 or I['dr'][i]<3.5 or I['dw'][i]<3.2 or I['dt'][i]<HALF+6.5 or I['wet'][i]<4 or I['yr'][i]<YARD+5 or I['ap'][i]<4 or I['m'][i]<11 or sl[i]>1.2 or not ok(x,z,2.6): continue
@@ -150,7 +155,8 @@ def paint(W,HH,T,K,Y):
     k=smooth(HALF+.5,HALF+.1,I['dt']); g=mix(g,'#6b6e7a',k); k=smooth(HALF+2.2,HALF+.4,I['dt']+.5*n2)*(1-k)*smooth(-.2,.4,I['ap']); g=mix(g,'#d9c79a',.55*k)
     L=(-gx*SUN[0]+SUN[1]-gz*SUN[2])/np.sqrt(1+gx*gx+gz*gz); A=map_coordinates(ao,[(Z-BOX[1])/S,(X-BOX[0])/S],order=1,mode='nearest'); dark=np.array([.64,.68,.77]); sun=(np.maximum(0,L+.08)/(SUN[1]+.08))*sh; l=dark*.92+(1.07-dark*.92)*sun[...,None]; return np.clip(g*l*A[...,None],0,1)
 if __name__=='__main__':
-    X,Z=np.meshgrid(BOX[0]+np.arange(NX)*S,BOX[1]+np.arange(NZ)*S); Y,I=land(X,Z,True); T,K=grow(); print('grid',NX,NZ,'heights',Y.min().round(1),Y.max().round(1),'road',len(ROAD),'m',len(T),'trees',len(K),'boulders',len(BE),'benches',len(LA),'lamps')
+    X,Z=np.meshgrid(BOX[0]+np.arange(NX)*S,BOX[1]+np.arange(NZ)*S); Y,I=land(X,Z,True); CUT[0]=0; LEVEL.clear(); T,K=grow(); CUT[0]=1; LEVEL.clear(); T=[(216.5,222.)+tuple(t[2:]) if math.hypot(t[0]-225.66,t[1]-225.61)<.1 else t for t in T] # one stood on the way to the bridge to the beach road
+    print('grid',NX,NZ,'heights',Y.min().round(1),Y.max().round(1),'road',len(ROAD),'m',len(T),'trees',len(K),'boulders',len(BE),'benches',len(LA),'lamps')
     st=slope(X,Z); kd=np.full(X.shape,2,np.uint8); kd[st>1.5]=1; kd[(I['c']>-7.5)|(I['wet']<2.2)]=3; kd[((I['dr']<2)&(I['er']>4))|(I['dw']<1.4)|(I['yr']<YARD)|(I['ap']<0)|(I['dt']<HALF+.3)]=0; kd[(I['wet']<0)|(I['c']>0)]=6
     lo=float(Y.min())-.01; q=np.round((Y-lo)/.02).astype(np.int64); dd=np.diff(np.diff(q,axis=1,prepend=0),axis=0,prepend=0)&65535; hb=np.concatenate([(dd&255).astype(np.uint8).ravel(),(dd>>8).astype(np.uint8).ravel()]); f=kd.ravel(); cut=np.concatenate([[0],np.nonzero(np.diff(f))[0]+1,[len(f)]]); run=[]
     for a,b in zip(cut[:-1],cut[1:]):
@@ -167,7 +173,7 @@ if __name__=='__main__':
         i+=1
     print('bridges',BR)
     head=dict(v=1,name='circuit',mid=[float(v) for v in CM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(np.vstack([w[::5],w[-1:]])) for w in WAYS],track=dict(line=r2(TR),half=HALF),stand=dict(STAND,rest=REST),park=PARK,yard=[YC[0],YC[1],YARD],apron=APRON,isles=[])
-    print('file',write(OUT+'/circuit.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1024 if len(sys.argv)>2 else 2048; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
+    print('file',write(OUT+'/circuit.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1184 if len(sys.argv)>2 else 2376; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/circuit-look.png')
-    for w,n in ((1024,'circuit'),(512,'circuit-s')): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)
+    for w,n in ((1188,"circuit"),(594,"circuit-s")): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)
     print({f:os.path.getsize(OUT+'/'+f) for f in ('circuit.webp','circuit-s.webp','circuit.land.gz')})

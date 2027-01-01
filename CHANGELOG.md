@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1073.0] — 2027-01-02 AEDT — No line as if drawn with a ruler in all the water of 13 Universe
+
+- **Off Race day island the turquoise water ended against the deep blue in a straight cut** (seen by the owner from the air; tools/world/circuitland.py): the island's piece of the world ended where its shore was still shallow, in the east, south, north and west. In the east and south the piece is 42 metres wider now; in the north and west, where other lands begin, the shore lies a few metres farther in and runs down into the deep. Not the same cause as the pale line of v2.1022.0, which was a gap between two sheets.
+- **Harvest Field's sea floor rises to meet the circuit's** (tools/world/edges.py), so their water runs on into each other. edges.py never lifts a shallow bottom past the height it is to meet, and edges.mjs measures the ground instead of a bridge's boards.
+- **The far coasts have shallow water, surf and sand** (world-beyond.js, `farSea`): their sand ended against the deep sea as if cut out with scissors, and one of them came within three metres of the beach road's sea. They keep fifty metres away now.
+- **Small dark specks along the border at the beach road's bridge are gone**: the hem of a piece of water is as deep as the edge it hangs on.
+- **New check, tests/lines.mjs:** flies over all water, looks straight down and searches every direction for a step in colour that runs on straight for eight metres. It found 38 such lines on the last version, by day and night, and none now. `node tests/lines.mjs land` does the same for the ground.
+
 ## 🐛 [2.1072.0] — 2027-01-02 AEDT — Shared bread reaches friends who are seen by friends only
 
 - **Why:** their number in the village has thirteen letters, bread.js read twelve at most, so the loaf went and nobody saw it arrive.
