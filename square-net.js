@@ -23,7 +23,7 @@
      N.way(m)  N.act(what, at, x)  what "feel": how I feel, x its name and, as an answer, whose ("hug:s12")  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
 (function(root){
 "use strict";
-var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell|feel|lap|race|door|recite)$/, LASTS = /^(dance|doze|sit|two|recite|f[chgyn])\|(?!.*\|off$)/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
+var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell|feel|lap|race|door|recite|bread)$/, LASTS = /^(dance|doze|sit|two|recite|f[chgyn])\|(?!.*\|off$)/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 /* safe.js takes the quotation marks out of every word that comes from Firebase, so a look arrives as {ride:v-car}: they are put back here, or nobody would see what the others wear and ride */
@@ -75,7 +75,7 @@ function join(o){
   function feels(l){ clearTimeout(underT); if (/^dance/.test(under)) under = ""; send("d", l); if (under) underT = setTimeout(function(){ if (live && said.d === l) send("d", under); }, 2800); }
   N = { sent: 0, clock: 0, get id(){ return me && !ghost ? is(me) : ""; }, /* everybody who is here but doesn't stand there in full, there(id): who they are and roughly where (crowd3d.js draws them) */ crowd: function(there){ return Object.keys(P).filter(function(k){ return F[k] && !H[k] && !(sub[k] && (!there || there(is(k)))); }).map(function(k){ return { id: is(k), a: P[k].avatarId, x: F[k][0], z: F[k][1] }; }); },
     people: function(){ var R = {}; Object.keys(P).forEach(function(k){ R[is(k)] = P[k]; }); return R; }, heard: function(){ return Object.keys(sub).length; }, on: function(){ return live; },
-    way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
+    way: function(m){ send("w", root.TPWay.write(m)); }, act: function(what, at, x){ (what === "feel" || what === "bread" ? feels : does)(what + "|" + Math.round(at).toString(36) + (x !== undefined && x !== "" ? "|" + x : "")); },
     /* a line as it is, for whoever writes his own: how a boat goes ("w", in place of my walk), what somebody fishes ("d") */
     line: function(key, text){ if (key === "d") (/^sing\|/.test(text) ? feels : does)(text); else if (key === "w") send(key, text); else if (key === "v") send(key, text || null); },
     here: function(x, z){ pos = [x, z]; if (ghost || !me || !live || cut || again_) return; if (!told || Math.abs(x - told[0]) > 900 /* into Stamp's hall or out of it: at once, or whoever is there sees me only later */ || (Date.now() - toldAt > FAR_EVERY && Math.hypot(x - told[0], z - told[1]) > FAR_STEP)){ told = pos; toldAt = Date.now(); quiet((shy ? mineAt().child("f") : W.child("f/" + me)).set(txt(pos))); } pick(); },

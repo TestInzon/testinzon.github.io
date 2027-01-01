@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1065.0] — 2027-01-02 AEDT — A harvested verse becomes bread to share
+
+- **Why:** a sheaf in Harvest Field was finished once it stood there. The owner said yes to making something of it for somebody else.
+- **Now:** every harvested verse gives one loaf, kept in the account and shown in the Bag ("Bread to share", "나눌 빵"). Within four metres of somebody the button "Share bread" comes up, anywhere in 13 Universe. The loaf is broken, both eat their half, both are energised for a day, and the other one reads the verse it came from, with "Say thanks".
+- **Never more than that:** energised stays a day at most; a loaf goes once; whoever walks away leaves the loaf where it was. Guests meet nobody, so they get none.
+- **bread.js** (TPBread) keeps and gives, **bread3d.js** shows it: the loaf lies between both paws as far as each character's arms reach. Off in one step: `S.BREAD = false` in square.js.
+- **Kept:** `users/UID/bread/N` = time, N the verse's number, until it is shared. Goes at a fresh start. Over the wire it is one act like a feeling.
+- **Checked by:** tests/check-v2-bread.js; tests/bread.mjs (new, in run-all), two people, English and Korean.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🔎 [2.1064.0] — 2027-01-02 AEDT — What the pictures of rounds and rides showed, and one command that takes them all again
 
 - **Why:** the owner: "maybe combine those stress tests with screenshots of everything". Another 1,500 pictures, now of whole rounds, full rooms and every character on every vehicle, looked at one by one

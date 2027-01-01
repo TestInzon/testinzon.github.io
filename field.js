@@ -4,7 +4,7 @@
    13pages/friends-together/world/harvest/PLAN.md. In numbers: field-core.js. How it looks: world-field.js. The verse's window: world-verse.js (learn, know).
 
      TPField.open({ V, B, land, near, host, ver, calm, play, free, net, now })  → a promise of { F, key, step, draw, end }
-        free()  on foot, dry, not seated       net()  the wire, for a cheer the others see       now(name)  words of the page
+        bread(k)  a harvested verse gives a loaf to share        free()  on foot, dry, not seated       net()  the wire, for a cheer the others see       now(name)  words of the page
    Sow     at a bed nobody has sown: the verse is read, its words go away step by step, and typed whole from memory it is learned. RRG.versesLearned puts it into Your verses for tomorrow.
    Say     at a bed that is ready today (the soft light, ten at most, as in Your verses): it is typed or spoken into the keyboard. TPReview.said makes that its review: right and it grows.
    Harvest the fourth later day it is right: a sheaf stands on its bed, and stays.
@@ -75,7 +75,7 @@ root.TPField = { W: W, open: async function(o){
       judged: function(j){ if (res) return; how = !j ? false : j.ok ? true : j.look ? "near" : false; res = R().said(store, owner, k, how, how === true ? j.tr : R().trOf(store, k), !!j && (how === true || R().tried(j.grade))); },
       right: function(){ if (res && !res.early) seen(function(){ var now = C.look(store.r[k], false), up = now.stage > L.stage; if (up) act(now.stage === 5 ? "reap" : "grow", b); F.grow(k, now, up ? 1500 : 700); o.play(now.stage === 5 && up ? "goalDone" : up ? "treeUp" : "correct"); }); return how === true ? TPQuest.pays("harvest") : ""; },
       done: function(){ busy = false; shown = ""; if (!res || res.early) return; var was = L.stage, now = C.look(store.r[k], false), n = days(k); if (how === false){ F.set(k, now); say("missed", { r: k }); return refresh(); }
-        if (now.stage > was) say(pairOf(W.grew, now.stage), { r: k, n: n }, 6000); else say(how === "near" ? "nearly" : "again", { r: k, n: n }); said_ = Date.now(); refresh(); }
+        if (now.stage > was) say(pairOf(W.grew, now.stage), { r: k, n: n }, now.stage === 5 ? 4200 : 6000); else say(how === "near" ? "nearly" : "again", { r: k, n: n }); said_ = Date.now(); refresh(); if (now.stage > was && now.stage === 5 && o.bread) setTimeout(function(){ if (!dead) o.bread(k); }, 4600); }
     }).then(function(r){ if (r === false && !TPWorld.shown()) free(f); }, function(){ free(f); });
   }
   function refresh(){ setTimeout(function(){ if (!dead && !busy) paint(); }, 1800); }      // the next one may have become ready; what just grew is seen to grow first
