@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1075.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1075.0';
-import { fit, model } from './models3d.js?v=2.1075.0';
-import { makeRoad, bump } from './race-road.js?v=2.1075.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1075.0';
-import { AIR, airOf } from './race-air.js?v=2.1075.0';
+import { loadCharacter } from './characters3d.js?v=2.1076.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1076.0';
+import { fit, model } from './models3d.js?v=2.1076.0';
+import { makeRoad, bump } from './race-road.js?v=2.1076.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1076.0';
+import { AIR, airOf } from './race-air.js?v=2.1076.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -545,8 +545,14 @@ const held = a => clamp(a, -.12, .12);
 /* the covers have room for a wheel to come up .04. A body that sinks further on its springs is held there, so no tyre shows through (the owner, 29 Dec 2026). w: where the wheels stand */
 const lifted = (bob, pitch, w, key) => Math.max(0, -.04 - bob - Math.sin(pitch) * w.fx, (key === 'kiki' ? 0 : -.04) - bob - Math.sin(pitch) * w.rx);
 const TAIL = .5;   // a driver sits on the tail: at full length it came out under the car
-const LEGS = { wommy: .66, lumi: .5, koki: .66, koda: .66, paddy: .66, kiki: .5, wally: .56, maggie: .5 };   // (Wally's a little further forward too: they went into the hem of a long costume, 29 Dec 2026)   feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
-const tuck = c => { const b = c.bones, k = LEGS[c.id] || 1, w = c.id === 'wally'; if (b.tail1) b.tail1.scale.setScalar(w ? .36 : TAIL); for (const q of [b.legL, b.legR]) if (q) { const at = q.userData.stood || (q.userData.stood = q.position.clone()); q.scale.setScalar(w ? k * .9 : k); if (w) q.position.set(at.x * .66, at.y + .03, at.z + .12); } if (c.rests) c.rests('seat'); };
+const LEGS = { wommy: .44, lumi: .5, koki: .66, koda: .56, paddy: .56, kiki: .5, roo: .85, wally: .56, maggie: .5 };   // (Wally's a little further forward too: they went into the hem of a long costume, 29 Dec 2026)   feet are drawn in under the rim: at full length they came out below the car, or through its side (tests/clip-race.mjs)
+/* each one's own tail, as much of it as their car has room for under the seat, and how much higher than the seat a round body sits, so that nothing of anybody is seen below the car (tests/clip-seat.mjs, 2 Jan 2027) */
+const TAILS = { wally: .28, maggie: .28, kiki: .42, paddy: .33, roo: .40 }, HIGHER = { wommy: .11, roo: .03, wally: .06 };
+/* how far forward a driver is thrown when the car brakes: a kookaburra's bill reaches over the wheel, so not as far */
+const thrown = (id, z) => Math.max(z, id === 'kiki' ? .03 : -.3);
+/* in something thick one sits that much further back, or the front of it goes through the steering wheel */
+const THICK = { whiterobe: .06, ruff: .07, builder: .05, satchel: .045, pouch: .03, lifebook: .03, mannajar: .03, key: .03, lifevest: .03 };
+const tuck = c => { const b = c.bones, k = LEGS[c.id] || 1, w = c.id === 'wally'; if (b.tail1) b.tail1.scale.setScalar(TAILS[c.id] || TAIL); c.root.position.y = -.42 + (HIGHER[c.id] || 0); { const t = Math.max(0, ...(c.acc || []).map(q => THICK[(q.userData.key || '').replace(/^[a-z]+-/, '')] || 0)); c.root.position.x = -.06 - t; } for (const q of [b.legL, b.legR]) if (q) { const at = q.userData.stood || (q.userData.stood = q.position.clone()); q.scale.setScalar(w ? k * .9 : k); if (w) q.position.set(at.x * .66, at.y + .03, at.z + .12); } if (c.rests) c.rests('seat'); };
 function nameTex(label, col, me, team, bot) {
   const sign = bot && typeof botSignDraw === 'function' ? botSignDraw : null, gap = sign ? 130 : 0;   // the robot and the space before it: the picture grows to the left, so the letters stay as large as anybody's
   const cv = document.createElement('canvas'); cv.width = 640 + gap; cv.height = 200;
@@ -1050,7 +1056,7 @@ class Car {
     if (this.who) {
       // the road is seen from high up: whoever faces the screen leans back
       // for it, and a face grows a little for a moment when it has something to say
-      if (go) this.ride.rotation.set(0, held(stage.turn(this)), this.head.rotation.z + .04);
+      if (go) this.ride.rotation.set(0, held(stage.turn(this)), thrown(this.ch.key, this.head.rotation.z + .04));
       else this.ride.rotation.set(0, held(this.head.rotation.y - .3 * off), this.head.rotation.z * .6 + .04 + .02 * off);
       this.hop = Math.max(0, (this.hop || 0) - dt * 3); this.ride.position.y = CALM ? 0 : Math.sin(this.hop * Math.PI) * 0.35;
       this.grow = (this.grow || 0) + ((performance.now() < (this.feltTill || 0) + 500 ? 1 : 0) - (this.grow || 0)) * Math.min(1, dt * 9); this.who.bones.head.scale.setScalar(1 + this.grow * .16);
@@ -1591,7 +1597,7 @@ function parked(id, ride, near, paint) {
 }
 window.Race3D.parked = parked; window.Race3D.lifted = lifted; /* the road of a track as a picture, for the podium's place */ window.Race3D.paper = road => paintRoad(0, 24, 29.4, 10, {}, road, LANE_W);
 /* a track that this device has drawn, or can: its files are here and it isn't too heavy (the podium stands there only then) */
-window.Race3D.drawn = id => !!defs[id] && !defs[id].then && !heavy.has(id); window.Race3D.TAIL = TAIL; window.Race3D.tuck = tuck; window.Race3D.built = (id, ride) => model(ride && VEHICLES[ride] ? ride : charFor(id).key).then(() => true, () => false);   // its model is here (the tools' pictures wait for it)
+window.Race3D.drawn = id => !!defs[id] && !defs[id].then && !heavy.has(id); window.Race3D.TAIL = TAIL; window.Race3D.tuck = tuck; window.Race3D.thrown = thrown; window.Race3D.built = (id, ride) => model(ride && VEHICLES[ride] ? ride : charFor(id).key).then(() => true, () => false);   // its model is here (the tools' pictures wait for it)
 Object.assign(window.Race3D, { fly: () => flying(), calmed: () => !!warmed && !warming, grid: startGrid, beat, launch: launchGrid, lineEnd, lineReady: () => !!gridOk });
 document.dispatchEvent(new CustomEvent('race3d-ready'));
 if (typeof window.sdRenderRace === 'function') { try { window.sdRenderRace(); } catch (e) {} }

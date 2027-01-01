@@ -22,6 +22,12 @@ while read -r _ sha ref _; do
   # whoever was quicker got in between, again and again (2 January 2027)
   bare() { git show "$1" 2>/dev/null | LC_ALL=C sed -E 's/\?v=[0-9]+\.[0-9]+\.[0-9]+//g' | cksum; }
   git diff --name-only origin/main "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "origin/main:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
+  # measured once is measured: the two long measurements of shapes remember, on this computer, for which files they were right. If not one of those files has changed since (without the ?v= numbers),
+  # joining somebody else's release in between doesn't start them anew: on 2 January 2027 releases went up every two minutes, and whoever changed a figure never got in between
+  # (each list: every file such a measurement reads, and what those read in turn; found by following their imports)
+  of_() { case $1 in seats) echo '^(vendor/|characters3d|vehicles3d|models3d|ride-(core|pack|two)|ride3d|race|walk3d|podium3d-(kit|places)|lens|ownshade|spray|goods|shells|tests/clip(\.mjs|-(allow|kit|seat|wear)))';; *) echo '^(vendor/|characters3d|impostor-3d/|podium|race-|lens|goods|shells|tests/(check-v2-costumes|clip(\.mjs|-(allow|impostor|kit|podium|wear))))';; esac; }
+  shapes() { [ -s "$D/shapes-$1" ] || { grep -E "$(of_ "$1")" "$D/list" | while IFS= read -r f; do case $f in *.js|*.mjs) echo "$f $(bare "$sha:$f")";; *) echo "$f $(git rev-parse "$sha:$f")";; esac; done; } | sha256sum | cut -c1-64 > "$D/shapes-$1"; cat "$D/shapes-$1"; }
+  MEASURED=$(git rev-parse --git-common-dir)/measured; was_right() { grep -qxF "$1 $(shapes "$1")" "$MEASURED" 2>/dev/null && echo "$1: measured already, and none of its files has changed"; }; is_right() { echo "$1 $(shapes "$1")" >> "$MEASURED"; }
   # a place that was built anew brings what belongs to it: plainer versions for the distance and the small files (tools/lighten.mjs, tools/plainer.mjs), and the pictures that stand in for it (tools/square-picture.mjs).
   # v2.972.0 went up without either (30 December 2026): weak phones drew a part of the village whole, however far off, and nobody was told
   # (the painted ground of a land beyond the village, places3d/beyond/*.webp, is none of this: no house and no fence stands in it)
@@ -40,12 +46,13 @@ while read -r _ sha ref _; do
   fi
   # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
   # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
-  if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))'; then
+  if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))' && ! was_right costumes; then
     git worktree prune; git worktree add -q --detach "$D/dressed" "$sha" || exit 1; bad=
     env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/check-v2-costumes.js" > "$D/costumes.txt" 2>&1 || bad=" check-v2-costumes"
     [ "$bad" ] || env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/clip.mjs" impostor podium --peek > "$D/costumes.txt" 2>&1 || bad=" clip.mjs impostor podium --peek"
     [ -z "$bad" ] || grep -E "FAIL|Error" "$D/costumes.txt" | cut -c1-300 | head -40
     git worktree remove --force "$D/dressed"; [ -z "$bad" ] || { echo "NOT PUSHED: somebody's costume in Impostor is torn or goes through something:$bad, see above"; exit 1; }
+    is_right costumes
   fi
   # nobody's head or body jerks (tests/head-turn.mjs): whoever arrives in 13 Universe is watched for their first seconds, picture by picture, at every upload that changes the site (half a minute);
   # has something changed that moves people, so is all that may happen to somebody there: talks, benches, vehicles, others who come and go (two minutes). From v2.704.0 to v2.1049.0 a head
@@ -55,6 +62,14 @@ while read -r _ sha ref _; do
     git worktree prune; git worktree add -q --detach "$D/heads" "$sha" || exit 1
     for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/head-turn.mjs" $part > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
     git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
+  fi
+  # everybody on every vehicle, as a player sees them from all sides, in everything they wear, alone and two together, in the garage and in a race too (about a minute and a half): nothing is let off there.
+  # Wally's back came out behind his car and Sunny sat round the saddle (2 January 2027); both had been measured and let off as unseen, and no upload looked
+  if cat "$D/real" | grep -qE '^(characters3d|ride3d|ride-two|ride-pack|ride-core|race3d|vehicles3d|models3d|walk3d|square-move|move-|tests/clip-(seat|kit|allow))' && ! was_right seats; then
+    git worktree prune; git worktree add -q --detach "$D/seated" "$sha" || exit 1; bad=
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/seated/tests/clip.mjs" seat > "$D/seated.txt" 2>&1 || { bad=1; grep -E "FAIL|Error" "$D/seated.txt" | cut -c1-300 | head -30; }
+    git worktree remove --force "$D/seated"; [ -z "$bad" ] || { echo "NOT PUSHED: somebody or something worn comes through a vehicle, see above (node tests/clip.mjs seat)"; exit 1; }
+    is_right seats
   fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
   for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done

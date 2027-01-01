@@ -139,12 +139,12 @@ export const ALLOW = [
   { s: "ride", a: "^(folded glider|its straps)$", b: "^(body|neck)$", deep: .11, why: "the straps and the bundle press the cloth of a cape and the cord of a necklace against the back" },
   { s: "ride", a: "^body$", b: "^(car|sidecar|vehicle motorbike)$", say: "-whiterobe", deep: .16, why: "the robe's skirt is under somebody who sits, in the seat or on the saddle" },
   { s: "ride", a: "^(trunk|leg|tail|foot|neck)$", b: "^(car|sidecar)$", deep: .27, why: "one sits in the seat; what is under the rim isn't seen" },
-  { s: "ride", a: "^(head|jaw|(hand|forearm|arm)[LR])$", b: "^(car|sidecar)$", deep: .085, why: "a hand closes round the bar or the wheel, an elbow lies on the padded rim" },
+  { s: "ride", a: "^(head|jaw|(hand|forearm|arm)[LR])$", b: "^(car|sidecar)$", deep: .09, why: "a hand closes round the bar or the wheel, an elbow lies on the padded rim" },
   { s: "helper", a: "^(trunk|leg|tail|foot)$", b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .155, why: "the half second of the hop onto the seat or off it: a round belly, a heel or a tail brushes its front edge" },
   { s: "helper", a: ARM, b: "^bench$", say: "(onto|sitting down on|up from|off) the bench$", deep: .095, why: "the same half second: a hand on the seat's edge" },
   { s: "helper", who: "kiki|maggie|koki", a: ARM, b: "^((kiki|maggie|koki) (arm|forearm|hand)[LR]|leg)$", say: "(the high five|standing a while)$", deep: .145, why: "soft wing feathers brush the other wing, or lie along the bird's own leg" },
   { s: "helper", a: "^(foot|tail)$", b: "^bench$", say: ", on the bench$", deep: .055, why: "a tail hangs down between seat and back, a heel leans on the front edge" },
-  { s: "ride", a: "^(trunk|leg|tail|foot)$", b: "^vehicle motorbike$", deep: .28, why: "a saddle gives way" },
+  { s: "ride", a: "^(trunk|leg|tail|foot)$", b: "^vehicle motorbike$", deep: .12, why: "the saddle's cushion and a thigh beside it. It was .28, and whoever sat round the saddle passed (2 Jan 2027); what can be seen is asked by the stage \"seat\"" },
   { s: "ride", a: ARM, b: "^vehicle (motorbike|glider)$", deep: .13, why: "a hand closes round a bar" },
   { s: "ride", a: "^(foot|leg|tail)$", b: "^vehicle (skateboard|hoverboard)$", deep: .06, why: "soles, and Finn's fluke, press into the rubber of the deck in a bend" },
   { s: "ride", a: "^clothes on the chest$", b: "^(harness|vehicle glider)$", deep: .10, why: "the lines hang in loops of the jacket, and the thick jacket leans on the bar" },
@@ -231,4 +231,5 @@ export const KNOWN = [
   { s: "helper", who: "maggie|kiki", a: "^hand[LR]$", b: "^(kiki crest|maggie arm[LR])$", say: "in the photo$", deep: .09, why: "open: feathers of two birds side by side in a photo" }
 ];
 const R = [...KNOWN, ...ALLOW].map(r => ({ ...r, s_: r.s && new RegExp("^(" + r.s + ")$"), t_: r.say && new RegExp(r.say), w_: r.who && new RegExp("^(" + r.who + ")$"), a_: new RegExp(r.a), b_: new RegExp(r.b) }));
-export const limit = (s, q) => { const i = R.findIndex(r => (!r.s_ || r.s_.test(s)) && (!r.w_ || r.w_.test(q.who)) && (!r.t_ || r.t_.test(q.say)) && r.a_.test(q.a) && r.b_.test(q.b)); return i < 0 ? [.03, -1] : [R[i].deep, i]; };
+/* stage "seat" measures only what a player can see: there nothing is let off, by any rule */
+export const limit = (s, q) => { if (s === "seat") return [0, -1]; const i = R.findIndex(r => (!r.s_ || r.s_.test(s)) && (!r.w_ || r.w_.test(q.who)) && (!r.t_ || r.t_.test(q.say)) && r.a_.test(q.a) && r.b_.test(q.b)); return i < 0 ? [.03, -1] : [R[i].deep, i]; };

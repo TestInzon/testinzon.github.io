@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1076.0] — 2027-01-02 AEDT — Everybody sits in the car and on the motorbike, nobody shows through
+
+- **The owner,** with two pictures: "part of wally's back and tail are showing beyond his car", "Avatar is clipping the motorcycle seat", "for all characters and all vehicles"
+- **Why Wally's back came out:** whoever got in right out of a jump kept the jump's lean and sat half a hand too far back for the whole ride. Every frame now starts from the body's own place (characters3d.js), and every seat puts each bone back first (ride3d.js, ride-two.js, vehicles3d.js)
+- **Under the rim of every car there was a gap** through which the driver's body showed: a wall goes all round now, in the rim's own colour, part of the car's one mesh (models3d.js)
+- **The motorbike:** all ten sit on top of the saddle, feet on footrests, hands on the grips, at rest, in bends, over bumps and in a jump. Height, bar and footrests come from each one's measured body (tools/saddles.mjs). At a halt nobody slides off to one side any more
+- **What they wear:** a white robe no longer comes out through the car's side or hangs in the tank; jars, books, bells, bags and binoculars are drawn up to the chest and no longer hang in the steering wheel or in the glider's bar; Sunny's crest stays under the wing for two
+- **New clothes while riding** no longer leave the old figure in the seat
+- **Prevention:** tests/clip-seat.mjs looks at everybody on every vehicle from 32 sides, in everything they wear, alone and with each of the others, in the garage and in races too, and lets nothing off. Everybody gets in with every bone pushed out of place. Every upload of a figure or a vehicle runs it
+- **Status:** On Test, not on Live. Real phones untried. No Firebase change
+
 ## 🧪 [2.1075.0] — 2027-01-02 AEDT — Deleting an account clears its field entry in one step
 
 - **app-common.js:** `field/by/UID` goes straight after `users/UID`, and only if that went.

@@ -1,0 +1,13 @@
+/* tools/saddles.mjs · where each of the ten sits on the motorbike, and where their soles are: measured on the models themselves, for the tables SADDLE and PEGS in vehicles3d.js.
+     node tools/saddles.mjs            prints both tables, ready to be put there           node tools/saddles.mjs --check     says whether they still hold (tests/clip-seat.mjs asks the same)
+   After a change to a body, to the motorbike's model, or for a new character: run it, put the tables in, look at all of them from behind. */
+import { load, T, shape, skin } from "../tests/clip-kit.mjs";
+globalThis.__raceCarsOnly = true; await load("ride-core.js"); const C3 = await load("characters3d.js"), V3 = await load("vehicles3d.js"), GIVE = .03, av = c => Object.entries(C3.AVATAR_TO_CHARACTER).find(([, x]) => x === c)[0];
+export async function measure(id) {
+  const M = V3.VEHICLES.motorbike.make({ main: "#fff", dark: "#888", trim: "#eee", small: true }), w = await C3.loadCharacter(av(id), { detail: "light", seed: "a", look: {} }); await new Promise(r => setTimeout(r, 30)); const S = new T.Scene(), m = V3.mount(M, w); M.root.add(m.g); S.add(M.root); m.spin.rotation.z = M.seat.lean; for (let i = 0; i < 25; i++) w.update(1 / 30, 1 + i / 30); S.updateMatrixWorld(true);
+  const s = skin(w.mesh), top = shape(M.root.children[0].geometry).all, v = new T.Vector3(); let up = -9, soles = {};
+  for (let i = 0; i < s.n; i++) { const g = s.of[i], x = s.P[i * 3], y = s.P[i * 3 + 1], z = s.P[i * 3 + 2]; if (g === "trunk" && Math.abs(z) < .34 && x < .9 && x > -1.3) { const b = top.below(x, 2.4, z, 2); if (b !== null && b > .75) up = Math.max(up, b - y); } if (g === "foot") { const k = z > 0 ? "R" : "L", q = soles[k] = soles[k] || []; q.push([x, y, z]); } }
+  const now = V3.SADDLE[id] || [0, 0], lift = up - GIVE; let peg = null; if (soles.R) { const q = soles.R, xs = q.map(p => p[0]).sort((a, b) => a - b), x0 = xs[Math.floor(xs.length * .15)], x1 = xs[Math.floor(xs.length * .85)], cx = x0 + (x1 - x0) * .55, near = q.filter(p => Math.abs(p[0] - cx) < .07); peg = [cx, Math.min(...near.map(p => p[1])) + lift, near.reduce((a, p) => a + p[2], 0) / near.length]; } w.dispose(); void v;
+  return { id, off: lift, saddle: [now[0], +(now[1] + lift).toFixed(3)], peg: peg && peg.map(q => +q.toFixed(3)) };
+}
+if (process.argv[1] && process.argv[1].endsWith("saddles.mjs")) { const A = []; for (const id of C3.CHARACTER_IDS) A.push(await measure(id)); if (process.argv.includes("--check")) for (const a of A) console.log(a.id, "off by", a.off.toFixed(3)); else console.log("SADDLE = { " + A.map(a => `${a.id}: [${a.saddle.join(", ")}]`).join(", ") + " };\nPEGS = { " + A.filter(a => a.peg).map(a => `${a.id}: [${a.peg.join(", ")}]`).join(", ") + " };"); process.exit(0); }

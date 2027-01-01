@@ -15,7 +15,18 @@ function read(buf) {
     const h = two(nf * 3), idx = nv > 65535 ? new Uint32Array(nf * 3) : new Uint16Array(nf * 3); for (let i = 0, top = 0; i < idx.length; i++) { idx[i] = top - h[i]; if (!h[i]) top++; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere(); parts[name] = { g, ink, sky };
   }
+  if (head.spec && head.spec.cy && parts.body) wall(head, parts.body);
   return { ...head, parts, looks: new Map() };
+}
+/* the cabin's wall: under a car's rim there was a gap above the painted body, and whoever sat inside showed through it, or came out beside the car (the owner, 2 Jan 2027, with a picture). A band in
+   the rim's own stuff goes all round from the rim down into the body, outside and inside. It is added to the car's one mesh, so nothing more has to be drawn */
+const RIM = [.02, .625, .5], OUT = .055;      // the wall stands under the rim's outer half, so that whoever sits inside has all the room there is
+function wall({ spec }, p) {
+  const P = p.g.attributes.position, n = P.count, seg = n < 7600 ? 20 : 32, top = spec.cy - .02, foot = spec.cy - .46; let ink = 0, best = 9; for (let i = 0; i < n; i++) { const d = Math.hypot(P.getX(i) - RIM[0], P.getY(i) - spec.cy - .09, Math.abs(P.getZ(i)) - RIM[2]); if (d < best) { best = d; ink = p.ink[i]; } }
+  const pos = [], idx = [], sky = []; for (const [k, out] of [[1, 1], [.965, -1]]) for (const [y, light] of [[top, out > 0 ? .55 : .5], [foot, .25]]) for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pos.push(RIM[0] + Math.cos(a) * (RIM[1] + OUT) * k, y, Math.sin(a) * (RIM[2] + OUT) * k); sky.push(light); }
+  for (const [b, flip] of [[0, false], [2, true]]) for (let i = 0; i < seg; i++) { const a = n + b * (seg + 1) + i, c = a + seg + 1, q = [a, a + 1, c, a + 1, c + 1, c]; idx.push(...(flip ? [q[0], q[2], q[1], q[3], q[5], q[4]] : q)); }
+  const all = new Float32Array(n * 3 + pos.length); all.set(P.array); all.set(pos, n * 3); const I = [...p.g.index.array, ...idx], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); p.g = g;
+  const join = (a, more) => { const o = new a.constructor(a.length + more.length); o.set(a); o.set(more, a.length); return o; }; p.ink = join(p.ink, sky.map(() => ink)); p.sky = join(p.sky, sky);
 }
 export function model(name) {
   let p = files.get(name); if (p) return p;

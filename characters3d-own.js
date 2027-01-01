@@ -427,7 +427,7 @@ export async function cutAhead(id, o, make) {
   try { for (const [key, P, hex] of l) { const g = shapes(key, P, light, hex), way = opening(C, g.solid, { ...P.through, both: true }); await breathe(); for (let r = way.next(); ; r = way.next()) { if (r.done) { made.set(cutKey(id, key, hex, light), r.value); break; } await breathe(); } } } catch (x) { console.warn('cut ahead', x); } finally { C.dispose(); }
 }
 function piece(C, key, P, hex, o) {
-  if (P.file) return built(C, key, P, hex, o); materials(); const g = shapes(key, P, o.detail === 'light', hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.spot = P.spot;
+  if (P.file) return built(C, key, P, hex, o); materials(); const g = shapes(key, P, o.detail === 'light', hex), b = C.bones[P.bone], q = new THREE.Group(); q.name = C.id + '-own'; q.userData.key = key; q.userData.spot = P.spot;
   let w = V(0, 0, 0); for (let n = b; n && n.isBone; n = n.parent) w.add(n.userData.rest); q.position.copy(w).negate();
   const m = new THREE.Mesh(P.through ? opened(C, key, P, hex, o, g.solid) : g.solid, solid); m.castShadow = m.receiveShadow = !!o.shadows; m.frustumCulled = o.cull !== false; q.add(m);
   if (g.glass) { const l = new THREE.Mesh(g.glass, glass); l.renderOrder = 1; l.frustumCulled = m.frustumCulled; q.add(l); }
@@ -445,7 +445,8 @@ function built(C, key, P, hex, o) {
 function over(q, cloth) { const f = 1 + cloth / .30, z = .04; q.position.x *= f; q.position.z = (q.position.z - z) * f + z; q.scale.x *= f; q.scale.z *= f; }
 /* on: what hangs round the neck lies down, as on a motorbike's tank; 'seat': somebody sits in a car */
 export function hang(C, on) {
-  for (const q of C.acc || []) { if (q.userData.place === 'neck') Wear.hang(q, on === true); const big = !!((on === 'seat' || C.packed) && BACK.test(q.userData.key)); if (big !== !!q.userData.left) { q.userData.left = big; q.visible = !big; } }
+  if (C.own && C.id === 'kiki') Wear.hang(C.own, on === 'fly' && on);      // her bow would sit in the glider's bar
+  for (const q of C.acc || []) { if (!q.userData.legs) Wear.hang(q, on); if (q.userData.place === 'body' || /-lifeshield$/.test(q.userData.key)) Wear.gather(q, C.id, on === 'seat', on === true); const big = !!((on === 'seat' || C.packed) && BACK.test(q.userData.key) || on === 'seat' && /-net$/.test(q.userData.key)) /* a net full of fish lay over the steering wheel's foot */; if (big !== !!q.userData.left) { q.userData.left = big; q.visible = !big; } }
 }
 /* one thing on the back at a time: in a car the seat is behind it, and with a folded glider there (ride-pack.js, C.packed) there is no room either. The others wait */
 const BACK = /-(throneseat|lifeshield|scepter|pillar|sheaf|swag|suitcase)$/;

@@ -154,25 +154,45 @@ export function apart(key, light) {
   return { parts: out, fit: new THREE.Matrix4().set(...m.fit[m.who].slice(0, 12), 0, 0, 0, 1), big: m.open[m.who][0] };
 }
 /* what characters3d-own.js puts on: a mesh in the colour asked for */
-/* what hangs on a cord in front lies down on a motorbike's tank and swings back when one gets off; the cord stays as it is. q: the piece as it is worn */
+/* what hangs on a cord in front is drawn up close to the chest at a steering wheel or a handlebar, and hangs free again when one gets off; the cord stays as it is. q: the piece as it is worn.
+   (A jar or a book hung right in the steering wheel: seen on 2 Jan 2027. It used to lie down on a motorbike's tank; since everybody sits on top of the saddle the tank is too far below.) */
 /* which corners belong to the cord: every closed part that also goes round the back */
 function ropes(g) {
   const P = g.attributes.position, n = P.count, up = new Int32Array(n).map((_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, at = new Map(), F = g.index.array, back = new Uint8Array(n);
   for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 4000) + ',' + Math.round(P.getY(i) * 4000) + ',' + Math.round(P.getZ(i) * 4000), o = at.get(k); if (o === undefined) at.set(k, i); else up[top(i)] = top(o); }
   for (let i = 0; i < F.length; i += 3) { up[top(F[i])] = top(F[i + 1]); up[top(F[i + 2])] = top(F[i + 1]); } for (let i = 0; i < n; i++) if (P.getZ(i) < -.05) back[top(i)] = 1; return Uint8Array.from({ length: n }, (_, i) => back[top(i)]);
 }
-const HANGS = ['bottle', 'fireflies', 'lifebook', 'magnifier', 'mannajar', 'namestone', 'opal', 'waxseal'], laid = new WeakMap();
+const HANGS = ['bell', 'binoculars', 'bottle', 'fireflies', 'kiki', 'lifebook', 'magnifier', 'mannajar', 'namestone', 'opal', 'pouch', 'satchel', 'waxseal'], laid = new WeakMap(), NEAR = .52;
 export function hang(q, down) {
   if (!HANGS.includes((q.userData.key || '').replace(/^[a-z]+-/, ''))) return; const L = []; q.traverse(m => { if (m.isMesh) L.push(m); }); if (!L.length) return;
   if (!down) { for (const m of L) if (m.userData.up) { m.geometry = m.userData.up; m.userData.up = null; } return; } if (L[0].userData.up) return;
-  const P = L[0].geometry.attributes.position, cord = ropes(L[0].geometry), a = /^(magpie|kookaburra)/.test(q.userData.key) ? 1.5 : 1.05, c = Math.cos(a), s = Math.sin(a);      // these two lean far forwards
-  let y0 = -9, z0 = 0, low = 9; for (let i = 0; i < P.count; i++) if (!cord[i]) y0 = Math.max(y0, P.getY(i)); else if (Math.abs(P.getX(i)) < .06 && P.getZ(i) > .05 && P.getY(i) < low) { low = P.getY(i); z0 = P.getZ(i); }
+  const P = L[0].geometry.attributes.position, cord = ropes(L[0].geometry); let y0 = -9, z0 = 0, low = 9; for (let i = 0; i < P.count; i++) if (!cord[i]) y0 = Math.max(y0, P.getY(i)); else if (Math.abs(P.getX(i)) < .06 && P.getZ(i) > .05 && P.getY(i) < low) { low = P.getY(i); z0 = P.getZ(i); }
   for (const m of L) {
-    const from = m.geometry; let g = laid.get(from); if (!g) {
-      g = new THREE.BufferGeometry(); for (const a in from.attributes) g.setAttribute(a, from.attributes[a]); g.setIndex(from.index); const p = from.attributes.position.clone(), n = from.attributes.normal.clone();
-      for (let i = 0; i < p.count; i++) { if (cord[i]) continue; const y = p.getY(i) - y0, z = p.getZ(i) - z0, ny = n.getY(i), nz = n.getZ(i); p.setXYZ(i, p.getX(i), y0 + y * c + z * s, z0 + z * c - y * s); n.setXYZ(i, n.getX(i), ny * c + nz * s, nz * c - ny * s); }
-      g.setAttribute('position', p); g.setAttribute('normal', n); g.computeBoundingSphere(); laid.set(from, g); }
+    const from = m.geometry, k = q.userData.key === 'kiki' ? .7 : down === 'fly' ? .40 : NEAR, had = laid.get(from) || laid.set(from, {}).get(from); let g = had[k]; if (!g) {
+      g = new THREE.BufferGeometry(); for (const a in from.attributes) g.setAttribute(a, from.attributes[a]); g.setIndex(from.index); const p = from.attributes.position.clone(); for (let i = 0; i < p.count; i++) if (!cord[i]) p.setXYZ(i, p.getX(i) * k, y0 + (p.getY(i) - y0) * k, z0 + (p.getZ(i) - z0) * k);
+      g.setAttribute('position', p); g.computeBoundingSphere(); had[k] = g; }
     m.userData.up = from; m.geometry = g; }
+}
+/* clothes in a car: below the cabin's rim a hem is drawn in close, under the fur, or it comes out through the car's side (a white robe did, down to the wheels: 2 Jan 2027). RIM: how high the rim is on each of the ten, from the hips (0) to the chest (1), measured in their own car. SNUG: the widest one is a little closer above the rim too */
+const gathered = new WeakMap(), HEM_IN = .60, RIM = { finn: .55, wommy: .46, lumi: .70, koki: .80, koda: .71, paddy: .66, kiki: .63, roo: .33, wally: .45, maggie: .56 }, SNUG = { 'wombat-whiterobe': .925 };
+export function gather(q, id, on, tank) {
+  if (/-(whiterobe|lifeshield)$/.test(q.userData.key || '')) hitch(q, tank);
+  q.traverse(m => { if (!m.isSkinnedMesh || /-(pouch|satchel)$/.test(q.userData.key || '')) return; if (!on) { if (m.userData.long) { m.geometry = m.userData.long; m.userData.long = null; } return; } if (m.userData.long) return;
+    const from = m.geometry, snug = 1 - (SNUG[q.userData.key] || 1); let g = gathered.get(from); if (!g) { g = new THREE.BufferGeometry(); for (const a in from.attributes) g.setAttribute(a, from.attributes[a]); g.setIndex(from.index); const p = from.attributes.position.clone(), B = m.skeleton, at = b => new THREE.Vector3().setFromMatrixPosition(B.boneInverses[B.bones.findIndex(x => x.name === b)].clone().invert()).y, low = at('hips'), tall = at('chest') - low, line = low + (RIM[id] + .06) * tall; let n = 0;
+      for (let i = 0; i < p.count; i++) { const d = Math.min(1, (line - p.getY(i)) / (tall * .4)), u = Math.max(0, Math.min(1, (line + tall * .45 - p.getY(i)) / (tall * .45))) * snug; if (d <= 0 && !u) continue; const e = Math.max(0, d), k = (1 - u) * (1 - (1 - HEM_IN) * e * e * (3 - 2 * e)); p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); n++; }
+      if (n) { g.setAttribute('position', p); g.computeBoundingSphere(); } else g = from; gathered.set(from, g); }
+    if (g !== from) { m.userData.long = from; m.geometry = g; } });
+}
+/* on a motorbike a long robe is hitched up over the knees, or its hem hangs in the tank and the engine; a shield on the back rides a little higher, clear of the saddle */
+const hitched = new WeakMap();
+function hitch(q, on) {
+  q.traverse(m => { if (!m.isMesh) return; if (!on) { if (m.userData.low) { m.geometry = m.userData.low; m.userData.low = null; } return; } if (m.userData.low || m.userData.long) return;
+    const from = m.geometry; let g = hitched.get(from); if (!g) { g = new THREE.BufferGeometry(); for (const a in from.attributes) g.setAttribute(a, from.attributes[a]); g.setIndex(from.index); const p = from.attributes.position.clone(), B = m.skeleton;
+      if (B) { const at = b => new THREE.Vector3().setFromMatrixPosition(B.boneInverses[B.bones.findIndex(x => x.name === b)].clone().invert()).y, low = at('hips'), line = low + (at('chest') - low) * .35; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < line) p.setY(i, line - (line - y) * .42); }
+        /* and it lies on the lap: no longer pulled along by the legs, which go out to the footrests */ const I = g.attributes.skinIndex.clone(), legs = new Set(B.bones.map((b, i) => /^(leg|foot|toe|tail)/.test(b.name) ? i : -1)), hip = B.bones.findIndex(b => b.name === 'hips'); for (let i = 0; i < I.count; i++) for (let j = 0; j < 4; j++) if (legs.has(I.getComponent(i, j))) I.setComponent(i, j, hip); g.setAttribute('skinIndex', I); }
+      else { let top = -9; for (let i = 0; i < p.count; i++) top = Math.max(top, p.getY(i)); for (let i = 0; i < p.count; i++) p.setY(i, top - (top - p.getY(i)) * .86); }
+      g.setAttribute('position', p); g.computeBoundingSphere(); hitched.set(from, g); }
+    m.userData.low = from; m.geometry = g; });
 }
 /* a jumper cut close to the hips is let out where the leg bends, or the fur comes through its fold with one foot up on a motorbike (29 Dec 2026). How far, in the model's own measure (somebody is .9 high there) */
 const EASE = { 'wallaby-bee': .024 }, ARMS = { 'dolphin-whiterobe': .03, 'wombat-whiterobe': .03 } /* and at the shoulder, along the cloth's own outside: with the hands at a wheel the skin came through beside the collar, seen through one's own eyes (30 Dec 2026) */, eased = new WeakSet();

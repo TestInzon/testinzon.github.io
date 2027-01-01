@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.1075.0';
-import { BAR } from './vehicles3d.js?v=2.1075.0';
+import { coated } from './models3d.js?v=2.1076.0';
+import { BAR } from './vehicles3d.js?v=2.1076.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -46,6 +46,7 @@ function side(r) { let far = 0; const b = new THREE.Box3(), inv = new THREE.Matr
 const FRONT = { finn: 1.14, wommy: 1.12, lumi: 1.11, koki: 1.37, koda: 1.19, paddy: 1.04, kiki: 1.06, roo: 1.02, wally: 1.59, maggie: .95 }, BEHIND = { finn: .38, wommy: .34, lumi: .22, koki: .38, koda: .21, paddy: .56, kiki: .57, roo: .27, wally: .32, maggie: .57 },
   UNDER = { finn: .47, wommy: .49, lumi: .47, koki: .52, koda: .63, paddy: .47, kiki: .58, roo: .47, wally: .47, maggie: .53 };
 export function friend(r, w) {
+  if (w.home) w.home();
   const K = r.kind, board = K === 'skateboard' || K === 'hoverboard', av = r.colors || { main: '#3aa0e0', dark: '#1e5f94', trim: '#f4efe2' }, lite = r.o.lite, calm = r.o.calm, big = r.big, mine = [], mats = [], own = (m, free = true) => { m.traverse(q => { if (q.isMesh) { q.castShadow = !lite; if (free) mine.push(q.geometry); } }); return m; };
   const mat = o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); mats.push(m); return m; };
   const f = Object.create(r), h = w.info, spin = new THREE.Group(), g = new THREE.Group(), base = V3(0, 0, 0); spin.rotation.order = 'YZX'; g.add(spin); spin.add(w.root); w.root.removeFromParent(); spin.add(w.root); w.root.position.set(0, 0, 0); w.root.rotation.set(0, HP, 0);
@@ -64,7 +65,8 @@ export function friend(r, w) {
     const bar = new THREE.Group(), B = [], at = BAR[h.id] || BAR.none, hz = Math.min(at[2], .42), bz = hz + .13;      // as far ahead, as high and as wide as on the motorcycle, measured for each of the ten
     tube(B, [[0, -.27, -bz], [0, .0, -bz], [0, .06, .16 - bz], [0, .06, bz - .16], [0, .0, bz], [0, -.27, bz]], .034, '#c9ced6'); bar.add(own(new THREE.Mesh(merge(B), mat({ roughness: .35, metalness: .4 })))); const top = .45 + (at[1] - .80) * .976; bar.position.set(Math.max(.30, at[0] + .02), top, 0); car.add(bar); f.holds = {};
     for (const [q, d] of [['L', -1], ['R', 1]]) { const o = new THREE.Group(); o.position.set(0, .06, d * hz); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(0, 0, 1), V3(-.6, .8, 0).normalize(), V3(0, 0, 1).cross(V3(-.6, .8, 0).normalize()))); o.userData.r = .034; bar.add(o); f.holds[q] = o; }
-    f.kind = 'car'; f.fit = () => { if (window.Race3D && Race3D.tuck) Race3D.tuck(w); if (w.bones.tail1) w.bones.tail1.scale.setScalar({ maggie: .16, kiki: .2, koki: .25, finn: .5, wally: .3, roo: .3, paddy: .4 }[h.id] || .4); for (const q of ['L', 'R']) { const l = w.bones['leg' + q]; if (l) { l.position.x *= .7; l.scale.multiplyScalar(/roo|wally/.test(h.id) ? .62 : .85); } } };
+    f.kind = 'car'; f.fit = () => { if (window.Race3D && Race3D.tuck) Race3D.tuck(w); if (h.id === 'lumi') w.root.position.y += .06;      // the shell is as wide as the rim
+      if (w.bones.tail1) w.bones.tail1.scale.setScalar({ maggie: .16, kiki: .2, koki: .25, finn: .5, wally: .3, roo: .3, paddy: .4 }[h.id] || .4); for (const q of ['L', 'R']) { const l = w.bones['leg' + q]; if (l) { l.position.x *= .7; l.scale.multiplyScalar(/roo|wally/.test(h.id) ? .62 : .85); } } };
     const spot = r.spot.clone(); spot.material = r.spot.material.clone(); mats.push(spot.material); spot.scale.set(2.9 * big / .9, 1, 1.9 * big / .9); r.root.add(spot);
     grow = k => { H.scale.setScalar(Math.max(.02, k)); spot.material.opacity = k; }; gone = () => { H.removeFromParent(); spot.removeFromParent(); };
     /* its wheel on the ground. hub: the wheel's own height, with its own weight: pushed up by whatever it rolls onto, and it falls by itself where the ground falls away. pod: what one sits in,

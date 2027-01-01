@@ -3,7 +3,7 @@
    They take the colours of the character's own car, so everybody's looks like theirs. */
 import { THREE, P, merge, rod, box, cyl, ball, cone, put, HP, TAU, clamp } from './podium3d-kit.js?v=2';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { fit, coated } from './models3d.js?v=2.1075.0';
+import { fit, coated } from './models3d.js?v=2.1076.0';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: 0 }), TWO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
 const RB = (L, w, h, d, r, c, p, q) => P(L, new RoundedBoxGeometry(w, h, d, 4, r), c, p, q);
 const mesh = (L, m = MAT) => new THREE.Mesh(merge(L), m);
@@ -47,7 +47,13 @@ const GREY = '#c9ced6', INK = '#2b2f36';
 /* what the hands hold, set for each rider: the bar comes to them, not their arms to the bar. Measured on every one of the ten
    (tests/check-v23940.js): just within reach, clear of body and head. [how far ahead, how high, how far apart, and the glider's frame: half its width] */
 export const BAR = { none: [.45, 1.47, .49], finn: [.16, 1.60, .44], wommy: [.22, 1.51, .59], lumi: [.40, 1.48, .44], koki: [.34, 1.51, .46], koda: [.22, 1.51, .49], paddy: [.22, 1.51, .51], kiki: [.43, 1.48, .62], roo: [.40, 1.48, .44], wally: [.27, 1.49, .44], maggie: [.52, 1.50, .60] };
-const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.07, 0.54, 0.37, 0.76], wommy: [0.1, 0.48, 0.53, 0.84], lumi: [0.22, 0.36, 0.34, 0.86], koki: [-0.05, 0.27, 0.39, 1.0], koda: [0.1, 0.48, 0.43, 1.03], paddy: [0.19, 0.57, 0.45, 0.76], kiki: [0.28, 0.33, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.21, 0.41, 0.34, 0.68], maggie: [0.4, 0.42, 0.47, 0.84] };
+/* how each of the ten sits on the motorbike: [how much further ahead, how much higher] than the saddle's own place, measured from the underside of each one's body against the bike beneath it
+   (tools/saddles.mjs writes it, tests/clip-seat.mjs asks), so that everybody sits on the saddle and nobody round it. The bar comes up with them */
+export const SADDLE = { finn: [0, 0.03], wommy: [0, 0.356], lumi: [0, 0.343], koki: [0, 0.234], koda: [0, 0.207], paddy: [0, 0.286], kiki: [0, 0.274], roo: [0, 0.322], wally: [0, 0.291], maggie: [0, 0.269] };
+/* and the footrests, right under each one's own soles: [how far ahead, how high, how far out] */
+export const PEGS = { wommy: [-0.273, 0.973, 0.402], lumi: [-0.223, 0.948, 0.514], koki: [-0.29, 0.913, 0.32], koda: [-0.209, 0.87, 0.483], paddy: [-0.232, 0.886, 0.475], kiki: [-0.323, 0.908, 0.386], roo: [-0.262, 0.767, 0.554], wally: [-0.221, 0.881, 0.741], maggie: [-0.378, 0.772, 0.364] };
+export const LEGS = { none: [.75, .28, .5], koda: [.62, .47, .4], wommy: [.72, .34, .45], wally: [.72, .54, .4] };
+const FRAME = { none: [0.22, 0.22, 0.42, 0.66], finn: [0.13, 0.52, 0.37, 0.76], wommy: [0.16, 0.45, 0.53, 0.84], lumi: [0.22, 0.36, 0.34, 0.86], koki: [-0.05, 0.27, 0.39, 1.0], koda: [0.13, 0.46, 0.43, 1.03], paddy: [0.26, 0.53, 0.45, 0.76], kiki: [0.42, 0.26, 0.56, 0.98], roo: [0.28, 0.33, 0.32, 0.62], wally: [0.21, 0.41, 0.34, 0.68], maggie: [0.5, 0.36, 0.47, 0.84] };
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), way = (a, b, r, n = 10) => new THREE.TubeGeometry(new THREE.LineCurve3(V3(...a), V3(...b)), 1, r, n), knob = (r, p) => new THREE.SphereGeometry(r, 12, 8).translate(...p);
 /* two places to hold on a bar that runs across: palms on it from above and behind */
 function places(o, x, y, z, r, back) {
@@ -65,13 +71,14 @@ function joint(c, z, two = 0) {
 /* o: the group the bar stands in; who: the rider's key, or none yet */
 const HOLDS = {
   motorbike(o, who, c) {
-    const [x, y, z] = BAR[who] || BAR.none, L = [];
+    const [dx, up] = SADDLE[who] || [0, 0], [x0, y0, z] = BAR[who] || BAR.none, x = x0 + dx, y = y0 + up, L = [];
     for (const s of [1, -1]) {
       const C = new THREE.CatmullRomCurve3([V3(.63, 1.35, 0), V3(.62, 1.35 + (y - 1.35) * .6, .13 * s), V3(x + (.60 - x) * .45, y, (z - .13) * .8 * s), V3(x + .02, y, (z - .09) * s), V3(x, y, (z + .10) * s)], false, 'centripetal'); L.push([new THREE.TubeGeometry(C, 18, .028, 9), '#dfe4ea', 'chrome'], [way([x + .01, y, (z - .09) * s], [x, y, (z + .10) * s], .042, 12), '#23262c', 'rubber'], [knob(.044, [x, y, (z + .115) * s]), c.trim, 'paint'], [knob(.0425, [x + .01, y, (z - .09) * s]), '#23262c', 'rubber']);
       const m = V3(x + .13, y + .19, (z + .07) * s); L.push([way([x + (.60 - x) * .3 + .02, y, (z - .13) * s], m.toArray(), .012, 6), '#2b2f36', 'plastic'], [new THREE.SphereGeometry(1, 14, 10).scale(.035, .062, .09).translate(...m.toArray()), c.main, 'paint'], [new THREE.CylinderGeometry(.052, .052, .008, 16).rotateZ(HP).translate(m.x - .035, m.y, m.z), '#dfeaf4', 'chrome']);
     }
     // the bridge that holds the fork's two legs together, and the clamp on it that holds the bar (29 Dec 2026: the bar stood in the air a hand above the fork)
     L.push([way([.675, 1.27, -.20], [.675, 1.27, .20], .040, 12), '#8b94a1', 'metal'], [way([.695, 1.24, 0], [.632, 1.352, 0], .046, 14), '#8b94a1', 'metal'], [new THREE.SphereGeometry(1, 14, 10).scale(.052, .046, .075).translate(.63, 1.352, 0), '#dfe4ea', 'chrome']); for (const s of [1, -1]) L.push([knob(.056, [.675, 1.275, .19 * s]), '#dfe4ea', 'chrome']);
+    if (PEGS[who]) { const [px, py, pz] = PEGS[who], h = py - .034; for (const s of [1, -1]) L.push([way([px, h, .16 * s], [px, h, (pz + .07) * s], .018, 10), '#8b94a1', 'metal'], [way([px, h, (pz - .09) * s], [px, h, (pz + .09) * s], .034, 12), '#23262c', 'rubber'], [knob(.034, [px, h, (pz + .09) * s]), c.trim, 'paint'], [knob(.034, [px, h, (pz - .09) * s]), '#23262c', 'rubber'], [way([px, h, .20 * s], [-.16, .66, .17 * s], .016, 8), '#8b94a1', 'metal']); }
     o.add(coated(L)); return places(o, x, y, z, .042, .5);
   },
   /* two under one wing (ride-two.js): inner is the side where the other one hangs; no post there, and the bar goes on to the middle between them */
@@ -89,6 +96,8 @@ function bars(r, kind, c) { let o = null; const put = (who, ...more) => { if (o)
 const JACKET = { cloth: '#56687f', edge: '#36445a', web: '#262f3d', zip: '#cdd5de' };
 const HEM = { kiki: .17, roo: .20, wally: .22, maggie: .12, paddy: .09 };      // a tail that stands right under the edge comes out below it, never through it
 function harness(r, who, c) {
+  if (who.id === 'koki' && who.plumed) who.plumed(.86);      // her long feathers reached into the wing
+  if (who.rests) who.rests('fly');      // what hangs in front would hang in the bar
   const B = who.bones, H = B.hips.userData.rest.y, Y = H + B.chest.userData.rest.y, top = Y + B.neck.userData.rest.y - .05, hem = Math.max(.27, Y - .40) + (HEM[who.id] || 0), J = JACKET, L = [], Q = Math.max(4, Math.round((top - hem) / .105)), rows = [], n = Q * 6,
     soft = Math.max(0, ...who.acc.map(q => q.userData.legs ? q.userData.thick : 0)),
     wrap = (R, a, b) => who.wrap(R.map(q => [q[0], q[1] + soft]), a, b), skin = (y, d, o) => who.skinAt(y, d, o + soft); // soft: trousers and sleeves worn under it
@@ -120,7 +129,7 @@ export const VEHICLES = {
     const holds = bars(r, 'glider', c);
     const w = new Wind(16, [-2.6, 2.5, -.1, 1.9, -1.05, 1.15]); r.add(w.o);
     // light strings of air off the two wing tips
-    return { root: r, fly: .55, holds, harness: (who, at) => harness(at || r, who, c), frame: (at, who, ...more) => HOLDS.glider(at, who, c, ...more), seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .16, lean: 0 }, update({ dt, t, v, calm }) {
+    return { root: r, fly: .55, holds, harness: (who, at) => harness(at || r, who, c), frame: (at, who, ...more) => HOLDS.glider(at, who, c, ...more), seat: { at: [-.24, .86, 0], tilt: -.80, pose: 'fly', tall: 2.2, turn: .04 /* more, and what hangs round the neck swings into the bar */, lean: 0 }, update({ dt, t, v, calm }) {
       const k = clamp(Math.abs(v) / 6, 0, 1); w.o.visible = !calm; if (!calm) w.update(dt, v);
       sail.scale.y = 1 + (calm ? 0 : Math.sin(t * 9) * .05 * (.4 + k)); r.rotation.x = calm ? 0 : Math.sin(t * 1.3) * .05; r.position.y = calm ? 0 : Math.sin(t * 1.9) * .06; } };
   } },
@@ -175,8 +184,10 @@ export function helm(key, cy, wear) {
   const all = new THREE.Group(); all.add(o, col); return { all, w, holds };
 }
 /* put a character on it. who: a Character; car: null, or how the race turns drivers to the screen */
+/* what a seat asks of whoever sits in it: where the tail lies and how the legs hang. Said again after every hold(), which forgets it: a rider who had hopped on had the tail in the saddle (2 Jan 2027) */
+export function settle(V, who) { who.aside = V.tails && V.tails[who.id] || null; who.astride = V.lies ? LEGS[who.id] || LEGS.none : null; if (V.lies && who.rests) who.rests(true); }
 export function mount(V, who) {
-  const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / ((h.tall ?? h.head.top) - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
+  if (who.home) who.home(); const s = V.seat, h = who.info, base = s.stand ? 0 : (h.sitDrop ?? .16), k = s.tall / ((h.tall ?? h.head.top) - base), g = new THREE.Group(), spin = new THREE.Group(); spin.rotation.order = 'YZX';
   if (V.holds && !s.stand && s.pose !== 'fly') s.lean = -.16 - (h.id === 'maggie' ? .20 : h.id === 'kiki' ? .08 : 0); who.root.scale.setScalar(k); who.root.rotation.y = s.stand ? HP - s.face : HP; who.root.position.set(0, s.stand ? .018 : s.pose === 'fly' ? -.95 * k : -.32, 0);
-  g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); if (V.lies && who.rests) who.rests(true); who.aside = V.tails && V.tails[who.id] || null; if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
+  g.position.set(...s.at); if (V.tails && h.kind === 'fins') g.position.y += .18; /* a tail lies back along the seat, or above it */ if (V.lies && SADDLE[h.id]) { g.position.x += SADDLE[h.id][0]; g.position.y += SADDLE[h.id][1]; } g.rotation.z = s.tilt || 0; g.add(spin); spin.add(who.root); who.pose(s.pose, { instant: true }).hold(V.holds ? V.holds(who.id) : null); settle(V, who); if (V.harness) { V.root.add(g); who.update(0, 0); V.harness(who); } return { g, spin };
 }

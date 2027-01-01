@@ -549,7 +549,8 @@ class Character {
     if (an === 'wave') { armR = Math.sin(t * 7.5) * .30 * w; sway += Math.sin(t * 3.75) * .025 * w; }
     if (an === 'point') armL = Math.sin(Math.min(1, since * 3) * Math.PI) * .12 * w;
     const sit = b.sit, hipY = info.sitDrop ?? .16;
-    B.root.position.y = up - sit * hipY + b.y; B.root.rotation.set(b.lean, b.turn, sway * .5 + b.roll, 'YXZ');
+    /* the whole place, not only the height: a leap leans the body back as it goes, and whoever got into a car right out of one sat half a hand too far back in it from then on, through the seat and the boot (the owner's picture of Wally, 2 Jan 2027) */
+    B.root.position.set(0, up - sit * hipY + b.y, 0); B.root.rotation.set(b.lean, b.turn, sway * .5 + b.roll, 'YXZ');
     B.root.scale.set(1 + sq * .5, 1 - sq, 1 + sq * .5);
     B.hips.rotation.set(0, 0, -sway * .3);
     B.chest.rotation.set(b.chest + (sit ? .05 * sit : 0), Math.sin(t * .5) * .02 * life, sway * .4); const cs = 1 + br * .008; B.chest.scale.set(cs, 1 + br * .004, cs);
@@ -581,7 +582,7 @@ class Character {
     if (this.acc.some(q => q.userData.under)) { const on = !!this.straps && this.straps.some(m => m.userData.cloth); if (on !== !!this.inside) { this.inside = on; const hem = on ? (this.straps.find(m => m.userData.hem) || { userData: {} }).userData.hem : 0; for (const q of this.acc) if (q.userData.under) { if (q.userData.legs) q.traverse(m => tuck(m, hem)); else q.visible = !on; } if (this.coat) this.coat.stale = true; } }      // under a flying jacket
     for (const q of [this.own, ...this.acc]) if (q && q.userData.spot === 'neck') { const u = q.userData, k = this.straps && this.straps.some(m => m.userData.cloth) ? u.place === 'body' ? 1.34 : 1.17 : 1; if (!u.size) u.size = q.scale.clone(); if (u.over !== k) { u.over = k; q.scale.set(u.size.x * k, u.size.y, u.size.z * k); } } // what goes round a neck lies over a jacket's collar
     /* legs, ears, tail */
-    for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; L.rotation.set(lg, sit * .22 * g, sit * .10 * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + legK * (this.id === 'wally' ? .35 : .5) + (this.id === 'wally' ? Math.min(0, s === 'L' ? b.legL : b.legR) * .7 : 0); } // long feet stay level when he goes down in the knees, and when a leg goes back
+    for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, L = B['leg' + s], Ft = B['foot' + s]; if (L) { const lg = -(sit * (info.sitLeg ?? 1.35)) - (s === 'L' ? b.legL : b.legR) - legK * .35; const as = this.astride; /* over a saddle: [how far down again, how far out, how the sole stands] */ L.rotation.set(lg + (as ? as[0] * sit : 0), sit * .22 * g, sit * (as ? as[1] : .10) * g); if (Ft) Ft.rotation.x = sit * (info.sitFoot ?? .1) + (as ? as[2] * sit : 0) + legK * (this.id === 'wally' ? .35 : .5) + (this.id === 'wally' ? Math.min(0, s === 'L' ? b.legL : b.legR) * .7 : 0); } // long feet stay level when he goes down in the knees, and when a leg goes back
       const E = B['ear' + s]; if (E) { const fl = Math.pow(Math.max(0, Math.sin(t * .9 + g * 1.3)), 40) * .22 * life; const k = this.earsHeld ? .3 : 1; /* in a hat's opening they move less */ E.rotation.set((-this.face.up * .10 + this.face.hx * .3) * k, 0, (-this.face.up * .08 + (this.faceTo.tilt > .5 ? -.22 : 0) + fl) * g * k); } }
     if (B.tail1) { const sw = Math.sin(t * 1.4) * (kind === 'fins' ? .02 : .10) * life + (an === 'cheer' ? Math.sin(t * 9) * .2 * w : 0);
       if (kind === 'fins' && this.aside) { B.tail1.rotation.set(this.aside[0], this.aside[1], this.aside[2] + sw); if (B.tail2) B.tail2.rotation.set(this.aside[3], 0, this.aside[4] + sw); } // the tail lies along a seat
@@ -619,7 +620,11 @@ class Character {
      place to hold: its x runs along the bar, its y points from the bar to the back of the hand, userData.r is the bar's
      half thickness. The palm lies on the bar and never in it; the wheel turns, the hands go with it. null lets go */
   rests(on) { if (this.acc) hang(this, on); if (this.coat) this.coat.stale = true; return this; }
-  hold(g) { this.grips = g; this.aside = null; hang(this, false); for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
+  /* every bone back where it was made, whatever a move has done to it: asked by every seat (ride3d.js, race3d.js), and tests/clip-seat.mjs pushes each bone away first to see it come back */
+  home() { for (const n in this.bones) { const b = this.bones[n], r = b.isBone && b.userData.rest; if (r && r.isVector3) b.position.copy(r); } this.bones.head.scale.setScalar(1); return this; }
+  /* long feathers on the head laid lower for a while (under a glider's wing); hold() stands them up again */
+  plumed(k) { const c = this.bones.crest; if (c && !this.plume) { this.plume = c.scale.x; c.scale.multiplyScalar(k); } return this; }
+  hold(g) { if (this.plume) { this.bones.crest.scale.setScalar(this.plume); this.plume = 0; } this.grips = g; this.aside = this.astride = null; hang(this, false); for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
   /* the body's girth for clothes: read along every edge of the skin, not only at its corners (a light figure has few), and
      wide enough for the places between front and side that stand out of an oval */
   bulk() {
