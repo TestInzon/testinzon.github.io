@@ -391,6 +391,9 @@ body.game-page.in-round:not(.gs) .sd-chat-pill{ box-shadow:var(--comic-shadow-sm
    to itself, as wide as the card. On the narrowest phones one button was already too much ("A…" for Anna). tests/names-whole.mjs reads every name */
 @media (max-width:519px){ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > .seat-card:has(button[data-addfriend]):has(.row-menu-btn) .seat-main{ flex-basis:100%; padding-right:0; } }
 @media (max-width:374px){ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > .seat-card:has(.row-menu-btn) .seat-main{ flex-basis:100%; padding-right:0; } }
+/* two teams: the card was as low as its two lines, so the Host sign above touched the name, and ⋯ the team's pill */
+@media (max-width:519px){ body.game-page :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > li.seat-card:has(.seat-main > .tm-chip){ padding-top:17px; }
+  body.game-page #stageMain :is(#lobbyPanel, #soloPlayers).lv3 #mpPlayerList:not(.is-big) > .seat-card:has(.seat-main > .tm-chip) .row-menu-btn{ top:5px; } }
 /* the host's row at the foot: "Start match" ran out of a 360 window at the right */
 @media (max-width:374px){ body.game-page .pg-bar .pg-bar-main:has(#mpStartBtn:not(.hidden)), body.game-page .pg-bar .pg-bar-actions:has(#mpStartBtn:not(.hidden)){ gap:7px; } body.game-page .pg-bar-main:has(#mpStartBtn:not(.hidden)) #mpLeaveBtn{ padding:0 10px; } body.game-page .pg-bar #mpStartBtn{ padding-left:10px; padding-right:10px; font-size:1rem; } }
 /* v2.360.0: "Waiting for the host to start" in two lines on the narrow phones too, not three of two words */

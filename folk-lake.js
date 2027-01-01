@@ -5,7 +5,7 @@ var L = root.TPFolkPlaces = root.TPFolkPlaces || {};
 L.lake = [
   { id: "bibi", name: ["Bibi", "비비"], body: "bilby", wear: "bilby-wear", size: 1, pace: 1,
     home: [-189.6, -97.2], into: [-192, -98.5], spots: [{ sit: [-192.7, -75.5] }, { sit: [-205, -114.6] }, { at: [-193.2, -88.6], see: [-238, -92] }, { at: [-183.6, -103.4], see: [-117, -250] }, { at: [-172, -62.4], see: [0, 0] }],
-    hello: [["Oh, {name}! These ears heard you coming.", "아, {name} 님! 이 귀로 오시는 소리 다 들었어요."], ["{name}! Come and look at the water with me.", "{name} 님! 같이 호수 좀 봐요."]],
+    hello: [["Oh, {name}! These ears heard you coming.", "아, {name}님! 이 귀로 오시는 소리 다 들었어요."], ["{name}! Come and look at the water with me.", "{name}님! 같이 호수 좀 봐요."]],
     story: [
       [["Do you know those nights that eat everything? In the evening I had all of chapter 4. Every word.", "밤이 다 먹어 버리는 날, 있으시죠? 저녁에는 4장을 통째로 외웠거든요. 한 글자도 안 빼고요."],
        ["In the morning: “After this I looked…” And I looked. At the wall.", "아침에 일어나서 “이 일 후에 내가 보니…” 했는데, 보니까 벽이더라고요."]],
@@ -22,7 +22,7 @@ L.lake = [
 
   { id: "lifeguard", voice: "bondi", name: ["Bondi", "본다이"], body: "bilby", wear: "guard-wear", coat: [1.12, .95, .74], size: 1.04, pace: 1.3,
     home: [-196.6, -65.6], into: [-198.6, -67.4], spots: [{ at: [-195.4, -73], see: [-238, -92] }, { at: [-194.2, -80], see: [-238, -92] }, { at: [-200.4, -103.6], see: [-238, -92] }, { at: [-212, -62.6], see: [-238, -92] }],
-    hello: [["Hi, {name}! The water’s lovely today.", "{name} 님, 안녕하세요! 오늘 물이 참 좋아요."], ["{name}! Everything all right?", "{name} 님! 별일 없으시죠?"]],
+    hello: [["Hi, {name}! The water’s lovely today.", "{name}님, 안녕하세요! 오늘 물이 참 좋아요."], ["{name}! Everything all right?", "{name}님! 별일 없으시죠?"]],
     after: [["You know these waters as well as I do now. Enjoy them!", "이제 이 물가를 저만큼 잘 아시네요. 마음껏 즐기세요!"]],
     tips: [
       { id: "swim", done: "find:swim", say: ["You can swim from any shore here. Nobody sinks, I’ve checked.", "여기서는 어느 물가에서든 헤엄칠 수 있어요. 가라앉는 사람은 없어요. 제가 확인했어요."] },

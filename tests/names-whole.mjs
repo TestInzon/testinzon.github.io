@@ -46,6 +46,12 @@ await Promise.all([...Array(2)].map(async () => { let j; while ((j = jobs.shift(
     const some = (names, k) => { const o = {}; for (let i = 0; i < k; i++) o[id(i)] = seat(i, names); return o; };
     await put({ ...some(NAMES, 4), "players/bot1": { name: "Lydia", avatarId: "cockatoo", isBot: true, online: true, joinedAt: Date.now() + 50, level: "medium" } }); await sleep(600);
     await sizes("the lobby", SIZES, 6);
+    // two teams: the sign above a card and ⋯ keep off the name and the team's pill
+    const tm = { teams: true, ["players/" + await p.evaluate(() => mpState.playerId) + "/team"]: 1 }; for (let i = 0; i < 4; i++) tm[id(i) + "/team"] = i % 2 + 1; tm[id(0) + "/isCoHost"] = true; await put(tm); await sleep(500);
+    for (const [w, h] of SIZES){ await p.setViewport({ width: w, height: h }); await sleep(300); const r = await p.evaluate(() => { const o = []; let n = 0; document.querySelectorAll("#mpPlayerList > .seat-card").forEach(c => { const q = s => { const e = c.querySelector(s); return e && e.checkVisibility() && e.getBoundingClientRect(); }, chip = q(".tm-chip"), name = q(".seat-name"), menu = q(".row-menu-btn"), sign = q(".seat-badge"); if (chip) n++;
+      const on = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0; if (on(menu, chip)) o.push(c.innerText.slice(0, 8) + ": ⋯ on the team"); if (on(sign, name) && sign.bottom - name.top > 3) o.push(c.innerText.slice(0, 8) + ": sign on the name " + Math.round(sign.bottom - name.top)); }); return { n, o }; });
+      check(me + " " + w + ": two teams, nothing touches", r.n >= 4 && !r.o.length, r); await shot(w + " teams"); }
+    const un = { teams: null }; for (let i = 0; i < 4; i++) un[id(i) + "/team"] = null; await put(un);
     await put(some(NAMES, 12)); await sleep(500); await sizes("the lobby with more than ten", SIZES, 12);
     const gone = {}; for (let i = 4; i < 12; i++) gone[id(i)] = null; await put(gone); await sleep(300);
     await p.evaluate(() => document.getElementById("mpStartBtn").click()); await sleep(900); await p.evaluate(() => { try { mpSkipFilm(); } catch (e){} try { mpSkipFlight(); } catch (e){} });

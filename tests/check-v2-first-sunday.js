@@ -30,5 +30,13 @@ const common = read("app-common.js"), cut = (s, a) => { const i = s.indexOf(a); 
   check("the welcome shells' window has its own shape for low windows", /@media \(max-height:480px\) and \(min-width:560px\)/.test(read("shells.css")));
   // both races: a friend's menu on the cards of the lobby, and who may start is told that they can
   for (const g of ["fast-victorious.html", "stamp.html"]){ const h = read(g); check(g + ": the cards have the menu", /row-menu-btn/.test(h) && /data-menu-for/.test(h)); check(g + ": a co-host reads the host's line", !/mpState\.isHost \? "sd\.(inLobbyHost|shareCodeHost)"/.test(h)); }
+  // the welcome shells wait while somebody stands at a box to write in, and a tap meant for the page below leads nobody away
+  const sh = read("shells.js"); check("the welcome shells keep away from whoever is writing", /function popTick\(\)\{[\s\S]{0,420}?\|\| writing\(\)\)/.test(sh) && /function writing\(\)/.test(sh));
+  check("a tap beside the window still closes it", /^(?!.*\/\/.*ev\.target === el).*if \(b\)\{.*\} else if \(ev\.target === el && .*popClose\(true\);/m.test(sh));
+  check("and a tap in the first moment opens no other page", /"go" && ev\.isTrusted && ev\.detail && Date\.now\(\) - pop\.at < \d{3}\) return/.test(sh));
+  // white words need a red they can be read on: What's that verse again? counts as dark but its windows are light paper
+  check("What's that verse again?: the red button is a full red in both looks", /\[data-theme="dark"\] \.where-page :is\(#studySheet, #hostSheet\)\{[^}]*--st-red:#B3261E/.test(read("study-room.css")));
+  // Korean: "님" stands right behind the name everywhere
+  const gap = fs.readdirSync(root).filter(f => f.endsWith(".js")).filter(f => /\{[a-z]+\} 님/.test(read(f))); check("님 stands right behind the name", !gap.length, gap);
   console.log("check-v2-first-sunday: " + pass + " passed" + (fail ? ", " + fail + " FAILED" : "")); process.exit(fail ? 1 : 0);
 })();

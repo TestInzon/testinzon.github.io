@@ -5,7 +5,7 @@ var L = root.TPFolkPlaces = root.TPFolkPlaces || {};
 L.circuit = [
   { id: "zuzu", name: ["Zuzu", "주주"], body: "lizard", wear: "lizard-wear", size: 1.04, pace: 1.5,
     home: [210, 232.4], into: [212.5, 229.5], spots: [{ at: [196, 238], see: [208, 228] }, { at: [175, 249.6], see: [169, 253.4] }, { at: [152, 248.4], see: [151, 262] }, { at: [203.4, 244], see: [215, 262] }, { at: [189.6, 231], see: [199, 236] }],
-    hello: [["Whoa, {name}! You made my frill go up!", "와, {name} 님! 깜짝 놀라서 목도리가 펴졌잖아요!"], ["{name}! Fast or slow today?", "{name} 님! 오늘은 빠르게요, 느리게요?"]],
+    hello: [["Whoa, {name}! You made my frill go up!", "와, {name}님! 깜짝 놀라서 목도리가 펴졌잖아요!"], ["{name}! Fast or slow today?", "{name}님! 오늘은 빠르게요, 느리게요?"]],
     /* getting about, everywhere in 13 Overworld */
     after: [["There’s nothing left I could teach you. You’re quicker than my frill!", "더 가르쳐 드릴 게 없어요. 제 목도리가 펴지는 것보다 빠르시네요!"]],
     tips: [
@@ -21,7 +21,7 @@ L.circuit = [
     ] },
   { id: "rusty", name: ["Rusty", "러스티"], body: "quoll", wear: "mechanic-wear", coat: [.50, .50, .56], size: 1, pace: .9,
     home: [138, 245], into: [138, 239], spots: [{ at: [130, 247.4], see: [130, 240] }, { at: [145.4, 247.4], see: [141, 240] }, { at: [120, 249], see: [120, 262] }, { at: [184, 247.6], see: [184, 262] }],
-    hello: [["{name}! Don’t shake hands, I’m all oil.", "{name} 님! 악수는 다음에요. 손이 기름투성이라서요."], ["Hop off a minute, {name}!", "{name} 님, 잠깐 쉬었다 가세요!"]],
+    hello: [["{name}! Don’t shake hands, I’m all oil.", "{name}님! 악수는 다음에요. 손이 기름투성이라서요."], ["Hop off a minute, {name}!", "{name}님, 잠깐 쉬었다 가세요!"]],
     after: [["You’ve done it all. I’ll go and talk to my engine, then.", "다 해 보셨네요. 그럼 저는 엔진이랑 이야기나 할게요."]],
     tips: [
       { id: "light", done: "find:lap", say: ["Drive over the chequered line and your lap begins. The light ahead of you is your own best one.", "체크무늬 선을 지나면 한 바퀴가 시작돼요. 앞에서 달리는 불빛은 내 최고 기록이에요."] },

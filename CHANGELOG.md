@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1032.0] — 2027-01-02 AEDT — "Close the room" can be read, team cards have room, and the welcome waits
+
+- **study-room.css:** What's that verse again? counts as dark whatever one picked, but its windows are light paper: "Close the room" stood in white on the dark look's pale red. It has the full red now, as everywhere
+- **lobby.css:** with two teams on a phone the Host sign touched the name below it and ⋯ the team's pill
+- **shells.js:** the window with the welcome shells waits while somebody stands at a box to write in, empty or not (a password, a name), and a tap meant for the page below, in the very moment it comes up, opens no other page
+- **Korean:** "님" stands right behind the name in all lines; in about forty of them, mostly the village's people and the races, there was a gap. "changed the passage" has the friendly form of the other lines
+- **tests:** names-whole.mjs looks at two teams too; check-v2-first-sunday.js
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.1031.0] — 2027-01-02 AEDT — What one evening downloads is counted with 13 Overworld in it
 
 - **Why:** the count was from before 13 Overworld stood. A first evening now visits Village Square, the lake, the Mountain, Harvest Field, the race day circuit and the beach, too

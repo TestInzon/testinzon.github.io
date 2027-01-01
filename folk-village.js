@@ -33,7 +33,7 @@ L.village = [
 
   { id: "nilo", name: ["Nilo", "닐로"], body: "numbat", wear: "numbat-wear", size: 1, pace: 1.1,
     home: [-37.4, -7.4], into: [-36.6, -3.6], spots: [{ at: [-9.8, 10], see: [-7, 13] }, { at: [9.8, 10], see: [7, 13] }, { at: [-3.4, -8.4], see: [0, -11.4] }, { at: [10.4, -10], see: [13, -14] }, { at: [-1.4, 18.5], see: [-6, 22] }],
-    hello: [["Morning, {name}! Mind the wet soil.", "{name} 님, 안녕하세요! 흙이 젖었으니 조심하세요."], ["Ah, {name}! Good timing.", "아, {name} 님! 마침 잘 오셨어요."]],
+    hello: [["Morning, {name}! Mind the wet soil.", "{name}님, 안녕하세요! 흙이 젖었으니 조심하세요."], ["Ah, {name}! Good timing.", "아, {name}님! 마침 잘 오셨어요."]],
     story: [
       [["I look after the flower beds. It’s four hundred steps from my door to the first one. I’ve counted. I’m like that.", "저는 꽃밭을 돌봐요. 집에서 첫 꽃밭까지 딱 사백 걸음이에요. 세어 봤어요. 제가 좀 그래요."],
        ["Four hundred steps, and nothing in my head but breakfast. So one morning I took a verse along.", "사백 걸음을 걷는 동안 머릿속엔 아침밥뿐이더라고요. 그래서 어느 날부터 말씀 한 구절을 데리고 나갔어요."]],
@@ -50,7 +50,7 @@ L.village = [
 
   { id: "gus", name: ["Skipper Gus", "거스 선장"], body: "pelican", wear: "pelican-wear", size: 1.1, pace: .8,
     home: [45, -72.6], into: [48, -75.6], spots: [{ sit: [1.5, -45.1] }, { sit: [16, -40.8] }, { at: [24, -46], see: [34, -60] }, { at: [-3, -47.6], see: [-12, -62] }, { at: [9.4, -58], see: [40, -58] }],
-    hello: [["Ahoy, {name}!", "{name} 님, 어서 타세요!"], ["{name}! Fair winds today!", "{name} 님! 오늘은 바람이 좋네요!"]],
+    hello: [["Ahoy, {name}!", "{name}님, 어서 타세요!"], ["{name}! Fair winds today!", "{name}님! 오늘은 바람이 좋네요!"]],
     story: [
       [["Forty years I’ve run the little ferry. I know every rock in the bay by name.", "작은 나룻배를 몬 지 사십 년이에요. 이 앞바다 바위 이름은 모르는 게 없죠."],
        ["Then a passenger asked me for the seven churches in Revelation. I knew three. One of them was a rock.", "그런데 한 손님이 계시록의 일곱 교회를 아느냐고 묻더군요. 세 개를 댔는데, 그중 하나는 바위 이름이었어요."]],
@@ -67,7 +67,7 @@ L.village = [
 
   { id: "dottie", name: ["Dottie", "도티"], body: "quoll", wear: "quoll-wear", size: .95, pace: 1.2,
     home: [24.6, 16.6], into: [27.6, 15], spots: [{ at: [12.8, 8.2], see: [17, 13.2] }, { at: [-12.8, 9.6], see: [-16.8, 13] }, { at: [13.4, 4], see: [20.9, 4.2] }, { at: [-14.4, 3.2], see: [-21, 4.3] }, { at: [9.4, -4.8], see: [14.3, -1.9] }],
-    hello: [["Hi, {name}! I was just writing something down.", "{name} 님, 안녕하세요! 마침 뭘 좀 적고 있었어요."], ["{name}! I have something for you.", "{name} 님! 알려 드릴 게 있어요."]],
+    hello: [["Hi, {name}! I was just writing something down.", "{name}님, 안녕하세요! 마침 뭘 좀 적고 있었어요."], ["{name}! I have something for you.", "{name}님! 알려 드릴 게 있어요."]],
     /* about 13 Pages itself */
     after: [["You’ve tried everything on my list! I’ll have to start a new one.", "제 목록에 있는 건 다 해 보셨네요! 목록을 새로 만들어야겠어요."]],
     tips: [
@@ -86,7 +86,7 @@ L.village = [
 
   { id: "bean", name: ["Bean", "콩이"], body: "glider", wear: "glider-wear", size: .74, pace: 1.7,
     home: [0.7, 32.4], into: [-2.8, 32.4], spots: [{ at: [4.6, 3.2], see: [0, 0] }, { at: [-11.6, -47.4], see: [-18, -56] }, { at: [-15.6, -12.6], see: [-20, -14.6] }, { at: [5.2, -14.4], see: [0, -11.4] }, { at: [2.4, 24.4], see: [6, 21] }, { at: [1.2, -30], see: [-8, -33] }],
-    hello: [["{name}! {name}! Guess what!", "{name} 님! {name} 님! 있잖아요!"], ["Hi, {name}! I’m four and a half!", "안녕하세요, {name} 님! 저 네 살 반이에요!"]],
+    hello: [["{name}! {name}! Guess what!", "{name}님! {name}님! 있잖아요!"], ["Hi, {name}! I’m four and a half!", "안녕하세요, {name}님! 저 네 살 반이에요!"]],
     /* what one can find in 13 Overworld, from somebody rather small */
     after: [["You know everything I know now! Next time you tell ME something.", "이제 제가 아는 건 다 아시네요! 다음에는 저한테 알려 주세요!"]],
     tips: [

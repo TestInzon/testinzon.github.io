@@ -1054,10 +1054,10 @@
   // any window somebody has open, whichever it is (28 Dec 2026: the pop-up came in under the handbook and took the keyboard's place from it)
   function modal(){ return [].some.call(document.querySelectorAll('[aria-modal="true"]'), function(e){ return e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.getClientRects().length > 0; }); }
   function notNow(p){
-    var a = document.activeElement;     // the bell's list is a pp-panel too, and stays on the page when closed
     return document.hidden || !p || !p.getClientRects().length || busy() || !!(root.TPBell && root.TPBell.calling && root.TPBell.calling()) || (first && !(house || {}).told) || !!(root.TPBell && root.TPBell.quiet()) ||
-      !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)) || windowOpen();
+      writing() || windowOpen();
   }
+  function writing(){ var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !a.readOnly && !/^(checkbox|radio|range|button)$/.test(a.type)); }      // somebody is at a box to write in, a name or a password, empty or not
   function taken(){ return !!pop || !!document.querySelector("#flowCard, #bdNews, html.rv-open, body[data-wh=round], body[data-wh=count]") || windowOpen(); }      // a card, a book or a window has the player: the bell waits too (bell.js)
   function still(){ try { return !Element.prototype.animate || root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return true; } }
   function dropTick(){
@@ -1212,7 +1212,7 @@
   function popTick(){
     if (pop){ if (root.TPBackdrop && root.TPBackdrop.gone()) popClose(false); return; }
     if (!first || (house || {}).told){ clearInterval(popTimer); popTimer = null; return; }
-    if (busy() || windowOpen() || document.querySelector(".sq.open")){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened; and in the world nothing covers the view, it waits until one has left (square.js)
+    if (busy() || windowOpen() || document.querySelector(".sq.open") || writing()){ calm = 0; return; }      // v2.399.0: nor over a window somebody has just opened; and in the world nothing covers the view, it waits until one has left (square.js)
     if (thanked(house) && giftNow(house, clock()).open && ++giftWait < 40) return;      // the first day's gift belongs to the number: a moment, never for ever
     if (!calm){ calm = Date.now(); return; }
     if (Date.now() - calm >= 1600) popShow();
@@ -1229,7 +1229,7 @@
     pop = { el: el, back: back, at: Date.now() };
     el.addEventListener("click", function(ev){
       var b = ev.target.closest && ev.target.closest("[data-sh]");
-      if (b) popClose(true, b.getAttribute("data-sh") === "go"); else if (ev.target === el && Date.now() - pop.at > 600) popClose(true);
+      if (b){ if (b.getAttribute("data-sh") === "go" && ev.isTrusted && ev.detail && Date.now() - pop.at < 400) return; popClose(true, b.getAttribute("data-sh") === "go"); } else if (ev.target === el && Date.now() - pop.at > 600) popClose(true);      // a tap meant for the page, a moment after the window came up, leads nobody away
     });
     document.body.appendChild(el); document.documentElement.classList.add("tc-open"); document.body.classList.add("tc-open");
     void el.offsetWidth; el.classList.add("show");

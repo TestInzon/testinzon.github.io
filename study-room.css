@@ -13,6 +13,8 @@
 :is(#studySheet, #hostSheet) button.danger:not(#st#st#st#st){ background:var(--st-red); border-color:var(--st-red); color:var(--on-accent); }
 :is(#studySheet, #hostSheet){ --st-red:#B3261E; --red:#B3261E; --danger-tint-2:#FDECEA; --accent-tint:#E8F1FC; }
 [data-theme="dark"] :is(#studySheet, #hostSheet){ --st-red:#FF9B92; --red:#FF9B92; --danger-tint-2:#3A1E20; --accent-tint:#17304C; }
+/* What's that verse again? counts as dark, whatever one picked, but its windows are light paper: the dark's pale red carried white words nobody could read */
+[data-theme="dark"] .where-page :is(#studySheet, #hostSheet){ --st-red:#B3261E; --red:#B3261E; --danger-tint-2:#FDECEA; }
 #hostSheet button.hm-end:not(#st#st#st#st):not(.hm-x){ color:var(--st-red); }
 #hostSheet .hm-acts button:not(#st#st#st#st):not(.hm-x){ min-height:var(--btn-small); padding:6px 12px; font-size:.88rem; }
 :is(#studySheet, #hostSheet) button.hm-x:not(#st#st#st){ color:var(--ink); }

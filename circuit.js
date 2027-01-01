@@ -14,7 +14,7 @@
 "use strict";
 var W = {
   gantry: ["RACE DAY", "경주하는 날"], mine: ["My laps", "나의 기록"], best: ["Best lap", "가장 빠른 한 바퀴"], bestV: ["With a verse", "말씀과 함께"], bestOld: ["Verse, before the boosts", "말씀과 함께 (예전)"], home_: ["You’re home!", "잘 달렸어요!"], laps: ["Verses driven clean", "틀리지 않고 달린 구절"], none: ["Your first lap goes here", "첫 기록이 여기에 남아요"],
-  desk: ["Drive a verse", "말씀과 달리기"], desk2: ["Which words come next?", "다음 말씀은 무엇일까요?"], take: ["Drive a verse", "말씀과 달리기"], go: ["Drive this verse", "이 구절로 달리기"], other: ["Another", "다른 구절"], with: ["{n} is driving this one. Go together!", "{n} 님이 이 구절로 달리고 있어요. 함께 달려 보세요!"],
+  desk: ["Drive a verse", "말씀과 달리기"], desk2: ["Which words come next?", "다음 말씀은 무엇일까요?"], take: ["Drive a verse", "말씀과 달리기"], go: ["Drive this verse", "이 구절로 달리기"], other: ["Another", "다른 구절"], with: ["{n} is driving this one. Go together!", "{n}님이 이 구절로 달리고 있어요. 함께 달려 보세요!"],
   how: ["Read it once. On the road, take the arch with the words that come next.", "한 번 읽어 보세요. 길에서는 다음에 올 말씀이 적힌 문으로 지나가세요."], how3: ["You know it well: three arches this time.", "잘 알고 있어요. 이번에는 문이 세 개예요."],
   line: ["Cross the line and it begins", "출발선을 지나면 시작해요"], next: ["What comes next?", "다음 말씀은?"], first: ["How does it begin?", "어떻게 시작할까요?"], part: ["part {i} of {n}", "{n}부분 중 {i}"], twice: ["And again from the start!", "처음부터 한 번 더!"], home: ["Now to the line!", "이제 결승선으로!"],
   clean: ["Every word in its place!", "말씀이 모두 제자리에!"], right: ["{r} of {n} right.", "{n}개 중 {r}개 맞았어요."], almost: ["Nearly all of it!", "거의 다예요!"], lap: ["Your lap", "이번 바퀴"], newBest: ["Your best lap!", "나의 최고 기록!"], bestIs: ["best {t}", "최고 {t}"], again: ["Once more", "한 번 더"], say: ["Say it from memory", "외워서 말하기"], stop: ["Put the verse back", "구절 내려놓기"],
