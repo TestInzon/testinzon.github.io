@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1024.0] — 2027-01-02 AEDT — The meadow without cracks on older browsers, too
+
+- **places3d/square.w3d, square-light.w3d:** the same as their squeezed twins again; v2.1019.0 had written only those
+- **tools/seal.py:** writes both. **tools/hooks/pre-push:** asks check-v24120-places and check-v2-places-light too when a place has changed; and a file in which only the number behind "?v=" is new no longer counts as changed: since v2.1013.0 every push had measured places, sounds and costumes for six minutes, and others got in between
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1023.0] — 2027-01-02 AEDT — The last free place in 13 Overworld is found in a crowd, too
 
 - **Why:** a full evening was rehearsed on the private copy, a hundred people coming into 13 Overworld within seconds. One of them walked about alone though a place was free: each of the few seats they reached for was taken by somebody else in that same moment, and the page took that for a no

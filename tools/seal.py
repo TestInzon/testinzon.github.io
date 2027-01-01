@@ -91,6 +91,6 @@ def seal(name, look):
                 add += [[b, a, m[0]], [b, m[0], m[1]]]
             p.setdefault('new', {})[t] = add
     rebuild(L); O = openings(L, light)
-    new = write(head, L); open(DIR + name + '.w3d.gz', 'wb').write(gzip.compress(new, 9, mtime=0)); print('  closed,', len([o for o in O if o[7]]), 'left,', len(hems(L, light)), 'without a hem;', len(raw), 'to', len(new), 'bytes'); return 0
+    new = write(head, L); open(DIR + name + '.w3d', 'wb').write(new); open(DIR + name + '.w3d.gz', 'wb').write(gzip.compress(new, 9, mtime=0)); print('  closed,', len([o for o in O if o[7]]), 'left,', len(hems(L, light)), 'without a hem;', len(raw), 'to', len(new), 'bytes'); return 0
 if __name__ == '__main__':
     A = sys.argv[1:]; look = 'look' in A; sys.exit(1 if sum(seal(n, look) for n in A if n != 'look') else 0)

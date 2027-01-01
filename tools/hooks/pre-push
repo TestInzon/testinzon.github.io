@@ -18,24 +18,28 @@ while read -r _ sha ref _; do
   # (30 December 2026), because whoever changed the colour had only run the new check for it, not the old one
   bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
   [ -z "$bad" ] || { echo "NOT PUSHED: something doesn't match the rest of the site:$bad, see above"; exit 1; }
+  # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
+  # whoever was quicker got in between, again and again (2 January 2027)
+  bare() { git show "$1" 2>/dev/null | LC_ALL=C sed -E 's/\?v=[0-9]+\.[0-9]+\.[0-9]+//g' | cksum; }
+  git diff --name-only origin/main "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "origin/main:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
   # a place that was built anew brings what belongs to it: plainer versions for the distance and the small files (tools/lighten.mjs, tools/plainer.mjs), and the pictures that stand in for it (tools/square-picture.mjs).
   # v2.972.0 went up without either (30 December 2026): weak phones drew a part of the village whole, however far off, and nobody was told
-  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(places3d/|assets/square/|square3d\.js|square-open\.js|hall-|.*painted.*\.js|tools/(square|lighten|plainer))'; then
+  if cat "$D/real" | grep -qE '^(places3d/|assets/square/|square3d\.js|square-open\.js|hall-|.*painted.*\.js|tools/(square|lighten|plainer))'; then
     git worktree prune; git worktree add -q --detach "$D/whole" "$sha" || exit 1; bad=
-    for c in check-v2-square check-v2-square-picture check-v2-noise check-v2-houses check-v2-at-once; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+    for c in check-v2-square check-v2-square-picture check-v2-noise check-v2-houses check-v2-at-once check-v24120-places check-v2-places-light; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     # and whoever stands before each letterbox, fence, lamp or sign sees it (tests/shows.mjs, under a minute): v2.989.0 brought gardens nobody could see (30 December 2026), every number was right and no check looked at the screen
     env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/whole/tests/shows.mjs" low > "$D/shows.txt" 2>&1 || { grep -E "FAIL|rror" "$D/shows.txt" | cut -c1-400; bad="$bad shows"; }
     git worktree remove --force "$D/whole"; [ -z "$bad" ] || { echo "NOT PUSHED: a place was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
   # the sounds' own checks (their weight, their sources, which songs belong where): v2.974.0 brought seven notes that made the short sounds heavier than agreed (30 December 2026), and only a later full run said so
-  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(assets/sfx/|sfx\.js|music\.js|world-songs\.js|tools/.*(sound|song))'; then
+  if cat "$D/real" | grep -qE '^(assets/sfx/|sfx\.js|music\.js|world-songs\.js|tools/.*(sound|song))'; then
     git worktree prune; git worktree add -q --detach "$D/heard" "$sha" || exit 1; bad=
     for c in check-v21920 check-v2-world-songs; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/heard/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/heard"; [ -z "$bad" ] || { echo "NOT PUSHED: a sound was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
   # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
   # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
-  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))'; then
+  if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))'; then
     git worktree prune; git worktree add -q --detach "$D/dressed" "$sha" || exit 1; bad=
     env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/check-v2-costumes.js" > "$D/costumes.txt" 2>&1 || bad=" check-v2-costumes"
     [ "$bad" ] || env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/dressed/tests/clip.mjs" impostor podium --peek > "$D/costumes.txt" 2>&1 || bad=" clip.mjs impostor podium --peek"
