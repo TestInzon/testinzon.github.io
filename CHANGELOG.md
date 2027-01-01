@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1107.0] — 2027-01-02 AEDT — In the beach huts all four doorways are open again
+
+- **Why:** found by the check of every model during the stress test. Inside the beach huts boards of the wrong colours lay over three of the four doorways, one on top of the other, and some hung a hand's breadth into the room. One could walk out there all the same, straight through the boards
+- **Cause:** each hut's stretch of the front wall also counted the doorways of its neighbours. A doorway beside the stretch sent the boards back to it, across everything between
+- **Now:** every hut shows its own colour and its own open doorway. The lamps in all houses one walks into have an inside to their shade, and the piano's stool an underside
+- **Prevention:** tests/check-v2-rooms.js reads the files themselves: nothing across a doorway, every board of a front wall on its wall. tests/stuck.mjs tries enough landings on a busy computer too, and has longer before it gives up. Twelve loose parts that were looked at and are meant so stand in tests/models-allow.json with their reason
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Seen on the private copy; a real phone is still unchecked
 ## 🐛 [2.1106.0] — 2027-01-02 AEDT — Words come into their boxes and nothing moves
 
 - **Verses in 13 Universe** (fishing, merchants, the field, the tree, the great door): a hidden word's box is as wide as the word, and now the verse stands still from the first word to the last. Before, it went on by a line at nearly every word.

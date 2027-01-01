@@ -11,7 +11,7 @@ def boards(k,m,a,b,y0,y1,holes,col,h=.24,seed=1,low=None,up=0): # a wall of lyin
     Y=sorted({y0,y1,*[y for q in holes for y in q[2:4] if y0<y<y1],*([low[0]] if low else []),*[y0+h*i for i in range(1,int((y1-y0)/h)+1) if y0+h*i<y1-.04]}); g=.006 if K.LOD==0 else 0
     for i,(c,d) in enumerate(zip(Y,Y[1:])):
         if d-c<.004: continue
-        X=[a,b]; cut=sorted((max(a,q[0]),min(b,q[1])) for q in holes if q[2]<=c+1e-4 and q[3]>=d-1e-4); x=a; S=[]
+        X=[a,b]; cut=sorted((max(a,q[0]),min(b,q[1])) for q in holes if q[2]<=c+1e-4 and q[3]>=d-1e-4 and q[0]<b and q[1]>a); x=a; S=[] # a hole beside this stretch of the wall is none of its business: counted in, it sent the boards back over the doors
         for u,v in cut: S.append((x,u)); x=v
         S.append((x,b)); cl=low[1] if low and d<=low[0]+1e-4 else col
         for u,v in S:
@@ -60,7 +60,7 @@ def book(k,x,y,z,ry,open_=1): # open on the table, large enough to be seen
         k.add(box(.47,.016,.32,.005),WOOD,'#7a3b34',m@M((0,.008,0)),var=0); k.add(box(.020,.006,.36,.002,False),PLASTER,'#e0463c',m@M((.012,.040,.03)),var=0)
     else: k.add(box(.17,.045,.24,.008),WOOD,ry and '#3d6fa8' or '#a8483c',m@M((0,.022,0)),var=0)
 def lampion(k,x,y,z,top): # an oil lamp that hangs from the ceiling: over a table or a shelf, never where people walk, or it hangs through their hats (2 January 2027)
-    k.add(tube([(x,top,z),(x,y+.20,z)],.012,4),PLAIN,IRON,var=0); k.add(lathe([(.17,.02),(.05,.20),(0,.20)],(12,7)[min(1,K.LOD)],(1,)),WOOD,'#3f6b5e',M((x,y,z)),var=0); k.add(lathe([(.05,-.10),(.075,-.04),(.05,.03)],(10,6)[min(1,K.LOD)]),GLASS,'#ffdf9a',M((x,y,z)),var=0); k.add(lathe([(0,-.17),(.06,-.17),(.07,-.12),(.05,-.10),(0,-.10)],(10,6)[min(1,K.LOD)]),PLAIN,'#c9964a',M((x,y,z)),var=0)
+    k.add(tube([(x,top,z),(x,y+.20,z)],.012,4),PLAIN,IRON,var=0); k.add(lathe([(.17,.02),(.05,.20),(0,.20)],(12,7)[min(1,K.LOD)],(1,)),WOOD,'#3f6b5e',M((x,y,z)),var=0); k.add(lathe([(0,.19),(.045,.19),(.165,.02)],(12,7)[min(1,K.LOD)]),WOOD,'#f3e6c8',M((x,y,z)),var=0); k.add(lathe([(.05,-.10),(.075,-.04),(.05,.03),(.04,.19)],(10,6)[min(1,K.LOD)]),GLASS,'#ffdf9a',M((x,y,z)),var=0); k.add(lathe([(0,-.17),(.06,-.17),(.07,-.12),(.05,-.10),(0,-.10)],(10,6)[min(1,K.LOD)]),PLAIN,'#c9964a',M((x,y,z)),var=0)
 def chair(k,x,z,y,ry,col): # a kitchen chair, turned to +z
     m=M((x,y,z),(0,ry,0)); [k.add(box(.05,.44,.05,.012),WOOD,col,m@M((a*.17,.22,b*.16)),var=0) for a in (1,-1) for b in (1,-1)]; k.add(box(.42,.05,.40,.016),WOOD,shade_(col,1.1),m@M((0,.44,0)),var=0); [k.add(box(.05,.46,.05,.012),WOOD,col,m@M((a*.17,.68,-.17),(-.08,0,0)),var=0) for a in (1,-1)]; [k.add(box(.32,.07,.03,.010),WOOD,shade_(col,1.1),m@M((0,.62+.18*i,-.175-.012*i)),var=0) for i in range(2)]
 def queenslander_(): # morning light, a long seat under the windows, the stove, and the Book open on the table
@@ -122,7 +122,7 @@ def homestead_(): # stone, a wide hearth, the big table and an old piano
     # the piano at the back wall
     m=M((-.66,y,-1.07)); k.add(box(1.00,.98,.36,.03),WOOD,'#7a4f30',m@M((0,.52,-.02)),var=0); k.add(box(1.06,.05,.42,.014),WOOD,'#8f5f3b',m@M((0,1.03,0)),var=0); k.add(box(.96,.06,.24,.012),WOOD,'#8f5f3b',m@M((0,.62,.25)),var=0); k.add(hard([([(-.44,.655,.36),(.44,.655,.36),(.44,.655,.17),(-.44,.655,.17)],0)]),PLASTER,'#fff8e6',m,var=0)
     [k.add(box(.030,.022,.11,.004,False),PLAIN,'#2c2a30',m@M((-.40+.0628*i,.666,.22)),var=0) for i in range(14) if i%7 not in (2,6) and K.LOD==0]; [k.add(box(.06,.60,.06,.012),WOOD,'#7a4f30',m@M((s*.44,.30,.32)),var=0) for s in (1,-1)]; k.add(box(.34,.24,.015,.004),PLASTER,'#fff8e6',m@M((0,.84,.175),(-.15,0,0)),var=0)
-    k.add(lathe([(.16,.44),(.17,.48),(.15,.50),(0,.50)],(12,8)[min(1,K.LOD)]),WOOD,'#b5493a',M((-.66,y,-.52)),var=0); k.add(tube([(-.66,y,-.52),(-.66,y+.45,-.52)],.035,6),WOOD,'#7a4f30',var=0); k.add(lathe([(.15,0),(.13,.03),(.03,.05)],10),WOOD,'#7a4f30',M((-.66,y,-.52)),var=0)
+    k.add(lathe([(0,.44),(.16,.44),(.17,.48),(.15,.50),(0,.50)],(12,8)[min(1,K.LOD)]),WOOD,'#b5493a',M((-.66,y,-.52)),var=0); k.add(tube([(-.66,y,-.52),(-.66,y+.45,-.52)],.035,6),WOOD,'#7a4f30',var=0); k.add(lathe([(.15,0),(.13,.03),(.03,.05)],10),WOOD,'#7a4f30',M((-.66,y,-.52)),var=0)
     picture(k,W[2][0]@M((-.66,y+1.50,0)),.40,.28,'#8a5a3a','#ffd9a0',hills); lampion(k,tx,r['lamp'][1]-.15,tz,t); return k,ceiling(k,b,t,'#e6c99a','#8a5a3a')
 def leaf_door(w,h,col,light=None,cross=0): # a door by itself, hinged at x = 0, seen from both sides: two panels below, glass or two more above
     k=Kit(); k.add(box(w,h,.05,.012),WOOD,col,M((w/2,h/2,0)),var=.02,slot=3)
