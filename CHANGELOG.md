@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1098.0] — 2027-01-02 AEDT — No house's name lies on the Settings wheel on the smallest phones
+
+- **Why:** found by our own check (tests/first-minute.mjs) at 320 wide: a house's name that made room for the round map was pushed onto the new Settings wheel at the other side
+- **What changed (square.js):** whether a name lies on something that is pressed is asked again once it has moved aside; without room it rests until one turns
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
 ## 🐛 [2.1097.0] — 2027-01-02 AEDT — The race cars, looked at once more: Roo's foot, Wommy's hip, Wally's wattle
 
 - **Wally's car:** the yellow balls of the wattle stood in the air round their branch. Each hangs on a twig now, part of the car's one mesh (models3d.js)
