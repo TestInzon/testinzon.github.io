@@ -186,7 +186,7 @@ function answer(e){
       var sum = l[path].slice(0, 8), range = q.headers.get("range");
       return kept(path, sum, v).then(function(r){
         if (r) return range ? part(r, range) : isCode(path) && !asked && !/^vendor\//.test(path) ? again(r) : r;
-        if (range) return fetch(q);
+        if (range) return piece(e, path, sum, v, range);
         if (!isCode(path)) return stream(e, path, sum, v);
         return bring(path, sum, v, q.url).then(function(x){
           if (x.right) return asked || /^vendor\//.test(path) ? made(x.body, path, v) : again(made(x.body, path, v));
@@ -217,6 +217,23 @@ function stream(e, path, sum, v){
     e.waitUntil(c.arrayBuffer().then(function(b){ return sumOf(b).then(function(s){ return s === sum && put(path, sum, made(b, path, v)); }); }).catch(function(){}));
     return r;
   });
+}
+/* a piece that isn't kept yet. GitHub sends the piece. Cloudflare Pages sends the whole file whatever was asked for, and an iPhone
+   stays silent then: it is cut here, and the whole file is kept, so the next piece needs no line. From the very beginning to the
+   end is the whole file anyway and sounds while it comes. */
+var whole = {};
+function piece(e, path, sum, v, range){
+  var k = key(path, sum);
+  if (range === "bytes=0-" && !whole[k]) return stream(e, path, sum, v);
+  return (whole[k] || fetch(e.request).then(function(r){
+    if (r.status !== 200 || r.type === "opaque") return r;
+    whole[k] = whole[k] || r.arrayBuffer().then(function(b){
+      var all = made(b, path, v);
+      e.waitUntil(sumOf(b).then(function(s){ return s === sum && put(path, sum, made(b, path, v)); }).catch(function(){}));
+      setTimeout(function(){ delete whole[k]; }, 20000); return all;
+    }, function(x){ delete whole[k]; throw x; });
+    return whole[k];
+  })).then(function(r){ return r.status === 200 ? part(r.clone(), range) : r; });
 }
 /* a piece of a sound: browsers play music in pieces, and an iPhone plays nothing else */
 function part(r, range){

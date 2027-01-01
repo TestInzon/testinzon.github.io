@@ -153,8 +153,18 @@
   }
   function hear(i){
     var el = E.els[i]; if (!el || !el.addEventListener) return;
-    E.ears[i] = [["timeupdate", function(){ nearEnd(i); }], ["ended", function(){ if (E.cross || i !== E.at || !E.id) return; try { el.currentTime = 0; } catch(e){} start(el); }]];   // the second: a tab whose timers were held back
+    E.ears[i] = [["error", function(){ inOne(i); }], ["timeupdate", function(){ nearEnd(i); }], ["ended", function(){ if (E.cross || i !== E.at || !E.id) return; try { el.currentTime = 0; } catch(e){} start(el); }]];   // the second: a tab whose timers were held back
     E.ears[i].forEach(function(f){ el.addEventListener(f[0], f[1]); });
+  }
+  /* An iPhone asks for a song in pieces and refuses it when the whole file comes, as Cloudflare Pages sends it. sw.js cuts the
+     pieces; where it isn't at work (the very first page, a private window) the song is fetched here in one and played from memory. */
+  function inOne(i){
+    var el = E.els[i], src = el && el.getAttribute("src"); if (!src || /^blob:/.test(src) || !window.fetch) return;
+    (stay && stay.whole ? stay.whole(el.src) : fetch(el.src).then(function(r){ if (!r.ok) throw 0; return r.blob(); }).then(function(b){ return URL.createObjectURL(b); })).then(function(u){
+      if (E.els[i] !== el || el.getAttribute("src") !== src){ URL.revokeObjectURL(u); return; }
+      var done = function(){ if (el.getAttribute("src") === u) return; URL.revokeObjectURL(u); el.removeEventListener("loadstart", done); };
+      el.src = u; el.addEventListener("loadstart", done); if (E.id && (i === E.at || E.cross)) start(el);
+    }).catch(function(){});
   }
   function crossTo(src, sec){
     ensure(); var to = 1 - E.at, el = E.els[to]; halt(el); el.src = src; try { el.currentTime = 0; } catch(e){} start(el);

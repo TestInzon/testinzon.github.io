@@ -154,7 +154,8 @@
     /* What goes on while pages change: the speaker (sfx.js) and the track that plays (music.js). A page hands over as it goes; what the next one
        doesn't take fades out here. */
     var AC = w.AudioContext || w.webkitAudioContext;
-    var stay = { AC: AC, Audio: w.Audio, navigator: w.navigator, ctx: null, floor: null, bed: null, line: null, extra: null,
+    var stay = { AC: AC, Audio: w.Audio, navigator: w.navigator, whole: function(src){ return w.fetch(src).then(function(r){ if (!r.ok) throw 0; return r.blob(); }).then(function(b){ return w.URL.createObjectURL(b); }); },   // a song in one (music.js, inOne): its address must outlive the page
+      ctx: null, floor: null, bed: null, line: null, extra: null,
       drop: function(node, ms){ setTimeout(function(){ try { node.disconnect(); } catch(e){} }, ms); } };
     function rest(late){
       if (now && !now.ready && (late || 0) < 8){ rest.t = setTimeout(function(){ rest((late || 0) + 1); }, 1000); return; }      // a slow phone: the page shown is still being read, it may want the tune

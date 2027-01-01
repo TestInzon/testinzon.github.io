@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1104.0] — 2027-01-02 AEDT — Songs sound on iPhones at the new address too
+
+- **Why:** found while trying only13.pages.dev before anybody plays there. An iPhone asks for a song in pieces. GitHub sends the piece; Cloudflare Pages always sends the whole file (its own documentation says so), and an iPhone then stays silent
+- **What changed:** sw.js cuts the piece out itself and keeps the song, so the next piece needs no line. Where the worker isn't there yet (the very first page, a private window) music.js fetches the song in one and plays it from memory; one-app.js gives that song an address that outlives the page. Nothing changes at the address on GitHub
+- **Prevention:** tests/files.mjs range asks for pieces of a song from a server that answers like Cloudflare, with and without the worker
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Tried in Chromium only; a real iPhone is still unchecked
+
 ## 🐛 [2.1103.0] — 2027-01-02 AEDT — The eye goes through the well, not onto its roof
 
 - **Why:** seen in the clip of the new well: whoever walked out at its other side had nothing but blue tiles in the picture
