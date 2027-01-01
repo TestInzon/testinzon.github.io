@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1094.0] — 2027-01-02 AEDT — The Mountain's new well, second part: all ten know how to drink
+
+- **Why:** the owner: "And water drinking animations"
+- **What:** `MOVES.drink` and the table `DRINK` (together-moves.js), the poses drinkBeak and drinkFin, the looks drinking and swallow (characters3d.js). Nothing asks for them yet
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1093.0] — 2027-01-02 AEDT — No fishing under a roof or through a wall
 
 - **In the harbour's boathouse one could fish through the wall** (the owner's picture, 2 January): the rod asked only whether water is near. Now nobody casts in a house, in its doorway, under an eave or an awning, and the line must reach the water without a wall or a roof in its way (fish-core.js, `skies` in square-water.js). Boats are as before.

@@ -48,6 +48,8 @@ export const EXPRESSIONS = {
   thinking: { up: .15, upR: .3, gx: -.45, gy: .5, curve: .1, wide: .5, hz: -.08, hx: -.06 },
   focused: { up: .05, tilt: -.05, lid: .06, low: .08, curve: .6, wide: .75 },
   proud: { lid: 1, arc: -.38, shift: -.12, teeth: 1, curve: 1.15, wide: 1, up: .3, hx: -.10 },
+  /* lips at the water, eyes half shut; and swallowing it, eyes shut and content */
+  drinking: { lid: .45, low: .12, up: .15, curve: .3, wide: .42, o: .5 }, swallow: { lid: 1, arc: -.36, shift: -.12, curve: .7, wide: .55, up: .3 },
   oops: { lid: 0, up: .45, tilt: .5, curve: -.15, wide: .75, low: .18, gx: .35, skew: .15 }
 };
 
@@ -86,6 +88,9 @@ export const POSES = {
   boardA: { L: { a: [.56, -.82, .02], f: [.52, -.70, .48], curl: .2 }, R: { a: [.93, -.30, .20], f: [.90, .12, .40], curl: .1 }, fan: .3, knee: .9, chest: .22 },
   boardB: { L: { a: [.93, -.22, .28], f: [.86, .30, .40], curl: .1 }, R: { a: [.60, -.74, .06], f: [.58, -.52, .56], curl: .2 }, fan: .3, knee: .9, chest: .22 },
   shrug: { L: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, R: { a: [.6, -.75, .2], f: [.8, .25, .5], palm: 1.4, curl: 0, thumb: [0, 1, -.45] }, fan: .5 },
+  /* drinking, for whoever has no paws to lay on the rim (together-moves.js, drink): wings folded back out of the water, flippers wide */
+  drinkBeak: { L: { a: [.50, -.80, -.34], f: [.34, -.90, -.26], curl: 0 }, R: { a: [.50, -.80, -.34], f: [.34, -.90, -.26], curl: 0 }, fan: .1 },
+  drinkFin: { L: { a: [.86, -.42, -.10], f: [.90, -.30, .10], curl: 0 }, R: { a: [.86, -.42, -.10], f: [.90, -.30, .10], curl: 0 }, fan: 0 },
   droop: { L: { a: [.30, -1, .14], f: [.12, -1, .18] }, R: { a: [.30, -1, .14], f: [.12, -1, .18] }, chest: .14, fan: 0 }
 };
 

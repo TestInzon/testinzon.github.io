@@ -4,7 +4,7 @@
        dy: how high above the ground they are, free: the legs are the pose's own } */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 export const BACK = .5, BEAT = 60000 / 104;      // the house's own tune
-const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const UP = new THREE.Vector3(0, 1, 0), AHEAD = new THREE.Vector3(0, 0, 1), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /* where an arm begins and how far its hand comes, standing; span: how far from the middle of somebody their hand meets another */
 export const arm = p => { if (p.arm) return p.arm; const b = p.w.bones, a = b.armL, r = new THREE.Vector3(); let n = a; while (n && n !== p.w.root) { r.add(n.userData.rest || n.position); n = n.parent; } const s = p.w.root.scale.x; return p.arm = { x: Math.abs(r.x) * s, y: r.y * s, long: (b.foreL.userData.rest.length() + b.handL.userData.rest.length() + p.w.palm('L').at) * s }; };
 export const span = p => { const a = arm(p); return a.x * .955 + a.long * (p.w.id === 'koki' ? .72 : .98) + .05; };      // Sunny's wing hangs a little: it reaches less far than it is long
@@ -26,6 +26,9 @@ const HOPS = { roo: 1.2, wally: 1.05, kiki: .95, maggie: .95, koki: .9, sunny: .
   LAY = { maggie: .56, paddy: .36, roo: .16, wally: .12, kiki: .07 },
   /* sitting: how high the seat of each stands, and the lowest of their feet, both measured on the models with nothing under them */
   SEATS = { koda: [.00, -.07], finn: [.03, .02], wommy: [-.09, -.15], lumi: [-.02, -.08], koki: [.03, -.075], sunny: [.03, -.075], paddy: [-.04, -.10], kiki: [-.03, -.11], maggie: [.01, -.105], roo: [.02, -.035], wally: [.04, -.035] };
+/* drinking: how far each leans from the feet, bends in the chest and lowers the head until the mouth is at the water, how far it tips back to swallow (radians), how far they stand back from the spot so that no chest is in the
+   stone, and how high they flutter for it: Sunny is too short for the rim (metres). Measured on the models, all ten (tests/fount.mjs) */
+export const DRINK = { any: [.45, .20, .30, .38, 0, 0], wommy: [.44, .22, .29, .38, .03, 0], finn: [.41, .33, .41, .38, .16, 0], kiki: [.05, .42, .40, .38, 0, 0], lumi: [.60, .11, .11, .38, .09, 0], roo: [.56, .09, .25, .38, .11, 0], koki: [.68, .28, .37, .45, 0, .36], wally: [.38, .12, .35, .38, -.09, 0], koda: [.26, .42, .25, .38, -.05, 0], maggie: [.50, .20, .13, .38, .32, 0], paddy: [.20, .35, .48, .38, .08, 0] };
 /* who sits a little further forward on a bench: a tail or a shell that would stick in its back */
 const FORE = { kiki: .14, lumi: .15, maggie: .05, paddy: .07 },
   /* and whose tail hangs a little lower there, so that it comes out between the seat and the back's lowest board, never through that (radians; seen on a photo from behind, 30 Dec 2026) */
@@ -62,6 +65,20 @@ export const MOVES = {
   /* a hop on the spot or in full walk, each as high as its legs: Roo highest of all. The ground's shadow stays below. A line that comes late is still a whole hop */
   /* both hands up to the rope, and down with it (chapel-bell.js). o.rope: [x, z] */
   pull(p, at, o) { p.w.pose('cheer'); p.w.express('happy'); return { end: at + 1250, still: true, face: o.rope ? () => Math.atan2(o.rope[0] - p.x, o.rope[1] - p.z) : null }; },
+  /* a drink at the well on the Mountain's top (fount-core.js, fount3d.js): down to the water with both paws on the rim, three sips, up again, the head back, and glad. Whoever has a beak dips it in and tips the head
+     back to swallow, twice, as birds do; Finn bows with his flippers wide. o.d: how far the middle of the bowl is, in real metres; o.sip(p): the lips touch the water. Whoever walks on is free at once */
+  drink(p, at, o) {
+    const w = p.w, K = w.info.kind, beak = K === 'wings', fin = K === 'fins', D = DRINK[w.id] || DRINK.any, [, , , back, away, fly] = D, k_ = p.w.root.scale.x || 1, d = (o.d || 1.72) + away, g = { L: new THREE.Object3D(), R: new THREE.Object3D() }, calm = !!o.calm;
+    const T = beak ? [[0, 420, 820, 1180], [1560, 1900, 2260, 2620]] : [[0, 520, 2050, 2500]], END = beak ? 4300 : 4200, glad = END - 1150, ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, stays = () => { const t = o.clock() - at; return ease(t / 380) * (1 - ease((t - glad) / 380)); }, turn_ = new THREE.Quaternion(); let on = 0, sips = 0, now_ = '';
+    const face = n => { if (now_ !== n) { now_ = n; w.express(n); } }, rim = 1.01; if (!beak && !fin) for (const s in g) { const a = (s === 'L' ? 1 : -1) * .30, r = Math.hypot(a, 0); g[s].position.set(a / k_, (o.rim || .75) / k_, (d - Math.sqrt(rim * rim - r * r)) / k_); g[s].rotation.y = a * 1.05; g[s].userData = { r: .012, curl: .35 }; w.root.add(g[s]); }
+    w.pose(fly ? 'soar' : beak ? 'drinkBeak' : fin ? 'drinkFin' : 'stand', { speed: 9 }); face('smile');
+    return { end: at + END, still: true, close: true, face: o.to_ ? () => Math.atan2(o.to_[0] - p.x, o.to_[1] - p.z) : null, look: null, get back() { return D[4] * stays(); }, get dy() { return fly ? fly * stays() + (calm ? 0 : .02 * Math.sin((o.clock() - at) / 90)) * stays() : 0; },
+      wear() { const t = o.clock() - at; let bow = 0, up = 0, lap = 0; for (const [a, b, c, e] of T) { bow = Math.max(bow, ease((t - a) / (b - a)) * (1 - ease((t - c) / (e - c)))); up = Math.max(up, ease((t - c - 60) / 420) * (1 - ease((t - e - (beak ? 200 : 420)) / 300))); if (t > b - 60 && t < c) lap = beak ? 1 : .5 - .5 * Math.cos((t - b) / (c - b) * 3 * Math.PI * 2); const n = Math.floor((t - b + 60) / ((c - b) / (beak ? 1 : 3))) ; if (t > b - 60 && t < c && on * 10 + n + 1 > sips) { sips = on * 10 + n + 1; if (o.sip) o.sip(p); } if (t > e) on = Math.max(on, T.findIndex(q => q[0] === a) + 1); }
+        if (!beak && !fin) { const hold = t < T[0][3] - 260 && t > 90; if (hold && !w.grips) w.hold(g); else if (!hold && w.grips) w.hold(null); }
+        const q = w.bodyTo, j = t > glad ? Math.sin(clamp((t - glad) / 420, 0, 1) * Math.PI) : 0; q.lean = D[0] * bow - back * up * .35; q.chest = D[1] * bow - back * up * .3; w.faceTo.hx = t > glad ? -.05 : D[2] * bow + lap * .07 * bow - back * up; if (fly && t < glad + 200) for (const [s, k] of [['L', 1], ['R', -1]]) w.bones['arm' + s].quaternion.premultiply(turn_.setFromAxisAngle(AHEAD, k * (-.25 + .55 * Math.sin(t / (calm ? 90 : 34))) * stays())); if (!calm && j) w.bones.root.position.y += j * .07;
+        if (t > glad) { if (on !== 9) { on = 9; w.pose('cheer', { speed: 11 }); face('cheering'); } } else if (bow > .5) { face(beak ? 'smile' : 'drinking'); w.faceTo.jaw = beak ? .25 + .3 * lap : .25 * lap; } else if (up > .3) { face('swallow'); w.faceTo.jaw = 0; } },
+      off() { w.hold(null); for (const s in g) g[s].removeFromParent(); } };
+  },
   hop(p, at, o) {
     const w = p.w, H = o.calm ? .2 : HOPS[w.id] || .62, T = 2000 * Math.sqrt(2 * H / 13), t0 = Math.max(at, o.clock()), u = () => (o.clock() - t0) / T; let down = false; w.pose('jump', { speed: 16 }); w.express('happy');
     return { end: t0 + T + 150, get free() { return !down; }, get high() { const k = u(); return k > 0 && k < 1 ? 4 * H * k * (1 - k) : 0; }, get dy() { const k = u(); return k < 1 ? this.high : -Math.max(0, 1 - (k - 1) * T / 150) * .07; },
