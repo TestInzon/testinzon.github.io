@@ -18,8 +18,8 @@
            R.act(id, what, x) → true: it was one of ours       R.gone(id)
      R.enter(x, z, q)   through a gate              R.mine  { riding, kind, near, far, coming, v }      R.off() .paint() .end()
    Switched off, riding() is never called and nothing of it is fetched: one line, RIDES in the world's own file. */
-import { rides, rideFloor, kindOf } from './ride3d.js?v=2.1065.0';
-import { voices, hit, NAMES } from './ride-sound.js?v=2.1065.0';
+import { rides, rideFloor, kindOf } from './ride3d.js?v=2.1066.0';
+import { voices, hit, NAMES } from './ride-sound.js?v=2.1066.0';
 export { rideFloor, kindOf };
 export function riding(o) {
   const Co = o.company, F = o.floor, me = () => Co.me, F0 = window.TPSfx, send = o.send || {}; let n = 0, dead = false, U = null;

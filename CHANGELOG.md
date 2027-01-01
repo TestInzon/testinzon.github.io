@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1066.0] — 2027-01-02 AEDT — Hints stand at their button, and 13 Universe has Settings of its own
+
+- **Why:** the owner, 2 Jan: on a computer "Everything you carry is in here" stood at the top of the screen while the Bag is at the bottom; "separate the Bag and a Settings page for the overworld"; and opening the Bag "briefly slows in the middle then continues"
+- **Hints (hint-by.js, near.js):** whoever gives a hint says which button it speaks of (`by: "bag"`). The words stand beside it, on nothing that can be pressed, with an arrow to it and a ring round it, and wait until it is there. Sixteen hints: Bag, Settings, Jump, Fly, the character's own move, feelings, stick, the blue button
+- **Settings (world-settings.js, world-screen.js):** a button at the top right, key O. Graphics, Sound with the volumes of music, effects and voices, View, Controls (every key or touch, and whether the round map turns), Who sees me, All settings, Go home. All of it is the site's own setting, kept where it was. New: the volumes, Controls and All settings; the rest moved here out of the bag and does what it did
+- **The Bag:** feelings, rides, camera, telescope, my book, the Musical Conch as a tile, helper, jobs and fish. On small phones nearly all of it is seen at once. A hint shows once where the settings are now
+- **Even opening (float.js):** every window in the world grew through four pictures with a soft stop between each two. One curve now, .3 s in place of .46; the bag also begins sooner, as it tries out no camera for itself and draws its edge once
+- **Prevention:** tests/check-v2-hint-by.js and hint-by.mjs (every hint at nine sizes, EN and KO; a new one about a button without a place fails), check-v2-even.js (an animation that rests on the way fails, in every file of the world), world-settings.mjs (nothing lost, every switch works, no stop)
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## ✨ [2.1065.0] — 2027-01-02 AEDT — A harvested verse becomes bread to share
 
 - **Why:** a sheaf in Harvest Field was finished once it stood there. The owner said yes to making something of it for somebody else.

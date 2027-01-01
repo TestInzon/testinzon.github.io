@@ -160,7 +160,7 @@ function Talk(o, from_){
     if (A.own || o.quiet) tip.none(); else if (A.out) tip.away(L.w, L.h, A.x < L.W / 2 ? -1 : 1, L.low, e);
     else if (L.above) tip.aim(L.w, L.h, [[x, y - .3 * A.k, 0, x > L.w / 2 ? -14 : 14]], e); else if (L.low) tip.aim(L.w, L.h, [[x + to * by * .55, y + .06 * A.k, 2, to * 16]], e);
     else tip.aim(L.w, L.h, [[x + (L.side > 0 ? 1 : -1) * by, y, 4, 14]], e);
-    var g = Math.round(clamp(x, -L.W, L.W * 2)) + "px " + Math.round(clamp(y, -L.H, L.H * 2)) + "px"; if (g !== ow) inn.style.transformOrigin = ow = g;
+    var g = Math.round(clamp(x, -L.W, L.W * 2)) + "px " + Math.round(clamp(y, -L.H, L.H * 2)) + "px"; if (g !== ow && (!ow || shown > .5 || !E.classList.contains("in")) /* while it grows it grows out of one spot: that spot swayed along with whoever holds the bag */) inn.style.transformOrigin = ow = g;
   }
   /* a bubble comes to its speaker, so that the tail can stay short: at the side to their cheek. On a phone it lies low and the two come to it (lower). It stays there while they only sway */
   function pull(){
@@ -192,14 +192,17 @@ function Talk(o, from_){
   V.also.push(step); room();
 
   /* ── what it shows ── */
-  function grow(from){
-    if (!inn.animate) return; inn.getAnimations().forEach(function(x){ x.cancel(); }); if (calm()){ inn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
+  var grows = null; function grow(from){
+    if (!inn.animate) return; if (grows) grows.cancel(); grows = null; if (calm()){ grows = inn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
     if (from){ /* a window out of the bubble: the same piece becomes larger, its words come in as it arrives */ var to = inn.getBoundingClientRect(), o_ = "0 0", sx = from.width / to.width, sy = from.height / to.height, X = from.left - to.left, Y = from.top - to.top; box.animate([{ transform: "translate(" + X + "px," + Y + "px) scale(" + sx + "," + sy + ")", transformOrigin: o_ }, { transform: "none", transformOrigin: o_ }], { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" }); [].forEach.call(box.children, function(e){ e.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 300 }); }); [].forEach.call(inn.children, function(e){ if (e !== box) e.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 340 }); }); return; }
-    inn.animate([{ transform: "scale(.05)", opacity: 0, easing: "cubic-bezier(.2,.75,.3,1)" }, { transform: "scale(.5)", opacity: 1, offset: .35, easing: "cubic-bezier(.2,.75,.3,1)" }, { transform: "scale(1.025)", opacity: 1, offset: .75, easing: "ease-in-out" }, { transform: "scale(1)", opacity: 1 }], { duration: 460 });
+/* one movement from nothing to full size, and no stop on the way: it had four pictures with a curve of its own between each two, so it came to rest at half its size and set off again (the owner, 2 Jan 2027, of the
+       bag: "it briefly slows in the middle then continues"). Checked by tests/check-v2-even.js */
+    grows = inn.animate([{ transform: "scale(.3)", opacity: 0 }, { opacity: 1, offset: .35 }, { transform: "scale(1)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.18,.9,.28,1)" });
   }
+  function mine_(){ var s = at(), m = V.G.me; return !!s && !!m && Math.hypot(m.x - s[0], m.z - s[1]) < .03; }
   function out(){ if (!open || E.classList.contains("in")) return; A = where() || A; settle(); tail(); E.classList.add("in"); shown = 0; grow(); }
   function put(k, fill, label){
-    let_go(); var from = kind && !calm() ? inn.getBoundingClientRect() : null; kind = k; E.dataset.kind = k; if (root.TPCosy) TPCosy.seal(inn); box.setAttribute("aria-label", label || o.label || ""); while (box.firstChild) box.removeChild(box.firstChild); held = false; fill(box); if (V.G.me && cam.ang === null) choose(V.G.me); lay();
+    let_go(); var from = kind && !calm() ? inn.getBoundingClientRect() : null; kind = k; E.dataset.kind = k; box.setAttribute("aria-label", label || o.label || ""); while (box.firstChild) box.removeChild(box.firstChild); held = false; fill(box); if (V.G.me && cam.ang === null && !(o.cam === false && mine_())) choose(V.G.me); /* my own bag needs no side to be looked at from: trying them out took its time right as it opened */ lay(); if (root.TPCosy) TPCosy.seal(inn); /* once it is as large as it will be, not again while it grows */
     if (!A && L){ A = where(); } if (from) settle(); tail(); E.classList.add("on"); if (from) grow(from); else if (calm() || o.cam === false) out(); else setTimeout(out, 1400);      // the camera first: it comes out of the speaker once both faces are in the picture (step)
     if (!pushed && !o.noBack){ pushed = true; try { history.pushState(Object.assign({}, history.state, { fl: 1 }), ""); } catch(e){ pushed = false; } }
   }
@@ -216,7 +219,7 @@ function Talk(o, from_){
     if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch(e){}
   }
   function leave(){
-    if (!open) return F; undo(); let_go(); play("close"); var a = null; tail(); if (inn.animate) inn.getAnimations().forEach(function(x){ x.cancel(); }); if (inn.animate && E.classList.contains("in")) a = inn.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.45)", opacity: 1, offset: .6 }, { transform: "scale(.05)", opacity: 0 }], { duration: calm() ? 140 : 260, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    if (!open) return F; undo(); let_go(); play("close"); var a = null; tail(); if (inn.animate) if (grows) grows.cancel(); grows = null; if (inn.animate && E.classList.contains("in")) a = inn.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.45)", opacity: 1, offset: .6 }, { transform: "scale(.05)", opacity: 0 }], { duration: calm() ? 140 : 260, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
     E.classList.add("out"); setTimeout(gone, a ? (calm() ? 150 : 270) : 0); if (pushed){ pushed = false; if (history.state && history.state.fl) history.back(); } return F;
   }
   function gone(){ while (box.firstChild) box.removeChild(box.firstChild); E.remove(); if (o.done){ var d = o.done; o.done = null; d(); } var n = performance.now(), i; (function wait(){ if (dead) return; if (!cam.sx && !cam.sy || performance.now() - n > 3000) end(); else setTimeout(wait, 200); })(); }

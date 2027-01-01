@@ -16,7 +16,7 @@ L.circuit = [
       { id: "race", done: "find:race", say: ["You can race your friends here. Three laps, and with every lap more of the verse is gone. From the board, not from your head!", "여기서 친구들과 경주할 수 있어요. 세 바퀴를 도는 동안 말씀이 점점 사라져요. 머릿속에서 말고 길에서요!"] },
       { id: "bots", done: "find:race", say: ["No friends about? Bots race too. They never mind losing. I’ve asked.", "같이 달릴 친구가 없나요? 봇도 경주해요. 져도 괜찮대요. 제가 물어봤어요."] },
       { id: "along", done: "find:along", say: ["If a friend’s vehicle has room, go up to it and press “Ride along”. Then you can look around instead of steering.", "친구 탈것에 자리가 있으면 다가가서 ‘같이 타기’를 눌러 보세요. 운전 대신 구경을 할 수 있어요."] },
-      { id: "view", done: "find:view", say: ["“Change view” is in your bag. Through your own eyes everything goes twice as fast. It doesn’t really. But whoa.", "가방에 ‘시점 바꾸기’가 있어요. 내 눈으로 보면 두 배는 빠른 것 같아요. 진짜로 빨라지는 건 아니지만, 우아."] },
+      { id: "view", done: "find:view", say: ["Settings, then “View”. Through your own eyes everything goes twice as fast. It doesn’t really. But whoa.", "설정에서 ‘시점’을 눌러 보세요. 내 눈으로 보면 두 배는 빠른 것 같아요. 진짜로 빨라지는 건 아니지만, 우아."] },
       { id: "photo", done: "find:photo", say: ["There’s a camera in your bag. Please take my left side. Or my right. Take both.", "가방에 카메라가 있어요. 저는 왼쪽으로 찍어 주세요. 오른쪽도 괜찮고요. 둘 다 찍어요."] }
     ] },
   { id: "rusty", name: ["Rusty", "러스티"], body: "quoll", wear: "mechanic-wear", coat: [.50, .50, .56], size: 1, pace: .9,

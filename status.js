@@ -143,7 +143,7 @@
     "status.on.site":       { en: "13 Pages", ko: "13 Pages" },
     "status.on.world":      { en: "13 Universe", ko: "13 유니버스" },
     "status.tip.offline":   { en: "Friends see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 오프라인으로 보여요." },
-    "status.tip.offlineW":  { en: "People there still see you. “Who sees me” in your bag can hide you.", ko: "거기 있는 사람들에게는 그대로 보여요. 가방의 ‘누가 나를 보나요’에서 숨을 수 있어요." },
+    "status.tip.offlineW":  { en: "People there still see you. “Who sees me” in the Settings there can hide you.", ko: "거기 있는 사람들에게는 그대로 보여요. 거기 설정의 ‘누가 나를 보나요’에서 숨을 수 있어요." },
     "status.tip.ghost":     { en: "You look offline to everyone, friends too.", ko: "친구를 포함한 모두에게 오프라인으로 보여요." },
     "status.tip.ghostW":    { en: "You see the others. Nobody sees you, and nobody can find you on the map.", ko: "나는 다른 사람들을 볼 수 있어요. 아무도 나를 볼 수 없고, 지도에서도 찾을 수 없어요." },
     "status.group":         { en: "Online status", ko: "온라인 상태" },

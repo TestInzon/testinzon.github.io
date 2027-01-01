@@ -760,12 +760,15 @@
   }
   window.TPSound = {
     on: function(){ return musicOn() || enabled() || voices(); }, music: musicOn, sfx: enabled, voice: voices,
+    /* how loud, 0 to 1: the music, and the effects with the voices; set() takes them as musicVol and sfxVol (13 Universe's own Settings, world-settings.js) */
+    level: function(){ var m = parseFloat(lsGet(LS_MVOL)); return { music: isNaN(m) ? 0.5 : Math.min(1, Math.max(0, m)), sfx: volume() }; },
     /* on, with the slider at nought, would be on and silent: it comes back at the usual level */
     set: function(p){
       var m = p.music, s = p.sfx, v = p.voice;
       if (m !== undefined && !!m !== musicOn()) musicSet(m && lsGet(LS_MVOL) !== null && !(parseFloat(lsGet(LS_MVOL)) > 0) ? { enabled: true, volume: 0.5 } : { enabled: !!m });
       if (s !== undefined && !!s !== enabled()) TPSfx.set(s && !(volume() > 0) ? { enabled: true, volume: 0.6 } : { enabled: !!s });
       if (v !== undefined && !!v !== voices()) TPSfx.set(v && !(volume() > 0) ? { voice: true, volume: 0.6 } : { voice: !!v });
+      if (p.musicVol !== undefined) musicSet({ volume: p.musicVol }); if (p.sfxVol !== undefined) TPSfx.set({ volume: p.sfxVol });
       tell();
     }
   };
