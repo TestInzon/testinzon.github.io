@@ -51,7 +51,7 @@ function Talk(o, from_){
   var calm = typeof o.calm === "function" ? o.calm : function(){ return !!o.calm; }, play = o.play || function(){}, eased = function(){ return root.TPGL ? TPGL.eased() : 0; }, plain = function(){ return calm() || eased() >= 4; };      // Low and Ultra low; the blur goes one step earlier
   var at = function(){ return typeof o.at === "function" ? o.at() : o.at; }, mouth = o.high || .9;
   var E = document.createElement("div"); E.className = "fl"; E.innerHTML = '<div class="fl-move"><div class="fl-in"><div class="fl-box" role="dialog" aria-modal="false" tabindex="-1"></div></div></div>'; E.classList.toggle("by-keys", keys); host.appendChild(E);
-  var move = E.firstChild, inn = move.firstChild, box = inn.lastChild, tip = root.TPTail(inn, { before: box, most: 34, wide: 15 }), L = null, P = { x: 0, y: 0, vx: 0, vy: 0, amp: 0, t: Math.random() * 9, w: "" }, A = null, rest = null;
+  var move = E.firstChild, inn = move.firstChild, box = inn.lastChild, tip = root.TPTail(inn, { before: box, most: 28, wide: 14 }), L = null, P = { x: 0, y: 0, vx: 0, vy: 0, amp: 0, t: Math.random() * 9, w: "" }, A = null, rest = null;
   if (!o.aside) host.classList.add("fl-on"); T.now = null;
 
   /* ── the picture ── the speaker, and me, in what the window leaves free ── */

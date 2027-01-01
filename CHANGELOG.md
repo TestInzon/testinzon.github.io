@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1051.0] — 2027-01-02 AEDT — Every speech bubble ends in a short, sharp point
+
+- **Emotes, words, villagers:** the pointer under a bubble was long, hollow like a drip, always a little bent, and ended in a round knob. Now it is short, with a broad foot and nearly straight sides to one sharp point, straight down to the head below it
+- **One piece with its bubble:** its foot runs out into the bubble's edge, round corners and wavy edges too, and the bubble's own lower edge goes round it
+- **Several under one bubble** ("We are one"): their points stand side by side instead of through each other
+- **The same point everywhere:** merchants, the book quokka, the postie, Coach Hup, My House, "Talk to me!" and "Push the stick to walk"
+- **Villagers' words** no longer lie half behind somebody else's bubble, they go above it
+- **Checks:** tests/check-v2-tail.js measures the shape: one sharp point, no neck, short, straight down
+- **Status:** On Test. Real phones untried. No Firebase change
+
 ## 🌏 [2.1050.0] — 2027-01-02 AEDT — Harvest Field is full of golden wheat
 
 - **The owner:** "Harvest fields should be of wheat". The two large fields by the road, one bed for each verse, were a green meadow with posts
