@@ -16,7 +16,7 @@
    Its pictures: assets/world/arrive-<place>.webp and -sky.webp (tools/place-shots.mjs, tools/place-stamps.py). A place without them has its ribbon alone. */
 (function(root){
 "use strict";
-var STAY = 900, AGAIN = 90000, LONG = 5600, OUT = 420, SEEN = 2600, CALM = 600, W = { new_: ["New song", "새 노래"], mark: ["13 Overworld", "13 오버월드"] };
+var STAY = 900, AGAIN = 90000, LONG = 5600, OUT = 420, SEEN = 2600, CALM = 600, W = { new_: ["New song", "새 노래"], mark: ["13 Universe", "13 유니버스"] };
 /* the ribbon's colour; words in cream on it read at 4.5 or more */
 var INK = { village: "#0A5FC4", harvest: "#A84B12", circuit: "#B0262E", beach: "#0C7480", lake: "#0B6F83", mountain: "#5146B8" };
 /* the site's own 13, the dove (tools/dove-solid.svg) */

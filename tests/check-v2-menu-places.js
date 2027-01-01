@@ -16,12 +16,12 @@ check("both menus were read (" + A.length + ", " + B.length + ")", A.length > 9 
 check("both have the same rows, in the same order, with the same icon and name", JSON.stringify(A) === JSON.stringify(B));
 pages.forEach(f => { const has = A.some(a => a[0] === f); check(f + (NOT[f] ? ": in the menu now, take its line out of NOT" : ": a page players can go to, and no row in the menu leads there"), has !== !!NOT[f]); });
 Object.keys(NOT).forEach(f => check(f + " is a page", pages.includes(f)));
-check("13 Overworld stands right under Home", A[0] && A[0][0] === "home.html" && A[1] && A[1][0] === "square.html" && A[1][2] === "nav.world");
+check("13 Universe stands right under Home", A[0] && A[0][0] === "home.html" && A[1] && A[1][0] === "square.html" && A[1][2] === "nav.world");
 check("every row has an icon of its own beside its neighbours", A.every((a, i) => !i || a[1] !== A[i - 1][1]));
 /* the row of the page that is open is marked: item()'s last word is what rrgPageName says there */
 const keys = [...site.matchAll(/item\("([a-z-]+)\.html",[^\n]*?,\s*"([a-z]+)"\)/g)], names = app.slice(app.indexOf("function rrgPageName"), app.indexOf("function rrgSidebarState"));
 check("every row lights up on its page", keys.length === A.length && keys.every(k => k[1] === "origin" /* its own page has its own menu */ || new RegExp("\\/" + k[1] + "\\\\\\.html\\$\\/\\.test\\(p\\)\\) return \"" + k[2] + "\"").test(names)));
-["app-common.js", "origin.html"].forEach(f => check(f + ": its name in both languages", /"nav\.world":\s*\{ en: "13 Overworld", ko: "13 오버월드" \}/.test(read(f))));
+["app-common.js", "origin.html"].forEach(f => check(f + ": its name in both languages", /"nav\.world":\s*\{ en: "13 Universe", ko: "13 유니버스" \}/.test(read(f))));
 /* the page behind never shows through its rows (30 Dec 2026: "Encourage friends" stood between Friends and My house where nothing is blurred) */
 const ground = (f, name) => { const m = read(f).match(/^\.sidebar ?\{[^}]*?background: ?var\((--[\w-]+)\)/m), all = m && [...read(f).matchAll(new RegExp("^\\s*" + m[1] + ": ?([^;]+);", "gm"))].map(x => x[1].trim()); check(name + "'s menu has a whole ground, light and dark: " + (m && m[1]) + " " + all, !!all && all.length > 1 && all.every(c => /^#[0-9A-F]{6}$/i.test(c))); };
 ground("app.css", "the site"); ground("origin.html", "Origin");

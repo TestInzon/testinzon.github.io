@@ -117,7 +117,7 @@
     "status.doing.showdown": { en: "Being Fast & Victorious", ko: "빠르게 승리하는 중" },
     "status.doing.stamp":    { en: "Stamping the Word", ko: "말씀에 도장 찍는 중" },
     "status.doing.impostor": { en: "Not being an Impostor", ko: "절대 임포스터 아님" },
-    "status.doing.world":    { en: "Out in 13 Overworld", ko: "13 오버월드에 있는 중" },
+    "status.doing.world":    { en: "Out in 13 Universe", ko: "13 유니버스에 있는 중" },
     "status.sub.available": { en: "Friends also see what you're doing. Away by itself after 10 quiet minutes.", ko: "대화 가능과 지금 하는 것이 친구에게 보여요. 10분 동안 활동이 없으면 자리 비움으로 바뀌어요." },
     "status.sub.away":      { en: "Until you change it.", ko: "바꿀 때까지 그대로예요." },
     "status.sub.busy":      { en: "Pop-ups stay quiet. Invites and requests still show on Home.", ko: "팝업은 조용해지고, 초대와 요청은 홈에 계속 보여요." },
@@ -141,7 +141,7 @@
     "ghost.leftGo":         { en: "Leave and go unseen", ko: "나가고 숨기" },
     /* what tap and hold says (hint.js): on 13 Pages, and in the village */
     "status.on.site":       { en: "13 Pages", ko: "13 Pages" },
-    "status.on.world":      { en: "13 Overworld", ko: "13 오버월드" },
+    "status.on.world":      { en: "13 Universe", ko: "13 유니버스" },
     "status.tip.offline":   { en: "Friends see you as offline, whatever you're doing.", ko: "무엇을 하든 친구에게 오프라인으로 보여요." },
     "status.tip.offlineW":  { en: "People there still see you. “Who sees me” in your bag can hide you.", ko: "거기 있는 사람들에게는 그대로 보여요. 가방의 ‘누가 나를 보나요’에서 숨을 수 있어요." },
     "status.tip.ghost":     { en: "You look offline to everyone, friends too.", ko: "친구를 포함한 모두에게 오프라인으로 보여요." },

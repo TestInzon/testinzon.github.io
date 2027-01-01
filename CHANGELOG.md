@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🌏 [2.1045.0] — 2027-01-02 AEDT — "13 Overworld" is called "13 Universe" everywhere
+
+- **Why:** the owner: "13 Overworld → 13 Universe (though it is the 13 overworld as well internally)"
+- **What changed:** every text a player can read says 13 Universe, in Korean 13 유니버스: Home and its card, both menus, the loading page, the stamp when one arrives, the map, hints, the villagers, achievements, where friends are, Settings, study plans, reports and the handbook. In Fast & Victorious the two races are called Classic and Universe
+- **What stays:** file names, ids, saved keys, database paths and the notes in the code go on saying overworld. No recorded voice and no picture ever said the old name
+- **Prevention:** tests/check-v2-overworld.js reads every script, page and data file and fails where the old name can be read, where "Universe" stands without its 13 (only the race may), and where only one of the two languages says it
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🧪 [2.1044.0] — 2027-01-02 AEDT — A testing account walks into Stamp's hall on Test without the 13 pages
 
 - **world-verse.js:** VISIT, one testing account; only at the Test address and signed in under that name (TPWorld.visits). What it takes in the hall stays on the open page: the account isn't written to, and a page opened anew has all twelve waiting again

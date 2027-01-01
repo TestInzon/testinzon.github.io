@@ -20,10 +20,10 @@ var AT = [4.7, -9.3, .16], REACH = 2.7, MET = "worldGuideMet";      // beside th
 var W = {
   hey: ["Talk to me!", "말 걸어 주세요!"], hello: ["Say hello", "인사하기"], name: ["The verse guide", "말씀 길잡이"],
   /* what this changes comes first (the owner, 30 Dec 2026: "Make this clearer that this selection changes the verses tested in the overworld"). where: only what really asks through this setting */
-  ask: ["Which verses should 13 Overworld ask you?", "13 오버월드 어디서나 어떤 말씀을 물어볼까요?"], where: ["When you fish, sow, dive, race, turn the mill or water the tree.", "낚시, 농장, 잠수, 경주, 물레방아, 마을 나무에서 모두 이 말씀이 나와요."],
+  ask: ["Which verses should 13 Universe ask you?", "13 유니버스 어디서나 어떤 말씀을 물어볼까요?"], where: ["When you fish, sow, dive, race, turn the mill or water the tree.", "낚시, 농장, 잠수, 경주, 물레방아, 마을 나무에서 모두 이 말씀이 나와요."],
   plan: ["My study plan", "내 공부 계획"], planNo: ["Make a plan", "계획 만들기"], pick: ["I’ll choose", "내가 고르기"], all: ["All of Revelation", "요한계시록 전체"], planNoP: ["Then its verses are asked", "그러면 그 구절이 나와요"], pickP: ["Any chapters or verses", "원하는 장이나 절"], allP: ["All 22 chapters", "22장 모두"],
   pickH: ["Which ones would you like?", "어떤 구절로 할까요?"], use: ["Use these verses", "이 구절로 하기"], few: ["With so few, the same ones come back often.", "구절이 적으면 같은 구절이 자주 나와요."], prev: ["Back", "뒤로"],
-  ok: ["Done! 13 Overworld now asks {r}.", "됐어요! 이제 13 오버월드에서 {r} 말씀이 나와요."], whole: ["all of Revelation", "요한계시록 전체"], again: ["Come back to me any time to change it.", "바꾸고 싶으면 언제든 저에게 오세요."]
+  ok: ["Done! 13 Universe now asks {r}.", "됐어요! 이제 13 유니버스에서 {r} 말씀이 나와요."], whole: ["all of Revelation", "요한계시록 전체"], again: ["Come back to me any time to change it.", "바꾸고 싶으면 언제든 저에게 오세요."]
 };
 function ko(){ return RRG.langPref() === "ko"; }
 function l(p, o){ return p[ko() ? 1 : 0].replace(/\{(\w+)\}/g, function(m, x){ return o && o[x] !== undefined ? o[x] : m; }); }

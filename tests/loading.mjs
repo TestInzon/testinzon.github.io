@@ -18,7 +18,7 @@ const ALLOWED = [
   [/, first visit: jumps by /, "the very first opening on a device shows each piece as it comes, and its letters arrive last; nothing may blink there, and from the second time on nothing may move"],
   [/^add, .*jumps by .*(flH|flSub)/, "one card in the middle: it opens gently from waiting to its answer (glide.js)"],
   [/^profile, .*jumps by 0, .*ach-/, "the achievements' places are held; how many lines each needs shows once they are in"],
-  [/^square, .*sqOpen/, "how far 13 Overworld has come: a bar that grows, with one's own face at its end (square-open.js)"],
+  [/^square, .*sqOpen/, "how far 13 Universe has come: a bar that grows, with one's own face at its end (square-open.js)"],
   [/^house, .*hsHave b/, "the shells count up when some have come"],
   [/^index, (signed in|as one app).*the ground is lighter/, "whoever is signed in is sent on to Home, which has the blue at its top"]
 ];

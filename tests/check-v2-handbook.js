@@ -25,7 +25,7 @@ Object.keys(fake.TPTips.words).forEach(k => pairs.push(["tip." + k, fake.TPTips.
 new Function("window", read("handbook-try.js"))(win); const TRY = win.TPTry; Object.keys(TRY.words).forEach(k => pairs.push(["try." + k, TRY.words[k]]));   // the examples to play
 check("there are texts to look at", pairs.length > 150, pairs.length);
 const slots = s => (s.match(/\{[\w.]+\}/g) || []).sort().join(), plain = s => s.replace(/\{[\w.]+\}/g, "").replace(/13 Pages|\b(0|100)%|3D|\b[1-5](st|nd|rd|th|등)/g, "");
-check("no number is typed into a text: it comes from the game, as {st.word} does", !pairs.some(([, v]) => v.some(s => /\d/.test(plain(s).replace(/13 (Overworld|오버월드)/g, "")))), pairs.filter(([, v]) => v.some(s => /\d/.test(plain(s).replace(/13 (Overworld|오버월드)/g, "")))).map(x => x[1]));
+check("no number is typed into a text: it comes from the game, as {st.word} does", !pairs.some(([, v]) => v.some(s => /\d/.test(plain(s).replace(/13 (Universe|유니버스)/g, "")))), pairs.filter(([, v]) => v.some(s => /\d/.test(plain(s).replace(/13 (Universe|유니버스)/g, "")))).map(x => x[1]));
 check("English and Korean count the same things", pairs.every(([, v]) => slots(v[0]) === slots(v[1])), pairs.filter(([, v]) => slots(v[0]) !== slots(v[1])).map(x => x[1]));
 check("every number a text asks for is there", pairs.every(([at, v]) => /^try/.test(at) || (v[0].match(/\{([\w.]+)\}/g) || []).every(s => s.slice(1, -1) in win.TPNumbers)), pairs.filter(([, v]) => (v[0].match(/\{([\w.]+)\}/g) || []).some(s => !(s.slice(1, -1) in win.TPNumbers))));
 const same = /^(Origin|Sealed|\+?\{[\w.]+\})$/;

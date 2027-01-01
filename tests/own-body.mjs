@@ -3,7 +3,7 @@
 // from inside; when the view jumps on the way down; when the head is missing from the shadow or for anybody else; and, in the village, when none of it is there on foot, or the eyes stand in a wall.
 //   node tests/own-body.mjs [koala …]     TP_SAY=1 tells everything, OUT=dir pictures, TP_LOOK=koala-moon,… only these, large
 import fs from "fs"; import { village } from "./village-kit.mjs"; import { looksOf } from "./clip-wear.mjs"; let good = 0; const bad = []; const check = (t, ok, x) => { if (ok) good++; else { bad.push(t); console.log("FAIL", t, x === undefined ? "" : JSON.stringify(x)); } };
-const K = await village(); if (!K) { console.log("own-body: NOT RUN, no browser here. In 13 Overworld press Change view and look down, on foot and on every ride: tummy, paws and feet, never the head."); process.exit(0); }
+const K = await village(); if (!K) { console.log("own-body: NOT RUN, no browser here. In 13 Universe press Change view and look down, on foot and on every ride: tummy, paws and feet, never the head."); process.exit(0); }
 const ALL = { finn: "dolphin", wommy: "wombat", lumi: "turtle", koki: "cockatoo", koda: "koala", paddy: "platypus", kiki: "kookaburra", roo: "kangaroo", wally: "wallaby", maggie: "magpie" }, want = process.argv.slice(2).filter(a => !a.startsWith("-")), ids = Object.keys(ALL).filter(i => !want.length || want.includes(i) || want.includes(ALL[i])), OUT = process.env.OUT;
 const p = await K.open([600, 450, 1], "en", { gfx: "low" }); await K.hand(p);
 /* 1. on foot in the village itself */

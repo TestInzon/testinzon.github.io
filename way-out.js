@@ -16,7 +16,7 @@
 (function(root){
 "use strict";
 /* THE ONE PLACE for the names: the world outside has none of its own yet. Only here, in both languages */
-var NAME = { place: ["13 Overworld", "13 오버월드"], to: ["13 Overworld", "13 오버월드로"] };
+var NAME = { place: ["13 Universe", "13 유니버스"], to: ["13 Universe", "13 유니버스로"] };
 var W = {
   out: ["Go outside", "밖으로 나가기"],
   ask: ["Go out to {to}?", "{to} 나갈까요?"], askP: ["Step through the door and you're there.", "문만 나서면 바로예요!"],

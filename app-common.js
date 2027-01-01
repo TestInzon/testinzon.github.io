@@ -1983,7 +1983,7 @@ const ACHIEVEMENT_DEFS = [
   // v2.708.0 (the owner, 29 Dec 2026, to a badge for a sticker of all ten characters: "All of them."). Judged in stickers.js (noted, earn).
   { id: "stk_all", art: "stk_all", name: "Every good gift!", program: "friends", howto: "Get a sticker of all ten characters from your friends." },   // James 1:17
   // 29 Dec 2026: the world's own first one. Judged in fishing.js (netted), from what the account has counted (house/fish/n): fish whose verse was right, over all days.
-  { id: "fi_net", art: "fi_net", name: "The net held!", program: "world", howto: "Catch 153 fish in 13 Overworld, over as many days as you like." },   // John 21:11
+  { id: "fi_net", art: "fi_net", name: "The net held!", program: "world", howto: "Catch 153 fish in 13 Universe, over as many days as you like." },   // John 21:11
   // The race day circuit (the owner, 30 Dec 2026, a thumbs-up to it). Judged in circuit-race.js (ran): come home in a race with others in it, friends or bots, and its verse then sealed.
   { id: "rc_race", art: "rc_race", name: "Finish the race!", program: "world", howto: "Finish a race with others at the race day circuit, then say its verse and seal it." },   // 2 Timothy 4:7
   { id: "origin_first_light",         art: "first_light", name: "First light!",        program: "origin", howto: "Reveal your first word in Origin." },
@@ -3519,7 +3519,7 @@ const LANG_VALUES = ["en", "ko"];
 const RRG_STRINGS = {
   /* ── shared shell ── */
   "nav.home":        { en: "Home", ko: "홈" },
-  "nav.world":       { en: "13 Overworld", ko: "13 오버월드" },
+  "nav.world":       { en: "13 Universe", ko: "13 유니버스" },
   "nav.friends":     { en: "Friends", ko: "친구" },
   "nav.house":       { en: "My house", ko: "내 집" },
   "home.roomHide":   { en: "Hide garage", ko: "차고 숨기기" },
@@ -3576,11 +3576,11 @@ const RRG_STRINGS = {
   "shell.account":   { en: "Account", ko: "계정" },
   "shell.menu":      { en: "Show or hide the sidebar", ko: "사이드바 열기/닫기" },
   "shell.session":   { en: "Return to Session", ko: "세션으로 돌아가기" },
-  "shell.village":   { en: "Back to 13 Overworld", ko: "13 오버월드로 돌아가기" },
+  "shell.village":   { en: "Back to 13 Universe", ko: "13 유니버스로 돌아가기" },
   "shell.spot":      { en: "Back to your spot", ko: "있던 자리로" },
   "shell.spotShort": { en: "Your spot", ko: "있던 자리로" },
   "shell.toVillage": { en: "To Village Square", ko: "마을 광장으로" },
-  "shell.villageTitle": { en: "13 Overworld, right where you stood", ko: "13 오버월드, 서 있던 자리 그대로예요" },
+  "shell.villageTitle": { en: "13 Universe, right where you stood", ko: "13 유니버스, 서 있던 자리 그대로예요" },
   "shell.sessionTitle": { en: "You have a Fast & Victorious session waiting", ko: "빠른 승리 세션이 기다리고 있어요" },
   /* v2.23.0: the session record names its game; an Impostor
      session's pill carries its own title (see rrgRenderSessionPill). */
@@ -3609,13 +3609,13 @@ const RRG_STRINGS = {
   "gfx.lowIs":       { en: "No fur, no soft backgrounds, 30 pictures a second. Easiest on this device.", ko: "털과 부드러운 배경 없이 1초에 30장으로 보여줘요. 기기가 가장 편해요." },
   // the notice that offers it (slow.js)
   "slow.ask":        { en: "This device is struggling. Switch to Ultra low?", ko: "기기가 힘들어해요. 매우 낮음으로 바꿀까요?" },
-  "slow.askIs":      { en: "Games and races in 2D. 13 Overworld stays 3D.", ko: "게임과 경주는 2D로, 13 오버월드는 그대로 3D로 보여줘요." },
+  "slow.askIs":      { en: "Games and races in 2D. 13 Universe stays 3D.", ko: "게임과 경주는 2D로, 13 유니버스는 그대로 3D로 보여줘요." },
   "slow.yes":        { en: "Switch", ko: "전환" },
   "slow.no":         { en: "Not now", ko: "나중에" },
   "slow.done":       { en: "Now on Ultra low.", ko: "이제 매우 낮음이에요." },
   "slow.doneIs":     { en: "You can change this in Settings.", ko: "설정에서 언제든 바꿀 수 있어요." },
   "slow.undo":       { en: "Undo", ko: "되돌리기" },
-  "gfx.ultraIs":     { en: "Games and races in 2D, 13 Overworld lighter. For slow devices.", ko: "게임과 경주는 2D로, 13 오버월드는 더 가볍게 보여줘요. 느린 기기에 좋아요." },
+  "gfx.ultraIs":     { en: "Games and races in 2D, 13 Universe lighter. For slow devices.", ko: "게임과 경주는 2D로, 13 유니버스는 더 가볍게 보여줘요. 느린 기기에 좋아요." },
   "gfx.none":        { en: "This device doesn't draw the 3D itself, so still pictures stand in for it.", ko: "이 기기에서는 3D가 돌아가지 않아서 그림으로 보여줘요." },
   "theme.section":   { en: "Theme", ko: "테마" },
   "lang.heldNote":    { en: "You can change language after this round.", ko: "이번 라운드가 끝나면 언어를 바꿀 수 있어요." },
@@ -3715,9 +3715,9 @@ const RRG_STRINGS = {
   "ach.groupTogether": { en: "Every game", ko: "모든 게임" },
   "ach.groupGoal":   { en: "Your verses", ko: "내 구절" },
   // v2.644.0: how a verse gets into Your verses. The rule is reviewJoins (above); tests/check-v2-how-added.js holds the two together.
-  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here. In 13 Overworld, a verse counts too once you type all of it from memory.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요. 13 오버월드에서도 말씀을 모두 기억해서 쓰면 더해져요." },
+  "rv.how":          { en: "Type a round from memory in Fast & Victorious. With every word right, its verses are added here. In 13 Universe, a verse counts too once you type all of it from memory.", ko: "빠른 승리에서 한 라운드를 기억해서 써 보세요. 한 단어도 틀리지 않으면 그 구절이 여기에 더해져요. 13 유니버스에서도 말씀을 모두 기억해서 쓰면 더해져요." },
   "rv.howGo":        { en: "Open Fast & Victorious", ko: "빠른 승리 열기" },
-  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right, or in 13 Overworld.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요. 13 오버월드에서 써도 돼요." },
+  "rv.planHow":      { en: "The plan picks the verses for each day. They're added to Your verses once you type them from memory in Fast & Victorious, every word right, or in 13 Universe.", ko: "공부 계획은 날마다 외울 구절을 정해 줘요. 그 구절을 빠른 승리에서 기억해서 한 단어도 틀리지 않고 쓰면 ‘내 구절’에 더해져요. 13 유니버스에서 써도 돼요." },
   "rv.back":         { en: "Bring verses back for review", ko: "외운 구절 복습하기" },
   "rv.backSub":      { en: "Verses you've learned come back just before you'd forget them. Off, you only see your study plan.", ko: "외운 구절이 잊을 때쯤 다시 나와요. 끄면 공부 계획만 보여요." },
   "rv.backOff":      { en: "Turn off reviews", ko: "복습 끄기" },
@@ -3791,9 +3791,9 @@ const RRG_STRINGS = {
   "ach.best_self.howto": { en: "Racing alone, beat your best self 5 times, on 20 words or more. In the Korean Bible, 12. The same verse counts once a day.", ko: "혼자 달리며 최고의 나를 5번 넘어서세요. 20단어 이상이어야 하고, 개역한글은 12단어부터예요. 같은 구절은 하루에 한 번만 세요." },
   "ach.vl_met.name": { en: "Two or three gathered!", ko: "두세 사람이 모였다!" },
   "ach.vl_met.howto": { en: "Meet a friend in a garage. Knock on their door, or let them into yours.", ko: "차고에서 친구를 만나세요. 친구 차고의 문을 두드리거나, 내 차고에 친구를 들여보내 주세요." },
-  "ach.groupWorld": { en: "13 Overworld", ko: "13 오버월드" },
+  "ach.groupWorld": { en: "13 Universe", ko: "13 유니버스" },
   "ach.fi_net.name": { en: "The net held!", ko: "그물이 찢어지지 않았다!" },
-  "ach.fi_net.howto": { en: "Catch 153 fish in 13 Overworld, over as many days as you like.", ko: "13 오버월드에서 물고기 153마리를 잡으세요. 며칠이 걸려도 괜찮아요." },
+  "ach.fi_net.howto": { en: "Catch 153 fish in 13 Universe, over as many days as you like.", ko: "13 유니버스에서 물고기 153마리를 잡으세요. 며칠이 걸려도 괜찮아요." },
   "ach.rc_race.name": { en: "Finish the race!", ko: "달려갈 길을 마쳤다!" },   // 디모데후서 4:7, the Korean Bible's own words
   "ach.rc_race.howto": { en: "Finish a race with others at the race day circuit, then say its verse and seal it.", ko: "경주장에서 다른 사람들과 경주를 마친 뒤, 그 말씀을 외워서 인치세요." },
   "ach.stk_all.name": { en: "Every good gift!", ko: "각양 좋은 선물!" },
@@ -4204,7 +4204,7 @@ const RRG_STRINGS = {
   "friends.loading":   { en: "Loading your friends…", ko: "친구를 불러오는 중…" },
   "friends.searchPh":  { en: "Search friends", ko: "친구 검색" },
   "friends.noMatch":   { en: "No friends match your search.", ko: "검색과 일치하는 친구가 없어요." },
-  "square.title":      { en: "13 Overworld", ko: "13 오버월드" },
+  "square.title":      { en: "13 Universe", ko: "13 유니버스" },
   "house.title":       { en: "My house", ko: "내 집" },
   "house.guests":      { en: "Invite friends over", ko: "친구 초대하기" },
   "house.loading":     { en: "Opening the door…", ko: "문을 여는 중…" },
@@ -4266,7 +4266,7 @@ const RRG_STRINGS = {
   "set.sfxVolume":     { en: "Effects volume", ko: "효과음 볼륨" },
   "set.sfxOnOff":      { en: "Sound effects on/off", ko: "효과음 켜기/끄기" },
   "set.voiceOnOff":    { en: "Voices on/off", ko: "목소리 켜기/끄기" },
-  "set.voiceOnOffSub": { en: "Everyone who speaks: people in 13 Overworld, the race’s “3, 2, 1, Go!” and Impostor’s narrator. Their words are on the screen too.", ko: "말하는 목소리예요. 13 오버월드 사람들, 경주의 “3, 2, 1, 시작!”, 임포스터의 해설이에요. 하는 말은 화면에도 나와요." },
+  "set.voiceOnOffSub": { en: "Everyone who speaks: people in 13 Universe, the race’s “3, 2, 1, Go!” and Impostor’s narrator. Their words are on the screen too.", ko: "말하는 목소리예요. 13 유니버스 사람들, 경주의 “3, 2, 1, 시작!”, 임포스터의 해설이에요. 하는 말은 화면에도 나와요." },
   "set.sfxOnOffSub":   { en: "Turn every sound effect off, everywhere in the game.", ko: "게임 전체의 효과음을 꺼요." },
   "set.stop":          { en: "Stop", ko: "정지" },
   "set.preview":       { en: "Preview", ko: "미리 듣기" },
@@ -4275,7 +4275,7 @@ const RRG_STRINGS = {
   "set.musicFor":      { en: "Which activity", ko: "어디에서 들을까요" },
   "set.ownMusic":      { en: "The game's own music", ko: "이 게임의 고유 음악" },
   "set.ownMusicHouse": { en: "My house's own music", ko: "내 집만의 음악" },
-  "set.ownMusicWorld": { en: "13 Overworld's own music", ko: "13 오버월드만의 음악" },
+  "set.ownMusicWorld": { en: "13 Universe's own music", ko: "13 유니버스만의 음악" },
   "set.noMusic":       { en: "No music", ko: "음악 없음" },
   "set.noMusicSub":    { en: "Origin stays quiet", ko: "Origin은 조용해요" },
   "set.showLess":      { en: "Show less", ko: "접기" },
@@ -5188,7 +5188,7 @@ const RRG_STRINGS = {
   "ow.asked":     { en: "The race the host picked", ko: "호스트가 고른 경주" },
   "ow.classic":   { en: "Classic", ko: "클래식" },
   "ow.classicP":  { en: "Type the verse to move your car.", ko: "말씀을 입력하면 차가 달려요." },
-  "ow.over":      { en: "Overworld", ko: "오버월드" },
+  "ow.over":      { en: "Universe", ko: "유니버스" },
   "ow.overP":     { en: "Drive it yourself and pick the next words.", ko: "직접 운전하며 다음 말씀을 골라요." },
   "ow.most":      { en: "Up to {n} players.", ko: "최대 {n}명." },
   "ow.host":      { en: "The host picks the race.", ko: "경주는 호스트가 골라요." },
@@ -5196,7 +5196,7 @@ const RRG_STRINGS = {
   "ow.near":      { en: "The verses you picked don't fit three laps, so you race through {v}.", ko: "고른 구절은 세 바퀴에 맞지 않아서 {v} 말씀으로 달려요." },
   "ow.chance":    { en: "The verse is drawn at the start.", ko: "구절은 시작할 때 뽑아요." },
   "ow.other":     { en: "Another verse", ko: "다른 구절" },
-  "ow.many":      { en: "There are {n} of you and Overworld has room for 8, so you race Classic for now.", ko: "지금 {n}명이에요. 오버월드는 8명까지라서 지금은 클래식으로 달려요." },
+  "ow.many":      { en: "There are {n} of you and the Universe race has room for 8, so you race Classic for now.", ko: "지금 {n}명이에요. 유니버스 경주는 8명까지라서 지금은 클래식으로 달려요." },
   "ow.flat":      { en: "{name}'s device can't show 3D, so you race Classic together.", ko: "{name}님의 기기는 3D를 보여 줄 수 없어서 클래식으로 함께 달려요." },
   "ow.flatMe":    { en: "This device can't show 3D, so you race Classic.", ko: "이 기기는 3D를 보여 줄 수 없어서 클래식으로 달려요." },
   "ow.bots":      { en: "The road has room for 8, so {n} bots sit this one out.", ko: "길에는 8명까지 설 수 있어서 봇 {n}명은 쉬어요.", one: "The road has room for 8, so {n} bot sits this one out." },

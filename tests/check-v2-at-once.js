@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), F = require("../tools/files.js"), root = F.root, bad = []; let ok = 0;
 const check = (n, y, x) => { if (y) ok++; else bad.push(n + (x ? ": " + x : "")); }, read = f => fs.readFileSync(path.join(root, f), "utf8");
 for (const f of F.pages()){
-  const h = read(f), own = [...h.matchAll(/<script src="([^"]+)"([^>]*)>/g)].filter(m => !/\basync\b/.test(m[2])).map(m => m[1]), m = /<script>\/\* all at once[^\n]*<\/script>\n/.exec(h); check(f + ": the list is there once (twice, with two numbers, every large file comes twice: 30 Dec 2026, 13 Overworld fetched 600 KB too much)", h.split("all at once: every script").length < 3);
+  const h = read(f), own = [...h.matchAll(/<script src="([^"]+)"([^>]*)>/g)].filter(m => !/\basync\b/.test(m[2])).map(m => m[1]), m = /<script>\/\* all at once[^\n]*<\/script>\n/.exec(h); check(f + ": the list is there once (twice, with two numbers, every large file comes twice: 30 Dec 2026, 13 Universe fetched 600 KB too much)", h.split("all at once: every script").length < 3);
   if (own.length < 8){ check(f + " is small and has no list", !m); continue; }
   check(f + ": has its list", !!m); if (!m) continue; check(f + ": the list is as tools/files.js writes it (node tools/files.js)", F.early(f, h) === h);
   check(f + ": it stands after what may run here and after the snippet for a lost file, and before the first script", h.indexOf("Content-Security-Policy") < m.index && h.indexOf("A file that didn't come") < m.index && m.index < h.indexOf("<script src="));

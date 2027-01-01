@@ -23,9 +23,9 @@ var LINES = [["Hi everyone!", "모두 안녕하세요!"], ["Welcome!", "어서 �
 var W = {
   who: ["Who can come in", "누가 들어올 수 있나요"], friends: ["Friends", "친구만"], all: ["Everyone", "모두"],
   friendsP: ["By code or invite", "코드나 초대로만 들어와요"], allP: ["You're waiting at this door in Village Square. The chat has ready-made lines only.", "마을 광장의 이 집 문 앞에서 기다리고 있어요. 채팅은 준비된 말로만 해요."],
-  was: ["By code or invite. The chat keeps its ready-made lines.", "코드나 초대로만 들어와요. 채팅은 계속 준비된 말로만 해요."], theirs: ["Anyone in 13 Overworld can come in. The chat has ready-made lines only.", "13 오버월드에 있는 누구나 들어올 수 있어요. 채팅은 준비된 말로만 해요."],
+  was: ["By code or invite. The chat keeps its ready-made lines.", "코드나 초대로만 들어와요. 채팅은 계속 준비된 말로만 해요."], theirs: ["Anyone in 13 Universe can come in. The chat has ready-made lines only.", "13 유니버스에 있는 누구나 들어올 수 있어요. 채팅은 준비된 말로만 해요."],
   guest: ["{name} plays without an account. In a lobby for everyone, each player needs one.", "{name}님은 계정 없이 하고 있어요. 모두에게 여는 로비에는 계정이 있어야 해요."], failed: ["That didn't work. Please try again.", "잘 안 됐어요. 다시 해 주세요."],
-  need: ["This lobby is open to everyone, so it needs an account.", "모두에게 열린 로비라서 계정이 필요해요."], stand: ["You're at the door now. Everyone in 13 Overworld can see you and join.", "이제 문 앞에 서 있어요. 13 오버월드에 있는 모두가 나를 보고 함께할 수 있어요."], talk: ["Pick a line", "말 고르기"] };
+  need: ["This lobby is open to everyone, so it needs an account.", "모두에게 열린 로비라서 계정이 필요해요."], stand: ["You're at the door now. Everyone in 13 Universe can see you and join.", "이제 문 앞에 서 있어요. 13 유니버스에 있는 모두가 나를 보고 함께할 수 있어요."], talk: ["Pick a line", "말 고르기"] };
 var FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/, EVENTS = /^(sd\.(backToLobby|hostClosedGame|hostEndedRound|joinedRoom|joinedMany|leftRoom|matchStarted|nowCoHost|noLongerCoHost|nowHost|passageChanged|removedFromRoom|roundPoints|startCancelled|startingChatLine)|late\.joined|st\.(timeUp|kindChangedWhole|kindChangedTimed)|tm\.[A-Za-z]+|lo\.(opened|closed))$/;
 var SHOWN = 5, may = null, asking = null, S = null, told = "", out = null, fresh = "", names = {}, said = 0, note = "";
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
