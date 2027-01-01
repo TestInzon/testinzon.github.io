@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🗺️ [2.1087.0] — 2027-01-02 AEDT — The map shows soft coasts, too
+
+- **The big map and the round one** still showed the old straight cuts round Race day island and at the beach road's end: assets/world/world.webp and village.webp are drawn anew, with the golden wheat and the pit stop.
+- tools/world-map.mjs leaves the shadows of passing clouds out again (they had left dark squares) and stops if it can't.
+
 ## 🧪 [2.1086.0] — 2027-01-02 AEDT — The upload's long check of moves is remembered
 
 - tools/hooks/pre-push measures how everybody moves again only when a file that moves somebody has changed.
