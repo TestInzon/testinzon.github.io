@@ -23,7 +23,7 @@
      N.way(m)  N.act(what, at, x)  what "feel": how I feel, x its name and, as an answer, whose ("hug:s12")  N.here(x, z)  where I am, every few seconds  N.dress({ a, l })  N.alive()  I moved  N.leave()  N.people()  N.id */
 (function(root){
 "use strict";
-var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell|feel|lap|race|door|recite|bread)$/, LASTS = /^(dance|doze|sit|two|recite|f[chgyn])\|(?!.*\|off$)/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
+var SEATS = 100, NEAR = 16, SEEN = 48, SEND = 180, STALE = 20 * 60000, FAR_EVERY = 15000, FAR_STEP = 7, ACTS = /^(wave|dance|five|ask|say|cheer|doze|up|hop|sit|two|bell|feel|lap|race|door|recite|win|bread)$/, LASTS = /^(dance|doze|sit|two|recite|f[chgyn])\|(?!.*\|off$)/, FACE = /^(dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|magpie|kangaroo|wallaby)$/;
 function now(){ return typeof RRG === "undefined" ? Date.now() : RRG.serverNow() || Date.now(); }
 function quiet(p){ if (p && p.catch) p.catch(function(){}); return p; }
 /* safe.js takes the quotation marks out of every word that comes from Firebase, so a look arrives as {ride:v-car}: they are put back here, or nobody would see what the others wear and ride */

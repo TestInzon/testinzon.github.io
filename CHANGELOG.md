@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎉 [2.1071.0] — 2027-01-02 AEDT — A won page is celebrated, and whoever gives one is seen from afar
+
+- **Why:** the owner: the merchants who give the 13 pages "need to look special and noticeable so users talk to them and realise they are giving something amazing! Maybe an angel halo that appears", and "make epic celebration when user wins the verse and the item! … celebrate the wins heavily!"
+- **page-sign.js, page-sign3d.js:** all thirteen carry one sign, so it is learned once: a column of golden light, seen from 430 metres, and close to them a halo, the page with its number over them, a ring of light and rising dust. They call out "Page 1 of 13 is right here for you!", in Korean "13장 중 첫 번째 장이 여기 있어요!". Once the page is yours only the halo stays. The button says "Win this page", and the round map says which page waits there
+- **win.js, win3d.js, win.css:** the verse is said right: the window goes, the page flies over, is sealed, takes its place among the 13, and the piece bursts out of the light, worn at once. The first one takes seven seconds, later ones five, the thirteenth twelve: there the pages become a book, and Stamp's hall is open. A tap, a key or walking on ends it at once. Friends nearby see it over you and can cheer; no Firebase change, it goes the way a wave goes
+- **The quieter wins:** a sealed verse at a field, the tree, the page of sand or a letter, a job done, the week's job with friends, the first fish of a sort, something bought get light, paper and a cheer where one stands. Nothing stops, nobody is held.
+- **folk.js:** villagers step out of the picture while a win is shown, and don't talk into it
+- **For less movement:** one still moment with the same words
+- **Also:** tests/check-v23160.js knows the bread's 3D file (red since v2.1065.0, nothing for players)
+- **Checked:** tests/win.mjs (the first, a later one, a skip, the thirteenth, less movement, a friend's, a villager in the way, the halo over all thirteen heads), tests/check-v2-win.js. In 3D on our own copy only
+- **Status:** On Test, not on Live. No Firebase change
 ## ✨ [2.1070.0] — 2027-01-02 AEDT — Harvest Field can be grown by everybody together
 
 - **Why:** everyone had a field nobody else could see. The owner: "maybe let others see it. but you can also see a marker on the ones you planted so you can continue it? and others can see who planted or watered which one".

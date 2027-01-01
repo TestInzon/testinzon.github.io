@@ -129,7 +129,7 @@ root.TPJobs = function(o){
   function card(e, label){ f.show(e, { label: label }); }
   function make(h){ var d = document.createElement("div"); d.className = "jb"; d.innerHTML = h; d.addEventListener("click", pressed); return d; }
   function shell(n){ return '<span class="jb-p">' + TPShells.icon() + "<b>" + n + "</b></span>"; }
-  function stamped(n, name, words, got){
+  function stamped(n, name, words, got){ document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: n ? 1 : 2 } }));
     var g = body(n); if (g && g.glad) g.glad(); if (!f || !f.open) talk(n); view = "stamp"; card(make('<div class="jb-end"><p class="jb-thx">' + esc(words) + '</p><div class="jb-c done"><p>' + esc(name) + "</p>" + (got ? shell(got) : "") + '<i class="jb-stamp">' + svg(IC.tick) + "<b>" + esc(t("done")) + "</b></i></div></div>"), name); o.play("correct"); setTimeout(function(){ if (!dead) o.play("shell"); }, 420); var F = f; clearTimeout(hold_); hold_ = setTimeout(function(){ if (F === f && view === "stamp") F.leave(); }, 4600);
   }
   /* the blue button at a job's place */

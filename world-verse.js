@@ -223,7 +223,7 @@ function version(){ var v = (house().world || {}).tr; return R().VERSIONS.indexO
 var DUE = "tp_world_due|";
 function mine(){ try { return typeof RRG !== "undefined" && RRG.user ? RRG.user.uid : "guest"; } catch(e){ return "guest"; } }
 function due(v){ try { var k = DUE + mine(); if (v === undefined) return JSON.parse(localStorage.getItem(k) || "[]"); if (v.length) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch(e){} return []; }
-function hand(e){ return TPShells.wear(function(h){ if (hasIt(h, e.place)) return; if (!askedFor(h, e.place)){ var w = world(h); (w.q = w.q || {})[e.place] = e.p; } seal(h, e.place, Date.now()); }); }
+function hand(e){ return TPShells.wear(function(h){ if (hasIt(h, e.place)) return; /* and it is put on at once, as what one buys is */ if (e.who && TPShellsCore.COLS[e.who]){ h.worn = h.worn || {}; h.worn[e.who] = TPShellsCore.dress(h.worn[e.who], e.who, GIVES[e.place], ""); } if (!askedFor(h, e.place)){ var w = world(h); (w.q = w.q || {})[e.place] = e.p; } seal(h, e.place, Date.now()); }); }
 function without(place){ return due().filter(function(x){ return x.place !== place; }); }
 // Merchants met: noted on this device at once, and in the account as soon as it answers
 var MET = "tp_world_met|";
@@ -458,16 +458,17 @@ function right(tr, j){
   /* a whole answer, whoever asked: the noticeboard counts them (jobs.js) */ document.dispatchEvent(new CustomEvent("tp-said", { detail: { keys: X.keys.slice() } }));
   if (X.free){ var it = X; it.given = true; if (it.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(it.typed), it.typed[it.keys[0]]);
     Promise.all([Promise.resolve().then(function(){ return it.whole ? it.o.typed ? it.o.typed(it.typed[it.keys[0]]) : "" : it.o.right ? it.o.right(it.tr) : ""; }).catch(function(){ return ""; }), new Promise(function(ok){ setTimeout(ok, calm() ? 0 : 350); })]).then(function(r){ if (X === it) sealed(r[0] || ""); }); return; }
-  var o = X.o, e = { place: o.place, p: X.p }; X.given = true; due(without(e.place).concat(e));
-  handing = true; hand(e).then(function(r){ handing = false; if (r) due(without(e.place)); else if (X && X.o === o) say(t("waits")); }, function(){ handing = false; });
+  var o = X.o, e = { place: o.place, p: X.p, who: o.who || "" }; X.given = true; if (o.right) o.right(); due(without(e.place).concat(e));
+  handing = true; hand(e).then(function(r){ handing = false; if (r){ due(without(e.place)); if (root.TPLook) TPLook.sync(); } else if (X && X.o === o) say(t("waits")); }, function(){ handing = false; });
   if (X.typed && typeof RRG !== "undefined" && RRG.versesLearned) RRG.versesLearned(Object.keys(X.typed), X.typed[X.keys[0]]);
-  var self = X; setTimeout(function(){ if (X === self) sealed(); }, calm() ? 0 : 350);
+  /* in the world it is celebrated out there (win.js): this window goes, and comes back only where that can't be shown */
+  var self = X; setTimeout(function(){ if (X !== self) return; var ref = RRG.refText("Revelation " + self.p), full = self.full; if (o.epic && o.epic({ place: o.place, p: self.p, ref: ref, full: full, name: o.name }, function(){ if (X === self) close(); })) return; sealed(); }, calm() ? 0 : 350);
 }
 /* the account as it will be once everything that waits on this device has arrived */
 function ahead(){ var h = house(), w = h.world || {}, p = Object.assign({}, w.pages); due().forEach(function(e){ if (!p[e.place]) p[e.place] = 1; }); return { world: { pages: p, rv: rvBoth(h).rv } }; }
 function pagesNow(){ return pagesOf(ahead()); }
 function sealed(brings){
-  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal"); if (o.on) tell("done");
+  var o = X.o, n = pagesNow().length; X.state = "done"; sound("seal"); if (o.on) tell("done"); if (X.free && o.f) /* light and a cheer where one stands (win.js) */ document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: X.typed || X.whole ? 2 : 1 } }));
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(RRG.refText("Revelation " + X.p)) + '</span></div><div class="wv-paper"><div class="wv-verse is-read" tabindex="0">' + X.keys.map(function(k){ return '<span class="wv-w">' + esc(R().verseText(X.text, k)) + "</span>"; }).join(" ") + '</div><b class="wv-seal" aria-hidden="true">' + esc(t("sealed")) + "</b></div>" + (X.free ? brings || "" : '<div class="wv-got"><span class="wv-page" aria-hidden="true"><b>' + (ROAD.indexOf(o.place) + 1) + '</b></span><p role="status">' + esc(X.full ? t("gotOnly", { n: o.name || t("page0") }) : n >= ROAD.length ? t("gotAll") : t("gotPage", { n: n })) + "</p></div>") +
     (o.name ? '<div class="wv-got">' + (o.pic ? '<img src="' + esc(o.pic) + '" alt="">' : "") + "<p>" + esc(t("gotPiece", { n: o.name })) + "</p></div>" : "") + '<p class="wv-say" role="status">' + esc(X.typed && !X.o.learn && !X.o.know ? t("keeps") : "") + '</p><button type="button" class="primary wv-go" data-wv="good">' + esc(t("good")) + "</button>";
   el.classList.remove("is-snug"); fit(); var g = $('[data-wv="good"]'); if (g) g.focus({ preventScroll: true });

@@ -39,7 +39,7 @@ root.TPMerchantCore = CORE;
 if (typeof document === "undefined") return;
 
 var W = {
-  hello:  ["Hello there!", "어서 오세요!"], ask0: ["Hello there! What would you like?", "어서 오세요! 무엇을 도와드릴까요?"], more: ["Anything else?", "더 필요한 게 있으세요?"], hi: ["Say hello", "인사하기"], who: ["The merchant", "상인"], seller: ["Buy and sell", "사고팔기"],
+  hello:  ["Hello there!", "어서 오세요!"], ask0: ["Hello there! What would you like?", "어서 오세요! 무엇을 도와드릴까요?"], more: ["Anything else?", "더 필요한 게 있으세요?"], hi: ["Say hello", "인사하기"], gift: ["Win this page", "이 장 받기"], who: ["The merchant", "상인"], seller: ["Buy and sell", "사고팔기"],
   buy:    ["Buy", "사기"], sell: ["Sell", "팔기"], modes: ["Buy or sell", "사기와 팔기"],
   have:   ["You have {n}", "내 조가비 {n}개"],
   wear:   ["To wear", "꾸미기"], colour: ["Colours", "색"], ride: ["To ride", "탈것"], home: ["For the garage", "차고"], shelves: ["Shelves", "종류"],
@@ -195,13 +195,13 @@ function press(a, i){
   if (X.busy) return;
   if (a === "tab" || a === "shelf"){ if (X[a] === i) return; X[a] = i; X.asking = X.said = X.item = ""; X.top = true; sound("toggleOn"); }
   else if (a === "item"){ X.item = X.item === i ? "" : i; X.asking = X.said = ""; sound("tap"); }
-  else if (a === "verse"){ var o = X.o; if (!o.f) close(true); return void TPWorld.open({ place: o.place, face: o.face, name: o.name, pic: o.pic, f: o.f, done: function(){ if (!o.f) open(o); if (o.given) o.given(o.place); } }); }
+  else if (a === "verse"){ var o = X.o; if (!o.f) close(true); return void TPWorld.open({ place: o.place, face: o.face, name: o.name, pic: o.pic, f: o.f, who: me(), epic: o.epic, right: o.right, done: function(){ if (!o.f) open(o); if (o.given) o.given(o.place); } }); }
   else if (a === "signin") return RRG.goSignIn();
   else if (a === "get"){ X.asking = X.item; X.said = ""; }
   else if (a === "no") X.asking = "";
   else if (a === "yes"){ var it = X.item; if (X.asking !== it) return; return void during(T().buy(it, wearIt(it)), function(r){
     if (!r && !T().owned(it)){ X.said = t("fail"); return; }      // pressed twice on a slow line: the first press got it
-    X.said = t(/^v/.test(it) ? "gotR" : /^h/.test(it) ? "gotH" : "got"); if (r){ sound("shells"); if (root.TPLook) TPLook.sync(); } }); }
+    X.said = t(/^v/.test(it) ? "gotR" : /^h/.test(it) ? "gotH" : "got"); if (r){ sound("shells"); document.dispatchEvent(new CustomEvent("tp-win", { detail: { much: 1 } })); if (root.TPLook) TPLook.sync(); } }); }
   else if (a === "sell"){ X.asking = i; X.said = ""; sound("tap"); }
   else if (a === "sold"){ if (X.asking !== i) return; return void during(T().sellOne(i), function(r){ if (!r && T().owned(i)){ X.said = t("failS"); return; } if (r){ X.said = t("sold", { n: T().amount(r.got) }); sound("shells"); } }); }
   else if (a === "fish"){
@@ -219,19 +219,23 @@ function stand(o){
   // whoever is far away is not moved at all, whoever is near looks up
   var step = function(dt){ if (!M) return; T_ += dt; var m = V.G.me, d = m ? Math.hypot(m.x - at[0], m.z - at[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d > 45 || d > 18 && T_ < .1) return; if (d < 7){ p = me3 = me3 || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(T_); T_ = 0; };
   V.also.push(step);
-  o.near.add({ id: id, at: [at[0], at[1]], r: 2.7, icon: "chat", word: W.hi, who: function(){ return t("who"); }, can: function(){ return !(o.riding && o.riding()); }, go: talk });
+  o.near.add({ id: id, at: [at[0], at[1]], r: 2.7, icon: "chat", get word(){ return verse() ? W.gift : W.hi; }, who: function(){ return t("who"); }, can: function(){ return !(o.riding && o.riding()); }, go: talk });
   function verse(){ var w = root.TPWorld; return !!(w && w.core && w.core.GIVES[o.place] && !w.has(o.place)); }
-  function shelf(tab){ return function(){ open({ place: o.place, tab: tab, f: f, given: given }); }; }
+  function shelf(tab){ return function(){ open({ place: o.place, tab: tab, f: f, given: given, epic: epic, right: right }); }; }
   function talk(){
     if (f && f.open) return; if (root.TPWorld) TPWorld.meet(o.place); if (M){ M.talk(true); M.hello(); } var g = V.G.me, q = g && Math.atan2(at[0] - g.x, at[1] - g.z); if (g && Math.abs(Math.atan2(Math.sin(q - g.q), Math.cos(q - g.q))) > .4) V.G.to(g.x, g.z, q);
     f = root.TPFloat({ V: V, host: o.host, at: [at[0], at[1]], high: .92, calm: o.calm, play: function(k){ sound(k); }, label: t("who"), who: t("who"),
       back: function(){ if (X && X.asking && !X.busy){ X.asking = ""; paint(); return true; } return false; },
       done: function(){ if (M){ M.talk(false); } f = null; } });
-    sound("open"); f.say(t("ask0"), [verse() ? { word: t("verse"), main: true, go: function(){ press0(); } } : 0, { word: t("buy"), main: !verse(), go: shelf("buy") }, { word: t("sell"), go: shelf("sell") }].filter(function(x){ return !!x; }));
+    sound("open"); f.say(verse() && root.TPPageSign ? TPPageSign.words(o.place, TPWorld.pages().length >= ROAD.length)[ko() ? 1 : 0] : t("ask0"), [verse() ? { word: t("verse"), main: true, go: function(){ press0(); } } : 0, { word: t("buy"), main: !verse(), go: shelf("buy") }, { word: t("sell"), go: shelf("sell") }].filter(function(x){ return !!x; }));
   }
-  function press0(){ TPWorld.open({ place: o.place, f: f, name: TPGoods.name("w-" + TPWorld.core.GIVES[o.place]), done: given }); }
-  function given(){ if (M) M.glad(); if (o.given) o.given(o.place); }
+  function press0(){ TPWorld.open({ place: o.place, f: f, name: TPGoods.name("w-" + TPWorld.core.GIVES[o.place]), who: me(), epic: epic, right: right, done: given }); if (o.win && o.win()) o.win().ready(); }
+  /* the verse is right: the window goes and the world celebrates (win.js). Its page flies over from where it hung above this merchant */
+  function right(){ var w = o.win && o.win(); if (w && w.can) w.hold(true); }      // what comes with the page is not put on before its moment
+  function epic(x, shut){ var w = o.win && o.win(), ok = celebrate(w, x, shut); if (!ok && w) w.hold(false); return ok; }
+  function celebrate(w, x, shut){ if (!w || !w.can || V.G.me && V.G.me.riding) return false; var from = o.signs && o.signs() && o.signs().spot(o.place); if (!w.page(Object.assign({ piece: TPWorld.core.GIVES[o.place], M: M, at: at, from: from }, x))) return false; if (o.signs && o.signs()) o.signs().hide(o.place, true); shut(); return true; }
+  function given(){ if (M && !(o.win && o.win() && o.win().busy)) M.glad(); if (o.given) o.given(o.place); }
   return { talk: talk, id: id, at: at, name: function(){ return t("who"); }, made: function(){ return M; }, walk: function(){ return V.walk(at[0] + Math.sin(at[2]) * 1.7, at[1] + Math.cos(at[2]) * 1.7, at[2] + Math.PI); }, shut: function(){ if (f) f.leave(); }, end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop(id); if (M) M.dispose(); } };
 }
-root.TPMerchant = { core: CORE, stand: stand, open: open, close: close, shown: function(){ return !!X; } };
+root.TPMerchant = { core: CORE, withIt: withIt, stand: stand, open: open, close: close, shown: function(){ return !!X; } };
 })(typeof window !== "undefined" ? window : globalThis);

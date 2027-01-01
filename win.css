@@ -1,0 +1,13 @@
+/* win.css · the few words over a win in the world (win.js): what it is, big, and a line under it, at the foot, clear of whoever celebrates */
+.wn{ position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; } .wn[hidden], .wn [hidden]{ display:none !important; }
+.wn-say{ position:absolute; left:0; right:0; bottom:max(7.5%, calc(18px + env(safe-area-inset-bottom, 0px))); display:flex; flex-direction:column; align-items:center; gap:7px; padding:0 16px; text-align:center; opacity:0; word-break:keep-all; text-wrap:balance; transition:opacity .22s ease-in; }
+.wn-say.is-in{ opacity:1; transition:none; animation:wnIn .42s cubic-bezier(.2,1.25,.35,1) both; }
+.wn-say b{ color:#FFD84A; font:800 clamp(1.9rem, 1.15rem + 3.4vw, 3.9rem)/1.08 'Lexend','Noto Sans KR',sans-serif; letter-spacing:-.01em; -webkit-text-stroke:.17em #5B3A06; paint-order:stroke fill; filter:drop-shadow(0 .07em 0 #3E2703); }
+.wn-say span{ padding:5px 17px; border-radius:999px; background:#FFF6DC; color:#5B3A06; box-shadow:0 3px 0 #D9B46A; font:700 clamp(1rem, .93rem + .35vw, 1.2rem)/1.35 'Lexend','Noto Sans KR',sans-serif; }
+.wn-say.is-big b{ font-size:clamp(2.4rem, 1.4rem + 4.8vw, 5.2rem); }
+.wn.is-small .wn-say{ bottom:auto; top:max(17%, calc(104px + env(safe-area-inset-top, 0px))); } .wn.is-small .wn-say b{ font-size:clamp(1.55rem, 1.1rem + 2vw, 2.7rem); }
+.wn-skip{ position:absolute; top:calc(14px + env(safe-area-inset-top, 0px)); right:14px; min-width:76px; min-height:44px; padding:0 18px; border:0; border-radius:999px; background:#FFF6DC; color:#5B3A06; box-shadow:0 3px 0 #D9B46A; font:700 1rem/1 'Lexend','Noto Sans KR',sans-serif; pointer-events:auto; cursor:pointer; touch-action:manipulation; animation:wnFade .3s ease-out both; } .wn-skip:active{ transform:translateY(2px); box-shadow:0 1px 0 #D9B46A; } .wn-skip:focus-visible{ outline:3px solid #2F7FB8; outline-offset:2px; }
+.wn-on :is(.ws-row, .sq-stick, .ws-place, .ws-nudge, .nr-go, .nr-more, .nr-rest, .vl-dock, .vl-line, .vl-tags, .rm, .fe-btn){ opacity:0 !important; pointer-events:none !important; transition:opacity .2s ease; }
+@keyframes wnIn{ from{ opacity:0; transform:translateY(14px) scale(.72); } } @keyframes wnFade{ from{ opacity:0; } }
+@media (max-height:520px){ .wn-say{ bottom:max(5%, 12px); gap:4px; } .wn-say b{ font-size:clamp(1.5rem, 9vh, 2.4rem); } .wn-say span{ padding:3px 14px; font-size:.95rem; } .wn.is-small .wn-say{ top:16%; } }
+@media (prefers-reduced-motion:reduce){ .wn-say.is-in, .wn-skip{ animation:none; } }

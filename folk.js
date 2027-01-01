@@ -6,7 +6,7 @@
    clock, the same for everybody, nothing over the wire). How they look and walk: folk3d.js.
 
      const F = TPFolk({ V, v, host, near, play, calm, riding, busy, name, tags })     square.js makes it once one stands in the village
-        name()  what I am called        tags  where names and short words float        busy()  something else lies over the world
+        name()  what I am called        tags  where names and short words float        busy()  something else lies over the world        stage()  null, or where a win is celebrated: { x, z, q, d } from them to the eye
         sees()  what somebody is at just now, { swim, dive, boat, along, tele, view, race }: whatever they have done needs no tip any more
      F.tap(thing)     a villager was tapped: talks, or walks there      F.draw(w, h)  names and hellos, once a picture      F.told(what)  near.js: pressed or done      F.all  who there is      F.end()
 
@@ -94,8 +94,10 @@ root.TPFolk = function(o){
       if (!p || talkTo === f && p === me) return; var ride = !!p.riding, px = p.x, pz = p.z, vx = p.vx || 0, vz = p.vz || 0, v = Math.hypot(vx, vz), R = ride ? 2.1 : .95; if (Math.hypot(px - f.x, pz - f.z) > R + v * 1.3 + 1) return;
       var u = v > .3 ? Math.min(1.1, Math.max(0, ((f.x - px) * vx + (f.z - pz) * vz) / (v * v))) : 0, cx = px + vx * u, cz = pz + vz * u, ex = f.x - cx, ez = f.z - cz, d = Math.hypot(ex, ez); if (d >= R) return;
       if (d < .12){ ex = v > .3 ? -vz : Math.cos(f.q); ez = v > .3 ? vx : -Math.sin(f.q); d = Math.hypot(ex, ez) || 1; ax += ex / d * R; az += ez / d * R; return; } ax += ex / d * (R - d); az += ez / d * (R - d); });
+    /* somebody's win is being celebrated (win.js): the ground between them and the eye stays free, and nobody strolls through it */
+    var st = o.stage && o.stage(); if (st){ var c = Math.cos(st.q), n = Math.sin(st.q), to = (f.x - st.x) * n + (f.z - st.z) * c, by = (f.x - st.x) * c - (f.z - st.z) * n, W_ = 1.5 + Math.max(0, to) * .30; if (to > -1.8 && to < st.d + 1.2 && Math.abs(by) < W_){ var g = (by < 0 ? -1 : 1) * (W_ - Math.abs(by)); ax += c * g; az -= n * g; } }
     var m = Math.hypot(ax, az); if (m > 2.2){ ax *= 2.2 / m; az *= 2.2 / m; }
-    if (m > .01){ var X = f.x + ax, Z = f.z + az; if (!V.map.free(X, Z)){ var s = V.map.slide(f.x, f.z, ax, az); ax = s[0] - f.x; az = s[1] - f.z; } f.dx += ax * Math.min(1, dt * 9); f.dz += az * Math.min(1, dt * 9); var h = Math.hypot(f.dx, f.dz); if (h > 2.6){ f.dx *= 2.6 / h; f.dz *= 2.6 / h; } }
+    if (m > .01){ var X = f.x + ax, Z = f.z + az; if (!V.map.free(X, Z)){ var s = V.map.slide(f.x, f.z, ax, az); ax = s[0] - f.x; az = s[1] - f.z; } f.dx += ax * Math.min(1, dt * 9); f.dz += az * Math.min(1, dt * 9); var h = Math.hypot(f.dx, f.dz); var far_ = st ? 4.5 : 2.6; if (h > far_){ f.dx *= far_ / h; f.dz *= far_ / h; } }
     else { var e = Math.exp(-dt * 1.1); f.dx *= e; f.dz *= e; }
   }
 
