@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1060.0] — 2027-01-02 AEDT — Boost for birds, a push from a jump, gliding landings, and looking up high
+
+- **Why:** the owner: "When the user starts flying mid jump allow there to be a boost of speed from it. also allow birds to have a boost button (functions like sprint). for bird avatars also allow a third press of the jump button issue a fly command. And land buttons instead have an inbuilt glide feature (so its landing is smoothly affected by current speed)", and "allow for a FOV that can be angled up higher so that even while in 3rd person I can look even higher"
+- **ride-core.js, ride3d.js:** a start in mid jump adds to the speed there is (gust: 11 m/s at most with wings, 13 with the glider). I.boost for wings: 10 m/s instead of 6, a little steeper down than it glides, so nobody gets farther by it. Land lets the speed run out by itself instead of standing up against the wind
+- **ride-ui.js, world-screen.js, square.js:** U.boost() is the ONE place that says which ride has Boost; its key is Shift, heard by sprint.js for walking and riding alike; Z.noBoost switches it off. A fifth button, above the special move, beside Land on a phone held sideways. third(): a bird's third press of Jump
+- **square-walk.js, ride3d.js, boats.js:** the eye goes down to just over the ground, and from there on only the gaze goes up
+- **tests/flight.mjs (new, in the full run), check-v2-ride.js:** all of it, with real keys
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1059.0] — 2027-01-02 AEDT — Flags wave calmly, however long the page is open
 
 - At the harbour each gust was multiplied by the age of the page, so the flags raced after some minutes. All flags and pennants of 13 Universe share one calm recipe now (`CLOTH` in land-light.js), about half as fast, fuller in a gust.

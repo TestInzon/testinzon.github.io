@@ -7,8 +7,8 @@
      D.m   how it stands (TPReef.start)      D.want  { x: to the side, z: ahead, up }, as the stick is held      D.step(dt) one picture, answers what happened      D.has(list, set)  D.end()
    Everything that grows gives way to the same swell, and to whoever swims by. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched } from './fish3d.js?v=2.1059.0';
-import { helmet } from './helmet3d.js?v=2.1059.0';
+import { fetched } from './fish3d.js?v=2.1060.0';
+import { helmet } from './helmet3d.js?v=2.1060.0';
 const R = window.TPReef, N = R.N, BASE = new URL('./reefs/', import.meta.url).href, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; };
 let seed = 1; const rnd = () => { const s = Math.sin(seed++ * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 /* ── water ── one colour for all that is far: turquoise towards the light, dark blue below; the deeper one is, the darker, never black */
@@ -133,7 +133,7 @@ export async function reef(o) {
   /* ── the eye ── behind whoever dives, over the ground, never above the surface, nearer where a stone would stand between */
   const C = new THREE.PerspectiveCamera(52, 1, .12, 220), K = o.look, eye = V(), at = V(); let first = true, dist = 5, rise = 0, pw = 0, ph = 0, pr = 0, t = 0, dead = false, sortT = 0, sortY = 9, sortE = V(), first_ = true;
   function camera(dt) {
-    const a = C.aspect, h = first || o.calm ? 1 : 1 - Math.exp(-dt * 10); K.yaw += turnTo(K.yaw, K.to.yaw) * h; K.pitch += (K.to.pitch - K.pitch) * h; K.k += (K.to.k - K.k) * h; K.held = (K.held || 0) + dt; if (K.held > 1.4 && L.k > .3 && !o.calm) { const e = turnTo(K.to.yaw, L.q + Math.PI); if (Math.abs(e) < 2.5) K.to.yaw += e * (1 - Math.exp(-dt * .8 * L.k)); }
+    const a = C.aspect, h = first || o.calm ? 1 : 1 - Math.exp(-dt * 10); K.yaw += turnTo(K.yaw, K.to.yaw) * h; K.to.pitch = Math.max(K.to.pitch, -.5); K.pitch += (K.to.pitch - K.pitch) * h; K.k += (K.to.k - K.k) * h; K.held = (K.held || 0) + dt; if (K.held > 1.4 && L.k > .3 && !o.calm) { const e = turnTo(K.to.yaw, L.q + Math.PI); if (Math.abs(e) < 2.5) K.to.yaw += e * (1 - Math.exp(-dt * .8 * L.k)); }
     at.lerp(V(me.x, me.y + .25, me.z), first ? 1 : 1 - Math.exp(-dt * 9)); const want = 4.7 * clamp(K.k, .45, 2) * (a < 1 ? 1.32 : 1), p0 = clamp(K.pitch, -.5, 1.05), over = p => { const n = Math.sin(K.yaw) * Math.cos(p), c = Math.cos(K.yaw) * Math.cos(p), y = Math.sin(p); for (let r = 1; r <= want; r += .5) { const X = at.x + n * r, Y = at.y + y * r, Z = at.z + c * r; if (Y < R.floor(X, Z) + .38 || R.solids.some(s => (X - s[0]) ** 2 + (Y - s[1]) ** 2 + (Z - s[2]) ** 2 < (s[3] + .28) ** 2)) return r; } return 99; };
     /* the side of a channel in the way: the eye goes higher and looks over it, and only then comes nearer */
     let up = 0; if (over(p0) < want) for (const u of [.15, .3, .45, .6, .8, 1]) { up = u; if (p0 + u > 1.3 || over(p0 + u) > want) break; } rise += (up - rise) * (first ? 1 : 1 - Math.exp(-dt * (up > rise ? 7 : 1.8))); const p = Math.min(1.35, p0 + rise), n = Math.sin(K.yaw) * Math.cos(p), c = Math.cos(K.yaw) * Math.cos(p), y = Math.sin(p); let d = Math.min(want, Math.max(1.6, over(p) - .3));
