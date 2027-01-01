@@ -854,7 +854,7 @@
     hSteer: { en: "Steer a boat while your friends fish", ko: "친구들이 낚시하는 동안 배 몰기" }, hSteern: { en: "{driver} of the {fish} for each fish caught aboard", ko: "배에서 낚은 한 마리마다 {fish}개 가운데 {driver}개" },
     h8: { en: "Open 13 Pages each day", ko: "매일 13 Pages 열기" }, h8n: { en: "{gift1} by themselves, up to {giftTop} for days in a row. A finished round doubles them", ko: "{gift1}개가 저절로, 여러 날 이어 오면 {giftTop}개까지. 라운드를 끝내면 두 배" },
     h4b: { en: "Finish a round with only bots", ko: "봇하고만 라운드 끝내기" }, h4bn: { en: "{solo}, up to {soloDay} times a day", ko: "{solo}개, 하루 {soloDay}번까지" },
-    hWarm: { en: "Get energised: a friend encourages you, or you rest at a campfire in 13 Universe", ko: "기운 충전하기: 친구의 응원을 받거나 13 유니버스의 모닥불 곁에서 쉬기" }, hWarmn: { en: "{warm} more for each round, chapter, fish, quest, job and day of verses, for {warmFor} hours", ko: "라운드, 장, 물고기, 퀘스트, 게시판 일, 하루치 구절마다 {warm}개 더, {warmFor}시간 동안" },
+    hWarm: { en: "Get energised: a friend encourages you, or you take a short rest at a rest spot in 13 Universe, like a campfire", ko: "기운 충전하기: 친구의 응원을 받거나 13 유니버스의 모닥불 같은 쉼터에서 쉬기" }, hWarmn: { en: "{warm} more for each round, chapter, fish, quest, job and day of verses, for {warmFor} hours", ko: "라운드, 장, 물고기, 퀘스트, 게시판 일, 하루치 구절마다 {warm}개 더, {warmFor}시간 동안" },
     hWin: { en: "Bots don't count as people, and winning gives nothing extra.", ko: "봇은 사람 수에 들어가지 않고, 이겨도 더 받지 않아요." },
     hPct: { en: "A round counts from {pct}% right.", ko: "{pct}% 이상 맞힌 라운드만 세요." }, hAll: { en: "The limits count all games together.", ko: "횟수는 모든 게임을 합쳐서 세요." },
     acts: { en: "Choose an activity", ko: "활동 고르기" }, hEvery: { en: "Whatever you do", ko: "무엇을 하든" },

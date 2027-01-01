@@ -1,5 +1,5 @@
-"""rest.py : where one rests and is refreshed, in the painted style (13pages/style-check.md): the campfire's hearth, its half-log seats and wood, the billy on its tripod, the pits' brazier with a
-plank on tyres, the warm spring's round of stones. What stands where: rest-core.js (KINDS); flames, sparks and steam are the page's (rest3d.js).
+"""rest.py : where one rests and is refreshed, in the painted style (13pages/style-check.md): the campfire's hearth, its half-log seats and wood, the billy on its tripod, the pit stop at the
+circuit (awning, drinks cooler, planks on tyres), the warm spring's round of stones. What stands where: rest-core.js (KINDS); flames, sparks and steam are the page's (rest3d.js).
 python rest.py NAME OUT.json [0-1]          packed by pack.py OUT rest"""
 import rays; from iron import *; import chunky as K
 from road import rock
@@ -45,13 +45,47 @@ def billy(): # three poles lashed at the top, a chain, the tin over the fire; a 
     k.add(lathe([(.21,-.05),(.20,.02),(.185,.30),(.175,.315),(0,.315)],fin(13,8),(2,)),WOOD,BARK,M((1.36,0,.02)),var=0); k.add(lathe([(.168,.316),(.160,.324),(0,.324)],fin(13,8),(0,)),WOOD,PALE,M((1.36,0,.02)),var=0)
     for x,z,c in ((1.30,.08,'#f3ead8'),(1.42,-.05,'#5e9bb8')): k.add(lathe([(.046,.324),(.052,.332),(.052,.415),(.056,.42),(.052,.424),(.046,.42),(.046,.40),(0,.40)],fin(12,8),(0,2,3,4)),TILE,c,M((x,0,z)),var=0); k.add(tube([(x+.050+math.cos(a)*.026,.372+math.sin(a)*.030,z) for a in np.linspace(-HP,HP,fin(7,5))],.009,5),TILE,c,var=0)
     return k
-def brazier(): # half a drum on three feet, holes round its belly, coals to the brim
-    k=Kit(); r=.40; b=.24; h=.50; red='#a8472f'
-    [k.add(sweep([(math.sin(a)*.44,-.02,math.cos(a)*.44),(math.sin(a)*.33,b+.05,math.cos(a)*.33)],.065,.065,.016,up=(math.cos(a),0,-math.sin(a))),PLAIN,IRON,var=0) for a in (0.3,.3+TAU/3,.3+2*TAU/3)]
-    k.add(lathe([(0,b-.03),(r*.80,b-.02),(r*.97,b+.05),(r*.97,b+.14),(r*1.03,b+.16),(r*1.03,b+.19),(r*.97,b+.21),(r*.97,b+h-.05),(r*1.05,b+h-.03),(r*1.05,b+h+.02),(r*.95,b+h+.03),(r*.92,b+h-.07)],fin(22,13),(1,3,5,7,9)),TILE,red,var=0); k.add(lathe([(r*.92,b+h-.07),(r*.5,b+h-.02),(0,b+h+.005)],fin(22,13)),STONE,'#54484a',var=0)
-    for i in range(9): a=i*TAU/9; k.add(lathe([(.044,0),(.040,.012),(0,.012)],fin(10,6),(0,)),GLASS,'#ff8a2c',M((math.sin(a)*r*.972,b+.325,math.cos(a)*r*.972),(0,a,0))@M((0,0,0),(HP,0,0)),var=0)
-    for i in range(fin(17,9)): a=i*2.4; q=.30*math.sqrt((i+.5)/17); k.add(ball(1,6,4),GLASS if i%3 else STONE,pick([EMBER,'#ff6a1c','#ffa63e'],i) if i%3 else '#4a3f40',M((math.sin(a)*q,b+h+.02+.02*R(i),math.cos(a)*q),(J(i),i,0),(.075,.055,.065)),var=0)
-    for i in range(3): a=i*2.1+.5; d=np.array([math.sin(a),0,math.cos(a)]); k.add(tube([d*.30+(0,b+h+.02,0),d*-.16+(0,b+h+.20,0)],.046,fin(8,5),.040),WOOD,CHAR if i else BARK,var=.05)
+def awning(): # the pit stop at the race day circuit: a striped canvas on four posts, open to the track (+z), a chequered band over its front, a lantern under the ridge, spare tyres and a red tool box in its back corners
+    k=Kit(); X=3.2; Z0=-2.75; Z1=2.35; DARK='#33363f'; RED='#c4493a'; CREAM='#fbf1dc'; GOLD='#e8b13c'; OX=3.46; A=(-3.02,2.64); RZ=-.19; low=3.02; top=3.66
+    def quad(P,want,col): P=[np.array(p,float) for p in P]; n=np.cross(P[1]-P[0],P[2]-P[0]); k.add(hard([(P if np.dot(n,np.array(want,float))>0 else P[::-1],0)]),TILE,col,var=0)
+    roof=lambda x,z:top-(top-low)*(abs(z-RZ)/(A[1]-RZ))**.86-.05*math.cos(x/OX*HP)*(1-abs(z-RZ)/3) # the canvas hangs a little between ridge and eaves
+    for x in (X,-X):
+        for z in (Z0,Z1):
+            h=roof(x,z)-.02; k.add(box(.17,h+.1,.17,.03),WOOD,CREAM,M((x,h/2-.05,z)),var=.03); k.add(box(.34,.20,.34,.05),STONE,'#c5b9a8',M((x,.06,z)),var=.04); k.add(box(.21,.30,.21,.03),WOOD,RED,M((x,1.05,z)),var=.03)
+        k.add(box(.11,.11,Z1-Z0,.02),WOOD,CREAM,M((x,low-.13,(Z0+Z1)/2)),var=.03)
+    k.add(box(2*X,.11,.11,.02),WOOD,CREAM,M((0,low-.13,Z0)),var=.03); k.add(box(2*OX-.2,.10,.10,.02),WOOD,'#b9814e',M((0,top-.14,RZ)),var=.04)
+    n=fin(12,6); zs=sorted(set([RZ,*np.linspace(A[0],A[1],fin(9,3)).round(3)])); W=2*OX/n
+    for i in range(n): # stripes, seen from above and from below
+        a,b=-OX+W*i,-OX+W*(i+1); col=(RED,CREAM)[i%2]
+        for u,v in zip(zs,zs[1:]): P=[(a,roof(a,u),u),(a,roof(a,v),v),(b,roof(b,v),v),(b,roof(b,u),u)]; quad(P,(0,1,0),col); quad([(x,y-.035,z) for x,y,z in P],(0,-1,0),col)
+        for z,o in ((A[0],-1),(A[1],1)): # a scallop of the other colour hangs from each stripe
+            m=(a+b)/2; y0=roof(m,z); S=[(a,y0+.01,z),(b,y0+.01,z),(b,y0-.15,z)]+[(m+W/2*math.cos(t),y0-.15-.10*math.sin(t),z) for t in np.linspace(0,PI,fin(6,3))[1:-1]]+[(a,y0-.15,z)]; [quad([(x,y,q+e*.003) for x,y,q in S],(0,0,e),(CREAM,RED)[i%2]) for e in (1,-1)]
+    m=fin(8,4); w=(A[1]-A[0])/m
+    for s_ in (1,-1): # the sides follow the slope
+        for i in range(m): a,b=A[0]+w*i,A[0]+w*(i+1); ya,yb=roof(OX,a)+.01,roof(OX,b)+.01; S=[(s_*OX,ya,a),(s_*OX,yb,b),(s_*OX,yb-.17,b)]+[(s_*OX,(ya+yb)/2-.17-.10*math.sin(t),(a+b)/2+w/2*math.cos(t)) for t in np.linspace(0,PI,fin(6,3))[1:-1]]+[(s_*OX,ya-.17,a)]; [quad([(x+e*.003,y,z) for x,y,z in S],(e,0,0),(RED,CREAM)[i%2]) for e in (1,-1)]
+    k.add(box(2*X+.1,.36,.10,.02),PLAIN,'#f4efe4',M((0,low-.30,Z1)),var=0); c=fin(36,18); cw=(2*X+.02)/c
+    for z in (1,-1): # the finish line's own pattern, on both faces
+        for j_ in range(2):
+            for i in range(c):
+                if (i+j_)%2==0: k.add(box(cw,.165,.02,.003),PLAIN,DARK,M((-X-.01+cw*(i+.5),low-.3825+.165*j_,Z1+z*.055),(0,0 if z>0 else PI,0)),var=0)
+    [k.add(ball(.13,fin(11,7)),TILE,GOLD,M((x,roof(x,RZ)+.07,RZ)),var=0) for x in (OX-.08,.08-OX)]
+    k.add(tube([(0,top-.16,RZ),(0,2.80,RZ)],.012,5),PLAIN,IRON,var=0); lantern_(k,M((0,2.34,RZ),(0,.4,0),1.30))
+    for x in (-2.62,): [tyre(k,M((x+.03*J(j),.12+.215*j,-2.12+.03*J(j+5)),(0,j,0)),(RED,'#f3ecdc',None)[j],.36,.21) for j in range(3)]
+    k.add(box(.66,.34,.40,.045),PLAIN,RED,M((2.60,.17,-2.16),(0,-.25,0)),var=.03); k.add(box(.68,.045,.42,.012),PLAIN,'#f1ead9',M((2.60,.235,-2.16),(0,-.25,0)),var=0); k.add(tube([(2.42,.34,-2.11),(2.45,.44,-2.12),(2.75,.44,-2.20),(2.78,.34,-2.21)],.022,fin(7,5)),PLAIN,IRON,var=0)
+    return k
+def cooler(): # a drinks cooler, open, on a slatted crate: ice to the brim, bottles in four colours; two cups with straws on the lid's shelf beside it
+    k=Kit(); BLUE='#3f86b5'; WHITE='#f6f1e6'; W=1.02; D=.60; y=.30
+    for z in (.24,0,-.24): k.add(box(1.16,.06,.17,.015),WOOD,'#c39a68',M((0,y-.03,z)),var=.08)
+    for x in (.48,-.48): k.add(box(.10,y-.06,.66,.02),WOOD,'#a77c4f',M((x,(y-.06)/2,0)),var=.05)
+    for z in (1,-1): k.add(box(W,.42,.07,.025),PLAIN,BLUE,M((0,y+.21,z*(D/2-.035))),var=.02); k.add(box(W+.03,.075,.095,.02),PLAIN,WHITE,M((0,y+.435,z*(D/2-.035))),var=0); k.add(box(W+.008,.06,.075,.01),PLAIN,WHITE,M((0,y+.11,z*(D/2-.035))),var=0)
+    for x in (1,-1): k.add(box(.07,.42,D-.13,.02),PLAIN,BLUE,M((x*(W/2-.035),y+.21,0)),var=.02); k.add(box(.095,.075,D-.13,.02),PLAIN,WHITE,M((x*(W/2-.035),y+.435,0)),var=0); k.add(tube([(x*(W/2),y+.34,.14),(x*(W/2+.07),y+.30,.12),(x*(W/2+.07),y+.30,-.12),(x*(W/2),y+.34,-.14)],.020,fin(7,5)),PLAIN,WHITE,var=0)
+    k.add(box(W-.13,.05,D-.13,.01),GLASS,'#cfeaf2',M((0,y+.34,0)),var=0)
+    for i in range(fin(26,10)): x=(R(i*3+1)-.5)*(W-.26); z=(R(i*5+2)-.5)*(D-.24); k.add(box(.105,.105,.105,.018),GLASS,pick(['#e6f6fb','#cdeaf4','#f6fdff'],i),M((x,y+.385+.03*R(i),z),(R(i)*3,i,R(i+4)*3)),var=0)
+    for i,(x,z,c) in enumerate(((-.35,.05,'#f59a2c'),(-.17,-.10,'#e8607e'),(.01,.08,'#f7cf45'),(.20,-.08,'#f59a2c'),(.36,.07,'#e8607e'),(0,-.14,'#8fd0ea'))[:fin(6,4)]): # short, round juice bottles with wide necks and a white label: orange, raspberry, lemon, water. Not GLASS: by night warm panes shine like a lamp's
+        m=M((x,y+.45,z),(.10*J(i),i,.14*J(i+3))); k.add(lathe([(.074,-.16),(.078,-.10),(.078,.08),(.070,.125),(.046,.155),(.046,.19),(0,.19)],fin(12,7),(1,)),TILE,c,m,var=0); k.add(lathe([(.066,-.036),(.0815,-.030),(.0815,.062),(.066,.068)],fin(12,7),(1,2)),PLAIN,WHITE,m,var=0); k.add(lathe([(.056,.175),(.056,.222),(0,.225)],fin(10,6),(1,)),PLAIN,WHITE,m,var=0)
+    k.add(box(W+.03,.075,D,.025),PLAIN,WHITE,M((0,y+.46+.30,-D/2-.135),(HP-.26,0,0)),var=.01); [k.add(box(.12,.09,.12,.02),PLAIN,'#d9d3c6',M((x,y+.445,-D/2-.03)),var=0) for x in (.34,-.34)] # the lid stands open on its two hinges
+    for x,c in ((.74,'#d9534a'),(-.74,'#f0c445')): # two paper cups on stumps of the same wood
+        k.add(lathe([(.15,0),(.15,.44),(.135,.455),(0,.455)],fin(12,7),(1,)),WOOD,'#a77c4f',M((x,0,.05)),var=.04); k.add(lathe([(.058,.456),(.078,.64),(.084,.645),(.084,.66),(0,.655)],fin(11,7),(1,2)),PLAIN,c,M((x,0,.05)),var=0); k.add(tube([(x+.01,.60,.05),(x+.05,.80,.05),(x+.12,.83,.05)],.011,5),PLAIN,WHITE,var=0)
     return k
 def tyreseat(): # a plank with a stripe over two pairs of tyres
     k=Kit()
@@ -86,7 +120,7 @@ def ledge(): # the Mountain is too steep for a spring: a shelf of rock that grow
 def lantern_(k,m): # a small one on a stone: iron foot, a warm pane all round, a roof
     q=Kit(); q.add(box(.20,.035,.20,.010),PLAIN,IRON,M((0,.017,0)),var=0); q.add(box(.135,.19,.135,.008),GLASS,'#ffc65e',M((0,.13,0)),var=0); [q.add(box(.024,.20,.024,.006),PLAIN,IRON,M((x*.075,.13,z*.075)),var=0) for x in (1,-1) for z in (1,-1)]
     q.add(lathe([(.150,.225),(.150,.245),(.045,.33),(0,.335)],4,(0,),PI/4,PI/4+TAU),PLAIN,IRON,var=0); q.add(tube([(math.sin(a)*.04,.35+math.cos(a)*.04,0) for a in np.linspace(-2.2,2.2,fin(9,5))],.008,5),PLAIN,IRON,var=0); k.put(q,m)
-NAMES=['hearth','seatlog','wood','billy','brazier','tyreseat','spring','ledge']
+NAMES=['hearth','seatlog','wood','billy','awning','cooler','tyreseat','spring','ledge']
 def made(name,l): K.lod(l); return build(globals()[name](),cull=True,rays=32)
 if __name__=='__main__':
     import json; d=made(sys.argv[1],int(sys.argv[3]) if len(sys.argv)>3 else 0); print(sys.argv[1],len(d['F']),'triangles',d['P'].min(0).round(2),d['P'].max(0).round(2)); json.dump({k:np.asarray(v).round(4).tolist() for k,v in d.items()},open(sys.argv[2],'w'))

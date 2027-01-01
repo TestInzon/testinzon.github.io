@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1054.0] — 2027-01-02 AEDT — A pit stop instead of a campfire at the race track
+
+- **Why:** the owner: "I don't think there are usually campfires on racing maps". A fire on the tarmac before the pits was out of place.
+- **The Race day circuit has a pit stop now:** a striped awning with a chequered band and a lantern, three planks on tyres in a U that is open to the track, a drinks cooler full of ice and juice in the middle, spare tyres and a tool box behind. Nine can sit there. A short rest gives the same as at every other place: 1 extra shell for 24 hours, for everybody who sits there.
+- All ten sit on the planks, two on each. Whoever looks from above sees through the canvas to whoever sits below. The posts are solid, and one can land on the canvas. By night the lantern lights the place, steadily, without a flicker.
+- **The button and the round map show a cup with a straw** there, not a fire: "Take a pit stop" / "피트에서 쉬어 가기". The handbook and the shells' list speak of the pit stop and of rest spots, not of campfires alone.
+- The other places were looked at too and stay: campfires in Village Square, at the lake and on the beach, billy tea in Harvest Field, the warm spring on the Mountain.
+- **rest-core.js:** kind `pitstop` (was `brazier`); `planks` says where benches stand when they aren't in a ring; `light` is a lamp without a fire; `walls` takes what stops one from the painted model. `SUITS` says which kinds belong to which land. **rest3d.js:** what hangs over one's head opens round whoever sits below.
+- **tools/painted/rest.py:** `awning`, `cooler`; the brazier is gone. **places3d/beyond/circuit.land.gz:** only the kind's name changed.
+- **tests:** check-v2-energy reads every land's file and stops a rest spot that doesn't suit its place, or a place that SUITS says nothing about; clip-rest measures all ten on the pit stop's planks.
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1053.0] — 2027-01-02 AEDT — Whoever was away comes back to 13 Universe, if there is room
 
 - **The owner:** "it says that my place has been taken even though I am kind of the only one in there", "even though the site capacity is well under 100"

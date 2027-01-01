@@ -54,7 +54,7 @@ def slope(x,z,d=.75): return np.hypot(land(x+d,z)-land(x-d,z),land(x,z+d)-land(x
 SUN=np.array([-10,12,7.5]); SUN=SUN/np.linalg.norm(SUN); FLAT=np.array([-SUN[0],-SUN[2]])/SUN[1]
 at=lambda x,z,q=0,r=0:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(q,3),r]
 fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else [])
-REST=[at(16.5,-61.5,0)[:3]+['brazier']] # where one rests and is refreshed: [x, z, turned, what] (rest-core.js knows the kinds)
+REST=[at(16.5,-61.5,0)[:3]+['pitstop']] # where one rests and is refreshed: [x, z, turned, what] (rest-core.js knows the kinds)
 STAND=dict(stall=at(66,-84,-.7,3),board=at(27,-58.6,0,2),flag=at(4.4,-43.4,0,1.4))
 BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-120,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(103,-60,1.7))]
 def off(s,side,far): i=int(round(s))%LAP; t=TD[i]; q=TR[i]+np.array([-t[1],t[0]])*side*far; return q[0]-CM[0],q[1]-CM[1],math.atan2(t[0],t[1]) # beside the track: side +1 is its right
