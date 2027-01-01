@@ -45,12 +45,17 @@ function join(o){
   function txt(p){ return Math.round(p[0]) + "," + Math.round(p[1]); }
   /* a seat nobody has, or one whose owner has been silent too long; two who reach for the same one at the same moment: the second tries another */
   async function sit(){
-    var had = (await W.child("mine/" + o.uid).once("value")).val(), all = (await W.child("p").once("value")).val() || {}, L = [];
+    var had = (await W.child("mine/" + o.uid).once("value")).val(), all = (await W.child("p").once("value")).val() || {}, L = [], free = function(i){ return !all[i] || now() - (+all[i].t || 0) > STALE; };
     /* the seat of last time may still stand: this page loaded again within a second, or another page of mine. Then I move to a new one, and the other page hears that it is over (on.end "tab") */
-    for (var i = 0; i < SEATS; i++) if (!all[i] || now() - (+all[i].t || 0) > STALE) L.push(String(i));
-    L.sort(function(){ return Math.random() - .5; }); had = had != null && all[had] && all[had].n === o.seat.n ? String(had) : ""; if (had) L = L.filter(function(k){ return k !== had; });
-    for (var k = 0; k < Math.min(6, L.length); k++) try { var up = mine(L[k]); if (had){ up["seats/" + had] = up["p/" + had] = up["f/" + had] = up["m/" + had] = up["hide/" + had] = null; } await W.update(up); return L[k]; } catch(e){ if (!live) return ""; }
-    return L.length ? "refused" : "full";
+    had = had != null && all[had] && all[had].n === o.seat.n ? String(had) : "";
+    /* a crowd comes at once and few seats are left: everyone I reached for may be taken in that same moment. Then I look again which are free, instead of walking about alone
+       beside an empty seat (1 of 100, 2 Jan 2027). Only a seat that nobody took and that I still may not have is a real no */
+    for (var turn = 0; turn < 8; turn++){
+      L = []; for (var i = 0; i < SEATS; i++) if (free(i) && String(i) !== had) L.push(String(i)); if (!L.length) return "full"; L.sort(function(){ return Math.random() - .5; }); L = L.slice(0, 6);
+      for (var k = 0; k < L.length; k++) try { var up = mine(L[k]); if (had){ up["seats/" + had] = up["p/" + had] = up["f/" + had] = up["m/" + had] = up["hide/" + had] = null; } await W.update(up); return L[k]; } catch(e){ if (!live) return ""; }
+      all = (await W.child("p").once("value")).val() || {}; if (!live) return ""; if (L.some(free)) return "refused";
+    }
+    return "full";
   }
   function person(k, v){ var p = clean(is(k), v), was = P[k]; if (k === me){ if (p && p.name !== o.seat.n && !cut && !again_) over("line"); return; } if (!p || now() - p.t > STALE || (o.blocked || {})[p.name] || (o.may && !o.may(p.name))){ if (p && (o.blocked || {})[p.name] && me && !shy && !U[k]) quiet(W.child("hide/" + k + "/" + me).set(true)); gone(k); return; } if (was && was.name !== p.name) gone(k); var seen = was && sub[k]; P[k] = p; if (seen && (was.avatarId !== p.avatarId || JSON.stringify(was.look) !== JSON.stringify(p.look) || was.h !== p.h)) call("dress", p.id, p); if (!was){ count(); pick(); } }
   function gone(k){ if (!P[k]) return; drop(k); delete P[k]; count(); }

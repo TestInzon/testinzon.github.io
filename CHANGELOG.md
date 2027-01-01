@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1023.0] — 2027-01-02 AEDT — The last free place in 13 Overworld is found in a crowd, too
+
+- **Why:** a full evening was rehearsed on the private copy, a hundred people coming into 13 Overworld within seconds. One of them walked about alone though a place was free: each of the few seats they reached for was taken by somebody else in that same moment, and the page took that for a no
+- **square-net.js, sit():** if somebody else took them all, it looks again which are free, up to eight times. "Full" is said only when it is full, and a real no stays one, at once
+- **tests/check-v2-see.js:** six reach for the last four seats in the same moment; four get one each, two hear that it is full
+- **Status:** On Test, not on Live. No Firebase change
+
 ## 🐛 [2.1022.0] — 2027-01-02 AEDT — No pale line and no straight edge in the sea, and warm sand in a cloud's shade
 
 - **A thin dotted line of sky showed on the sea where two pieces of water meet** (world-beyond.js, `sheet`): each piece of a land's water had a hem two centimetres wide, and from the land's side one looked over it. The hem is four metres wide now and goes in under the neighbour.
