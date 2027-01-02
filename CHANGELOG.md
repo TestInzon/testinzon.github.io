@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1133.0] — 2027-01-02 AEDT — A villager's head no longer jumps as she sits down, and Impostor alone finds today's files after a refresh
+- **Why:** found by the upload's own check, at some hours of the village's day: Nana Plum walked to her bench, and her head jumped by eight degrees as she sat down. And v2.1130.0 went up with a placeholder instead of a number in one address
+- **Cause:** a small step just before had been eased, and the picture after an eased step is asked less. So the change to sitting was taken for a movement, went on once more and overshot
+- **Now:** another pose always counts as a step and is eased, whatever came right before it, for everybody in 13 Universe. The address carries the release's number and is raised with all others
+- **Prevention:** tests/check-v2-scripts.js stops any page or script that still holds a placeholder for the version
+- **Status:** six of six runs clean at that very hour, about half of them failed before; all ten measured through their moves. No Firebase change. Private copy only
+
 ## ⚡ [2.1132.0] — 2027-01-02 AEDT — Vehicles keep up with the hang glider, no more than that
 
 - **Changed:** the speeds of this morning were more than anybody needed. On the way from the square to the lake a skateboard or hoverboard now takes 25 seconds (20 this morning, 30 yesterday), a hang glider 27, a car 18 and a motorbike 19, as yesterday. On grass the boards go as fast as a glider flies, a little faster on a road. The better pick-up and grip stay, and so do the motorbike's Boost, Jump and drift.

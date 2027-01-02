@@ -55,7 +55,7 @@
      and "Try now" retries at once. Offline devices get a plain
      "you're offline" note instead. The note goes the moment the
      connection lands.
-   · v@V: a site that is only full has no note at all. Everything that needs
+   · v2.1130.0: a site that is only full has no note at all. Everything that needs
      nobody else works without a place, so a small window says it once, a quiet
      sign stays, and a cheerful line comes when there is room: soon.js.
    No Firebase settings or rules change: this only decides when this
@@ -314,7 +314,7 @@
     setBusyText();
   }
   /* Every place is taken, and nothing else is wrong: no note, one plays alone for the moment and
-     hears it from a small window and a quiet sign (soon.js, v@V; the owner, 2 Jan 2027: "Yes can
+     hears it from a small window and a quiet sign (soon.js, v2.1130.0; the owner, 2 Jan 2027: "Yes can
      sign up and play alone even the universe, just notify them"). */
   var FULL_KEY = "tpcFull", VER = (/\?v=[\d.]+/.exec((document.currentScript || {}).src || "") || [""])[0], soonIn = null, said_ = "off";
   function full(){ return busyShown && crowd && !why && navigator.onLine !== false; }

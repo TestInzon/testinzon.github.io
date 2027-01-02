@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), src = fs.readFileSync(path.join(__dirname, "..", "conn.js"), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const settle = async () => { for (let i = 0; i < 40; i++) await null; await new Promise(r => setImmediate(r)); };
-const LOTS = /^full$/ /* soon.js says it since v@V, with its own words: a stand-in here */, LINE = /^(Still connecting you…|아직 연결하는 중이에요…)/;
+const LOTS = /^full$/ /* soon.js says it since v2.1130.0, with its own words: a stand-in here */, LINE = /^(Still connecting you…|아직 연결하는 중이에요…)/;
 function world({ lang = "en", taken = 0, answers = true, user = "me" } = {}){
   let t = 1e6, open = true, frozen = false; const timers = [], on = {}, W = { taken, answers };
   const el = () => { const s = new Set(), k = {}; return { classList: { add: c => s.add(c), remove: c => s.delete(c), contains: c => s.has(c) }, setAttribute(){}, set innerHTML(v){ ["tpc-t", "tpc-s", "tpc-b"].forEach(n => k[n] = { textContent: "", addEventListener(){} }); }, querySelector: q => k[q.slice(1)], k }; };

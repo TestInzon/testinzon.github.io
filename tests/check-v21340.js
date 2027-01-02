@@ -35,7 +35,7 @@ const reply = (status, body) => () => ({ ok: status < 300, status, text: async (
     check(name + " " + lang + ": no " + '"Loading…" left standing', cant.test(w.loading.textContent));
     check(name + " " + lang + ": a guest isn't told about an account", !/account|계정/.test(w.note()));
   }
-  /* v@V: every place taken is no fault, and has no note: soon.js says it (here a stand-in), and the press goes on by itself once there is room */
+  /* v2.1130.0: every place taken is no fault, and has no note: soon.js says it (here a stand-in), and the press goes on by itself once there is room */
   for (const lang of ["en", "ko"]){ const w = world(lang, full), heard = []; w.win.TPSoon = { on(){ heard.push("on"); }, off(){ heard.push("off"); }, in(){ heard.push("in"); }, says: () => "so many" }; let got = null; w.T.open().then(v => got = v); await w.go(18000);
     check("full " + lang + ": no note, the sign instead", w.note() === "" && heard.join() === "on" && got === false && w.T.says() === "so many" && w.T.full()); check("full " + lang + ": what can't load yet says that it opens by itself", (lang === "en" ? /opens by itself as soon as there's room/ : /자리가 나면 저절로 열려요/).test(w.loading.textContent));
     let again = null; w.T.open().then(v => again = v); await w.go(5100); check("full " + lang + ": asked once more it answers at once, nobody waits twelve seconds again", again === false); }

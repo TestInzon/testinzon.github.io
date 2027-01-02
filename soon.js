@@ -1,4 +1,4 @@
-/* soon.js — @V · every place of the site is taken: one plays alone for the moment, and is told so kindly
+/* soon.js — v2.1130.0 · every place of the site is taken: one plays alone for the moment, and is told so kindly
    ─────────────────────────────────────────────────────────────────
    Firebase's free plan holds 100 connections (conn.js). The owner, 2 Jan 2027, about whoever comes after them: "Yes can sign up and play alone even the universe, just notify them".
    Nothing that needs nobody else needs a place: an account is read and kept by plain web requests (plain.js), 13 Universe, Origin, the single player games and studying alone go on as ever.

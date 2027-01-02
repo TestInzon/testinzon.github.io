@@ -1,4 +1,4 @@
-// check-v2-soon.js · v@V · whoever comes while all 100 places are taken plays alone and is told so kindly (soon.js; the owner, 2 Jan 2027: "Yes can sign up and play alone even the universe, just notify them").
+// check-v2-soon.js · v2.1130.0 · whoever comes while all 100 places are taken plays alone and is told so kindly (soon.js; the owner, 2 Jan 2027: "Yes can sign up and play alone even the universe, just notify them").
 // Fails if: a word is missing in Korean, or one sounds like a fault; the old note could stand beside the sign; conn.js loads it for anything but a full site; Impostor's own lobby writes to Firebase before there is
 // room, leaves its note on the device, or is moved in the middle of a round; a lobby that invites a friend is made where no friend can come. In the browser: tests/soon.mjs.
 const fs = require("fs"), path = require("path"), read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8"); let pass = 0; const bad = [], check = (n, ok, x) => { if (ok) pass++; else bad.push(n + (x === undefined ? "" : ": " + JSON.stringify(x))); };
