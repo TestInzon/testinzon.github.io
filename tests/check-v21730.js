@@ -151,7 +151,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     // whether one taps or types a whole verse on this device (world-verse.js)
     tp_whole_way: 1,
     // how light the 3D has to be on this device (TPGL in app-common.js)
-    tp_ease: 1, tp_ease_most: 1, tp_gfx: 1,
+    tp_ease: 1, tp_ease_most: 1, tp_gfx: 1, tp_first: 1,
     // whether this tab was opened to see the world without its warm look (cosy.js)
     tp_cosy: 1,
     // how often this tab has opened the world again after its 3D failed, and for which release (square.js)

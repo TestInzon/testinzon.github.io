@@ -76,6 +76,14 @@ while read -r _ sha ref _; do
     for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$(git rev-parse --show-toplevel)" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/meet.mjs" > "$D/meet.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
     [ $ok = 0 ] || { cut -c1-400 "$D/meet.txt" | head -20; echo "NOT PUSHED: people in 13 Universe don't see each other, see above (node tests/meet.mjs)"; exit 1; }
   fi
+  # the picture never stands still (tests/freeze.mjs, about a minute): on a laptop four times slower than this one the world stopped for up to three seconds while it opened, and every check was green
+  # (the owner, 2 January 2027: "avoid freezing at all costs"). A busy computer is allowed for in there
+  if grep -qE '^(square|village|world-|painted3d|impostor-3d/|places3d/|drawn-felt|harbour|rest|mountain|hall|ride|race3d|vehicles3d|characters3d|crowd|folk|near|way-|trees?|lens|planet|app-common|cosy|fish3d|boat|photo3d|float|tests/(freeze|village-kit))' "$D/real"; then
+    git worktree prune; git worktree add -q --detach "$D/frozen" "$sha" || exit 1
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/frozen/tests/freeze.mjs" world > "$D/frozen.txt" 2>&1; ok=$?
+    git worktree remove --force "$D/frozen"; [ $ok = 0 ] || { grep -vE '^ok' "$D/frozen.txt" | cut -c1-300 | head -20; echo "NOT PUSHED: 13 Universe stands still too long on a slow laptop, see above (node tests/freeze.mjs world, SHOW=1). Cut the work in pieces or look only at what is near: the top of that file says how"; exit 1; }
+    tail -1 "$D/frozen.txt"
+  fi
   # nobody's head or body jerks (tests/head-turn.mjs): whoever arrives in 13 Universe is watched for their first seconds, picture by picture, at every upload that changes the site (half a minute);
   # has something changed that moves people, so is all that may happen to somebody there: talks, benches, vehicles, others who come and go (two minutes). From v2.704.0 to v2.1049.0 a head
   # shook from side to side on arrival and no check saw it (2 January 2027): they all looked at single pictures. A busy computer gets a second chance

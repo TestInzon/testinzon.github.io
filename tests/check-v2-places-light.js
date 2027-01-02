@@ -5,9 +5,10 @@
 //   the files changed and the pages would still take the old ones.
 //   node tests/check-v2-places-light.js
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), read = f => fs.readFileSync(path.join(root, f), "utf8"); let pass = 0, fail = 0; const check = (n, ok, x) => { if (ok) pass++; else { fail++; console.log("FAIL " + n + (x !== undefined ? ": " + x : "")); } };
-const code = read("impostor-3d/world.js"), body = code.slice(code.indexOf("const V = new DataView(buf)"), code.indexOf("return { ...head, parts };")) + "return { ...head, parts };", unpack = new Function("buf", body);
+const code = read("impostor-3d/world.js"), body = code.slice(code.indexOf("const V = new DataView(buf)"), code.indexOf("return { ...head, parts };")) + "return { ...head, parts };", unpack = new (async () => {}).constructor("buf", "rest", body), calm = () => null /* here nobody plays meanwhile: no rests */;
+(async () => {
 for (const pl of ["village", "study", "library", "train", "lodge", "bridge", "camp"]){
-  const f = fs.readFileSync(path.join(root, "places3d", pl + ".w3d")), w = unpack(f.buffer.slice(f.byteOffset, f.byteOffset + f.length)); let sum = 0, n = 0; const P = [];
+  const f = fs.readFileSync(path.join(root, "places3d", pl + ".w3d")), w = await unpack(f.buffer.slice(f.byteOffset, f.byteOffset + f.length), calm); let sum = 0, n = 0; const P = [];
   for (const k in w.parts){ const p = w.parts[k], at = i => [0, 1, 2].map(j => p.pos[i * 4 + j] / p.scale + p.mid[j]), hue = i => { const a = p.day[i * 4], b = p.day[i * 4 + 1], c = p.day[i * 4 + 2], s = a + b + c + 9; return [a / s, b / s]; };
     if (k !== "hills") for (let i = 0; i < p.pos.length / 4; i += 2) P.push(at(i));
     if (/^(ground|land|far)/.test(k)) for (let t = 0; t < p.idx.length; t += 3) for (const [a, b] of [[0, 1], [1, 2]]){ const i = p.idx[t + a], j = p.idx[t + b], A = at(i), B = at(j), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (d < .2 || d > 1.6) continue; const x = hue(i), y = hue(j); if (Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) > .02) continue; sum += Math.abs(p.night[i * 4 + 1] - p.night[j * 4 + 1]) / d; n++; } }
@@ -21,3 +22,4 @@ check("water: a glint smaller than a dot of the screen fades out", (code.match(/
 /* the pieces of the village's ground meet without a crack (2 Jan 2027: the sky shone through on weak phones, 4 cm wide and 12 m long) */
 { const r = require("child_process").spawnSync("python3", [path.join(root, "tools/seal.py"), "look", "square-light", "square"], { encoding: "utf8" }); if (/ModuleNotFoundError/.test(r.stderr)) console.log("the ground's cracks: NOT ASKED, no numpy here"); else check("the village's ground has no open crack (python3 tools/seal.py square square-light closes them)", r.status === 0, (r.stdout + r.stderr).slice(0, 600)); }
 console.log("check-v2-places-light: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);
+})().catch(e => { console.log("FAIL", e); process.exit(1); });

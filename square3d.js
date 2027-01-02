@@ -5,15 +5,15 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.1165.0';
-import { chapelBell } from './chapel-bell.js?v=2.1165.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1165.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1165.0';
-import { lights, coat } from './world-still.js?v=2.1165.0';
-import { LIMB } from './land-light.js?v=2.1165.0';
-import { shadows } from './world-shadow.js?v=2.1165.0';
-import { worldWater, worldStream } from './world-water.js?v=2.1165.0';
-import { wide } from './world-ground.js?v=2.1165.0';
+import { sails, LONG } from './mill-sails.js?v=2.1166.0';
+import { chapelBell } from './chapel-bell.js?v=2.1166.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1166.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1166.0';
+import { lights, coat } from './world-still.js?v=2.1166.0';
+import { LIMB } from './land-light.js?v=2.1166.0';
+import { shadows } from './world-shadow.js?v=2.1166.0';
+import { worldWater, worldStream } from './world-water.js?v=2.1166.0';
+import { wide } from './world-ground.js?v=2.1166.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -51,7 +51,7 @@ export function walkmap(w) {
   const slope = (x, z) => { const d = .6, h = height(x, z), g = (a, b) => free(x + a, z + b) ? (height(x + a, z + b) - h) / d : null, e = [g(d, 0), g(-d, 0), g(0, d), g(0, -d)], m = (p, q) => p === null ? q === null ? 0 : -q : q === null ? p : (p - q) / 2; return [m(e[0], e[1]), m(e[2], e[3])]; };
   const clear = (x, z, r) => { if (!free(x, z)) return false; for (let i = 0; i < 8; i++) if (!free(x + Math.cos(i * TAU / 8) * r, z + Math.sin(i * TAU / 8) * r)) return false; return true; };
   /* somebody stands here for good: nobody walks through them, as through a bench */
-  const blocks = [], block = (x, z, r, high) => { blocks.push([x, z, high || 0]); /* high: how high it reaches, metres; without it whoever stands there, 1.5 (square-walk.js, more) */ for (let j = 0; j < w.nz; j++) for (let i = 0; i < w.nx; i++) if (Math.hypot(w.x + (i + .5) * w.c - x, w.z + (j + .5) * w.c - z) < r) B[j * w.nx + i] = E[j * w.nx + i] = 255; };
+  const blocks = [], block = (x, z, r, high) => { blocks.push([x, z, high || 0]); /* high: how high it reaches, metres; without it whoever stands there, 1.5 (square-walk.js, more) */ /* only the squares it can reach: the whole village was gone through for every seat of a fire, half a second on a slow laptop (2 Jan 2027) */ for (let j = Math.max(0, Math.floor((z - r - w.z) / w.c - .5)), j1 = Math.min(w.nz - 1, Math.ceil((z + r - w.z) / w.c)); j <= j1; j++) for (let i = Math.max(0, Math.floor((x - r - w.x) / w.c - .5)), i1 = Math.min(w.nx - 1, Math.ceil((x + r - w.x) / w.c)); i <= i1; i++) if (Math.hypot(w.x + (i + .5) * w.c - x, w.z + (j + .5) * w.c - z) < r) B[j * w.nx + i] = E[j * w.nx + i] = 255; };
   /* what is built later on (two.js): f(x, z, height or null) answers null: nobody walks there, a number: that high, undefined: as it was */
   const build = (x0, z0, x1, z1, f, what) => { for (let j = Math.max(0, Math.floor((z0 - w.z) / w.c)); j <= Math.min(w.nz - 1, Math.floor((z1 - w.z) / w.c)); j++) for (let i = Math.max(0, Math.floor((x0 - w.x) / w.c)); i <= Math.min(w.nx - 1, Math.floor((x1 - w.x) / w.c)); i++) { const at = j * w.nx + i, b = B[at], h = f(w.x + (i + .5) * w.c, w.z + (j + .5) * w.c, b === 255 ? null : w.lo + b * k); if (h === undefined) continue; B[at] = E[at] = h === null ? 255 : clamp(Math.round((h - w.lo) / k), 0, 254); K[at] = KIND.indexOf(h === null ? 'stone' /* no boat goes through it either */ : what || 'grass'); } };
   /* the trees: a trunk stops whoever walks, and nothing else of a tree does. Only those that this device draws: light leaves some out */
@@ -77,17 +77,21 @@ export async function makeSquare(o = {}) {
   }
   /* what stands throws its shadow here too (world-still.js), on whatever lies flat; between the houses round the well the ground has its own painted in */
   { const v = lean.vertexShader; lean.vertexShader = 'varying vec3 vP; ' + v.replace('vD = -p.z;', 'vD = -p.z; vP = (modelMatrix * vec4(transformed, 1.)).xyz;'); lean.fragmentShader = 'varying vec3 vP; ' + lean.fragmentShader; for (const m of [P.mats.plain, lean]) coat(m, P.u, 'gnd_ = .6; lie_ = abs(up_.y) / max(length(up_), 1e-9); sun_ = smoothstep(.45, .8, lie_) * smoothstep(27., 46., length(vP.xz));', 'vP', LIES); }
+  const rest = window.TPGL.breather(8), pause = async () => { const b = rest(); if (b) await b; }; await pause();
   const Z = o.planet, id = o.place || 'village', onto = m => Z ? Z.round(m, id) : m; if (Z) { onto(P.mats.plain); onto(lean); }
   const worlds = [P], parts = []; let shade = null; const shades = gl => shadows({ gl, map, u: P.u, parts: () => parts, lamps: W.glow, sun: DAY.at, moon: NIGHT.at, ...(Z ? { back: v => Z.back(id, v), lay: (x, z, q, out) => Z.turn(id, x, z, q, out) } : {}) }); if (o.gl) shade = shades(o.gl); if (shade) { shade.wear(P.mats.plain, 'vP'); Object.assign(P.u, shade.uniforms); }
   const gone_ = [] /* what had to go where something was built later on: api.fell */, cutting = function* (m, f) { const P = m.geometry.attributes.position, I = m.geometry.index, q = m.position, k = m.scale.x, on = i => f(P.getX(i) * k + q.x, P.getY(i) * k + q.y, P.getZ(i) * k + q.z); let any = false; for (let i = 0; i < I.count; i += 3) { if (i % 6000 === 5997) yield; const a = I.getX(i); if (on(a) && on(I.getX(i + 1)) && on(I.getX(i + 2))) { I.setX(i + 1, a); I.setX(i + 2, a); any = true; } } if (any) I.needsUpdate = true; }, cut = (m, f) => { for (const x of cutting(m, f)); };
   const take = w => { if (gone_.length) for (const n in w.parts) if (/^(near|park|far)/.test(n)) for (const f of gone_) cut(w.parts[n], f); for (const n in w.parts) { const m = w.parts[n]; m.name = n; if (/^hills|^water/.test(n)) m.userData.whole = 1; m.updateWorldMatrix(true, false); m.userData.world = m.userData.box.clone().applyMatrix4(m.matrixWorld); const f = w.file.parts[n]; m.userData.core = f.core; m.userData.end = f.end; m.userData.plain = f.away || []; parts.push(m); } }; P.file = W; take(P);
+  await pause();
   /* the river (world-water.js): the sheet that came with the file only says where it lies */
   let water = null, riverOf = null, brookOf = null; if (P.parts.water) { const w = P.parts.water, B = w.userData.world, y = map.w.water ?? -6.3; parts.splice(parts.indexOf(w), 1); w.removeFromParent(); w.geometry.dispose(); delete P.parts.water;
-    riverOf = light => worldWater({ parts: Object.values(P.parts).filter(m => /^(bare|ground|sea)/.test(m.name)), box: [B.min.x - 2, B.min.z - 3, B.max.x + (W.harbour ? 9 : 2), B.max.z + 3], open: W.harbour ? [104.4, 109.8] : null /* the river's mouth: SEAM in world-beyond.js */, level: y, light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null, flow: FLOW[id] }); water = riverOf(!!o.light);
+    const keep_ = {}; riverOf = light => worldWater({ keep: keep_, parts: Object.values(P.parts).filter(m => /^(bare|ground|sea)/.test(m.name)), box: [B.min.x - 2, B.min.z - 3, B.max.x + (W.harbour ? 9 : 2), B.max.z + 3], open: W.harbour ? [104.4, 109.8] : null /* the river's mouth: SEAM in world-beyond.js */, level: y, light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null, flow: FLOW[id] }); water = riverOf(!!o.light);
     Object.assign(water.mesh.userData, { whole: 1, world: water.mesh.userData.box }); parts.push(water.mesh); group.add(water.mesh); }
+  await pause();
   /* the river through the middle of the village, down its own slope (stream.py) */
   let stream = null; if (W.stream) { brookOf = light => worldStream({ line: W.stream.p, stone: W.stream.stone, light, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null }); stream = brookOf(!!o.light);
     Object.assign(stream.mesh.userData, { whole: 1, world: stream.mesh.userData.box }); parts.push(stream.mesh); group.add(stream.mesh); if (water) water.stream = stream; }
+  await pause();
   const who_ = { value: Array.from({ length: o.light ? 6 : 12 }, () => new THREE.Vector4(0, 0, .001, 0)) }, blades = tufts({ map, day: P.u.uDay, time: P.u.uT, who: who_, sky: P.u.uSky }); blades.group.visible = false; group.add(blades.group); onto(blades.material);
   /* a part that comes later: points of a fine grid first, then all of it */
   const u = P.u, veil = new THREE.ShaderMaterial({ uniforms: { ...u, uIn: { value: 0 } }, vertexShader: P.mats.plain.vertexShader, fragmentShader: P.mats.plain.fragmentShader.replace(/void main\(\)\{(\s*vec3 up_ = [^;]*;)?/, (_, a) => 'uniform float uIn; float bay(vec2 p){ p = floor(mod(p, 4.)); vec2 h = floor(p * .5), l = mod(p, 2.); return (4. * (l.x == l.y ? l.x * 1. : l.y * 3. + l.x * 2. - l.x * l.y * 5.) + (h.x == h.y ? h.x * 1. : h.y * 3. + h.x * 2. - h.x * h.y * 5.) + .5) / 16.; } void main(){' + (a || '') + ' if (bay(gl_FragCoord.xy) > uIn) discard;') });

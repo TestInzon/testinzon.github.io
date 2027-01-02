@@ -5,13 +5,14 @@ import { THREE, merge, rnd, TAU, lerp } from './stage.js';
 const BASE = new URL('../places3d/', import.meta.url).href, VER = '?v=95866918'; // node tools/files.js, part of every release, gives a changed place a new number by itself
 const files = new Map(), SQUEEZED = typeof DecompressionStream === 'function';
 /* the file: see write() in world.py */
-function read(buf) {
+/* a part at a time: all of it at once held the page for a third of a second on a slow laptop (2 Jan 2027) */
+async function read(buf) { const rest = typeof window !== 'undefined' && window.TPGL && window.TPGL.breather ? window.TPGL.breather(8) : () => null;
   const V = new DataView(buf), n = V.getUint32(4, true), B = new Uint8Array(buf); if (B[0] !== 87 || B[1] !== 51) throw new Error('not a world'); const head = JSON.parse(new TextDecoder().decode(B.subarray(8, 8 + n))), parts = {}, [fine, tint] = head.fine; let at = 8 + n;
   for (const [name, nv, nf, core, scale, mid, away] of head.parts) { // away: [[first face, end, how many metres off], ...]: the same part plainer, for the distance (tools/lighten.mjs)
     const pos = new Int16Array(nv * 4); for (let k = 0; k < 3; k++) { const a = at + k * nv, b = a + 3 * nv; for (let i = 0, s = 0; i < nv; i++) { s = (s + (B[a + i] | B[b + i] << 8)) << 16 >> 16; pos[i * 4 + k] = s; } } at += nv * 6;
     const tone = () => { const c = new Uint8ClampedArray(nv * 4), g = at, r = at + nv, b = at + 2 * nv; for (let i = 0, G = 0, R = 0, L = 0; i < nv; i++) { G = (G + B[g + i]) & 255; R = (R + B[r + i]) << 24 >> 24; L = (L + B[b + i]) << 24 >> 24; const v = G * fine; c[i * 4] = v + R * tint; c[i * 4 + 1] = v; c[i * 4 + 2] = v + L * tint; } at += 3 * nv; return new Uint8Array(c.buffer); }, night = tone(), day = head.props ? null : tone(), more = B.subarray(at, at += nv); if (day) for (let i = 0; i < nv; i++) night[i * 4 + 3] = more[i];
     const m = nf * 3, idx = new (nv > 65535 ? Uint32Array : Uint16Array)(m); const base = away ? away[0][0] * 3 : m; for (let i = 0, top = 0; i < base; i++) { const h = B[at + i] | B[at + m + i] << 8; idx[i] = top - h; if (!h) top++; } for (let i = base, q = 0; i < m; i++) { const h = B[at + i] | B[at + m + i] << 8; idx[i] = q += h & 1 ? -(h + 1) >> 1 : h >> 1; } at += m * 2;
-    parts[name] = { pos, night, day, more, idx, core, scale, mid, away, end: away ? away[0][0] : nf };
+    parts[name] = { pos, night, day, more, idx, core, scale, mid, away, end: away ? away[0][0] : nf }; { const b = rest(); if (b) await b; }
   }
   return { ...head, parts };
 }

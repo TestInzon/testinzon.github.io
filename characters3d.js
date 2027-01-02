@@ -9,6 +9,13 @@ import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=36';
 import { Coat, HAIR } from './characters3d-fur.js?v=10';
 
+/* How much room somebody takes up, asked once for each, so that nobody is drawn who is out of the picture. three.js moves every one of their thousands of points by its bones for it, a stop of
+   a tenth of a second for everybody who came (2 Jan 2027). Every ninth point and a hand's breadth more round it says the same */
+{ const mid = new THREE.Vector3(), v = new THREE.Vector3(), box = new THREE.Box3(); THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
+  const P = this.geometry.attributes.position, n = P.count, d = n > 900 ? 9 : 1, L = []; if (this.boundingSphere === null) this.boundingSphere = new THREE.Sphere(); box.makeEmpty();
+  for (let i = 0; i < n; i += d) { this.getVertexPosition(i, v); L.push(v.x, v.y, v.z); box.expandByPoint(v); } box.getCenter(mid); let r = 0; for (let i = 0; i < L.length; i += 3) r = Math.max(r, (L[i] - mid.x) ** 2 + (L[i + 1] - mid.y) ** 2 + (L[i + 2] - mid.z) ** 2);
+  this.boundingSphere.center.copy(mid); this.boundingSphere.radius = Math.sqrt(r) * (d > 1 ? 1.12 : 1); }; }
+
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
 /* the site's avatar ids */
 export const AVATAR_TO_CHARACTER = { dolphin: 'finn', wombat: 'wommy', turtle: 'lumi', cockatoo: 'koki', koala: 'koda', platypus: 'paddy', kookaburra: 'kiki', kangaroo: 'roo', wallaby: 'wally', magpie: 'maggie' };

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1166.0] — 2027-01-02 AEDT — 13 Universe opens without standing still
+- **Why:** the owner, 2 January: "for slower devices this game MUST be optimised", "but avoid freezing at all costs". On a computer four times slower than ours the picture stood still for up to three seconds while 13 Universe opened, and again and again in the first minute
+- **Cause:** whole places were measured or built in one go, in the middle of the picture: the solid ground against every square of the village, far pieces of the land at full fineness, the houses, the harbour, the beach, the circuit, the farm, the shadows, all ten race cars before anybody had asked for one
+- **Now:** the same work looks only at what matters and is done in small pieces, and the page goes on in between. The world is the same: every piece of it was compared with the version before, point by point, and so was the ground one walks on, 148,000 places
+- **Measured on a computer slowed down four times, without a graphics chip:** longest stop while it opens 1.8 to 3.1 seconds before, about 0.7 now; all stops together 10 to 14 seconds before, 4.4 now; on the first walk 0.63 before, 0.24 now; the Bag's first opening 1.3 before, 0.28 now; calling a car 1.6 before, 0.19 now; lining up for a race 1.7 before, 0.28 now
+- **Where a new device begins:** nobody knew a device on its first visit, so all began on High and went down step by step while they played. Now the chip's name is asked once: a chip that is part of an older laptop's processor, or a simple phone's, begins on Low, a middling one on Medium, everything else on High as before. It stays Auto: with plenty to spare it goes up again. What somebody has picked in Settings isn't touched
+- **Origin** lays itself out once while it opens, not three times: longest stop 1.1 seconds before, 0.5 now
+- **Prevention:** tests/freeze.mjs opens 13 Universe on a laptop four times slower than ours, looks about, walks, opens the map and the Bag, calls a car and goes to the circuit, and fails when the page stands still longer than its mark anywhere. It fails on v2.1148.0. Asked at every push that touches the world (under a minute)
+- **Status:** on only13 once it is put there, not on Test. Not yet on a real phone or a real slow laptop. No change in Firebase
+
 ## ⚡ [2.1165.0] — 2027-01-02 AEDT — The first piece picked up in the garage no longer holds the page
 - **Why:** measured once more after v2.1161.0: picking up the first piece stopped a processor slowed four times for 0.3 to 1.5 seconds
 - **Cause:** the white line round a piece was put together by the graphics chip only at that moment. And a garage that opens furnished, the usual case, got none of the drawings that are made ready beforehand: its room was measured before the character stood there, and both hung together

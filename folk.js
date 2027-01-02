@@ -56,7 +56,13 @@ root.TPFolk = function(o){
   }
   function way(a, b){ return V.map.way(a[0], a[1], b[0], b[1]); }
   /* today's rounds, and tomorrow's a little before it grows light: worked out one a picture, so that no picture waits for them */
-  function dayOf(f, n){ if (f.days[n]) return f.days[n]; if (made > 0) return null; made++; var d = f.days[n] = TPFolkCore.plan(f.who, n, way); Object.keys(f.days).forEach(function(k){ if (+k < n - 1) delete f.days[k]; }); return d; }
+  var LATER = { later: true };
+  function dayOf(f, n){ if (f.days[n]) return f.days[n]; if (made > 0) return null; made++;
+    /* a day is thirty ways through the village, a third of a second of looking on a slow laptop, and all of it stood in one picture (2 Jan 2027): a few ways a picture now, the rest in the next ones. What is found is kept,
+       so the day comes out the same as in one go */
+    var K = f.ways && f.ways.n === n ? f.ways : f.ways = { n: n, all: {} }, t0 = performance.now(), d = null;
+    try { d = TPFolkCore.plan(f.who, n, function(a, b){ var k = a + ">" + b; if (k in K.all) return K.all[k]; if (performance.now() - t0 > 8) throw LATER; return K.all[k] = way(a, b); }); } catch(e){ if (e !== LATER) throw e; return null; }
+    f.days[n] = d; f.ways = null; Object.keys(f.days).forEach(function(k){ if (+k < n - 1) delete f.days[k]; }); return d; }
 
   /* ── once a picture ── */
   function step(dt){

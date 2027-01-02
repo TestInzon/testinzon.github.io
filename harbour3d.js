@@ -5,7 +5,7 @@
      H.step()   once a picture      H.end()
    The boats that lie here are the rental boats (BERTHS in square-water.js, boat3d.js); the pieces: tools/painted/harbour.py. Three drawings in all: what is built, the cloth, the words. */
 import { THREE } from './impostor-3d/stage.js';
-import { TAIL, HAZE, OUT, HIGH, CLOTH as WIND } from './land-light.js?v=2.1165.0';
+import { TAIL, HAZE, OUT, HIGH, CLOTH as WIND } from './land-light.js?v=2.1166.0';
 /* the three boards of the signpost: how high, how much each is turned (SIGNS in tools/painted/harbour.py). All point down the river: every way out leads there first */
 const SIGNS = [[2.42, .10], [1.96, -.06], [1.50, .05]], WORDS = [['The open sea', '넓은 바다'], ['The beach', '바닷가'], ['The lake', '호수']], INK = ['#ffffff', '#4a2c10', '#ffffff'], CLOTH = ['#c4493a', '#fbf1dc', '#3f86b5', '#e8b13c', '#3f9a92'], POLE = 4.3, FILES = l => ['harbour' + (l ? '-s' : '') + '.gz'];
 export const harbourFiles = l => FILES(l).map(n => new URL('./places3d/' + n + '?v=1', import.meta.url).href);
@@ -24,8 +24,8 @@ export async function harbour(o) {
   const { P, id, S, mat, u, light, eye, head } = o, made = [], keep = x => { made.push(x); return x; }, group = new THREE.Group(), D = new THREE.Object3D(), [cx, cz, turn, deck] = head.at, col = new THREE.Color(); group.name = 'harbour'; await S.more(harbourFiles(light)); if (o.gone()) return null;
   const DAY = `mix(day * vec3(.30, .36, .62) + vec3(.012, .035, .035), day, max(uDay, ${HIGH}))`, still = q => { q.frustumCulled = false; q.matrixAutoUpdate = false; group.add(q); return q; };
   /* what is built, in one drawing; a strong device has it finer while one is near */
-  const L = head.things.map(([name, x, y, z, q]) => { D.position.set(x, y, z); D.rotation.set(0, q, 0); D.scale.setScalar(1); D.updateMatrix(); return { name, m: D.matrix.clone() }; }), all = [S.built(L, 1, true)], box = new THREE.Box3(); all[0].name = 'harbour'; all[0].matrixAutoUpdate = false; for (const e of L) box.expandByPoint(D.position.setFromMatrixPosition(e.m)); box.expandByVector(D.position.set(14, 5, 14));
-  if (!light) { await new Promise(go => setTimeout(go, 0)); const q = S.built(L, 0, true); q.name = 'harbour'; q.matrixAutoUpdate = false; q.visible = false; all.push(q); }
+  const L = head.things.map(([name, x, y, z, q]) => { D.position.set(x, y, z); D.rotation.set(0, q, 0); D.scale.setScalar(1); D.updateMatrix(); return { name, m: D.matrix.clone() }; }), all = [await S.builtSoon(L, 1, true)], box = new THREE.Box3(); all[0].name = 'harbour'; all[0].matrixAutoUpdate = false; for (const e of L) box.expandByPoint(D.position.setFromMatrixPosition(e.m)); box.expandByVector(D.position.set(14, 5, 14));
+  if (!light) { await new Promise(go => setTimeout(go, 0)); const q = await S.builtSoon(L, 0, true); if (o.gone()) return null; q.name = 'harbour'; q.matrixAutoUpdate = false; q.visible = false; all.push(q); }
   const poles = head.things.filter(t => t[0] === 'flagpole').map(t => [t[1], t[2] + POLE, t[3]]).sort((a, b) => a[0] - b[0]);
   /* cloth, all of it in one drawing: a flag on every pole (our own, no country's: the dove 13, a fish, an anchor, each on one plain colour (FLAGS)), and strings of pennants from pole to pole, over everybody's head.
      Each point brings where it hangs, its colour, and: for a flag how far along it is, how far up, and how the flag lies to the wind (z); for a pennant x: how freely it swings (z: -9) */

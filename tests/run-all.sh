@@ -80,6 +80,7 @@ wait
 ( one node tests/files.mjs; one node tests/smooth-check.mjs; one node tests/origin-light.mjs; one node tests/origin-glide.mjs; one node tests/light.mjs; one node tests/blur.mjs ) &   # and the smoothness check a player starts in Settings; and Origin, which makes its chapters one by one; and what is farther away in the 3D films is softer
 # every face in the light, in every show of something new in My house (alone: it draws a lot)
 wait
+one node tests/freeze.mjs   # alone: 13 Universe and the pages never stand still on a slow laptop
 ( one node tests/stops.mjs; one node tests/garage-press.mjs; one node tests/house-light.mjs; one node tests/slow.mjs ) &   # and Impostor never holds the page while its table is made, nor does the garage at any press; the notice of a slow device covers nothing, and Ultra low draws no 3D
 ( one node tests/furnish-fit.mjs ) &
 # a garage arranged by whoever lives there: nothing stands in anything, whatever an account says, with mouse, finger and keys

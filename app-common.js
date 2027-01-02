@@ -72,6 +72,32 @@ window.TPGL = (function(){
     try { const s = JSON.parse(localStorage.getItem("tp_ease") || "null"); if (s && s.n >= 0) own = { n: Math.min(MOST, s.n | 0), at: s.at || 0, r: s.r || {}, hold: Math.max(6e5, s.hold || 0), up: s.up || 0 }; else own = { n: 0, at: 0, r: {}, hold: 6e5, up: 0 }; } catch(e){}
     if (own.n && Date.now() - own.at > 14 * 864e5){ own.n--; own.at = Date.now(); own.hold = 6e5; }      // two weeks: one step up, to see
   }
+  /* The very first time on a device nothing is known yet, and every new visitor began on High until the clock had said no, five seconds and more a step: a laptop whose chip is part of
+     the processor spent its first minutes in 13 Universe on four steps down (the owner, 2 Jan 2027: "for slower devices this game MUST be optimised", "avoid freezing at all costs").
+     So whoever is new is asked once for the chip's name, and one that is known to be weak begins on Low, a middling one on Medium. It is only where Auto begins: a minute with plenty to
+     spare takes it up again, like any other. An unknown name begins on High, as before. tests/check-v2-pace.js has the names */
+  function guess(n, cores, memory){
+    n = String(n || ""); let m; const a = /Adreno[^0-9]*(\d{3})/i.exec(n), g = /Mali-G(\d+)/i.exec(n), least = (cores && cores <= 2) || (memory && memory <= 2) ? 4 : (cores && cores <= 4) || (memory && memory <= 4) ? 2 : 0; let k = 0;
+    if (a) k = +a[1] >= 830 || +a[1] >= 730 && +a[1] < 800 ? 0 : +a[1] >= 800 || +a[1] >= 700 || /^6[4-9]0$/.test(a[1]) ? 2 : 4;
+    else if (g) k = +g[1] >= 715 && +g[1] < 1000 || +g[1] >= 70 && +g[1] < 100 ? 2 : 4;
+    else if (/Mali|PowerVR|IMG |VideoCore|Tegra|Vivante/i.test(n)) k = 4;
+    else if ((m = /Xclipse (\d+)/i.exec(n))) k = +m[1] >= 900 ? 0 : 4;
+    else if (/SwiftShader|llvmpipe|softpipe|Basic Render|Software/i.test(n)) k = 4;      // no chip at all: the processor draws
+    else if (/Intel/i.test(n)) k = /Arc.{0,6} [AB]\d{3}/i.test(n) ? 0 : /Arc|Iris.{0,6} Xe/i.test(n) ? 2 : 4;
+    else if (/Radeon/i.test(n)) k = /\b(RX|Pro|R9|VII)\b/i.test(n) ? 0 : /Vega (?:[1-6]|3)\b|\bR[2-7]\b|HD \d{4}/i.test(n) ? 4 : 2;
+    else if (/GeForce/i.test(n)) k = /\b(GT |MX ?\d|[4-9]\d\dM\b)/i.test(n) ? 2 : 0;
+    return /Apple/i.test(n) ? 0 : Math.max(k, least);      // Apple's own chips keep up, and say little about themselves
+  }
+  function first(){
+    if (first.done || fixed || pick !== "auto") return; first.done = true;
+    try {
+      if (localStorage.getItem("tp_ease") || localStorage.getItem("tp_first")) return;
+      const gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; const i = gl.getExtension("WEBGL_debug_renderer_info"), n = guess(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER), navigator.hardwareConcurrency, navigator.deviceMemory), x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext();
+      localStorage.setItem("tp_first", String(n)); if (!n) return; own.n = n; own.at = Date.now() - 54e4; remember(); ease = next = n; shown();      // a minute from now on it may go up
+    } catch(e){}
+  }
+  /* asked while the first page rests, so that it is known before the first 3D place fetches its files (square.html takes the light ones then) */
+  try { window.addEventListener("load", function(){ (window.requestIdleCallback || setTimeout)(first, window.requestIdleCallback ? { timeout: 4000 } : 1200); }); } catch(e){}
   function settle(){ if (fixed) return; watching = pick === "auto"; next = watching ? own.n : PICK[pick]; if (next !== ease) apply(); else shown(); }
   try {
     const l = new URLSearchParams(location.search), f = l.get("ease"); learned(); try { most = +sessionStorage.getItem("tp_ease_most") || 0; } catch(e){}
@@ -162,12 +188,13 @@ window.TPGL = (function(){
       } catch(e){}
       return true;
     },
-    eased: function(){ return ease; },
+    eased: function(){ first(); return ease; },
     // picked in Settings: then no scene makes itself lighter on its own. What saves a page from a chip that hangs goes on all the same
     held: function(){ return forced || pick !== "auto" && !fixed; },
     flat: function(){ return pick === "ultra" && !fixed; },      // no 3D: picked in Settings, or taken when slow.js offered it
     // pick: auto, high, medium, low, ultra; now: what that comes to at this moment; least: the lightest of this visit
-    gfx: function(){ return { pick: pick, now: name(ease), step: ease, least: name(Math.max(most, ease)), fixed: fixed }; },
+    guess: guess,
+    gfx: function(){ first(); return { pick: pick, now: name(ease), step: ease, least: name(Math.max(most, ease)), fixed: fixed }; },
     setGfx: function(g){ try { if (g in PICK) localStorage.setItem("tp_gfx", g); else localStorage.removeItem("tp_gfx"); } catch(e){} learned(); pick = g in PICK ? g : "auto"; settle(); },
     cut: function(){ if (next !== ease) apply(); },      // the film cuts to another view: the moment for a step nobody sees
     dots: function(){ return DOTS[ease]; },      // for a scene that sets its size itself
