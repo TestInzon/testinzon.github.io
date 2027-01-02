@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1150.0] — 2027-01-02 AEDT — One clear question leads every race
+- **Why:** the owner, after the first race with friends: "we don't know what the question is currently". The verse so far stood in small letters in a strip, and nothing said what was asked
+- **Now:** the verse in large letters with one glowing gap. Lap 1: the words before and after it; lap 2: those before; the last lap: the last few, and empty boxes for the rest. Right or wrong, the words that belonged there fly into the gap, and the next question stands the moment an arch is passed
+- **Found on the way:** long words in answers were broken in two on phones ("perse-verance."), now all answers get a little smaller instead; the button for leaving was cut off on phones 320 wide; sideways on the smallest phones three answers had no room, so Boost stands above Jump there; "Seal it" made the picture jump aside in one frame, the eye glides now
+- **Kinder:** an answer tapped in time counts, also when the vehicle is still on its way over; it came too late at 2 to 5 of 100 arches
+- **Measured:** the last words and the answers read at 238 words a minute leave time to steer in 95 of 100 questions, also with a push. Only with the very biggest push somebody who reads all three long answers to the end runs short
+- **Prevention:** tests/race-question.mjs at every upload that touches races: 426 questions in two languages on eleven sizes, and whether a stranger could read from one picture what is asked. No check had ever looked at that
+- **Open:** real phones
+
 ## 🐛 [2.1149.0] — 2027-01-02 AEDT — The Bag is there from the first moment and comes out of its button
 
 - **The owner,** of 13 Universe: the Bag's icon "doesn't appear until a delay after entering universe", and could the window "smoothly look like it's appearing from the bag button when pressed?"
@@ -34,7 +43,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **where.css:** no pale box behind a book on the shelf under the pointer
 - **Checks:** corners-kit.mjs measures whatever stands at the edge of a card, shape-kit.mjs every pressed or hovered button; family, pressable and, before every push, opens ask them
 - **Status:** For only13. No Firebase change
-
 ## ✨ [2.1147.0] — 2027-01-02 AEDT — Races ask with whole words, never first letters
 - **Why:** the owner, after racing with friends: "don't do the first letter thing, just missing words"
 - **Before:** on the last lap the answers read "t_ c_", "h_ w_", "s_ t_", on the second they had holes, and the question stood in a few small words at the top
