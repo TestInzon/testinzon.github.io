@@ -24,13 +24,13 @@
      Z.view                                              the camera behind or in the head of whoever is me, walking or riding: .first, .look(dx, dy), .step(dt)
    A vehicle is as large as in the garage (house3d.js). Nothing here is random: every page draws the same. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { VEHICLES, mount, settle, SADDLE, HANG, remote } from './vehicles3d.js?v=2.1172.0';
-import { model } from './models3d.js?v=2.1172.0';
-import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1172.0';
-import { pack } from './ride-pack.js?v=2.1172.0';
-import { friend } from './ride-two.js?v=2.1172.0';
-import { spray, parted } from './spray.js?v=2.1172.0';
-import { stride } from './walk3d.js?v=2.1172.0';
+import { VEHICLES, mount, settle, SADDLE, HANG, remote } from './vehicles3d.js?v=2.1173.0';
+import { model } from './models3d.js?v=2.1173.0';
+import { AVATAR_TO_CHARACTER } from './characters3d.js?v=2.1173.0';
+import { pack } from './ride-pack.js?v=2.1173.0';
+import { friend } from './ride-two.js?v=2.1173.0';
+import { spray, parted } from './spray.js?v=2.1173.0';
+import { stride } from './walk3d.js?v=2.1173.0';
 
 const T = window.TPRide, HP = Math.PI / 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, turnTo = T.turnTo, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 const VER = (() => { try { return new URL(import.meta.url).search; } catch (e) { return ''; } })();
@@ -209,7 +209,9 @@ class Ride {
     // the hop onto the seat and off it again: over the side, in one arc
     if (this.hopT != null) { this.hopT = Math.min(1, this.hopT + dt / (calm ? .12 : .52)); const u = this.hopOff ? 1 - this.hopT : this.hopT, e = soft(u), arc = Math.sin(Math.PI * clamp(this.hopT, 0, 1)) * (calm || this.kind === 'glider' ? 0 : .75), s = 1 / this.big; g.position.set(this.at.x + (this.hopFrom.x * s - this.at.x) * (1 - e), this.at.y + (this.hopFrom.y * s - this.at.y) * (1 - e) + arc * s, this.at.z + (this.hopFrom.z * s - this.at.z) * (1 - e)); g.rotation.y = this.hopFrom.q * (1 - e); if (this.kind === 'glider') g.rotation.z *= e; const stood = SIZE / this.big / this.k; g.scale.setScalar(1 + (stood - 1) * (1 - e)); if (this.kind === 'glider' && e < 1) { g.updateWorldMatrix(true, true); _a.setFromMatrixPosition(w.root.matrixWorld); g.parent.worldToLocal(_a).sub(g.position); g.position.addScaledVector(_a, e - 1); }      // whoever hangs is held at the hips: on foot it is the soles that count
 
-      if (!this.hopOff && !this.sat && this.hopT > .62) { this.sat = true; w.pose(this.pose_ || (this.kind === 'car' ? 'drive' : this.M.seat.pose)); w.hold(this.friend ? this.holds : this.kind === 'car' ? this.car.userData.holds : this.M.holds ? this.M.holds(w.id) : null); if (!this.friend) { if (this.M) settle(this.M, w); else if (this.kind === 'car') window.Race3D.tuck(w); } if (this.fit) this.fit(); if (this.jolt) this.jolt(calm ? 0 : 1.3); if (this.kind === 'glider') this.suit(w); this.bobV -= calm ? 0 : 1.1; } if (this.hopT >= 1) { this.hopT = null; g.scale.setScalar(1); g.rotation.y = 0; g.position.copy(this.at); if (this.hopDone) { const f = this.hopDone; this.hopDone = null; f(); } } }
+      /* they sit down on the way, not once they are there: a body takes its time over a pose, and one that began shortly before the seat was still a hand's breadth over it, or before it, when the hop had ended (2 Jan 2027, tests/seated.mjs) */
+      if (!this.hopOff && !this.sits && this.hopT > .4 && this.kind !== 'glider') { this.sits = true; w.pose(this.pose_ || (this.kind === 'car' ? 'drive' : this.M.seat.pose), { speed: 13 }); }
+      if (!this.hopOff && !this.sat && this.hopT > .62) { this.sat = true; if (!this.sits) w.pose(this.pose_ || (this.kind === 'car' ? 'drive' : this.M.seat.pose)); w.hold(this.friend ? this.holds : this.kind === 'car' ? this.car.userData.holds : this.M.holds ? this.M.holds(w.id) : null); if (!this.friend) { if (this.M) settle(this.M, w); else if (this.kind === 'car') window.Race3D.tuck(w); } if (this.fit) this.fit(); if (this.jolt) this.jolt(calm ? 0 : 1.3); if (this.kind === 'glider') this.suit(w); this.bobV -= calm ? 0 : 1.1; } if (this.hopT >= 1) { this.hopT = null; g.scale.setScalar(1); g.rotation.y = 0; g.position.copy(this.at); if (this.hopDone) { const f = this.hopDone; this.hopDone = null; f(); } } }
     // they look where they go: into the bend, and at whoever is near when they stand
     if (this.turnG && !flier(this.kind) && this.kind !== 'feet') { const K = this.kind, stands = K === 'skateboard' || K === 'hoverboard', fast = o.v / this.V.top;
       this.tuck = near(this.tuck || 0, calm ? 0 : K === 'motorbike' ? clamp((fast - .62) / .4, 0, 1) : stands ? clamp((fast - 1.12) / .5, 0, 1) : 0, 3, dt);
@@ -223,7 +225,7 @@ class Ride {
   }
   /* the jacket and its four lines are measured as the pilot hangs in the air; on foot the lines rest */
   suit(w) { const g = this.g, p = g.position.clone(), r = g.rotation.clone(), k = g.scale.x; g.position.copy(this.at); g.rotation.set(0, 0, this.atZ); g.scale.setScalar(1); w.pose('fly', { instant: true }); w.update(0, 0); this.root.updateMatrixWorld(true); this.M.harness(w); this.lines = w.straps[w.straps.length - 1]; g.position.copy(p); g.rotation.copy(r); g.scale.setScalar(k); w.pose('jump', { instant: true }); w.pose('fly'); }
-  hop(from, off, done) { if (!this.who) { if (done) done(); return; } this.hopFrom = from; this.hopT = 0; this.hopOff = !!off; this.hopDone = done || null; this.sat = !!off; this.who.hold(null); this.who.pose(this.kind === 'glider' ? 'stand' : 'jump', off ? undefined : { instant: true }); }
+  hop(from, off, done) { if (!this.who) { if (done) done(); return; } this.hopFrom = from; this.hopT = 0; this.hopOff = !!off; this.hopDone = done || null; this.sat = this.sits = !!off; this.who.hold(null); this.who.pose(this.kind === 'glider' ? 'stand' : 'jump', off ? undefined : { instant: true }); }
   /* where the rider's eyes are */
   eye(v) { const b = this.who && this.who.bones.head; if (!b) return v.set(this.x, this.y + 1.5, this.z); this.root.updateMatrixWorld(true); this.root.worldToLocal(v.setFromMatrixPosition(b.matrixWorld)); const c = Math.cos(this.q - HP), n = Math.sin(this.q - HP), x = v.x, z = v.z; return v.set(this.x + x * c + z * n, this.y + (this.leap_ || 0) + v.y, this.z - x * n + z * c); }      // in the place's own metres
   end() { if (this.two) this.two.end(); this.leave(); this.root.removeFromParent(); this.spot.material.dispose(); if (this.glow) this.glow.material.dispose(); if (this.bow) { this.bow.removeFromParent(); this.bow.geometry.dispose(); this.bow.material.dispose(); this.bow = null; } const free = m => { if (m.userData && m.userData.model) return; if (m.geometry) m.geometry.dispose(); for (const q of [].concat(m.material || [])) if (q.type !== 'MeshStandardMaterial') q.dispose(); }; if (this.M) { if (this.M.dispose) this.M.dispose(); else this.M.root.traverse(free); } }

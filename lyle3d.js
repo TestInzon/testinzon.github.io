@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES } from './characters3d.js';
 import * as Wear from './characters3d-wear.js?v=17';
-import { folk } from './folk3d.js?v=2.1172.0';
+import { folk } from './folk3d.js?v=2.1173.0';
 const HANG = { a: [.30, -.95, .06], f: [.10, -.98, .14] }, own = (name, R, more) => { const p = { L: HANG, R, ...more }; POSES[name] = p; KIND_POSES.wings[name] = p; };
 /* upper arm, fore arm: which way each points, outwards, up, forwards. The stick stands across the fore arm, so it is upright while that points forwards */
 own('lyleRest', { a: [.86, -.50, .10], f: [-.16, -.04, .98] }); own('lyleUp', { a: [.74, .62, .26], f: [-.08, .34, .94] }, { chest: -.06 }); own('lyleDown', { a: [.72, -.42, .55], f: [.10, -.72, .68] }, { chest: .10 });

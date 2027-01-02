@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1173.0] — 2027-01-02 AEDT — Getting on ends in the seat, not beside it
+
+- **Mended:** whoever hopped onto a motorbike or into a car was still a hand's breadth over the seat, or before it, for a moment when the hop had ended. They sit down on the way now and arrive seated, on a slow device too.
+- **Mended with it:** whoever got on and off in quick turns was drawn farther out of themselves every time, Roo, Wally and Kiki by more than a metre after many. The feet took the place somebody was in on their way down from a vehicle for their own.
+- **How:** the seat's pose begins at two fifths of the hop instead of three (ride3d.js, sits); where a leg and the body belong comes from the model and never from the picture just drawn (walk3d.js, still()).
+- **Checks:** tests/seated.mjs had failed about every second run at the motorbike: 12 to 19 cm with slow pictures, 2 cm now. New there: sixteen times on and off in quick turns.
+- **Status:** On only13 once it is put there, not on Test. No change in Firebase.
+
 ## ✨ [2.1172.0] — 2027-01-02 AEDT — The hang glider opens and waits for you, and for a friend
 
 - **New:** Fly opens the hang glider and it stands there, on the ground or on a roof, instead of running off at once (the owner, 2 Jan 2027: "when hang glider activate give chance to allow someone to join not instantly jump"). A friend beside it gets on with Ride along, the pilot reads who it is, and Take off 이륙 (Space, or Z once more) brings them up. Running over an edge does it too. Alone it is one press out, one press up. Put away 접기 on the blue button folds it, and after a minute without a word it folds by itself.
