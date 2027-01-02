@@ -98,7 +98,7 @@ function present(seed, j, seat, place){ var x = dice((seed ^ Math.imul(j + 3, 0x
 /* ── the loop and the mud ── the owner, 1 Jan 2027: "even possible like ramps (and even upside down ramps) and boosts and slowdowns appear?", and "a way to do with sealing the Word". So the right words open the
    loop, and nothing else does. A miss is no dead end: the flat road beside it, with a patch of mud. u: metres after the line, on the long straight, right behind the first arch of a lap; side: where it goes in and comes out;
    R, wide: how big; time: seconds round it, the same for everybody on every device; flat: the side of the other road; mud: [from, to] after u. Off in one step: STUNTS = false */
-var STUNTS = false, LOOP = { u: 78, side: [3.2, -.4], R: 4.9, wide: 3.5, time: 1.5, v: 20, flat: -3.75, mud: [1, 7.5], slow: 3.8, out: 9 };
+var STUNTS = true, LOOP = { u: 78, side: [3.2, -.4], R: 4.9, wide: 3.5, time: 1.5, v: 20, flat: -3.75, mud: [1, 7.5], slow: 3.8, out: 9 };
 function loopsOf(S, N, laps){ var j = -1; S.forEach(function(a, i){ if (a <= LOOP.u - 12 && a >= LOOP.u - 24 && (i + 1 >= S.length || S[i + 1] > LOOP.u + 26)) j = i; }); var o = []; if (j < 0) return o; for (var l = 0; l < laps; l++) o.push({ u: LOOP.u + l * N, arch: l * S.length + j }); return o; }
 function gate(s, T, i, ok){ var L = T.loops; if (!L) return; for (var j = 0; j < L.length; j++) if (L[j].arch === i){ s.st = { k: ok ? 1 : -1, u0: s.u, a: s.side, u: L[j].u, p: 0 }; s.done.push(ok ? "in" : "flat"); } }
 function soft(x){ x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }

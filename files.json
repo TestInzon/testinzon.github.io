@@ -1,4 +1,4 @@
-{"v":"2.1121.0","f":{
+{"v":"2.1122.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -4360,7 +4360,7 @@
 "cheer.css":"KXCjWm-f5va",
 "cheer.js":"mB1TElvDdhy",
 "circuit-core.js":"6aL9cOkd8jj",
-"circuit-race-core.js":"dyYKN7jksai",
+"circuit-race-core.js":"5WeJ7YUosah",
 "circuit-race.css":"VN_M62U-i03",
 "circuit-race.js":"7AFy0Rln26jx",
 "circuit-wheel.js":"UVcKHIiO6f4",
@@ -4697,7 +4697,7 @@
 "hall-floor.js":"LoNpD_Zp4oh",
 "hall-inside.js":"ig8I6gPE7zh",
 "hall-stands.js":"8C-TahoAd2y",
-"handbook-book.js":"9fXVc9tv14wy",
+"handbook-book.js":"YluU87lM154f",
 "handbook-numbers.js":"QUGXpOw_102",
 "handbook-try.js":"0bLI7wnt8v4",
 "handbook.css":"sazui-xpgai",

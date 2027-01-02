@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1122.0] — 2027-01-02 AEDT — The right words open a loop at the circuit
+
+- **Why:** the owner asked for ramps, "even upside down ramps", boosts and places that slow one down, and for a way to seal the Word with the race. So the words decide which road one takes
+- **Now:** behind the first arch of every lap stands a wooden loop. Right: round it, all the way over, and out with a push. A miss: the flat road beside it, through a patch of mud, about half a second slower. The verse stands in gold on its outside: whole on the first lap, half of it on the next, only its beginning on the last
+- **Seen by all:** friends and bots go round it too, one behind the other where several come at once. The eye stays level; with calm movement switched on it doesn't move at all
+- **How:** circuit-race-core.js (LOOP, gate, stunt: the same seconds for everybody on every device), world-race.js (the ring and the mud), ride3d.js (ride.round: a vehicle turned over, only to the eye). Only in races lined up in the lobby; older pages don't understand such a race and stay out of it
+- **Fair:** 200 races in numbers (tests/check-v2-circuit-loop.js): who knows the verse wins, tapped or steered, and a race takes about as long as without the loop
+- **Off in one step:** STUNTS = false in circuit-race-core.js
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Real phones are still unchecked
+
 ## ✨ [2.1121.0] — 2027-01-02 AEDT — Races at the circuit are driven like everything in 13 Universe
 
 - **Why:** the owner asked whether a race uses the world's driving controls, and said yes to it: nobody should have to learn a second way to drive
