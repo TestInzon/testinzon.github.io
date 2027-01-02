@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1155.0] — 2027-01-02 AEDT — The Bag doesn't blink when it is opened again halfway
+
+- **Seen in our own film of it:** whoever pressed the Bag's button again while the window was still going back into it saw the window turn round where it was, but everything in it vanished for a moment and came a second time
+- **Now** what lies in it stays as it is (float.js says so with the class "turned", cosy.css)
+- **Prevention:** tests/bag-door.mjs asks it at four sizes, with finger, mouse and key
+- **Status:** For only13. Real phones untried. No Firebase change
+
 ## ✨ [2.1154.0] — 2027-01-02 AEDT — My friends are one press away inside 13 Universe
 - **Why:** the owner: "a good way to look at my friends list in the UI to invite people to join or to me etc, either semi hidden in the ui? or always showing", and to the picture: "ensure Join is not teleporting them to you (unless it's to an activity like the race one) but just leading to there"
 - **New:** a small button under the round map, "Friends" 친구 (key P), with how many are on. It opens a list beside the game: who is in 13 Universe and how far off, who is elsewhere on the site and what they do, and how many aren't on
@@ -8931,7 +8938,7 @@ The owner: "I like that background music for impostor actually ! can you make a 
 
 ## 🚀 [2.194.0] — 2026-12-25 AEDT — Stamp the Word: the three page turns equally loud
 
-**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Files:** assets/sfx/k-page-2.mp3, k-page-3.mp3, tools/kenney-sounds.py, sfx.js (a new number, so no browser keeps the old files), every page (`?v=2.1154.0`). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Files:** assets/sfx/k-page-2.mp3, k-page-3.mp3, tools/kenney-sounds.py, sfx.js (a new number, so no browser keeps the old files), every page (`?v=2.1155.0`). No Firebase change.
 
 - Through the player's limiter, two of the three takes came out up to 6 dB quieter than the first. Now within 1.5 dB.
 
@@ -8947,7 +8954,7 @@ The owner: "I like that background music for impostor actually ! can you make a 
 
 ## 🚀 [2.192.0] — 2026-12-25 AEDT — Recorded sounds by Kenney come first, where they fit
 
-**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "prioritise Kenney's sounds but make sure they do fit the scenes". **Files:** sfx.js, stamp.html, stamp-film.js, assets/sfx/k-*.mp3 (27 NEW, 183 kB in all), tools/kenney-sounds.py (NEW, cuts them), tests/check-v21920.js (NEW), every page (`?v=2.1154.0`). The same in English and Korean. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point: the version below). **Asked by:** the owner, 25 Dec 2026: "prioritise Kenney's sounds but make sure they do fit the scenes". **Files:** sfx.js, stamp.html, stamp-film.js, assets/sfx/k-*.mp3 (27 NEW, 183 kB in all), tools/kenney-sounds.py (NEW, cuts them), tests/check-v21920.js (NEW), every page (`?v=2.1155.0`). The same in English and Korean. No Firebase change.
 
 - **Licence:** Casino Audio, Impact Sounds and RPG Audio by Kenney (kenney.nl), CC0: free to use and to keep in a public repository, no credit needed.
 - **Stamp the Word:** a right word (four takes in turn, about 10 dB louder than before), a wrong word (three), 3-2-1 and the landing score, a sealed verse, the round's opening, time up, the last ten seconds, a new best. **New:** a page turns when the next verse comes.
@@ -9813,7 +9820,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.110.0] — 2026-12-24 AEDT — Nobody loses their place until the site is full
 
-**Status: 🚀 DEPLOYED to Test** (revert point 308dbd9). **Why:** the owner, 24 Dec 2026: a lobby whose host drops out passes on instead of closing; and the free plan's 100 live connections go to people who are here, without rushing anyone. **Files:** conn.js, still-here.js + still-here.css (NEW), stamp.html, fast-victorious.html, impostor.html, app-common.js, origin.html, every page (`?v=2.1154.0`), tests/check-v21100.js (NEW), tests/check-v2530.js, check-v2920.js, check-v2930.js, check-v2-scripts.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 308dbd9). **Why:** the owner, 24 Dec 2026: a lobby whose host drops out passes on instead of closing; and the free plan's 100 live connections go to people who are here, without rushing anyone. **Files:** conn.js, still-here.js + still-here.css (NEW), stamp.html, fast-victorious.html, impostor.html, app-common.js, origin.html, every page (`?v=2.1155.0`), tests/check-v21100.js (NEW), tests/check-v2530.js, check-v2920.js, check-v2930.js, check-v2-scripts.js. EN + KO. No Firebase change.
 
 - **When a host goes** (Leave, or offline for a minute; in the lobby or mid-match): the co-host who has been there longest becomes host, or with no co-host the player who has. Never a bot or a dropped seat. One picker, `mpPickHeir`, replaces three that disagreed. Stamp the Word and Fast & Victorious; Impostor already went by the longest there and has no co-hosts.
 - **A lobby has no time limit.** It used to close on everyone after 30 minutes without a game.
@@ -9829,7 +9836,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.109.0] — 2026-12-24 AEDT — Pages load only from the places they need
 
-**Status: 🚀 DEPLOYED to Test** (revert point b9b0781). **Why:** the security check before Live. **Files:** every page (one identical Content-Security-Policy line; `?v=2.1154.0`), race3d.js, vendor/ (NEW: three.js 0.160.0 and its MIT licence), settings.html, tests/check-v21090.js (NEW). No new words, so nothing to translate. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point b9b0781). **Why:** the security check before Live. **Files:** every page (one identical Content-Security-Policy line; `?v=2.1155.0`), race3d.js, vendor/ (NEW: three.js 0.160.0 and its MIT licence), settings.html, tests/check-v21090.js (NEW). No new words, so nothing to translate. No Firebase change.
 
 - **The policy line:** each page names the few outside places it may load from or send to (Firebase, Google's sign-in and fonts, the visitor counter). The browser refuses everything else, and refuses code hidden inside a tag. An outside service that is added later has to be named in the line first; the check says how. Umami's hosts are in it already.
 - **The 3D race** brings its own copy of three.js, so no other site is needed for it.
@@ -9838,7 +9845,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.108.0] — 2026-12-24 AEDT — Everyone has their own seat
 
-**Status: 🚀 DEPLOYED to Test** (revert point 0c9b9b5). **Why:** the security check before Live. **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, every page (`?v=2.1154.0`), tests/check-v21080.js (NEW). No new words, so nothing to translate. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 0c9b9b5). **Why:** the security check before Live. **Files:** app-common.js, stamp.html, fast-victorious.html, impostor.html, origin.html, friends.html, every page (`?v=2.1155.0`), tests/check-v21080.js (NEW). No new words, so nothing to translate. No Firebase change.
 
 - **Seats:** a seat in a room now goes by the person in it: an account's own id, or for a guest an id their browser gets from Firebase without signing them up. Until guest ids are switched on in Firebase, guests get a made-up id as before.
 - **Joining:** a player writes their own seat and no other. If more than ten press Join in the same instant, the last ones are told the room is full.
@@ -9849,7 +9856,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.107.0] — 2026-12-24 AEDT — Safer rooms, safer sign-in
 
-**Status: 🚀 DEPLOYED to Test** (revert point cfbbb26). **Why:** the security check before Live. **Files:** safe.js (NEW), app-common.js, index.html, app.css, fast-victorious.html, stamp.html, friends.html, origin.html, fv-cine.js, every page (`?v=2.1154.0`), tests/check-v21070.js (NEW), tests/check-v2-scripts.js, tests/check-v2712.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point cfbbb26). **Why:** the security check before Live. **Files:** safe.js (NEW), app-common.js, index.html, app.css, fast-victorious.html, stamp.html, friends.html, origin.html, fv-cine.js, every page (`?v=2.1155.0`), tests/check-v21070.js (NEW), tests/check-v2-scripts.js, tests/check-v2712.js. EN + KO. No Firebase change.
 
 - **Rooms:** nothing another player's device writes can become part of the page any more. Everything read from the database passes one filter (safe.js), and the boards draw figures as numbers only.
 - **Sign-in on a second device:** the screen that asked shows a two-digit number, and the device that opens the email link has to type it. Opening the link on the same device is as quick as before.
@@ -9860,7 +9867,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.106.0] — 2026-12-24 AEDT — A clean start on Live
 
-**Status: 🚀 DEPLOYED to Test, where it does nothing** (revert point a0c28c8). **Why:** this site will replace the one now at 13pages.github.io, and that one's saves should not carry over. **Files:** every page (one identical inline snippet, first in `<head>`; `?v=2.1154.0`), tests/check-v21060.js (NEW). No words shown, so nothing to translate. No Firebase change.
+**Status: 🚀 DEPLOYED to Test, where it does nothing** (revert point a0c28c8). **Why:** this site will replace the one now at 13pages.github.io, and that one's saves should not carry over. **Files:** every page (one identical inline snippet, first in `<head>`; `?v=2.1155.0`), tests/check-v21060.js (NEW). No words shown, so nothing to translate. No Firebase change.
 
 - **Added:** the first page a visitor opens at 13pages.github.io clears what the old site kept in their browser: `thirteenPages`, `thirteenPagesKbHint` and the older `heavenlyExamBuddy`. Those three are all it ever wrote, in every version of its history. It then leaves a mark (`tp_clean_start`) and never runs again in that browser.
 - **Kept:** sign-ins, invites, settings, progress on an account, and any save made by this site.
@@ -9872,7 +9879,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.105.0] — 2026-12-24 AEDT — Private messages are gone
 
-**Status: 🚀 DEPLOYED to Test** (revert point c6b5502). **Why:** they had been hidden since v2.27.0 and won't be part of the site for now. **Files:** messages.html (REMOVED), app-common.js, origin.html, settings.html, friends.html, app.css, icons.js, firebase-config.js, SHELL-SPEC.md, every page (`?v=2.1154.0`), tests/check-v2468.js (now guards the removal), tests/check-v21050.js (NEW). EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point c6b5502). **Why:** they had been hidden since v2.27.0 and won't be part of the site for now. **Files:** messages.html (REMOVED), app-common.js, origin.html, settings.html, friends.html, app.css, icons.js, firebase-config.js, SHELL-SPEC.md, every page (`?v=2.1155.0`), tests/check-v2468.js (now guards the removal), tests/check-v21050.js (NEW). EN + KO. No Firebase change.
 
 - **Removed:** the page, its code on both shells, the unread counts, the settings switch and its words in both languages. The lobby chat in the games stays.
 - **Unchanged:** friends, friend requests, game invites, their badges and device pop-ups. Played through with two accounts on a local copy.
@@ -9882,7 +9889,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.103.3] — 2026-12-24 AEDT — Fast & Victorious: small faults from a room match on Test
 
-**Status: 🚀 DEPLOYED to Test** (revert point 0bf035f). **Found by:** two room matches with bots played to the podium on Test, one in English and one in Korean. **Files:** app.css, app-common.js, race-bar.js, fv-cine.css, fast-victorious.html, stamp.html, every page (`?v=2.1154.0`), tests/check-v21033.js (NEW), tests/check-v21020.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 0bf035f). **Found by:** two room matches with bots played to the podium on Test, one in English and one in Korean. **Files:** app.css, app-common.js, race-bar.js, fv-cine.css, fast-victorious.html, stamp.html, every page (`?v=2.1155.0`), tests/check-v21033.js (NEW), tests/check-v21020.js. EN + KO. No Firebase change.
 
 - **Fixed:** while you wait for the others, the road said "✓ 100%" for everyone who was in, beside a list that said 71%. The tag now gives the score, the same as the list. Stamp the Word has no score there and keeps its tag.
 - **Fixed, both games:** a change of language during the podium put "Round recap" back over the game's recap. The title now carries the key of the words it shows.
@@ -9895,7 +9902,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.103.2] — 2026-12-24 AEDT — Stamp the Word: the best seal changes language too
 
-**Status: 🚀 DEPLOYED to Test** (revert point 83d1aa9). **Found by:** a Korean round played on Test. **Files:** stamp-film.js, every page (`?v=2.1154.0`), tests/check-v21010.js. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 83d1aa9). **Found by:** a Korean round played on Test. **Files:** stamp-film.js, every page (`?v=2.1155.0`), tests/check-v21010.js. No Firebase change.
 
 - **Fixed:** changing language on the result screen left the gold seal in the old one ("최고 기록!" on an English page). Everything else the film shows is gone within a second or two; only this one stays.
 
@@ -9903,7 +9910,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.103.1] — 2026-12-24 AEDT — When a room closes on you, it closes and says so
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Found by:** a room played to its end on Test after its host's connection dropped. **Files:** stamp.html, fast-victorious.html, every page (`?v=2.1154.0`), tests/check-v21031.js (NEW). EN + KO (words already there). No Firebase change. (First pushed as 2.102.3, behind 2.103.0; renumbered so versions only go up.)
+**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Found by:** a room played to its end on Test after its host's connection dropped. **Files:** stamp.html, fast-victorious.html, every page (`?v=2.1155.0`), tests/check-v21031.js (NEW). EN + KO (words already there). No Firebase change. (First pushed as 2.102.3, behind 2.103.0; renumbered so versions only go up.)
 
 - **Fixed, Stamp the Word:** when a lobby's host is gone for a minute and there is no co-host, the room closes. Players were sent out, but the room stayed open with their names in it. The reset let go of every listener on the room, the closing transaction's own included, so the close was dropped. It now lets go only of its own.
 - **Fixed, Stamp the Word:** the reason (host gone, lobby timed out, removed by the host) was written in the lobby they had just left. It is now on the page they land on.
@@ -9913,7 +9920,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.103.0] — 2026-12-24 AEDT — Impostor: the wolf who has already won
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Asked by:** the owner ("Keep the cartoon look while looking at camera and doing the shush pose. Tactical, 3 steps ahead smirk", "Epic look like they will win", 24 Dec 2026). **Files:** assets/cards/impostor-back-wolf-smirk.webp, assets/covers/cover-impostor-smirk.webp and -en.webp, assets/icons/icon-impostor.webp, impostor-cine.js, app-common.js, home.html, tests/check-v21000.js, every page (`?v=2.1154.0`). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 6b91e6d). **Asked by:** the owner ("Keep the cartoon look while looking at camera and doing the shush pose. Tactical, 3 steps ahead smirk", "Epic look like they will win", 24 Dec 2026). **Files:** assets/cards/impostor-back-wolf-smirk.webp, assets/covers/cover-impostor-smirk.webp and -en.webp, assets/icons/icon-impostor.webp, impostor-cine.js, app-common.js, home.html, tests/check-v21000.js, every page (`?v=2.1155.0`). No Firebase change.
 
 - The wolf looks straight at you, half-lidded, one brow up, finger to the lips, with a closed, one-sided smirk. Gold light from behind him on the card.
 - The same drawing is on the card, on the English and Korean covers and in the game's small icon. On the covers only the wolf and the wall behind him changed.
@@ -9923,7 +9930,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.102.2] — 2026-12-24 AEDT — Fast & Victorious: the start lights hang clear
 
-**Status: 🚀 DEPLOYED to Test** (revert point 2.102.1). **Files:** fv-cine.css, fv-cine.js, every page (`?v=2.1154.0`). No words changed. No database rules change.
+**Status: 🚀 DEPLOYED to Test** (revert point 2.102.1). **Files:** fv-cine.css, fv-cine.js, every page (`?v=2.1155.0`). No words changed. No database rules change.
 
 - On a computer the start lights touched the passage plate; they hang lower now. A last stretch call still on screen goes as you cross the line.
 
@@ -9931,7 +9938,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.102.1] — 2026-12-24 AEDT — Impostor: the icon is the new wolf too
 
-**Status: 🚀 DEPLOYED to Test** (revert point 994f067). **Asked by:** the owner ("match the wolf to the picture made there", 24 Dec 2026). **Files:** assets/icons/icon-impostor.webp, every page (`?v=2.1154.0`). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 994f067). **Asked by:** the owner ("match the wolf to the picture made there", 24 Dec 2026). **Files:** assets/icons/icon-impostor.webp, every page (`?v=2.1155.0`). No Firebase change.
 
 - The game card's small icon still showed the first wolf. It is now cut from the hooded wolf on the card's back, so the cover, the card and the icon are one character.
 
@@ -9939,7 +9946,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.102.0] — 2026-12-24 AEDT — Fast & Victorious, the film
 
-**Status: 🚀 DEPLOYED to Test** (revert point be39629). **Asked by:** the owner ("starts and ends satisfyingly, and uses satisfying sound", "cinematic in approach... Apply this mindset to all the games", 24 Dec 2026). **Files:** fast-victorious.html, fv-cine.js + fv-cine.css (NEW), sfx.js, app-common.js, assets/sfx/ (NEW, eight sounds), every page (`?v=2.1154.0`), tests/check-v21020.js (NEW), check-v2-scripts, -v2500, -v2650, -v2661. New lines in English and Korean. No database rules change.
+**Status: 🚀 DEPLOYED to Test** (revert point be39629). **Asked by:** the owner ("starts and ends satisfyingly, and uses satisfying sound", "cinematic in approach... Apply this mindset to all the games", 24 Dec 2026). **Files:** fast-victorious.html, fv-cine.js + fv-cine.css (NEW), sfx.js, app-common.js, assets/sfx/ (NEW, eight sounds), every page (`?v=2.1155.0`), tests/check-v21020.js (NEW), check-v2-scripts, -v2500, -v2650, -v2661. New lines in English and Korean. No database rules change.
 
 - **The start:** the count is played on a starting grid over the game's own art: everyone's kart on the line with engines running, start lights, a hit on each number, and on GO! the lights turn green and the grid launches. It was a blank card for its first two and a half seconds. The box can be typed in from the first instant.
 - **The race:** a call and a rush of light for the last stretch, a red edge and a tick in the last ten seconds for those still racing (only those already finished heard it), and a finish line to cross: your kart takes the flag and you see your place. When the clock hands in for you, it says so.
@@ -9953,7 +9960,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.101.1] — 2026-12-24 AEDT — Impostor: a cleaner last guess
 
-**Status: 🚀 DEPLOYED to Test** (revert point 3cea480). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise", 24 Dec 2026). **Files:** impostor.html, app-common.js, app.css, icons.js, every page (`?v=2.1154.0`), tests/check-v21002.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 3cea480). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise", 24 Dec 2026). **Files:** impostor.html, app-common.js, app.css, icons.js, every page (`?v=2.1155.0`), tests/check-v21002.js. EN + KO. No Firebase change.
 
 - **The caught impostor's last guess** said "Caught!" three times and showed the twelve words twice, with a card button nobody needed any more. Now: the title, one line, the words to pick from, the clues.
 - **On a desktop** the debate no longer slides its title under the corner menu.
@@ -9962,7 +9969,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.101.0] — 2026-12-24 AEDT — Stamp the Word, the film
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("…starts and ends satisfyingly, and uses satisfying sound … and triple AAA animation", "cinematic in approach … Apply this mindset to all the games", 24 Dec 2026). **Files:** stamp-film.js, stamp-film.css (NEW), stamp.html, sfx.js (seven stand-in sounds until the ElevenLabs set), app-common.js (words), every page (`?v=2.1154.0`), tests/check-v21010.js (NEW), check-v2-scripts.js, check-v2500.js, check-v2650.js, check-v2661.js, check-v2980.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("…starts and ends satisfyingly, and uses satisfying sound … and triple AAA animation", "cinematic in approach … Apply this mindset to all the games", 24 Dec 2026). **Files:** stamp-film.js, stamp-film.css (NEW), stamp.html, sfx.js (seven stand-in sounds until the ElevenLabs set), app-common.js (words), every page (`?v=2.1155.0`), tests/check-v21010.js (NEW), check-v2-scripts.js, check-v2500.js, check-v2650.js, check-v2661.js, check-v2980.js. EN + KO. No Firebase change.
 
 - **Start:** a title card on the art itself, in wide-screen bars: the round, the passage stamped on, 3-2-1, GO!
 - **Stamping:** each word leaves an ink ring and its points; 5, 10 and 20 in a row are called out and the page warms with the run; a finished verse is sealed and lifts away while the next is already in play. The last ten seconds redden and tick.
@@ -9974,7 +9981,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.100.2] — 2026-12-24 AEDT — Impostor: the lobby keeps its players and chat after a round
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("stress test it", 24 Dec 2026). **Files:** impostor.html, every page (`?v=2.1154.0`), tests/check-v21002.js (NEW). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 6abe880). **Asked by:** the owner ("stress test it", 24 Dec 2026). **Files:** impostor.html, every page (`?v=2.1155.0`), tests/check-v21002.js (NEW). No Firebase change.
 
 - **Fixed:** back in the lobby after a round, the player list and the chat were gone on a desktop, and the chat on a phone, until a refresh. Whatever was on screen was faded out and stored, never put back.
 - **Why it slipped by:** Fast & Victorious and Stamp the Word fixed the same thing in v2.38.0; Impostor has its own copy of that code and was missed. Both others checked: fine.
@@ -9984,7 +9991,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.100.1] — 2026-12-24 AEDT — Impostor: what two rounds on Test showed
 
-**Status: 🚀 DEPLOYED to Test** (revert point 914f6cf). **Asked by:** the owner ("stress test it", "whenever you finish your fixes just always deploy to test asap", 24 Dec 2026). **Files:** impostor.html, impostor-cine.js, app-common.js, every page (`?v=2.1154.0`), tests/check-v2940.js, tests/check-v21000.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 914f6cf). **Asked by:** the owner ("stress test it", "whenever you finish your fixes just always deploy to test asap", 24 Dec 2026). **Files:** impostor.html, impostor-cine.js, app-common.js, every page (`?v=2.1155.0`), tests/check-v2940.js, tests/check-v21000.js. EN + KO. No Firebase change.
 
 - **Bots listen:** a bot no longer hands back a word somebody already used ("Waiting for a wedding", then "wedding") while it has another clue to give. English and Korean.
 - **Bot reactions fit the round:** the impostor said "I had no idea!" right after guessing the word. Only a bot that voted right says it knew.
@@ -9995,7 +10002,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.100.0] — 2026-12-24 AEDT — Impostor, the film
 
-**Status: 🚀 DEPLOYED to Test** (revert point 4ba4af3). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise, enjoyable, starts and ends satisfyingly, and uses satisfying sound… and triple AAA animation… that the game is cinematic in approach bc it is Impostor", 24 Dec 2026). **Files:** impostor-cine.js, impostor-cine.css (NEW), impostor.html, sfx.js, app-common.js, app.css, every page (`?v=2.1154.0`), tests/check-v21000.js (NEW, takes over check-v2900), check-v2940.js, check-v2947.js, check-v2-scripts.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 4ba4af3). **Asked by:** the owner ("check the ux ui journey meticulously that it remains concise, enjoyable, starts and ends satisfyingly, and uses satisfying sound… and triple AAA animation… that the game is cinematic in approach bc it is Impostor", 24 Dec 2026). **Files:** impostor-cine.js, impostor-cine.css (NEW), impostor.html, sfx.js, app-common.js, app.css, every page (`?v=2.1155.0`), tests/check-v21000.js (NEW, takes over check-v2900), check-v2940.js, check-v2947.js, check-v2-scripts.js. EN + KO. No Firebase change.
 
 - **The deal:** a round opens on your card, thrown face down into the light. One tap turns it: the word, or the wolf. The word leaves the page with the scene. The first clue's clock gets 8 more seconds for it, and bots wait too.
 - **Title cards** for the debate and the vote. The edges close in and a heart beats while the room votes, faster in the last ten seconds.
@@ -10011,7 +10018,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.99.0] — 2026-12-24 AEDT — Impostor: its new cover, and the wolf card to match
 
-**Status: 🚀 DEPLOYED to Test** (revert point e7e1d39). **Asked by:** the owner ("match the wolf to the picture made there", "just put into test right away", Dec 24). **Files:** assets/covers/cover-impostor.webp and cover-impostor-en.webp, assets/cards/impostor-back-wolf-hood.webp, app-common.js, home.html, impostor.html, every page (`?v=2.1154.0`), tests/check-v2950.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point e7e1d39). **Asked by:** the owner ("match the wolf to the picture made there", "just put into test right away", Dec 24). **Files:** assets/covers/cover-impostor.webp and cover-impostor-en.webp, assets/cards/impostor-back-wolf-hood.webp, app-common.js, home.html, impostor.html, every page (`?v=2.1155.0`), tests/check-v2950.js. No words changed. No Firebase change.
 
 - **New cover, English and Korean:** Finn, Wommy and Maggie round a lantern, each suspecting the others, and the wolf in a plain fleece behind them. Made in Canva. It replaces the wolf icon on blue on Home and on the game card.
 - **The wolf card** is redrawn as the same wolf. The old one wore the original sheep's horns, wool and shirt; it has left the site.
@@ -10019,7 +10026,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.98.0] — 2026-12-24 AEDT — Stamp the Word: a reason to come back
 
-**Status: 🚀 DEPLOYED to Test** (revert point e62e4e6). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026). **Files:** stamp.html, stamp-words.js (NEW), review.html, review-page.js, profile.html, app-common.js (words), app.css, every page (`?v=2.1154.0`), tests/check-v2980.js (NEW), check-v2-scripts.js, check-v2890.js, check-v2901.js, check-v2930.js. EN + KO. **No Firebase rules change:** results go into the player's own `stats/stamp`, which the rules already let only them write.
+**Status: 🚀 DEPLOYED to Test** (revert point e62e4e6). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026). **Files:** stamp.html, stamp-words.js (NEW), review.html, review-page.js, profile.html, app-common.js (words), app.css, every page (`?v=2.1155.0`), tests/check-v2980.js (NEW), check-v2-scripts.js, check-v2890.js, check-v2901.js, check-v2930.js. EN + KO. **No Firebase rules change:** results go into the player's own `stats/stamp`, which the rules already let only them write.
 
 - **Rounds carry on.** Each round starts after the furthest verse any player reached, and comes round to the first again past the end. Every round is still the full course. A new match opens the passage again. Bots don't pull people along.
 - **Words you missed.** The solo result shows each verse with its missed words marked. After a room match they are on the results and stay in the lobby. Words given up with Skip count as missed.
@@ -10031,7 +10038,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.97.0] — 2026-12-24 AEDT — Korean player names
 
-**Status: 🚀 DEPLOYED to Test** (revert point d309b75). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026, on the Stamp ideas). **Files:** app-common.js, index.html, profile.html, friends.html, fast-victorious.html, stamp.html, impostor.html, app.css, shell-pills.css, race3d.js, every page (`?v=2.1154.0`), tests/check-v2970.js (NEW). EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point d309b75). **Asked by:** the owner ("Build all concurrently if it doesn't break the other operations", 24 Dec 2026, on the Stamp ideas). **Files:** app-common.js, index.html, profile.html, friends.html, fast-victorious.html, stamp.html, impostor.html, app.css, shell-pills.css, race3d.js, every page (`?v=2.1155.0`), tests/check-v2970.js (NEW). EN + KO. No Firebase change.
 
 - **Names** can use Korean letters, alone or mixed with English, for guests and accounts. Still 2 to 20 characters; English names work as before. One rule in app-common.js; the sign-in page no longer keeps its own copy.
 - **Same name, same key:** a Mac can send Korean as loose pieces. They are joined before a name is checked, saved or searched, so nobody can take a name twice.
@@ -10046,7 +10053,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.96.1] — 2026-12-24 AEDT — Impostor: the last impostor starts, even after a refresh
 
-**Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1154.0`), tests/check-v2947.js. No words changed. No database rules change.
+**Status: 🚀 DEPLOYED to Test** (revert point 4006936). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1155.0`), tests/check-v2947.js. No words changed. No database rules change.
 
 - **First clue:** the last round's impostor gives the first clue of the next. Only the host's open page remembered who that was, so after the host refreshed in the lobby, or a new host took over, the host started again. The room now remembers it.
 - **Checks:** check-v2947 (14), and eight rounds played with and without a refresh.
@@ -10055,7 +10062,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.96.0] — 2026-12-24 AEDT — Impostor is back in the menus
 
-**Status: 🚀 DEPLOYED to Test** (revert point b81862e). **Asked by:** the owner ("Let's show impostor in the menu so we can test", 24 Dec 2026). **Files:** home.html, app-common.js, friends.html, origin.html, app.css, grand.css, assets/icons/icon-impostor.webp (NEW, the same icon at a tenth of the size), SHELL-SPEC.md, every page (`?v=2.1154.0`), tests/check-v2960.js (NEW), tests/check-v2460.js, check-v2940.js. EN + KO. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point b81862e). **Asked by:** the owner ("Let's show impostor in the menu so we can test", 24 Dec 2026). **Files:** home.html, app-common.js, friends.html, origin.html, app.css, grand.css, assets/icons/icon-impostor.webp (NEW, the same icon at a tenth of the size), SHELL-SPEC.md, every page (`?v=2.1155.0`), tests/check-v2960.js (NEW), tests/check-v2460.js, check-v2940.js. EN + KO. No Firebase change.
 
 - **Where it shows:** Home's Games shelf, the side menu on every page, Origin's own menu, the game card, and "Invite to a game" on Friends and on the profile card. The page lights its own menu item.
 - **Its picture:** the new cover is still being made, so the wolf icon stands whole on plain blue in the cover's place.
@@ -10067,7 +10074,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.95.0] — 2026-12-24 AEDT — The original five characters leave the site
 
-**Status: 🚀 DEPLOYED to Test** (revert point cf5314a). **Asked by:** the owner ("ensure none of the original 5 avatar faces show anywhere", "we don't have approval to use those", Dec 24). **Files:** avatars/, assets/covers/, app-common.js (comments), every page (`?v=2.1154.0`), tests/check-v2950.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point cf5314a). **Asked by:** the owner ("ensure none of the original 5 avatar faces show anywhere", "we don't have approval to use those", Dec 24). **Files:** avatars/, assets/covers/, app-common.js (comments), every page (`?v=2.1155.0`), tests/check-v2950.js. No words changed. No Firebase change.
 
 - **Six leftover pictures removed:** the Eagle, Pink Tiger, Blue Lion, Chick and Sheep, and the old Impostor cover (it showed the tiger, and the wolf in the sheep's wool and horns). No page used them, but each could be opened by its address. An old pick still shows Finn.
 - **Looked at every other picture:** covers, backdrops and their originals, icons, logo, badges, music art, the 3D race cast. None of the five is there. The wolf card still wears the sheep's horns, wool and shirt; the owner is deciding on it.
@@ -10076,7 +10083,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.10] — 2026-12-24 AEDT — Impostor: the debate keeps its chat in view
 
-**Status: 🚀 DEPLOYED to Test** (revert point 4de8ca4). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1154.0`), tests/check-v2947.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 4de8ca4). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1155.0`), tests/check-v2947.js. No words changed. No Firebase change.
 
 - **Debate on a phone:** 2.94.9 kept the round's title in view there too, which pushed the chat box off the screen. The debate opens on its chat again.
 - **Checks:** check-v2947 (13).
@@ -10085,7 +10092,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.9] — 2026-12-24 AEDT — Impostor: the last of the double tap
 
-**Status: 🚀 DEPLOYED to Test** (revert point db39d82). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1154.0`), tests/check-v2947.js. No words changed. No Firebase change. Found on a second round on Test.
+**Status: 🚀 DEPLOYED to Test** (revert point db39d82). **Asked by:** the owner (stress test Impostor, Dec 24 call). **Files:** impostor.html, every page (`?v=2.1155.0`), tests/check-v2947.js. No words changed. No Firebase change. Found on a second round on Test.
 
 - **Double tap on "Back to the lobby"** could still open the menu of the player underneath; player rows now rest with the buttons.
 - **The round's title** stays in view in the vote and the result too, whenever both fit above the chat button.
@@ -10095,7 +10102,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.8] — 2026-12-24 AEDT — Phone lobby during a round: names in full
 
-**Status: 🚀 DEPLOYED to Test** (revert point 04ae633). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** lobby.css, every page (`?v=2.1154.0`), tests/check-v2920.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 04ae633). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** lobby.css, every page (`?v=2.1155.0`), tests/check-v2920.js. No words changed. No Firebase change.
 
 - **Stepped out of a round on a phone,** a player's "Reciting" chip squeezed the name beside it to a letter or two. The chip now sits under the name. Fast & Victorious and Stamp.
 - **Stamp, phone lobby:** a bot's ✕ covered its face; it sits on the card's corner now.
@@ -10103,7 +10110,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.7] — 2026-12-24 AEDT — Impostor: a double tap presses one button, not two
 
-**Status: 🚀 DEPLOYED to Test** (revert point cca3f6c). **Asked by:** the owner (stress test Impostor until it's ready for people, Dec 24 call). **Files:** impostor.html, app.css, every page (`?v=2.1154.0`), tests/check-v2947.js. No words changed. No Firebase change. Found by playing a round on Test itself at phone size.
+**Status: 🚀 DEPLOYED to Test** (revert point cca3f6c). **Asked by:** the owner (stress test Impostor until it's ready for people, Dec 24 call). **Files:** impostor.html, app.css, every page (`?v=2.1155.0`), tests/check-v2947.js. No words changed. No Firebase change. Found by playing a round on Test itself at phone size.
 
 - **Double taps:** each new screen put its buttons where the last ones were. After the last vote, a second tap spent the impostor's one guess; the one after left the results, and the next could remove a player. Taps now rest for 0.7 seconds when the screen changes, and the reveal no longer lets taps through. The keyboard is not held.
 - **The reveal** leaves cleanly: its words fade before the backdrop clears (they crossed the results for a moment).
@@ -10113,7 +10120,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 ---
 ## 🚀 [2.94.6] — 2026-12-24 AEDT — Small faults on the way into a room
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6ed28d1). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, impostor.html, app.css, every page (`?v=2.1154.0`), tests/check-v2920.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 6ed28d1). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, impostor.html, app.css, every page (`?v=2.1155.0`), tests/check-v2920.js. No words changed. No Firebase change.
 
 - **"Checking multiplayer…" never went away** on the multiplayer setup, though it was ready. Root cause: the line kept its translation key, so the page's first translation pass wrote the old words back over "Multiplayer is ready". The key now goes with the words. Same fix in Stamp and Impostor.
 - **Stepped out of a round,** the lobby no longer tells you to recite and tap Finish.
@@ -10122,14 +10129,14 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.5] — 2026-12-24 AEDT — Your own verses are back after a room
 
-**Status: 🚀 DEPLOYED to Test** (revert point 7b0c9a6). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, every page (`?v=2.1154.0`), tests/check-v2920.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 7b0c9a6). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** fast-victorious.html, stamp.html, every page (`?v=2.1155.0`), tests/check-v2920.js. No words changed. No Firebase change.
 
 - **Leaving a room** left its passage in your setup: a guest got the host's verses, and the host of a random draw got only the last verse drawn. A guest's own last setup now comes back, and the host gets the whole range. Guests in Stamp too.
 - **Checks:** check-v2920 (60).
 
 ## 🚀 [2.94.4] — 2026-12-24 AEDT — Your chosen verses stay your choice
 
-**Status: 🚀 DEPLOYED to Test** (revert point c7bda1f). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, fast-victorious.html, stamp.html, every page (`?v=2.1154.0`), tests/check-v2920.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point c7bda1f). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, fast-victorious.html, stamp.html, every page (`?v=2.1155.0`), tests/check-v2920.js. No words changed. No Firebase change.
 
 - **Random draw, signed in:** changing a setting and pressing Play within about half a second saved the drawn verse to the account as the chosen passage, so the next visit opened on it. Root cause: the saver waited, then read the controls again. It now saves what was set. One shared saver, so Stamp has the fix too.
 - **A new lobby opened part-way down** (the room code and players above the screen), because Create a match sits low on the page: making, joining or leaving a room changed the screen but not the stage the scroll watched. Every screen now opens at its top; Stamp had no such rule at all.
@@ -10137,7 +10144,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.3] — 2026-12-24 AEDT — Playing alone right after a room
 
-**Status: 🚀 DEPLOYED to Test** (revert point adf0a95). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, app.css, fast-victorious.html, stamp.html, every page (`?v=2.1154.0`), tests/check-v2920.js, tests/check-v2890.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point adf0a95). **Asked by:** the owner (Fast & Victorious start to finish, Dec 24 call). **Files:** app-common.js, app.css, fast-victorious.html, stamp.html, every page (`?v=2.1155.0`), tests/check-v2920.js, tests/check-v2890.js. No words changed. No Firebase change.
 
 - **Single player after a match** opened on the last room's race and "Share the code — the host can start when everyone's in." Root cause: both were only ever redrawn by a room update, and leaving stops those. Leaving now clears them, and a solo round starts clean. Stamp the Word kept the old race under a solo game too; same fix.
 - **Refreshing after leaving a room you joined by link** put you straight back in it. The code now leaves the address when you leave (both games; Impostor has no such link).
@@ -10145,7 +10152,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - **Checks:** check-v2920 (56).
 ## 🚀 [2.94.2] — 2026-12-24 AEDT — Fast & Victorious: small things seen in a real ten-player match
 
-**Status: 🚀 DEPLOYED to Test** (revert point db7572d). **Asked by:** the owner (six guests, TesterB and three bots, five rounds, Dec 24 call). **Files:** fast-victorious.html, race-bar.js, app-common.js, the live pages (`?v=2.1154.0`), tests/check-v2920.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point db7572d). **Asked by:** the owner (six guests, TesterB and three bots, five rounds, Dec 24 call). **Files:** fast-victorious.html, race-bar.js, app-common.js, the live pages (`?v=2.1155.0`), tests/check-v2920.js. No words changed. No Firebase change.
 
 - **Race:** every round starts with the cars on the line (they rolled back from the last finish while their names already stood at the start).
 - **Waiting screen:** the faces no longer blink each time somebody types a word.
@@ -10154,7 +10161,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - **Checks:** check-v2920 (49).
 ## 🚀 [2.94.1] — 2026-12-24 AEDT — Stamp the Word: the typing row goes once you've finished
 
-**Status: 🚀 DEPLOYED to Test** (revert point 7841a12). **Asked by:** the owner (stress test Stamp, Dec 24 call). **Files:** app.css, every page (`?v=2.1154.0`), tests/check-v2930.js.
+**Status: 🚀 DEPLOYED to Test** (revert point 7841a12). **Asked by:** the owner (stress test Stamp, Dec 24 call). **Files:** app.css, every page (`?v=2.1155.0`), tests/check-v2930.js.
 
 - The word box, Stamp and Skip verse stayed on screen, dead, while a finished player waited for the others. Root cause: the rows' own `display:flex` beat the `hidden` attribute. Every other hidden element on the page was checked in the start, lobby, round, finished and results screens; these two were the only ones.
 
@@ -10162,7 +10169,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.94.0] — 2026-12-24 AEDT — 🎭 Impostor: made playable start to finish, alone and in a room of ten
 
-**Status: 🚀 DEPLOYED to Test** (revert point 292b88d). **Asked by:** the owner ("stress test and analyze… imposter… single players who play with bots, and multiplayer. And all the modes", call, 24 Dec 2026). **Files:** impostor.html, impostor-bank.js, app-common.js, app.css, origin.html (its Korean game name), every page (`?v=2.1154.0`), tests/check-v2940.js (NEW), tests/check-v2450.js, check-v2541.js, check-v2581.js. EN + KO throughout. No Firebase rules change. Impostor stays hidden from the menus.
+**Status: 🚀 DEPLOYED to Test** (revert point 292b88d). **Asked by:** the owner ("stress test and analyze… imposter… single players who play with bots, and multiplayer. And all the modes", call, 24 Dec 2026). **Files:** impostor.html, impostor-bank.js, app-common.js, app.css, origin.html (its Korean game name), every page (`?v=2.1155.0`), tests/check-v2940.js (NEW), tests/check-v2450.js, check-v2541.js, check-v2581.js. EN + KO throughout. No Firebase rules change. Impostor stays hidden from the menus.
 
 - **Korean players can play.** A Korean clue used to be refused as empty (the check kept only a to z). Now clues in Korean are read and checked, the 48 words, 4 categories and all bot clues have Korean, and each screen shows its own language in a mixed room, chat lines included. The game is 임포스터 on Korean screens.
 - **Cards are secret.** Every device downloaded every player's card: the word and who the impostor was. Each card is now locked to its player's own device (browser encryption, no database rule change).
@@ -10178,13 +10185,13 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.93.1] — 2026-12-24 AEDT — A ten-player race no longer runs a phone out of memory
 
-**Status: 🚀 DEPLOYED to Test** (revert point bd06d5e). **Asked by:** the owner (ten players in one lobby, start to finish, Dec 24 call). **Files:** race-bar.js, app.css, the live pages (`?v=2.1154.0`), tests/check-v2920.js, tests/check-v2621.js. No words changed. No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point bd06d5e). **Asked by:** the owner (ten players in one lobby, start to finish, Dec 24 call). **Files:** race-bar.js, app.css, the live pages (`?v=2.1155.0`), tests/check-v2920.js, tests/check-v2621.js. No words changed. No Firebase change.
 
 - **Fixed:** on a device without 3D (the flat race; Stamp uses the same one), ten racers took about 15 MB more memory every second, and the browser closed the page in the fourth round. Root cause: six custom properties written on every racer in every frame, restyling each vehicle's whole tree. The race now moves its pieces directly, and only those that moved. Measured with ten players over two rounds: 980 MB and climbing before, level at about 375 MB after.
 - **Checks:** check-v2920 (45) fails if the race's frame loop writes a custom property again.
 ## 🚀 [2.93.0] — 2026-12-24 AEDT — Stamp the Word played end to end: alone, with bots, ten in a room
 
-**Status: 🚀 DEPLOYED to Test** (revert point e84c4f9). **Asked by:** the owner (stress test Stamp for single players with bots and for multiplayer, every mode, Dec 24 call). **Files:** stamp.html, app.css, lobby.css, app-common.js (four strings), the live pages (`?v=2.1154.0`), tests/check-v2930.js (NEW), tests/check-v2890.js, check-v2901.js. EN + KO. No Firebase rules change; a room gains two small fields (`startLock`, a seat's `stWord`). Points, streak rule and settings are unchanged.
+**Status: 🚀 DEPLOYED to Test** (revert point e84c4f9). **Asked by:** the owner (stress test Stamp for single players with bots and for multiplayer, every mode, Dec 24 call). **Files:** stamp.html, app.css, lobby.css, app-common.js (four strings), the live pages (`?v=2.1155.0`), tests/check-v2930.js (NEW), tests/check-v2890.js, check-v2901.js. EN + KO. No Firebase rules change; a room gains two small fields (`startLock`, a seat's `stWord`). Points, streak rule and settings are unchanged.
 
 - **A second match works.** After a match, or Close game, the next one opened with no verse and frozen bots and never ended. Root cause: every client keys a round's set-up to `round`, and the return to the lobby reused the old number. It now moves on.
 - **Rounds end when they're done:** solo as soon as the last verse is finished, a room when nobody is left to play. Both used to sit out the clock.
@@ -10202,7 +10209,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.92.0] — 2026-12-24 AEDT — Fast & Victorious from start to finish, alone and with ten in one lobby
 
-**Status: 🚀 DEPLOYED to Test** (revert point c7c41cc). **Asked by:** the owner ("complete the full user journey for both the single and multiplayer… Let's do 10 people playing on one lobby, from start to finish… smooth as butter and as intended"; "constantly check for any UX and UI anomalies… on mobile, and desktop", Dec 24 call). **Files:** fast-victorious.html, stamp.html, app-common.js, app.css, lobby.css, race-bar.js, race3d.js, the live pages (`?v=2.1154.0`), tests/check-v2920.js (NEW), tests/check-v2566.js, check-v2650.js, check-v2652.js, check-v2661.js. EN + KO. No Firebase rules change (a room gains one small field, `flip`, that goes with the room).
+**Status: 🚀 DEPLOYED to Test** (revert point c7c41cc). **Asked by:** the owner ("complete the full user journey for both the single and multiplayer… Let's do 10 people playing on one lobby, from start to finish… smooth as butter and as intended"; "constantly check for any UX and UI anomalies… on mobile, and desktop", Dec 24 call). **Files:** fast-victorious.html, stamp.html, app-common.js, app.css, lobby.css, race-bar.js, race3d.js, the live pages (`?v=2.1155.0`), tests/check-v2920.js (NEW), tests/check-v2566.js, check-v2650.js, check-v2652.js, check-v2661.js. EN + KO. No Firebase rules change (a room gains one small field, `flip`, that goes with the room).
 
 **Found by playing it with ten pages on one room, and fixed**
 - **Stepping out with the ✕** held the other nine for ever: the hand-in lived on a clock the ✕ stopped. The round is watched for as long as it plays, and the next round brings the player back in.
@@ -10221,14 +10228,14 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - **Checks:** tests/check-v2920.js (43): runs the clock, who-moves-the-room-on, draw, drawing-guard and race-name code itself, and pins the rest.
 ## 🚀 [2.91.0] — 2026-12-24 AEDT — Drawn badges for achievements and Fast & Victorious titles
 
-**Status: 🚀 DEPLOYED to Test** (revert point 2c6460d). **Asked by:** the owner (yes to drawn badge art, Dec 23; yes to putting the 24 corrected badges on Test, Dec 24 call). **Files:** badges/*.svg (NEW, 24), tools/build-badges.js (NEW), tools/audit-badges.py (NEW), icons.js, icons.css, tools/build-icons.js, app-common.js, app.css, fast-victorious.html, origin.html, the live pages (`?v=2.1154.0`), tests/check-v2910.js (NEW), tests/check-v2580.js, check-v2600.js, check-v2670.js. EN + KO: the names are unchanged; the badges carry no words (the word-count ribbons show 100, 500, 1000 and 5000 as plain numbers so they read the same in both languages). No Firebase change.
+**Status: 🚀 DEPLOYED to Test** (revert point 2c6460d). **Asked by:** the owner (yes to drawn badge art, Dec 23; yes to putting the 24 corrected badges on Test, Dec 24 call). **Files:** badges/*.svg (NEW, 24), tools/build-badges.js (NEW), tools/audit-badges.py (NEW), icons.js, icons.css, tools/build-icons.js, app-common.js, app.css, fast-victorious.html, origin.html, the live pages (`?v=2.1155.0`), tests/check-v2910.js (NEW), tests/check-v2580.js, check-v2600.js, check-v2670.js. EN + KO: the names are unchanged; the badges carry no words (the word-count ribbons show 100, 500, 1000 and 5000 as plain numbers so they read the same in both languages). No Firebase change.
 
 - **24 drawn badges** replace the emoji on every achievement tile (profile), the detail pop-up, the unlock toast (hub and Origin) and every Fast & Victorious title line and title announcement. Locked tiles show the badge in grey. Rims: gold for Fast & Victorious, blue for Origin, green for the study plan; the word counts go bronze, silver, gold, diamond.
 - **The owner's fixes kept:** the sunflower's leaves show in full; the flag's checks fill the flag and bend with its wave (a transform on the clipped group had moved the clip); the shine sits under the drawing, so outlines stay black.
 - **Checks:** tests/check-v2910.js: every achievement, title and Origin entry names art that exists; badges/ matches the builder; in each badge the drawing comes last, every pattern is clipped, no clipped element carries a transform; tiles, pop-up, toasts and all four title lines draw the badge, and the toast message stays text. tools/audit-badges.py adds the pixel checks (no key part hidden, nothing on the rim) and needs Python, so it runs by hand after any badge change.
 ## 🚀 [2.90.1] — 2026-12-24 AEDT — Small faults found while looking at v2.89.0 on Test
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (follow-through on the ten findings, Dec 24). **Files:** stamp.html, fast-victorious.html, origin.html, app-common.js, app.css (`?v=2.1154.0` on every page), tests/check-v2901.js (NEW). EN + KO. No Firebase rules change.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (follow-through on the ten findings, Dec 24). **Files:** stamp.html, fast-victorious.html, origin.html, app-common.js, app.css (`?v=2.1155.0` on every page), tests/check-v2901.js (NEW). EN + KO. No Firebase rules change.
 
 - **Stamp:** "That word doesn't go here" stayed on screen after Skip verse, and could open the next round. Skipping and every round's start (solo and room) now clear the line.
 - **Origin, dark:** the tick on the chosen status was dark on deep blue. Root cause: Origin had none of the hub's colour names (`--accent`, `--border`, `--panel` and five more), so shared stylesheets fell back to light colours. Origin now defines all eight in light and dark, equal to the hub's, and the check fails if a shared sheet uses a name Origin lacks.
@@ -10239,7 +10246,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.90.0] — 2026-12-24 AEDT — 🐺 Impostor: the unmask card gets its pictures
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("generate these impostor cards via canva using the same style as the cover arts and avatars", "use only the 10 new ones", then "We can go with the group", 24 Dec 2026). **Files:** impostor.html, app.css, app-common.js (`?v=2.1154.0` on every page), assets/cards/impostor-front-group.webp and impostor-back-wolf.webp (NEW), tests/check-v2900.js (NEW), tests/check-v2670.js, tests/check-v2462.js. No Firebase rules change.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("generate these impostor cards via canva using the same style as the cover arts and avatars", "use only the 10 new ones", then "We can go with the group", 24 Dec 2026). **Files:** impostor.html, app.css, app-common.js (`?v=2.1155.0` on every page), assets/cards/impostor-front-group.webp and impostor-back-wolf.webp (NEW), tests/check-v2900.js (NEW), tests/check-v2670.js, tests/check-v2462.js. No Firebase rules change.
 
 - **Front:** Koda, Koki, Wally and Lumi eyeing each other. **Back:** the wolf in the sheep's wool. They replace the mask and wolf emoji, with alt text in English and Korean, and are fetched when the page opens so the flip never starts empty.
 - The front holds for half a second before the flip and the announcement stays 0.7 seconds longer, so both pictures can be seen.
@@ -10251,7 +10258,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.89.0] — 2026-12-24 AEDT — UI review: ten fixes, and no more outlined pale-gradient boxes
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (yes to all ten findings and the five boxes, Dec 24). **Files:** fast-victorious.html, stamp.html, home.html, account.html, origin.html, app-common.js, app.css, game-frame.css, grand.css, review.js, review-page.js, review.css, status.css (`?v=2.1154.0` on every page), tests/check-v2890.js (NEW), tests/check-v2520.js, check-v2654.js, check-v2731.js. EN + KO throughout. No Firebase rules change.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner (yes to all ten findings and the five boxes, Dec 24). **Files:** fast-victorious.html, stamp.html, home.html, account.html, origin.html, app-common.js, app.css, game-frame.css, grand.css, review.js, review-page.js, review.css, status.css (`?v=2.1155.0` on every page), tests/check-v2890.js (NEW), tests/check-v2520.js, check-v2654.js, check-v2731.js. EN + KO throughout. No Firebase rules change.
 
 - **Solo results wait for you** (both games): a solo match of 2+ rounds stays on its result until Next round. Root cause: solo borrowed the room scoreboard's beat (4s × players), so one player got 4 seconds. A double tap can no longer skip a round.
 - **Leave pill:** gone while a round is played (the ✕ in the round bar is the way out); it stays on waiting and results. On a phone it covered Stamp's Skip verse.
@@ -10275,7 +10282,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.87.4] — 2026-12-24 AEDT — 👥 Friends online: every friend in view on wide screens
 
-**Status: 🚀 DEPLOYED to Test** (found on the preview page with 9 made-up friends). **Files:** status.css, app-common.js, tools/preview-friends-online.html, the live pages (`?v=2.1154.0`), tests/check-v2860.js.
+**Status: 🚀 DEPLOYED to Test** (found on the preview page with 9 made-up friends). **Files:** status.css, app-common.js, tools/preview-friends-online.html, the live pages (`?v=2.1155.0`), tests/check-v2860.js.
 
 - On a desktop, friends past the eighth sat behind a scrollbar. From 600px wide the row now wraps onto more lines; phones keep one row you swipe, with the next friend peeking at the edge.
 - A long name cut short with "…" shows in full when you point at it (the button already read it in full to screen readers).
@@ -10285,14 +10292,14 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.87.3] — 2026-12-24 AEDT — Origin: menu and account panel open above the floating controls
 
-**Status: 🚀 DEPLOYED to Test**. **Found on:** the live walk of v2.87.0 (phone, Korean, dark). **Files:** origin.html (`?v=2.1154.0` on every page), tests/check-v2870.js.
+**Status: 🚀 DEPLOYED to Test**. **Found on:** the live walk of v2.87.0 (phone, Korean, dark). **Files:** origin.html (`?v=2.1155.0` on every page), tests/check-v2870.js.
 
 - The menu and the account panel opened under the reveal pad, zoom pill and chapter bar: their layers were 60 and 80, the floating controls 200–300. They now sit at 330 and 340, still below the pop-up dialogs (400+).
 - check-v2870 (now 14 checks) also checks that the menu and account panel sit above every floating control on the reading page.
 
 ## 🚀 [2.87.2] — 2026-12-24 AEDT — Calendar markers line up on phones
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.1154.0` on every page), tests/check-v2872.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.1155.0` on every page), tests/check-v2872.js (NEW).
 
 - On a phone, a day with three markers (reviews, new verses, estimated reviews) wrapped them onto two rows, pressed against the date and out of line with other days. Root cause: about 60px of markers in a day about 32px wide inside at 360px, in a wrapping row. Now, up to 600px wide, each kind has its own fixed row (reviews, then new verses, then estimates), days are 74px tall with a gap under the date, and every day's markers sit the same way. Checked at 360px (English light, Korean dark) and 390px (English dark).
 - check-v2872 works the height and the widest marker's width out from the CSS, so a change that makes them stop fitting fails.
@@ -10301,7 +10308,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.87.1] — 2026-12-24 AEDT — 🌐 Korean "Available" reads 대화 가능
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** status.js, tools/preview-friends-online.html (NEW, preview only, not linked), the live pages (`?v=2.1154.0`), tests/check-v2860.js.
+**Status: 🚀 DEPLOYED to Test**. **Files:** status.js, tools/preview-friends-online.html (NEW, preview only, not linked), the live pages (`?v=2.1155.0`), tests/check-v2860.js.
 
 - The owner's rule is that Korean matches English. "Available" was 온라인 ("online") in Korean everywhere it shows (status picker, Settings, Account page, friend tiles, Messages, invite lists, the saved message). It now reads 대화 가능 ("available"), beside 자리 비움, 바쁨 and 오프라인으로 표시; its line under the picker says the same. "Online" itself (the Friends list group, 온라인 친구) is unchanged, since that one does mean online.
 - tools/preview-friends-online.html draws Home's Friends online row with made-up friends (one, many with long names, nobody online, no friends), light/dark and English/Korean (`?theme=dark&lang=ko`). No database.
@@ -10310,7 +10317,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.87.0] — 2026-12-24 AEDT — Origin: controls no longer overlap
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the coordinator, from the v2.84.0 screenshots. **Files:** origin.html (`?v=2.1154.0` on every page), tests/check-v2870.js (NEW), tests/check-v2800.js.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the coordinator, from the v2.84.0 screenshots. **Files:** origin.html (`?v=2.1155.0` on every page), tests/check-v2870.js (NEW), tests/check-v2800.js.
 
 - Desktop: the round chapter arrows are fixed at mid-height, which at the top of the page is the controls row, so the right arrow covered "?". `sideArrowsClear` now keeps each arrow's centre below the controls, the level line, the "i" note and the switch while they are on screen (re-run on scroll, resize and when the note opens or closes); scrolled past them, the arrows go back to mid-height. The arrows no longer animate `top`.
 - Phones: the pickers' chevron sat on the last letters ("NIV 2011"). The phone rule `select, .ctrl-btn { padding: 3px 8px }` took the chevron's 18px room back to 8px. Pickers now keep 22px on every width.
@@ -10320,7 +10327,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.86.1] — 2026-12-24 AEDT — Mock test sheet: space under the chapter note
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.1154.0` on every page).
+**Status: 🚀 DEPLOYED to Test**. **Files:** review.css (`?v=2.1155.0` on every page).
 
 - The note under "What to test" sat tight against the test's description; it now has room below it (seen on the v2.85.0 sheet).
 
@@ -10328,7 +10335,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.86.0] — 2026-12-24 AEDT — 👥 Friends online: the character is the tile
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("I think this kind of box and gradient looks very AI", screenshot of a Home friend tile). **Files:** status.css, the live pages (`?v=2.1154.0`), tests/check-v2860.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("I think this kind of box and gradient looks very AI", screenshot of a Home friend tile). **Files:** status.css, the live pages (`?v=2.1155.0`), tests/check-v2860.js (NEW).
 
 - Home's Friends online tiles lose the outlined rounded box, the white-to-blue gradient and the soft shadow. Each friend is now their portrait with the cover art's ink ring (60px), sitting straight on the panel, name and status under it.
 - Hover gives the portrait the comic pop (lifts, hard blue offset shadow) and underlines the name; press sets it down; keyboard focus draws a blue ring round the portrait. Reduced motion: no lift.
@@ -10339,7 +10346,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.85.0] — 2026-12-24 AEDT — Study plan calendar estimates, catch-up days, mock tests one chapter at a time
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to items 2 and 5, Dec 24). **Files:** goals.js, review-page.js, review.js, review.css, app-common.js (`?v=2.1154.0` on every page), tests/check-v2850.js (NEW), tests/check-v2700.js, tests/check-v2770.js.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to items 2 and 5, Dec 24). **Files:** goals.js, review-page.js, review.js, review.css, app-common.js (`?v=2.1155.0` on every page), tests/check-v2850.js (NEW), tests/check-v2700.js, tests/check-v2770.js.
 
 - **Estimated reviews:** each planned verse not learned yet now shows its future reviews on the Next calendar: the day after its study day (at most 10 a day, as review.js enrols them), then by the review gaps if each passes. They are drawn as a dashed outline count (and dotted chips in the day panel), never as confirmed reviews, and never count as due. Root cause of the owner's empty 11–14 Jan: the calendar only drew reviews for verses already learned.
 - **Catch-up days:** study days with no new verses planned (the plan finishes early when there are fewer verses than days) carry a soft dot pattern and a "Catch-up day" key; tapping one says that a missed day moves the plan into it. Only while verses are still to learn.
@@ -10350,7 +10357,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.84.0] — 2026-12-24 AEDT — Origin at 100%: "Show verses as normal" switch
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to item 3, Dec 24). **Files:** origin.html (`?v=2.1154.0` on every page), tests/check-v2840.js (NEW), tests/check-v2800.js.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("All yes" to item 3, Dec 24). **Files:** origin.html (`?v=2.1155.0` on every page), tests/check-v2840.js (NEW), tests/check-v2800.js.
 
 - At 100% outside the A–G exams, a small switch "Show verses as normal" / "구절을 원래대로 보기" sits under the level line. Off by default, so the split line layout stays the default.
 - On, the verses show as at 90% and below (hidden words still merge into phrases). Off again brings back the short lines. Hidden and revealed words stay as they were.
@@ -10360,7 +10367,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.83.0] — 2026-12-24 AEDT — 🧹 Pages clear their own leftover connections
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("Yes" to both deletes, Dec 24). **Files:** status.js, the live pages (`?v=2.1154.0`), tests/check-v2830.js (NEW), tests/check-v2820.js.
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner ("Yes" to both deletes, Dec 24). **Files:** status.js, the live pages (`?v=2.1155.0`), tests/check-v2830.js (NEW), tests/check-v2820.js.
 
 - **Tidy on open:** when a signed-in page starts, it removes its own player's connection entries that every reader already ignores (a check-in silent 15 min, or an older-page entry over 24 h), plus their idle notes. Never its own entry, never a live one, never another player's node. Uses server time, so a wrong device clock can't delete a fresh entry.
 - **TesterB's 61-hour leftover** removed (by TesterB's own page opening).
@@ -10370,7 +10377,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.82.0] — 2026-12-24 AEDT — 🧹 Leftover connections stop showing people online
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner via the coordinator (step 1 of the stale-connection fix; step 2, deleting leftovers, waits for his yes). **Files:** status.js, app-common.js, origin.html, the live pages (`?v=2.1154.0`), tests/check-v2820.js (NEW), tests/check-v2750.js (a fixture used a 1970 timestamp as "live").
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner via the coordinator (step 1 of the stale-connection fix; step 2, deleting leftovers, waits for his yes). **Files:** status.js, app-common.js, origin.html, the live pages (`?v=2.1155.0`), tests/check-v2820.js (NEW), tests/check-v2750.js (a fixture used a 1970 timestamp as "live").
 
 - **Check-in:** each page writes its connection as `{ t }` and re-writes it every 5 minutes while connected (not while Appear offline). One tiny write per tab per 5 minutes.
 - **Readers ignore leftovers:** a `{ t }` entry silent for 15 minutes no longer counts. A plain-number entry (older pages, the Live site, which never check in) keeps 24 hours, so an open old-code tab isn't shown offline. TesterB's 61-hour leftover now reads as gone everywhere on Test.
@@ -10381,10 +10388,10 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.81.1] — 2026-12-24 AEDT — Origin's 100% line reads plainly
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.1154.0`), tests/check-v2780.js.
+**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.1155.0`), tests/check-v2780.js.
 ## 🚀 [2.81.0] — 2026-12-24 AEDT — 👥 Friends online on Origin too
 
-**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.79.0. **Files:** origin.html, status.js (the three strings Origin needs), the live pages (`?v=2.1154.0`), tests/check-v2810.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.79.0. **Files:** origin.html, status.js (the three strings Origin needs), the live pages (`?v=2.1155.0`), tests/check-v2810.js (NEW).
 
 - Origin's top bar now has the same friends-online pill beside the player's picture, opening the same list. Origin loads no app-common, so it reads the player's own friends list, each friend's public profile and presence itself, through the one reader rule (TPStatus.read): Appear offline never shows, Away and Busy keep their colours. Hidden while nobody is online. A tap on a friend goes to the Friends page (Origin has no profile card). Read only; no database rule change.
 
@@ -10392,7 +10399,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.80.1] — 2026-12-24 AEDT — 🎨 Text on the blue hero is readable; empty calendar days look empty
 
-**Status: 🚀 DEPLOYED to Test.** **Files:** grand.css, review.css, review.html, review-page.js, home.html, the live pages (`?v=2.1154.0`), tests/check-v2781.js.
+**Status: 🚀 DEPLOYED to Test.** **Files:** grand.css, review.css, review.html, review-page.js, home.html, the live pages (`?v=2.1155.0`), tests/check-v2781.js.
 
 - **"Your reviews" title** (the owner: "too dark on top of dark background"). Root cause: the review page is a grand page (deep blue hero), but its plain page title took the ink colour made for the light paper of the other pages, 1.25:1 in light mode. A grand page's header title is now white with the logo word's soft shadow (14.8:1 light, 17.6:1 dark), with a light rule under it.
 - **Sweep, same cause:** the loading lines on the hero (Home's and the review page's) were grey on blue, 1.9:1 to 2.7:1; they now sit in a frosted chip, so they read wherever they land. Origin's hint line, control labels, level note and Home link sit where the hero fades out (about a quarter blue on a desktop, nearly half on a phone): grey and blue there measured about 2:1 to 4.5:1 in light mode, so in light mode they now take the page's ink (6.4:1 even at half blue). Dark mode keeps its own colours. Narrow pages' titles were already fine on their paper (checked).
@@ -10403,7 +10410,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.80.0] — 2026-12-24 AEDT — ⓘ Origin says why 100% changes the layout
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("a lowkey i information why in the Origin 100% hidden mode the formatting of the text changes … so the user can rapidly do active recall on bits and pieces of the verses"). **Files:** origin.html, the live pages (`?v=2.1154.0`), tests/check-v2800.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("a lowkey i information why in the Origin 100% hidden mode the formatting of the text changes … so the user can rapidly do active recall on bits and pieces of the verses"). **Files:** origin.html, the live pages (`?v=2.1155.0`), tests/check-v2800.js (NEW).
 
 - At 100% (and with Sealed on, which is 100%), a small drawn "i" sits at the end of the level line. Tapping or clicking it opens one line underneath: "At 100%, each verse is set out in short lines, so revealing shows one piece of a verse at a time instead of the whole verse. That lets you recall small parts quickly, one after another." (Korean to match.) A mouse hover peeks it; tap again or Escape closes. It doesn't show at 90% and below or in the A–G exams, where the layout doesn't change that way.
 - Not built: a toggle back to the normal layout at 100% (the owner's call).
@@ -10413,7 +10420,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.79.1] — 2026-12-24 AEDT — 🌐 Origin's exam score in Korean
 
-**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.1154.0`), tests/check-v2780.js.
+**Status: 🚀 DEPLOYED to Test**. **Files:** origin.html, the live pages (`?v=2.1155.0`), tests/check-v2780.js.
 
 - Found while checking v2.78.0 live: an exam level's score beside each chapter read "Level B: 0 / 100" on Korean screens. It now reads "레벨 B: 0 / 100" (the page's own Level word).
 
@@ -10421,7 +10428,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.79.0] — 2026-12-24 AEDT — 👥 Friends online
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("where can we add a 'Friends Online' section? To encourage users to get started on studying together with mates through ease of visibility in seeing their mates online"; thumbs-up to both placements). **Files:** app-common.js (RRG.onlineFriends, RRG.friendsOnlineHTML, the top-bar count and its pop-over), home.html, status.css, icons.js, the live pages (`?v=2.1154.0`), tests/check-v2790.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("where can we add a 'Friends Online' section? To encourage users to get started on studying together with mates through ease of visibility in seeing their mates online"; thumbs-up to both placements). **Files:** app-common.js (RRG.onlineFriends, RRG.friendsOnlineHTML, the top-bar count and its pop-over), home.html, status.css, icons.js, the live pages (`?v=2.1155.0`), tests/check-v2790.js (NEW).
 
 - **Home, under the Today card:** a row of online friends — picture with its status dot, name and status. A tap opens the friend's profile card, which has Invite to a game. Nobody online: a short note and Invite a friend; no friends yet: Add a friend (both go to the Friends page). Signed-in players only.
 - **Top bar, beside your picture:** a small pill with up to three faces, a green dot and the count; it opens the same list from any hub page. Hidden while nobody is online.
@@ -10433,7 +10440,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.78.0] — 2026-12-24 AEDT — 🧭 Study plan opens the setup, Origin explains its levels, Stamp names the translation, Try again is single player only
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 (agreed the three journey fixes from the v2.76.0 walk; "'Try Again' shouldn't appear anywhere but Single Player"). **Files:** fast-victorious.html, stamp.html, origin.html, app-common.js, app.css, review.js, review-page.js, the live pages (`?v=2.1154.0`), tests/check-v2780.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 (agreed the three journey fixes from the v2.76.0 walk; "'Try Again' shouldn't appear anywhere but Single Player"). **Files:** fast-victorious.html, stamp.html, origin.html, app-common.js, app.css, review.js, review-page.js, the live pages (`?v=2.1155.0`), tests/check-v2780.js (NEW).
 
 - **"Learn them in Fast & Victorious":** opens straight on the solo setup ("2 · Choose your verses") with today's verses selected and named above the pickers ("Today's verses from your study plan: Revelation 1:1 · NIV 2011" / "공부 계획의 오늘 구절: …"); the line goes once the player picks other verses. "← Change" still reaches Multiplayer.
 - **Origin levels:** a line under the controls says what the chosen level does — % levels ("30%: about 30% of each chapter's words are hidden…", 0% reads as nothing hidden) and exams ("Level B is an exam on Revelation 4–7: 100 words are hidden across these chapters, Sealed is on, and only these chapters open."). The list also names each exam's chapters ("B · Rev 4–7", phone "Lvl B · 4–7"). EN/KO; follows Sealed and language changes.
@@ -10442,7 +10449,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - **Check:** tests/check-v2780.js.
 ## 🚀 [2.77.2] — 2026-12-24 AEDT — 📅 Day panel polish
 
-**Status: 🚀 DEPLOYED to Test** (found checking v2.77.1 on Test). **Files:** review.css, the live pages (`?v=2.1154.0`).
+**Status: 🚀 DEPLOYED to Test** (found checking v2.77.1 on Test). **Files:** review.css, the live pages (`?v=2.1155.0`).
 
 - The mock test line's book icon had no gap before its text; days with nothing on them now read as plain (dashed edge, lighter number), so the tappable days stand out.
 
@@ -10450,7 +10457,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.77.1] — 2026-12-24 AEDT — 📅 Tap a calendar day to see its verses
 
-**Status: 🚀 DEPLOYED to Test.** **Files:** review-page.js, review.css, the live pages (`?v=2.1154.0`), tests/check-v2770.js.
+**Status: 🚀 DEPLOYED to Test.** **Files:** review-page.js, review.css, the live pages (`?v=2.1155.0`), tests/check-v2770.js.
 
 - **The day panel** (the owner's thumbs-up, 23 Dec 2026). Only days with something on them can be tapped (reviews, new plan verses, a mock test or the plan's date); the rest are plain cells with no hover. The panel under the calendar lists that day's verses with their translation, grouped as Reviews (n), New verses (n) and Mock test (the whole passage, translation and verse count). On today it has Start review, Learn them in Fast & Victorious and Take a mock test, as they apply. It opens on the first day from today that holds something; on a phone a tap brings the panel into view. English and Korean.
 
@@ -10458,7 +10465,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.77.0] — 2026-12-24 AEDT — 📅 Study plan: a button beside Open Origin, any range up to the whole book; the calendar no longer shakes
 
-**Status: 🚀 DEPLOYED to Test.** **Files:** home.html, review-page.js, review.js, app-common.js, icons.js, app.css, grand.css, review.css, the live pages (`?v=2.1154.0`), tests/check-v2770.js, tests/check-v2-consistency.js.
+**Status: 🚀 DEPLOYED to Test.** **Files:** home.html, review-page.js, review.js, app-common.js, icons.js, app.css, grand.css, review.css, the live pages (`?v=2.1155.0`), tests/check-v2770.js, tests/check-v2-consistency.js.
 
 - **One name: Study plan / 공부 계획** (the owner, 23 Dec 2026). The study goal from v2.70 is the same feature as the plan the owner asked for, so every player-facing "goal" now reads "study plan" in English and Korean (panel, editor, Today card, calendar, achievement text). Storage is unchanged (`users/<uid>/stats/goals`, guest `rrgGuestGoals`), so plans already saved keep working.
 - **Home: "Create study plan" / "Open study plan" beside "Open Origin".** Create opens the editor (`review.html#new`); Open goes to the review page with the plan at the top. The Origin tile is now a div whose Open Origin link covers the whole tile (a link can't hold another link), with the plan button above it. The plans load only when the player changes (the v2.70.1 lesson).
@@ -10472,7 +10479,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.76.1] — 2026-12-24 AEDT — 🟢 Status heading wears its drawn icon
 
-**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.75.0 (online status). **Files:** icons.js, app-common.js, origin.html, the live pages (`?v=2.1154.0`), tests/check-v2750.js.
+**Status: 🚀 DEPLOYED to Test**. **Follows:** 2.75.0 (online status). **Files:** icons.js, app-common.js, origin.html, the live pages (`?v=2.1155.0`), tests/check-v2750.js.
 
 - The profile panel's new Status section (hub and Origin) now has a drawn icon like Theme, Language, Game music and Account; the Account page's Online status heading uses the same "online" icon as Settings (it had the person icon).
 
@@ -10480,7 +10487,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.76.0] — 2026-12-24 AEDT — 📖 Every recite step says which verses it asks for
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("this page should show which verse(s) it is asking for … the user journey is hindered due to the verse itself not showing"; treat it as a flag and check the journeys). **Files:** fast-victorious.html, app-common.js, app.css, review-page.js, review.css, stamp.html, icons.js, the live pages (`?v=2.1154.0`), tests/check-v2760.js (NEW), tests/check-v2541.js (allow-list line).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 24 Dec 2026 ("this page should show which verse(s) it is asking for … the user journey is hindered due to the verse itself not showing"; treat it as a flag and check the journeys). **Files:** fast-victorious.html, app-common.js, app.css, review-page.js, review.css, stamp.html, icons.js, the live pages (`?v=2.1155.0`), tests/check-v2760.js (NEW), tests/check-v2541.js (allow-list line).
 
 - **Fast & Victorious, 3 · Recite from memory:** the passage and its translation now sit right under the title ("Revelation 1:2–3 · NIV 2011" / "계시록 1:2–3 · 개역한글"). Before, only the thin round strip at the top named it, which is easy to miss and scrolls away; with Random draw the player had no other way to know what was drawn. The result panel carries the same line.
 - **"Target time –" over a full orange bar:** the label kept a data-i18n key, so any re-translation of the page (a language change from another tab or device landing once the round's clock stopped) put the static "Target time –" back over the real time. The label is now drawn only by script and repainted on a language change; an unknown target hides the track instead of drawing it full; past the target the label says by how much ("Target time 0:20 · 0:41 over").
@@ -10494,7 +10501,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.75.1] — 2026-12-23 AEDT — 👤 Account page shows at once
 
-**Status: 🚀 DEPLOYED to Test** (follow-up to v2.74.1). **Files:** account.html, the live pages (`?v=2.1154.0`), tests/check-v2731.js.
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.74.1). **Files:** account.html, the live pages (`?v=2.1155.0`), tests/check-v2731.js.
 
 ### 🔍 What the walk showed
 - On desktop the page stayed blank under its title while the shared scripts loaded (v2.74.1's early paint ran only after them).
@@ -10509,7 +10516,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.75.0] — 2026-12-24 AEDT — 🟢 Choose your online status
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("allow users to change their Online status… Away in orange, Grey as if Offline, Red as if Busy… even if they are Green as in Available, and they selected Offline, they will actually never show up as Online or Orange or Red"; then "when Busy, when popups are quiet they are still visible in home page and as a toast as usual"). **Files:** status.js (NEW, shared by the hub and Origin), status.css (NEW), app-common.js, conn.js, origin.html, settings.html, account.html, friends.html, messages.html, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.1154.0`), tests/check-v2750.js (NEW), tests/check-v2-scripts.js and tests/check-v2-consistency.js (the old switch is gone).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("allow users to change their Online status… Away in orange, Grey as if Offline, Red as if Busy… even if they are Green as in Available, and they selected Offline, they will actually never show up as Online or Orange or Red"; then "when Busy, when popups are quiet they are still visible in home page and as a toast as usual"). **Files:** status.js (NEW, shared by the hub and Origin), status.css (NEW), app-common.js, conn.js, origin.html, settings.html, account.html, friends.html, messages.html, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.1155.0`), tests/check-v2750.js (NEW), tests/check-v2-scripts.js and tests/check-v2-consistency.js (the old switch is gone).
 
 - **Four choices:** Available (green), Away (orange), Busy (red), Appear offline (grey). One picker component (TPStatus.pickerHTML): in the top-bar profile panel (hub and Origin), in Settings (it replaces the old Online status switch; Appear offline is the old "off") and on the Account page (TPStatusPicker.mount). The top-bar picture wears the player's own dot.
 - **Follows the account:** saved at users/<uid>/prefs/onlineStatus (every device), mirrored to presence/<uid>/status for friends, and to prefs/showStatus + profile/showStatus (false for Appear offline) so older clients hide the player too. No database rules change: presence is already public-read, owner-write.
@@ -10523,7 +10530,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.74.1] — 2026-12-23 AEDT — 👤 Account page: no blank wait, a clear delete section
 
-**Status: 🚀 DEPLOYED to Test** (follow-up to v2.73.1, found walking it on a phone). **Files:** account.html, app.css, icons.js, the live pages (`?v=2.1154.0`), tests/check-v2731.js.
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.73.1, found walking it on a phone). **Files:** account.html, app.css, icons.js, the live pages (`?v=2.1155.0`), tests/check-v2731.js.
 
 ### 🔍 What the walk showed
 - The page stayed blank under its title for about a second, until the account loaded (the owner's no-snapping rule).
@@ -10540,7 +10547,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.74.0] — 2026-12-24 AEDT — ↕️ Room between "Preview passage" and the section under it
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("spacing between this button and “PASSAGE SOURCE” needs to be adjusted"). **Files:** app.css, the live pages (`?v=2.1154.0`), tests/check-v2740.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("spacing between this button and “PASSAGE SOURCE” needs to be adjusted"). **Files:** app.css, the live pages (`?v=2.1155.0`), tests/check-v2740.js (NEW).
 
 - **Cause:** `.btn-row` only spaces itself from what is above; `.row` and Stamp's settings block have no top margin, so the section after "Preview passage" sat 0px under the button (with the comic drop shadow, touching the label).
 - **Fix:** one shared rule in app.css: a row, field, range picker or Stamp's settings block that follows a button row starts 14px down, the setup screens' own section gap. Applies to Fast & Victorious (Passage source) and Stamp the Word (Stamp settings), phone and desktop, English and Korean, light and dark.
@@ -10551,7 +10558,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.73.1] — 2026-12-23 AEDT — 👤 A separate Account page
 
-**Status: 🚀 DEPLOYED to Test** (revert point 748c6e5). **Files:** account.html (new), settings.html, app-common.js, icons.js, origin.html, the live pages (`?v=2.1154.0`), tests/check-v2731.js, tests/check-v2680.js and tests/check-v2711.js (moved checks).
+**Status: 🚀 DEPLOYED to Test** (revert point 748c6e5). **Files:** account.html (new), settings.html, app-common.js, icons.js, origin.html, the live pages (`?v=2.1155.0`), tests/check-v2731.js, tests/check-v2680.js and tests/check-v2711.js (moved checks).
 
 ### 🎯 Why
 - The owner (23 Dec): "put the Accounts page separate from Settings". He approved this layout: reached from the picture's panel, linked from Settings. It holds who you're signed in as, what follows you across devices, online status, accounts on this device, sign out, and delete account at the bottom.
@@ -10569,7 +10576,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.73.0] — 2026-12-24 AEDT — 🎯 "Home" and "Origin" sit under the logo's figure
 
-**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("“Home” and “Origin” wordings under the Hero logo should align to the middle of the human in the logo"). **Files:** grand.css, comic.css, game-frame.css, the live pages (`?v=2.1154.0`), tests/check-v2730.js (NEW).
+**Status: 🚀 DEPLOYED to Test**. **Asked by:** the owner, 23 Dec 2026 ("“Home” and “Origin” wordings under the Hero logo should align to the middle of the human in the logo"). **Files:** grand.css, comic.css, game-frame.css, the live pages (`?v=2.1155.0`), tests/check-v2730.js (NEW).
 
 - **Cause:** letter-spacing adds space after every letter, the last too, so a centred word's letters sit half a space left; app.css balances that with an equal text-indent (.42em/.42em). grand.css (Home, Origin) changed the spacing to .14em but kept the .42em indent, so the words sat .14em (about 3px on desktop) right of the figure. Measured on Test before the fix: figure at x 715.5, "HOME" at 719.
 - **Fix:** indent = spacing (.14em), so the letters centre on the figure. The figure is at the middle of the logo picture (measured from its pixels: column 575.0–575.5 of 0–1151), so centring on the picture is centring on the figure. Same for English and Korean, light and dark, phone and desktop (the rule has no width or theme variants).
@@ -10580,7 +10587,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.72.0] — 2026-12-24 AEDT — 🌐 No language switch mid-round
 
-**Status: 🚀 DEPLOYED to Test** (revert point c5ce20b). **Asked by:** the owner, 24 Dec 2026 ("perhaps switching language mid round is not allowed"). **Files:** app-common.js (RRG.langHold), app.css, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.1154.0`), tests/check-v2720.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (revert point c5ce20b). **Asked by:** the owner, 24 Dec 2026 ("perhaps switching language mid round is not allowed"). **Files:** app-common.js (RRG.langHold), app.css, fast-victorious.html, stamp.html, impostor.html, the live pages (`?v=2.1155.0`), tests/check-v2720.js (NEW).
 
 ### 🔍 Root cause
 - The language switch in the profile panel worked at any moment, and a change made in another tab, on another device or from the account was applied at once, so a live round could redraw in the other language.
@@ -10598,7 +10605,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.71.2] — 2026-12-23 AEDT — Gaps the icon sweep closed up
 
-**Status: 🚀 DEPLOYED to Test** (walk of game rounds, Impostor, Friends, dark mode and Korean after v2.68.1; revert point 036a943). **Files:** app-common.js, fast-victorious.html, impostor.html, icons.js, the live pages (`?v=2.1154.0`), tests/check-v2712.js.
+**Status: 🚀 DEPLOYED to Test** (walk of game rounds, Impostor, Friends, dark mode and Korean after v2.68.1; revert point 036a943). **Files:** app-common.js, fast-victorious.html, impostor.html, icons.js, the live pages (`?v=2.1155.0`), tests/check-v2712.js.
 
 ### Fixed
 - Impostor seats read "TesterBHost · You": the emoji sweep took the space with the crown in " 👑 Host". Host and co-host tags are now " · Host" / " · 호스트" and " · Co-host" / " · 공동 호스트", so the line reads "TesterB · Host · You" (F&V and Stamp fallbacks too).
@@ -10616,7 +10623,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.71.1] — 2026-12-23 AEDT — 👥 Add account no longer lands on Home
 
-**Status: 🚀 DEPLOYED to Test** (revert point cdd99c4). **Files:** app-common.js, settings.html, the live pages (`?v=2.1154.0`), tests/check-v2711.js.
+**Status: 🚀 DEPLOYED to Test** (revert point cdd99c4). **Files:** app-common.js, settings.html, the live pages (`?v=2.1155.0`), tests/check-v2711.js.
 
 ### 🔍 Root cause
 - The owner (23 Dec): on mobile, Add / switch account → Add account sometimes went to Home instead of the add-account sign-in page.
@@ -10636,7 +10643,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.71.0] — 2026-12-24 AEDT — ✨ The corner pills shine in every browser
 
-**Status: 🚀 DEPLOYED to Test** (revert point 6115694). **Asked by:** the owner, 23 Dec 2026 (thumbs-up to the pills shining in Safari and Firefox too, to match the hero logo shine of v2.69.0). **Files:** shell-pills.css, the live pages (`?v=2.1154.0`), tests/check-v2710.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (revert point 6115694). **Asked by:** the owner, 23 Dec 2026 (thumbs-up to the pills shining in Safari and Firefox too, to match the hero logo shine of v2.69.0). **Files:** shell-pills.css, the live pages (`?v=2.1155.0`), tests/check-v2710.js (NEW).
 
 - **What:** the slow shine on the top-left and top-right pills ran only where liquid glass is on (Chromium). The frosted pills in every other browser now get the same band, angle, 7s rhythm and keyframes, light and dark. Chromium is unchanged.
 - **Reduced motion:** no sweep.
@@ -10646,7 +10653,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.70.2] — 2026-12-23 AEDT — 📅 Today card: the same redraw fix
 
-**Status: 🚀 DEPLOYED to Test** (sweep after v2.70.1; revert point 3dd989d). **Files:** review.js, the live pages (`?v=2.1154.0`), tests/check-v2700.js.
+**Status: 🚀 DEPLOYED to Test** (sweep after v2.70.1; revert point 3dd989d). **Files:** review.js, the live pages (`?v=2.1155.0`), tests/check-v2700.js.
 
 ### 🔍 Root cause
 - Same as v2.70.1: Home's Today card redrew, and read the account's reviews and goal again, on every account-side update, so its buttons were rebuilt under the pointer.
@@ -10661,7 +10668,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.70.1] — 2026-12-23 AEDT — 📈 Your reviews page stops redrawing itself
 
-**Status: 🚀 DEPLOYED to Test** (found walking v2.70.0 as TesterB; revert point 1f64b13). **Files:** review-page.js, the live pages (`?v=2.1154.0`), tests/check-v2700.js.
+**Status: 🚀 DEPLOYED to Test** (found walking v2.70.0 as TesterB; revert point 1f64b13). **Files:** review-page.js, the live pages (`?v=2.1155.0`), tests/check-v2700.js.
 
 ### 🔍 Root cause
 - The page reloaded on every account-side update (RRG.onChange also fires for presence, friends and invites), so it kept redrawing and its buttons moved under the pointer. The preview with a stand-in account never fired those updates.
@@ -10676,7 +10683,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.70.0] — 2026-12-23 AEDT — 📈 Your reviews page and study goals
 
-**Status: 🚀 DEPLOYED to Test** (revert point ab647ad). **Files:** review.html (NEW), review-page.js (NEW), goals.js (NEW), review.js, review.css, home.html, fast-victorious.html (goal hand-over), app-common.js (page name, achievement), the live pages (`?v=2.1154.0`), tests/check-v2700.js (NEW), tests/check-v2-scripts.js, tests/check-v2567.js, tests/check-v2580.js, tests/check-v2670.js.
+**Status: 🚀 DEPLOYED to Test** (revert point ab647ad). **Files:** review.html (NEW), review-page.js (NEW), goals.js (NEW), review.js, review.css, home.html, fast-victorious.html (goal hand-over), app-common.js (page name, achievement), the live pages (`?v=2.1155.0`), tests/check-v2700.js (NEW), tests/check-v2-scripts.js, tests/check-v2567.js, tests/check-v2580.js, tests/check-v2670.js.
 
 ### 💬 the owner's asks (23 Dec 2026)
 - "the review card will be good if it can be clicked so the user can see a summary of their performance in the past, current, and what's the future plans for what will be tested next"
@@ -10697,7 +10704,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.69.0] — 2026-12-24 AEDT — ✨ The hero logo shines like the corner pills
 
-**Status: 🚀 DEPLOYED to Test** (revert point a2968f3). **Asked by:** the owner, 23 Dec 2026 ("I see that occasionally the top left and top right pills shine from left to right. can that happen to the hero logo too? (but not on the alpha layer of course)"). **Files:** logo-shine.css (NEW), index.html, home.html, origin.html, impostor.html, the live pages (`?v=2.1154.0`), tests/check-v2690.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (revert point a2968f3). **Asked by:** the owner, 23 Dec 2026 ("I see that occasionally the top left and top right pills shine from left to right. can that happen to the hero logo too? (but not on the alpha layer of course)"). **Files:** logo-shine.css (NEW), index.html, home.html, origin.html, impostor.html, the live pages (`?v=2.1155.0`), tests/check-v2690.js (NEW).
 
 - **What:** the same band of light as the pills (105°, every 7s, sweeping in the last 38% of each turn) now crosses the hero logo on Sign-in, Home, Origin and Impostor, in English and Korean, light and dark.
 - **Only on the logo:** the band is masked by the logo picture itself (`mask: url(assets/logo-full.png)`), so light falls only on its pixels and fades with its soft edges; the clear parts of the picture stay clear.
@@ -10709,7 +10716,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.68.1] — 2026-12-24 AEDT — 🩹 Drawn icons: Play pills, heading gaps
 
-**Status: 🚀 DEPLOYED to Test** (revert point 8ce38ff). **Found by:** Claude walking v2.67.0 on Test. **Files:** tools/build-icons.js → icons.css, icons.js, the live pages (`?v=2.1154.0`), tests/check-v2670.js.
+**Status: 🚀 DEPLOYED to Test** (revert point 8ce38ff). **Found by:** Claude walking v2.67.0 on Test. **Files:** tools/build-icons.js → icons.css, icons.js, the live pages (`?v=2.1155.0`), tests/check-v2670.js.
 
 ### 🔍 Root cause
 - Home's "Open Origin" and "Play" pills style every span inside them (`.tile-cta span` gets the blue gradient), so the icon span was painted blue on blue and vanished. Home's grand headings already space their children with a 12px gap, so the icon's own margin doubled the space before "Study", "Games" and "Today". "Automatic" in the music list showed the dice twice (in its art square and on its title).
@@ -10726,7 +10733,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.68.0] — 2026-12-24 AEDT — 🔁 Game setups, personal bests and Origin follow a signed-in player
 
-**Status: 🚀 DEPLOYED to Test** (revert point 4abc0c3). **Asked by:** the owner, 23 Dec 2026 ("the user's settings and account preferences and stats and all that should carry on across all devices… whether they're on the test client or on Live client"). **No database rule change:** everything is under users/<uid>/prefs (owner-only read since v2.66.0). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, settings.html, the live pages (`?v=2.1154.0`), tests/check-v2680.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (revert point 4abc0c3). **Asked by:** the owner, 23 Dec 2026 ("the user's settings and account preferences and stats and all that should carry on across all devices… whether they're on the test client or on Live client"). **No database rule change:** everything is under users/<uid>/prefs (owner-only read since v2.66.0). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, settings.html, the live pages (`?v=2.1155.0`), tests/check-v2680.js (NEW).
 
 ### 🔍 Root cause
 - The last game setup (version, passage, rounds and so on) was not kept anywhere, not even on the device.
@@ -10749,7 +10756,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.67.0] — 2026-12-24 AEDT — ✏️ Drawn icons everywhere: no emoji labels left
 
-**Status: 🚀 DEPLOYED to Test** (revert point ded1771). **Asked by:** the owner, 24 Dec 2026 (thumbs-up on "swap them for drawn icons"; his rule: find the root cause, sweep for the same problem, add a check). **Files:** icons.css (NEW, generated), icons.js (NEW), tools/build-icons.js, app-common.js, every page (loads the kit; `?v=2.1154.0`), review.js, race-bar.js, tests/check-v2670.js (NEW); older checks that pinned emoji wording updated (v2-scripts, v2450, v2541, v2567, v2580, v2630, v2640, v2642, v2654).
+**Status: 🚀 DEPLOYED to Test** (revert point ded1771). **Asked by:** the owner, 24 Dec 2026 (thumbs-up on "swap them for drawn icons"; his rule: find the root cause, sweep for the same problem, add a check). **Files:** icons.css (NEW, generated), icons.js (NEW), tools/build-icons.js, app-common.js, every page (loads the kit; `?v=2.1155.0`), review.js, race-bar.js, tests/check-v2670.js (NEW); older checks that pinned emoji wording updated (v2-scripts, v2450, v2541, v2567, v2580, v2630, v2640, v2642, v2654).
 
 ### 🔍 Root cause
 - v2.65.4 fixed the Today card, but the same habit stood across the site: about 500 emoji in headings, buttons, the menu, Settings, sign-in, the profile panel, game screens, status lines and chat event lines, in English and Korean. Each device draws emoji its own way, and they go against the glossy look the owner chose. Nothing checked for them, so they kept coming back.
@@ -10770,7 +10777,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.66.1] — 2026-12-24 AEDT — 📣 "Are you ready?" opens the match only
 
-**Status: 🚀 DEPLOYED to Test** (the owner, on whether the ready line plays every round: "only before the first"; revert point da5de62). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.1154.0`), tests/check-v2661.js (NEW), tests/check-v2650.js.
+**Status: 🚀 DEPLOYED to Test** (the owner, on whether the ready line plays every round: "only before the first"; revert point da5de62). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.1155.0`), tests/check-v2661.js (NEW), tests/check-v2650.js.
 
 ### 🔧 Changes
 - Round 1 of a match keeps the 2.4s READY beat ("Get ready…" and "Racers, are you ready?" / 레이서 여러분, 준비됐나요?) before 3-2-1: 4.8 seconds in all.
@@ -10784,7 +10791,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.66.0] — 2026-12-23 AEDT — 🔁 Settings follow a signed-in player across devices (and Test and Live)
 
-**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Database rule deployed** to the shared Firebase project with the owner's yes (users/<uid>/prefs: owner-only read). **Files:** database.rules.json, app-common.js, sfx.js, origin.html, settings.html, the live pages (`?v=2.1154.0`), tests/check-v2660.js (NEW), tests/check-v2-consistency.js.
+**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Database rule deployed** to the shared Firebase project with the owner's yes (users/<uid>/prefs: owner-only read). **Files:** database.rules.json, app-common.js, sfx.js, origin.html, settings.html, the live pages (`?v=2.1155.0`), tests/check-v2660.js (NEW), tests/check-v2-consistency.js.
 
 ### 🔍 Root cause
 - Every account preference (theme, language, visibility, notifications) was written to users/<uid>/prefs, but the rules gave nobody a read there, not even the owner, so the listener on another device was refused without a word.
@@ -10803,7 +10810,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.65.4] — 2026-12-24 AEDT — 🗓️ Today card: drawn icons in place of 📅 and 💪
 
-**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Asked by:** the owner, 24 Dec 2026 02:41 AEDT (screenshot of Home's Today card). **Files:** review.js, app-common.js (RRG.ic), app.css (icon kit block), tools/build-icons.js (NEW), the live pages (`?v=2.1154.0`), tests/check-v2654.js (NEW), tests/check-v2630.js (wording no longer pins 💪).
+**Status: 🚀 DEPLOYED to Test** (revert point 5c9f068). **Asked by:** the owner, 24 Dec 2026 02:41 AEDT (screenshot of Home's Today card). **Files:** review.js, app-common.js (RRG.ic), app.css (icon kit block), tools/build-icons.js (NEW), the live pages (`?v=2.1155.0`), tests/check-v2654.js (NEW), tests/check-v2630.js (wording no longer pins 💪).
 
 ### 🔍 Root cause
 - The card's heading and count carried emoji in their strings. Each device draws emoji its own way: Apple's 📅 is a page that always reads "Jul 17", which looked wrong on 24 Dec. Emoji labels also go against the glossy, no-emoji look the owner chose.
@@ -10819,7 +10826,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.65.3] — 2026-12-23 AEDT — 🏟️ Phone seats: long names end with …
 
-**Status: 🚀 DEPLOYED to Test** (seen checking v2.65.2; revert point 3809d3f). **Files:** lobby.css, the live pages (`?v=2.1154.0`), tests/check-v2653.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (seen checking v2.65.2; revert point 3809d3f). **Files:** lobby.css, the live pages (`?v=2.1155.0`), tests/check-v2653.js (NEW).
 
 ### 🔍 Root cause
 - The seat name may wrap anywhere (kept from the desktop card, where two lines fit). With room now kept for the corner buttons, a phone row broke "Bartholomew" as "Bartholome / w".
@@ -10834,7 +10841,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.65.2] — 2026-12-23 AEDT — 🏟️ Phone seats: long names clear the corner buttons
 
-**Status: 🚀 DEPLOYED to Test** (found in the same phone check; revert point b4e319b). **Files:** lobby.css, the live pages (`?v=2.1154.0`), tests/check-v2652.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found in the same phone check; revert point b4e319b). **Files:** lobby.css, the live pages (`?v=2.1155.0`), tests/check-v2652.js (NEW).
 
 ### 🔍 Root cause
 - Same family as v2.65.1: phone seat rows kept no room for the buttons in the card's corner, so a long name ("Bartholomew") ran under a bot's ✕ or Stamp's ⋯. v2.65.1 fixed only the friend-request case; this sweeps the other corner buttons.
@@ -10843,13 +10850,13 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - On phones the name keeps room beside a bot's ✕ and Stamp's ⋯ (the wider friend-request room still wins when both apply).
 
 ### ✅ Checks
-- tests/check-v2652.js — 2 checks; fails on v2.65.1. Also: check-v2650 no longer pins the pages to ?v=2.1154.0 (it failed every later release; check-v2462 already ties ?v= to the newest entry).
+- tests/check-v2652.js — 2 checks; fails on v2.65.1. Also: check-v2650 no longer pins the pages to ?v=2.1155.0 (it failed every later release; check-v2462 already ties ?v= to the newest entry).
 
 ---
 
 ## 🚀 [2.65.1] — 2026-12-23 AEDT — 🏟️ Phone seats keep the player's name
 
-**Status: 🚀 DEPLOYED to Test** (found in the Korean dark-mode phone check; revert point 14bd527). **Files:** lobby.css, app-common.js, the live pages (`?v=2.1154.0`), tests/check-v2651.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found in the Korean dark-mode phone check; revert point 14bd527). **Files:** lobby.css, app-common.js, the live pages (`?v=2.1155.0`), tests/check-v2651.js (NEW).
 
 ### 🔍 Root cause
 - On a phone the seats are two-column rows, and a signed-in stranger's "Send request" button sat in the same row as the name. The name column may shrink to nothing, so a long label (Korean "요청 보내기" with its emoji) hid the name.
@@ -10865,7 +10872,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.65.0] — 2026-12-23 AEDT — 📣 The race announcer on the countdown
 
-**Status: 🚀 DEPLOYED to Test** (the owner: an announcer on the countdown, voiced in ElevenLabs; revert point b7105b7). **Files:** assets/announcer/ (NEW, 10 clips), sfx.js, fast-victorious.html, stamp.html, app.css, the live pages (`?v=2.1154.0`), tests/check-v2650.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: an announcer on the countdown, voiced in ElevenLabs; revert point b7105b7). **Files:** assets/announcer/ (NEW, 10 clips), sfx.js, fast-victorious.html, stamp.html, app.css, the live pages (`?v=2.1155.0`), tests/check-v2650.js (NEW).
 
 ### 🔧 Changes
 - **Ten recorded lines**, supplied by the owner from his ElevenLabs flow "13 Pages race announcer": English "Racers, are you ready?", "Three!", "Two!", "One!", "Go!" (voice David - Sports Arena Announcer) and Korean 레이서 여러분, 준비됐나요?, 셋!, 둘!, 하나!, 출발! (voice Junho - Energetic and Fun). Leading silence trimmed so each line lands on its beat; 128 kbps mono, about 150 KB for all ten.
@@ -10881,7 +10888,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.5] — 2026-12-23 AEDT — 🏟️ Leaving a room puts the lobby away
 
-**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point 6e76c86). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, the live pages (`?v=2.1154.0`), tests/check-v2645.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point 6e76c86). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, the live pages (`?v=2.1155.0`), tests/check-v2645.js (NEW).
 
 ### 🔍 Root cause
 - **Empty lobby left on screen after Leave (both games, since v2.64.0):** the stage engine skips retiring anything the lobby panel contains, so its travellers (chat, player list) stay put. `Node.contains()` is also true for the panel itself, so the panel was never retired and stayed above the "How do you want to play?" step. Swept: the only other `.contains()` test (chat visibility) can never be handed the panel.
@@ -10897,7 +10904,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.4] — 2026-12-23 AEDT — 🏟️ Lobby: second live walk (Stamp, player menu, chat)
 
-**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point b42db8b). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, lobby.js, the live pages (`?v=2.1154.0`), tests/check-v2644.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found walking Stamp's lobby live; revert point b42db8b). **Files:** fast-victorious.html, stamp.html, impostor.html, app-common.js, lobby.css, lobby.js, the live pages (`?v=2.1155.0`), tests/check-v2644.js (NEW).
 
 ### 🔍 Root causes
 - **Player menu in English only:** its head added " 👑 Host" / " ⭐ Co-host" as fixed English text, so Korean readers saw English (Impostor's menu too). Missed in the v2.64.0 sweep because the sweep looked at the lobby markup, not the menu built in script.
@@ -10916,7 +10923,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.3] — 2026-12-23 AEDT — 🏟️ Lobby follow-ups from the live walk
 
-**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 live; revert point 3db7890). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.1154.0`), tests/check-v2643.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 live; revert point 3db7890). **Files:** fast-victorious.html, stamp.html, the live pages (`?v=2.1155.0`), tests/check-v2643.js (NEW).
 
 ### 🔍 Root causes
 - **Chat button missing after a resize:** the lobby always uses the "single" layout, and a resize re-placed the page only when the layout name changed, so narrowing a desktop window (or turning a tablet) never moved the chat behind the chat button. The same test also re-placed a desktop lobby on every resize event.
@@ -10933,7 +10940,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.2] — 2026-12-23 AEDT — 🩹 Every page loads again (app-common.js stopped on load since v2.63.0)
 
-**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 on Test: both games showed empty verse pickers and no top bar; revert point 23e7eed). **Files:** app-common.js, the live pages (`?v=2.1154.0`), tests/check-v2642.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found walking v2.64.0 on Test: both games showed empty verse pickers and no top bar; revert point 23e7eed). **Files:** app-common.js, the live pages (`?v=2.1155.0`), tests/check-v2642.js (NEW).
 
 ### 🔍 Root cause
 - v2.63.0 assigned `RRG.holdingStrongCount`, `RRG.syncTrackers` and `RRG.trackersFromStats` at the top level of app-common.js, above `const RRG = {`. Using a `const` before its declaration throws, so app-common.js stopped part-way on every page: no top bar, no verse pickers, no sign-in, no multiplayer. The regex-based checks read the file but never ran it, so they all passed.
@@ -10948,7 +10955,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.1] — 2026-12-23 AEDT — 🧹 Consistency fixes, batch 3: tidy-up of leftovers, with guards
 
-**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", the audit's tidy-up; revert point 4831bd4). **Files:** app-common.js, origin.html, app.css, comic.css, shell-pills.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2-consistency.js (177 checks), tests/check-v2482.js (selector pin).
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", the audit's tidy-up; revert point 4831bd4). **Files:** app-common.js, origin.html, app.css, comic.css, shell-pills.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2-consistency.js (177 checks), tests/check-v2482.js (selector pin).
 - **Strings:** 63 English/Korean strings nothing showed any more are gone, almost all left by the v2.36.0 removals (speaking and microphone, Ready, Continue, mode switch) plus old profile, message and music-tag lines.
 - **Styles:** 30 style rules (and 5 selectors inside shared rules) for classes and ids nothing uses are gone: the study box, live transcript, mic help, Ready buttons and pills, the old Stamp points race, the mode badge, the setup box, shelf titles. The race bar's lane styles stay (its classes are built in code).
 - **Code:** six functions nothing called are gone (trackTag, countersVisibleFor, musicPickerVisibleCount; Origin's notifyOtherUid, notifyFetchName and showChapter).
@@ -10959,7 +10966,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.64.0] — 2026-12-23 AEDT — 🏟️ The match lobby, rebuilt (Fast & Victorious and Stamp the Word)
 
-**Status: 🚀 DEPLOYED to Test** (the owner, on the old lobby: "terrible use of space. Feel free to redo this entire UI/UX", then "put up on test straight away as well your best one"; revert point f2e8fff). **Files:** lobby.css (NEW), lobby.js (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, the live pages (`?v=2.1154.0`), tests/check-v2590.js, tests/check-v2640.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner, on the old lobby: "terrible use of space. Feel free to redo this entire UI/UX", then "put up on test straight away as well your best one"; revert point f2e8fff). **Files:** lobby.css (NEW), lobby.js (NEW), fast-victorious.html, stamp.html, app-common.js, app.css, the live pages (`?v=2.1155.0`), tests/check-v2590.js, tests/check-v2640.js (NEW).
 
 ### 🔍 What was wrong (the owner's screenshot, Korean, desktop)
 - Three thin columns: the left one held the code, the invite list and the players; the middle one a status line and one button above a large empty area; the right one the chat. Most of the screen was empty while the player's own name was cut short ("TesterB …").
@@ -10986,7 +10993,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.63.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 2: holding strong, fully hidden rounds, solo achievements, Competency Exams removed
 
-**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes all must be hidden. No unless it's reasonable. Exam sets don't count, in fact remove those competency exams"; revert point 5815ee9). **Files:** app-common.js, fast-victorious.html, origin.html, review.js, profile.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2630.js (NEW, 84 checks), tests/check-v2520.js and check-v2611.js (wording).
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes all must be hidden. No unless it's reasonable. Exam sets don't count, in fact remove those competency exams"; revert point 5815ee9). **Files:** app-common.js, fast-victorious.html, origin.html, review.js, profile.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2630.js (NEW, 84 checks), tests/check-v2520.js and check-v2611.js (wording).
 - **Holding strong:** Profile now shows 📖 verses memorised (ever) · 💪 holding strong (memorised and not marked "needs review") · 🔎 words. Home's Today card counts the same "holding strong" number by the same name, so Home and Profile no longer disagree. Friends see it under the Verses memorised switch (it appears once that friend's account has synced). Korean: 💪 굳건한 구절 {n}개.
 - **"Nothing to review today":** Home no longer says "All caught up" beside "1 needs review"; with a verse needing review it says "Nothing to review today. Your next review is on {date}." (오늘은 복습할 구절이 없어요.)
 - **Fully hidden rounds only:** a 100% round memorises its verses only when every word was hidden. A Random draw with hide below 100% (words shown as prompts) no longer counts, for accounts and guests.
@@ -10999,7 +11006,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.62.1] — 2026-12-23 AEDT — 🏁 Character vehicles on the flat race bar (Fast & Victorious and Stamp the Word)
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Yes done both", to the vehicles on Test for both games; revert point 48b4825). **Files:** race-bar.js (NEW, shared), fast-victorious.html and stamp.html (use it; the race car and the truck are gone), app.css, the live pages (`?v=2.1154.0`), tests/check-v2621.js (NEW), tests/check-v2592.js and check-v2540.js (now read race-bar.js / rrgRaceBarPaint).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Yes done both", to the vehicles on Test for both games; revert point 48b4825). **Files:** race-bar.js (NEW, shared), fast-victorious.html and stamp.html (use it; the race car and the truck are gone), app.css, the live pages (`?v=2.1155.0`), tests/check-v2621.js (NEW), tests/check-v2592.js and check-v2540.js (now read race-bar.js / rrgRaceBarPaint).
 - **Who sees it:** Stamp the Word always; Fast & Victorious where the 3D race can't load.
 - **Vehicles (2D, side view, themed like the 3D cars and the kart art):** Finn surf kart, Wommy log kart, Lumi canoe with hibiscus, Koki coast roadster with crest feathers, Koda leafy green kart, Paddy blue-and-white kart with a turning paddle wheel, Kiki wing racer with a beak nose, Maggie black-and-white swooper, Roo orange-and-cream kart, Wally wattle-gold hopper. Unknown avatars get a plain red kart.
 - **Movement (the owner's notes):** wheels stay on the road and turn exactly with the distance travelled, forward on a gain and backward on a slip. The body does the cartoon inertia on soft suspension: nose up and stretch when speeding up, nose down and squash when braking or slipping back, then rocks and settles. Reduce motion: no animation, racers jump to place.
@@ -11011,7 +11018,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.62.0] — 2026-12-23 AEDT — 🧩 Consistency fixes, batch 1: invites, session pill, notification text, privacy switches, Korean wording
 
-**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", after the consistency audit; revert point 43678cc). **Files:** stamp.html, fast-victorious.html, app-common.js, settings.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2-consistency.js (163 checks).
+**Status: 🚀 DEPLOYED to Test** (the owner, 23 Dec: "Yes can fix the bugs now", after the consistency audit; revert point 43678cc). **Files:** stamp.html, fast-victorious.html, app-common.js, settings.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2-consistency.js (163 checks).
 - **Stamp invites:** "Send invites" in Stamp's lobby recorded the invite as Fast & Victorious, so the friend's banner named the wrong game and Join opened the wrong page. It now names Stamp the Word. Both games also check a room's game on Join: a Stamp code entered in Fast & Victorious (or the reverse) opens the right game; any other game's code says "That code is for a different game." (Korean: 다른 게임의 방 코드예요.)
 - **Return to Session pill:** it stayed on every page after a match had ended, and tapping it waited on "Recovering the match…" before landing on step 1 with no word. Each page now checks the room once and drops the pill when the room is gone or closed.
 - **Notifications text:** Settings no longer promises pop-ups for messages (Messages has been off since v2.27.0); it names friend requests and game invites, English and Korean.
@@ -11023,7 +11030,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.61.2] — 2026-12-23 AEDT — 🇰🇷 A language change from another tab or window redraws every line (the English bot note)
 
-**Status: 🚀 DEPLOYED to Test** (seen on Test: the Fast & Victorious lobby's "Bots join as ordinary players…" note stayed English beside Korean buttons; revert point 21f944d). **Files:** app-common.js, origin.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2612.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (seen on Test: the Fast & Victorious lobby's "Bots join as ordinary players…" note stayed English beside Korean buttons; revert point 21f944d). **Files:** app-common.js, origin.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2612.js (NEW).
 
 ### 🔍 Root cause
 - A page decided whether the language had changed by comparing with the stored choice in the browser (localStorage). Another tab or window that changes the language writes that store first. So a page still showing English, then switched to 한국어 (or told by the account that the language is now Korean), concluded "nothing changed": its fixed text swapped to Korean, but the change event never fired, so everything the script draws (the bot note, the lobby status line, lists) stayed English. A change made in another tab was not followed at all until a reload. Origin's sign-in adoption also swapped only fixed text.
@@ -11042,7 +11049,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.61.1] — 2026-12-23 AEDT — 🇰🇷 Korean screens: 계시록 references, 60초, chapter names, and live language switches
 
-**Status: 🚀 DEPLOYED to Test** (the owner's rule: Korean always matches English; revert point bb510b4). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, profile.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2541.js, tests/check-v2566.js, tests/check-v2-consistency.js (Stamp's verse line now counts as fixed), tests/check-v2611.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner's rule: Korean always matches English; revert point bb510b4). **Files:** app-common.js, fast-victorious.html, stamp.html, origin.html, profile.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2541.js, tests/check-v2566.js, tests/check-v2-consistency.js (Stamp's verse line now counts as fixed), tests/check-v2611.js (NEW).
 
 ### 🔍 Root causes
 - **References built in script:** both games build a passage reference in English ("Revelation 1:1–3") because rooms, game history and Fast & Victorious's word-order seed store it. That same English text was drawn on Korean screens: setup, countdown, round bar, lobby, verse heading in Stamp, chat notice, Profile history.
@@ -11065,7 +11072,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.61.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!": 15 in a row in Korean
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Maybe for korean can be 15 words in a row?"; revert point 955d174). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2600.js (now 28 checks).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Maybe for korean can be 15 words in a row?"; revert point 955d174). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2600.js (now 28 checks).
 - **Why 15:** a Korean passage has fewer, longer words. Across all 404 verses of Revelation, 개역한글 has 7,044 words and NIV 2011 has 11,375 (0.619), so 25 English words ≈ 15.5 Korean.
 - **How it works:** the run needed goes by the translation the round was played in: 15 for 개역한글, 25 for NIV 2011 and NIV 1984. The award reads it from the room's passage.
 - **How-to:** "Recite words in a row without a mistake in a Fast & Victorious game: 25 in the NIV, 15 in Korean." / "빠른 승리 게임에서 실수 없이 연속으로 맞히세요. 개역한글은 15단어, NIV는 25단어."
@@ -11075,7 +11082,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.60.0] — 2026-12-23 AEDT — 🔥 "Tongue of fire!" earned by 25 words in a row
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Give it a new way to be earned", then "First yup" to the unbroken run of 25 words; revert point 4d20758). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2600.js (NEW, 19 checks), tests/check-v2580.js (Tongue of fire no longer parked).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Give it a new way to be earned", then "First yup" to the unbroken run of 25 words; revert point 4d20758). **Files:** fast-victorious.html, app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2600.js (NEW, 19 checks), tests/check-v2580.js (Tongue of fire no longer parked).
 - **Before:** "Tongue of fire!" was for the fastest finisher in a speaking room, and speaking rooms went in v2.36.0, so nobody could earn it.
 - **Now:** recite 25 words in a row without a mistake in a Fast & Victorious game. A misspelt, wrong or missed word ends a run, the same way the live 🔥 flame counts during a round. The longest run anywhere in the passage counts.
 - **How-to:** "Recite 25 words in a row without a mistake in a Fast & Victorious game." / "빠른 승리 게임에서 실수 없이 25단어를 연속으로 맞히세요." The name stays Tongue of fire! / 불의 혀!.
@@ -11087,7 +11094,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.59.2] — 2026-12-23 AEDT — 🏁 Flat race bar: names never run into each other
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "fix overlapping names"; revert point 03b9969). **Files:** fast-victorious.html (new sdRaceLabels), app.css (track margin 17px → 30px), the live pages (`?v=2.1154.0`), tests/check-v2592.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "fix overlapping names"; revert point 03b9969). **Files:** fast-victorious.html (new sdRaceLabels), app.css (track margin 17px → 30px), the live pages (`?v=2.1155.0`), tests/check-v2592.js (NEW).
 - **Who sees it:** the flat race bar is the fallback where the 3D race can't load (no WebGL, old device, library blocked).
 - **Bug:** labels only stepped aside when two racers were within 11% of each other. A label is about 100px wide and a phone road about 330px, so racers 12–30% apart still ran together (e.g. Grace · 62% over Joy · 83%).
 - **Fix:** labels are placed by their measured width. Per lane, leader first, each takes the first free spot: its own row (sliding a label-width along the road, both ways), then a second row further out from the road, and only then a row in over the road. The track's top and bottom margin grew to hold the second row, so labels no longer cover the pictures.
@@ -11097,7 +11104,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.59.1] — 2026-12-23 AEDT — ✂️ Friends and Settings subtitle lines removed
 
-**Status: 🚀 DEPLOYED to Test** (the owner, asked whether Friends and Settings lose their subtitle like Profile: "Yes"; revert point cdbd93f). **Files:** friends.html, settings.html, app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js.
+**Status: 🚀 DEPLOYED to Test** (the owner, asked whether Friends and Settings lose their subtitle like Profile: "Yes"; revert point cdbd93f). **Files:** friends.html, settings.html, app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js.
 - Gone in English and Korean: "Your friends, your requests and your friend code — all in one place." (친구, 요청, 친구 코드를 한곳에서.) and "Your music, your privacy, your account — for the whole 13 Pages Project." Their strings are removed; nothing else used them.
 - Messages keeps its line: that page is offline.
 - Check: Profile, Friends and Settings carry no subtitle line and no subtitle string.
@@ -11106,7 +11113,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.59.0] — 2026-12-23 AEDT — 📊 Live score counter is a game setting (host and co-hosts, on by default)
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "let's move this to be a game setting that can be enabled and disabled by hosts / cohosts? Enabled by default?"; revert point 0e8e49f). **Files:** fast-victorious.html, app-common.js, settings.html, app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2590.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's move this to be a game setting that can be enabled and disabled by hosts / cohosts? Enabled by default?"; revert point 0e8e49f). **Files:** fast-victorious.html, app-common.js, settings.html, app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2590.js (NEW).
 
 ### 🔧 Changed
 - **Fast & Victorious lobby:** a 📊 Live score counter switch (실시간 점수 카운터) sits with the other room settings. The host and co-hosts can switch it in the lobby; everyone else sees it greyed out. It applies to every player in the room. New rooms start with it on, and rooms made before this release read as on.
@@ -11121,7 +11128,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.58.2] — 2026-12-23 AEDT — 🔍 Signed-out Sign in button readable on the game pages; resting colours checked too
 
-**Status: 🚀 DEPLOYED to Test** (found while checking v2.56.9: the 로그인 / Sign in button at the top right of Fast & Victorious and Stamp the Word was unreadable when signed out; the owner's rule to fix the cause, sweep and add a check; revert point bc91ea7). **Files:** comic.css, app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2582.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (found while checking v2.56.9: the 로그인 / Sign in button at the top right of Fast & Victorious and Stamp the Word was unreadable when signed out; the owner's rule to fix the cause, sweep and add a check; revert point bc91ea7). **Files:** comic.css, app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2582.js (NEW).
 
 ### 🔍 Root cause
 - comic.css (v2.43.0) painted all the corner pills with the comic paper colour, the Sign in pill included. That pill's label is white in light mode and dark ink in dark mode, chosen for its blue fill, so it fell to 1.00:1 (light) and 1.09:1 (dark). Only the two game pages load comic.css, so only they were hit. English and Korean were equally affected; neither the language nor the signed-out state was the cause, only that the pill shows when signed out.
@@ -11139,7 +11146,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.58.1] — 2026-12-23 AEDT — 🇰🇷 Stamp the Word is 말씀 도장 in Korean; game names follow the language
 
-**Status: 🚀 DEPLOYED to Test** (the owner, asked what to call Stamp the Word in Korean, e.g. 말씀 도장: "I think the first one?"; revert point fa4674a). **Files:** app-common.js, origin.html, stamp.html, fast-victorious.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2541.js, tests/check-v2581.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner, asked what to call Stamp the Word in Korean, e.g. 말씀 도장: "I think the first one?"; revert point fa4674a). **Files:** app-common.js, origin.html, stamp.html, fast-victorious.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2541.js, tests/check-v2581.js (NEW).
 
 ### 🔍 Root cause
 - Game names were written as fixed English in code outside the string tables: the name inside invite banners and notices (`RRG.gameName`), the game card's title on Home, the browser-tab title, and the 🎮 label on achievement dates. So they stayed English on the Korean site, Fast & Victorious (빠른 승리) as well.
@@ -11159,7 +11166,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.58.0] — 2026-12-23 AEDT — 🌅 Watchman removed; long achievement names scroll
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Remove watchman achievement" and, for names cut off like "Watchman on the", "Scroll"; revert point 02af462). **Files:** app-common.js, app.css, fast-victorious.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2580.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Remove watchman achievement" and, for names cut off like "Watchman on the", "Scroll"; revert point 02af462). **Files:** app-common.js, app.css, fast-victorious.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2580.js (NEW).
 
 ### 🔍 Root cause
 - v2.36.0 deleted the Continue button, the only way to earn 🌅 "Watchman on the wall!", but the achievement stayed listed, because nothing tied a listed achievement to the code that awards it.
@@ -11186,7 +11193,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.57.0] — 2026-12-23 AEDT — 📖 Review each verse in the version it was learned in, with a one-tap switch
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "In the translation it was learned in (but have an indicator which version and an easy way to switch version in case they changed which version they remember)"; revert point e6339f8). **Files:** review.js, review.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js.
+**Status: 🚀 DEPLOYED to Test** (the owner: "In the translation it was learned in (but have an indicator which version and an easy way to switch version in case they changed which version they remember)"; revert point e6339f8). **Files:** review.js, review.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js.
 - **Before:** review always tested NIV 2011 (English site) or 개역한글 (Korean site), so a verse learned in NIV 1984 could be marked wrong when recited correctly.
 - **Now:** each review record keeps the version it is reviewed in (`tr`: niv2011, niv1984 or korean). A signed-in player's verse joins with the version of their newest 100% game that covered it (from their last 10 games, read only); when that isn't known (guests, older games), it starts on the site language's version.
 - **Indicator and switch:** the review screen shows "Version" with three buttons, NIV 2011 · NIV 1984 · 개역한글 (Korean), the current one filled in. One tap switches; the line under it says "From now on this verse is reviewed in …", and the new version is saved with that verse's result for its future reviews. Korean: 번역본 / 외울 때 쓴 번역본이에요… / 이제부터 이 구절은 …(으)로 복습해요. Locked once the verse is checked.
@@ -11197,7 +11204,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.9] — 2026-12-23 AEDT — 🇰🇷 Fast & Victorious's Korean backdrop: karts too
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Here it is for the korean with vehicles"; revert point 51a14ff). **Files:** assets/backdrops/source/bg-fv-ko-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-ko.webp (NEW, 1280×720, 367 KB), assets/backdrops/bg-fv.webp (REMOVED: the running-animals art, nothing else used it), app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2532.js (now 16 checks).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Here it is for the korean with vehicles"; revert point 51a14ff). **Files:** assets/backdrops/source/bg-fv-ko-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-ko.webp (NEW, 1280×720, 367 KB), assets/backdrops/bg-fv.webp (REMOVED: the running-animals art, nothing else used it), app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2532.js (now 16 checks).
 - Korean Fast & Victorious now shows the same kart scene as English, with Korean sound words (두두두두 / 콰콰콰). English is unchanged. The switch still follows the page language live, as in v2.53.4.
 - New file name rather than overwriting bg-fv.webp, so no browser keeps showing the old picture from its cache.
 - **Readability:** overall brightness 112.6 vs the old Korean art's 113.1 (0–255), top-centre 98.3 vs 95.4, measured the same way; the English kart art reads 114.0 / 102.1. The art shows at full strength under the dark stage edges (v2.46.0) and the panels stay solid, so they read as before. Looked at on Test in light and dark, desktop and a narrow window.
@@ -11207,7 +11214,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.8] — 2026-12-23 AEDT — ✂️ Profile's tagline removed
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "I don't think we need this line? 'Your profile, your editor and your numbers — all in one place.'"; revert point 8cea761). **Files:** profile.html, app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js (63 checks).
+**Status: 🚀 DEPLOYED to Test** (the owner: "I don't think we need this line? 'Your profile, your editor and your numbers — all in one place.'"; revert point 8cea761). **Files:** profile.html, app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js (63 checks).
 - The line under "My profile" is gone in English and Korean (내 프로필, 편집, 기록을 한곳에서.), and its string is removed. Nothing else used it.
 - Check: Profile may carry no tagline and no profile.tagline string.
 - Left as they are: Friends' and Settings' own lines of the same kind, which the owner didn't mention.
@@ -11216,7 +11223,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.7] — 2026-12-23 AEDT — 🔢 "1 verse", not "1 verses": English counts read right everywhere
 
-**Status: 🚀 DEPLOYED to Test** (Profile showed "1 verses memorised"; the owner's rule to fix the cause and sweep the site; revert point 3514d1a). **Files:** app-common.js, origin.html, review.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2567.js (NEW), tests/check-v2520.js (expected wording corrected).
+**Status: 🚀 DEPLOYED to Test** (Profile showed "1 verses memorised"; the owner's rule to fix the cause and sweep the site; revert point 3514d1a). **Files:** app-common.js, origin.html, review.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2567.js (NEW), tests/check-v2520.js (expected wording corrected).
 
 ### 🔍 Root cause
 - None of the site's three string lookups (app-common.js, Origin's own, and the spaced review's) had a singular form, so every "{count} + plural noun" line read wrong at 1: "1 verses", "1 words", "+1 pts", "1 need review", "1 rounds". The review check even expected "1 need review".
@@ -11238,7 +11245,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.6] — 2026-12-23 AEDT — 🎯 No "Round in progress" bar on the result screen
 
-**Status: 🚀 DEPLOYED to Test** (reported from the spaced-review work; revert point 8450d22). **Files:** fast-victorious.html, stamp.html, app-common.js (st.roundLabel, both languages), the live pages (`?v=2.1154.0`), tests/check-v2566.js (NEW), tests/check-v2490.js, check-v2500.js, check-v2530.js (harnesses).
+**Status: 🚀 DEPLOYED to Test** (reported from the spaced-review work; revert point 8450d22). **Files:** fast-victorious.html, stamp.html, app-common.js (st.roundLabel, both languages), the live pages (`?v=2.1155.0`), tests/check-v2566.js (NEW), tests/check-v2490.js, check-v2500.js, check-v2530.js (harnesses).
 
 ### 🔍 Root cause
 - The round bar was switched on by enterRoundChrome when a round started, but switched off only by some exits (leave, abandon), never by grading. A solo game graded straight onto the Result stage with body.in-round still set, so the bar (and its hidden menu) stayed on the result screen.
@@ -11257,7 +11264,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.5] — 2026-12-23 AEDT — 🇰🇷 3D race shows Korean in Korean mode
 
-**Status: 🚀 DEPLOYED to Test** (fix to v2.54.0; revert point 33761f8). **Files:** race3d.js, the live pages (`?v=2.1154.0`), tests/check-v2565.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (fix to v2.54.0; revert point 33761f8). **Files:** race3d.js, the live pages (`?v=2.1155.0`), tests/check-v2565.js (NEW).
 - **Bug:** race3d.js looked up the site's RRG object as `window.RRG`. app-common.js declares RRG with a top-level `const`, which every script can see by name but which is never a window property, so the race always fell back to English: car names stayed Finn, Wommy… and the pit sign stayed FAST & VICTORIOUS in Korean mode. Same root cause as v2.56.1 (Today card).
 - **Fix:** race3d.js reads RRG by name (`typeof RRG !== 'undefined'`). In Korean mode the cars now read 핀, 워미, 루미… and the sign 빠른 승리.
 - **Prevention:** tests/check-v2565.js collects every top-level const/let/class in the site's classic scripts and fails if any .js or .html file reads one through `window.` (26 checks; it fails on the old race3d.js). The sweep found no other file doing it. The 3D race test page now declares RRG the way the browser does (a top-level const), so it can no longer hide this kind of bug.
@@ -11267,7 +11274,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.4] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups: open on real pointer movement
 
-**Status: 🚀 DEPLOYED to Test** (v2.56.3's fix did not hold in the live check; revert point 9abf95c). **Files:** app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js.
+**Status: 🚀 DEPLOYED to Test** (v2.56.3's fix did not hold in the live check; revert point 9abf95c). **Files:** app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js.
 - **Why v2.56.3 wasn't enough:** it allowed a hover within 250ms of any mouse movement, but the click that shortens the card comes right after the pointer arrives on Cancel, so the shift still landed inside that window.
 - **Now:** the pop-up opens on mouse movement over a tile (a new pointer position), once per tile entered, as before. A page that moves under a still pointer changes no pointer position, so nothing opens. Closing a pop-up with ✕ and nudging the mouse inside the same tile doesn't reopen it.
 - **Check:** app-common.js may not open anything on mouseover, which fires on page shifts.
@@ -11276,7 +11283,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.3] — 2026-12-23 AEDT — 🖱️ Achievement pop-ups open only on a real hover
 
-**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0 as TesterB; revert point f4cb061). **Files:** app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js (62 checks).
+**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0 as TesterB; revert point f4cb061). **Files:** app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js (62 checks).
 
 ### 🔍 Root cause
 - Pressing Cancel in Profile's Edit mode shortens the card, so an achievement tile slid up under the still mouse. Browsers fire a hover event when the page moves under the pointer, and the achievement pop-up opened on any hover event, moved or not.
@@ -11290,12 +11297,12 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.2] — 2026-12-23 AEDT — 🔗 Profile's Settings link in the theme colour
 
-**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0; revert point 9234a9d). **Files:** app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js (60 checks).
+**Status: 🚀 DEPLOYED to Test** (found in the live check of v2.56.0; revert point 9234a9d). **Files:** app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js (60 checks).
 - The new "Choose who can see these in Settings" link showed in the browser's default blue, which is too dark on the dark-mode card. It now uses the site's accent colour in both themes, with an underline on hover and keyboard focus.
 - Swept every page for other bare text links: the only others sit in the music credits, which already use the accent colour.
 ## 🚀 [2.56.1] — 2026-12-23 AEDT — 🐛 The Today card now actually starts (spaced review)
 
-**Status: 🚀 DEPLOYED to Test** (fix to v2.52.0–v2.55.1; revert point 0d608dc). **Files:** review.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js.
+**Status: 🚀 DEPLOYED to Test** (fix to v2.52.0–v2.55.1; revert point 0d608dc). **Files:** review.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js.
 - **What was wrong:** the Today card never appeared, for guests or signed-in players, since v2.52.0. Found walking v2.55.0 as TesterB.
 - **Root cause:** review.js looked for `window.RRG`, but app-common.js declares `const RRG` at the top level, which is a global name and NOT a property of `window`, so `window.RRG` is always undefined in a browser. The card's boot quietly gave up. My fake page in the tests set `window.RRG`, so the tests passed while the site didn't work.
 - **Fix:** review.js checks `typeof RRG` (the global name itself) everywhere.
@@ -11306,7 +11313,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.56.0] — 2026-12-23 AEDT — ✏️ Profile edits in place; privacy switches in Settings only
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "My profile page how can we improve? E.g. when edit mode, the settings to be edited place closer to the top?"; the audit's approved fix "edit in place on the card" and "keep them in Settings only"; the owner 23 Dec: "no worries do as you plan"; revert point 8c86b1e). **Files:** profile.html, app-common.js (4 new strings + 1 reworded, English and Korean), app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2560.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "My profile page how can we improve? E.g. when edit mode, the settings to be edited place closer to the top?"; the audit's approved fix "edit in place on the card" and "keep them in Settings only"; the owner 23 Dec: "no worries do as you plan"; revert point 8c86b1e). **Files:** profile.html, app-common.js (4 new strings + 1 reworded, English and Korean), app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2560.js (NEW).
 
 ### 🔍 Root cause
 - The editor was a separate block placed after the achievements and the tracker switches, and Edit mode only hid the summary card, so the form opened far down the page (Save about 1150px down on a phone). The save and copy messages also sat at the very bottom of the panel.
@@ -11327,7 +11334,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 - Every Profile string must have English and Korean; no duplicate ids. The suite fails 21 checks on the old page.
 ## 🚀 [2.55.1] — 2026-12-23 AEDT — 📅 Today card says when reviews can't load
 
-**Status: 🚀 DEPLOYED to Test** (follow-up to v2.55.0; revert point 8c86b1e). **Files:** review.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js.
+**Status: 🚀 DEPLOYED to Test** (follow-up to v2.55.0; revert point 8c86b1e). **Files:** review.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js.
 - **Why:** walking v2.55.0 signed in as TesterB, the Today card stayed hidden with no sign why. A failed first read used to hide the card silently.
 - **Now:** the card says "Your reviews couldn't load just now." with Try again (Korean: 지금은 복습을 불러오지 못했어요. / 다시 시도), and still shows no numbers it couldn't read. Adding `?rvdebug` to the address shows the reason under it, for testing.
 - tests/check-v2520.js — 187/187.
@@ -11336,7 +11343,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.55.0] — 2026-12-23 AEDT — ☁️ Spaced review saves for signed-in players (Firebase, add-only)
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", including saving signed-in players' reviews to Firebase; revert point 753531c). **Files:** review.js (RV_CLOUD on, Firebase load and save, save-failure note in English and Korean), the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js (signed-in section with a fake database).
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", including saving signed-in players' reviews to Firebase; revert point 753531c). **Files:** review.js (RV_CLOUD on, Firebase load and save, save-failure note in English and Korean), the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js (signed-in section with a fake database).
 - **Where it saves:** `users/<uid>/stats/review/<chapter:verse>` = `{ b, d, n, l, t }` (box, due day, needs review, misses, last review time). That is the player's own owner-only stats node; no database rules change.
 - **Add-only:** on Home, memorised verses (`stats.versesMemorised`, read only) that have no review record yet join with ONE `update()` that adds only those new children; each review writes ONE verse's record in a transaction. Nothing else is written: versesMemorised, trackers, profile, history and every other field stay exactly as they were. Guest reviews on the device are never merged into an account, and an account's never shows to a guest (v2.48.0 rule).
 - **The Today card for signed-in players:** same card as guests, without the "on this device" line. Existing memorised verses all join, spread at 10 a day from tomorrow, and none are lost.
@@ -11348,7 +11355,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.54.1] — 2026-12-23 AEDT — 🇰🇷 Korean checked against the English, site-wide
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "let's check the korean translation if it's all matching to the english well. Also whenever we build something in english always make the korean counterpart"; revert point 7641419). **Files:** app-common.js, origin.html, home.html, index.html, fast-victorious.html, stamp.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2541.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's check the korean translation if it's all matching to the english well. Also whenever we build something in english always make the korean counterpart"; revert point 7641419). **Files:** app-common.js, origin.html, home.html, index.html, fast-victorious.html, stamp.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2541.js (NEW).
 
 ### 🔍 What the audit found (1,139 strings: 1,027 in app-common.js, 112 in Origin)
 - **Every string already had Korean,** and every {placeholder} matched apart from {noun}, which Korean doesn't need (it doesn't pluralise).
@@ -11367,7 +11374,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.54.0] — 2026-12-23 AEDT — 🏎️ Live 3D race in Fast & Victorious
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", to putting the 3D race on Test; revert point 5eafa08). **Files:** race3d.js (NEW), fast-victorious.html (one hook in sdPaintRace + the script), the live pages (`?v=2.1154.0`), tests/check-v2540.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes all", to putting the 3D race on Test; revert point 5eafa08). **Files:** race3d.js (NEW), fast-victorious.html (one hook in sdPaintRace + the script), the live pages (`?v=2.1155.0`), tests/check-v2540.js (NEW).
 - **What changes:** the flat race bar becomes a live 3D track. Each player's character drives their own themed car; player names are painted on the track left of each car (your own with a gold outline); cars wait in pit garages and drive out; they speed up as words are typed, brake and roll back with a skid on a finished wrong word, smoke on start and skids, cheer at the finish.
 - **Sound:** engines that never cut out (your car's pitch follows your typing; a quieter hum for the field), tyre screech, launch and crowd cheer. All follow the Sound effects switch and volume in Settings; the music is left playing.
 - **Korean:** car names come from the game's own Korean names (핀, 워미, 루미…) and the pit sign reads 빠른 승리 (nav.showdown). Switches with the page language.
@@ -11378,7 +11385,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.53.4] — 2026-12-23 AEDT — 🖼️ Fast & Victorious's English backdrop
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "fast and victorious background for english"; revert point b7dec67). **Files:** assets/backdrops/source/bg-fv-en-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-en.webp (NEW, 1280×720, 368 KB), app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2532.js (now 11 checks).
+**Status: 🚀 DEPLOYED to Test** (the owner: "fast and victorious background for english"; revert point b7dec67). **Files:** assets/backdrops/source/bg-fv-en-original.webp (the owner's file, untouched), assets/backdrops/bg-fv-en.webp (NEW, 1280×720, 368 KB), app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2532.js (now 11 checks).
 - Shown whenever Fast & Victorious is in English; Korean keeps the original art. Same rule as Stamp the Word (v2.53.2): follows the page language, swaps live, no flash.
 - **Readability:** overall brightness 113.9 vs the original's 113.1 (0–255), behind the title 91.8 vs 86.0, so the stage wash and solid panels keep their contrast.
 - **Note for the owner:** this English art is a different scene from the Korean one (the karts rather than the running animals), so the two languages now show different pictures.
@@ -11387,7 +11394,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.53.3] — 2026-12-23 AEDT — 🇰🇷 Spaced review in Korean, checked against the English
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "whenever we build something in english always make the korean counterpart"; revert point 2c9e3f8). **Files:** review.js (Korean strings), the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js (Korean section).
+**Status: 🚀 DEPLOYED to Test** (the owner: "whenever we build something in english always make the korean counterpart"; revert point 2c9e3f8). **Files:** review.js (Korean strings), the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js (Korean section).
 - **Already there since v2.52.0:** every Today card and review line had Korean text, and Korean mode reviews the Korean verse text (translations-korean.js), graded by the same grader.
 - **Korean wording brought closer to the English:** the verse reference now reads 계시록 (the site's own word, not 요한계시록); "Type the verse from memory" is 기억나는 대로 구절을 입력하세요; "Passed" is 통과했어요; the next-review date reads 다음 복습은 {date}에 있어요 (fits the Korean date format 12월 26일 (금)); the legend says misspellings are 통과로 인정; the Fast & Victorious link uses the site's 빠른 승리 플레이.
 - **Prevention, tests/check-v2520.js — 154/154:** every review string must have Korean text with the same {placeholders} and no English words left in it; a Korean-mode walk on the real Korean Bible file checks the card, the reference, a Korean pass, a Korean miss with its marks, and the Korean results and date.
@@ -11396,7 +11403,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.53.2] — 2026-12-23 AEDT — 🖼️ Stamp the Word's English backdrop
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "Stamp the Word English Game Background", "when english version"; revert point 987955e). **Files:** assets/backdrops/source/bg-stamp-en-original.webp (the owner's file, untouched), assets/backdrops/bg-stamp-en.webp (NEW, the copy the site loads), app.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2532.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "Stamp the Word English Game Background", "when english version"; revert point 987955e). **Files:** assets/backdrops/source/bg-stamp-en-original.webp (the owner's file, untouched), assets/backdrops/bg-stamp-en.webp (NEW, the copy the site loads), app.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2532.js (NEW).
 - **When it shows:** whenever Stamp the Word is in English. Korean keeps the original art. It follows the page language, so switching language swaps the art at once, and the language is set before the page paints, so there's no flash of the other picture. This matches how the game covers pick their English version.
 - **Sizes:** the owner's original (2048×1152, 1.39 MB) is kept as is. The site loads a 1280×720 copy at 335 KB, the same size as the other backdrops.
 - **Readability:** the new art is the same scene with English sound words, and its overall brightness is within 2% of the original (average 112.8 vs 110.6 on a 0–255 scale; behind the title 96.9 vs 93.9), so the dark stage wash and the solid panels keep the same contrast. The game panels' text sits on solid panels and passes the site contrast check (check-v2531).
@@ -11406,7 +11413,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.53.1] — 2026-12-23 AEDT — 🔍 Every hover keeps its text readable; a faint round well in the corner pills
 
-**Status: 🚀 DEPLOYED to Test** (the owner: in dark mode the hovered Multiplayer card hid its own word; "let's try the faint round well first"; and his standing rule to understand each mistake and prevent it everywhere; revert point 4dd7c8a). **Files:** comic.css, app.css, nav-groups.css, shell-pills.css, origin.html, fast-victorious.html, stamp.html, app-common.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2531.js (NEW), tests/check-v2482.js.
+**Status: 🚀 DEPLOYED to Test** (the owner: in dark mode the hovered Multiplayer card hid its own word; "let's try the faint round well first"; and his standing rule to understand each mistake and prevent it everywhere; revert point 4dd7c8a). **Files:** comic.css, app.css, nav-groups.css, shell-pills.css, origin.html, fast-victorious.html, stamp.html, app-common.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2531.js (NEW), tests/check-v2482.js.
 
 ### 🔍 Root cause
 - comic.css set the mode cards' hover background to a fixed pale cream (#FFF4CC) but left the text colour to the theme, which is near-white in dark mode: 1.03:1. The rule had no colour of its own and no dark-mode version.
@@ -11431,7 +11438,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.53.0] — 2026-12-23 AEDT — 🔌 Connect only when needed, and a kind "busy" note
 
-**Status: 🚀 DEPLOYED to Test** (the owner's thumbs-up to "connect only when needed" plus a "13 Pages is full right now, trying again" screen; revert point 3acb7d2). **Files:** conn.js (NEW), app-common.js, origin.html, fast-victorious.html, stamp.html, shell-pills.css (the note's look), the 8 live pages (`?v=2.1154.0`, new script tag), tests/check-v2530.js (NEW). **No Firebase settings or rules changed.**
+**Status: 🚀 DEPLOYED to Test** (the owner's thumbs-up to "connect only when needed" plus a "13 Pages is full right now, trying again" screen; revert point 3acb7d2). **Files:** conn.js (NEW), app-common.js, origin.html, fast-victorious.html, stamp.html, shell-pills.css (the note's look), the 8 live pages (`?v=2.1155.0`, new script tag), tests/check-v2530.js (NEW). **No Firebase settings or rules changed.**
 - **Why:** the free plan allows 100 live database connections at once, and every open tab held one, even a forgotten one.
 - **Who connects:** a tab holds a live connection only for a signed-in account (profile, friends, invites, saving progress), a match or lobby the player is in, and the minute around creating, joining or restoring a room. A guest on Home or Origin, or playing solo, holds none.
 - **Letting go:** a connected tab lets go after 2 minutes hidden or 10 minutes untouched, and reconnects the moment the player comes back or touches the page. Saves made in between are kept by Firebase and sent on reconnect; Origin's word count also keeps its own outbox.
@@ -11444,7 +11451,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.52.0] — 2026-12-23 AEDT — 📅 Spaced review: a Today card on Home (guests first)
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "yes" to building spaced review and to a verse fading to "needs review" if missed; "do as you suggest" to the pass rule and guest storage; "yes upload to test as we go"; revert point a2b70df). **Files:** review.js (NEW), review.css (NEW), home.html (Today card, two new tags), the 8 live pages (`?v=2.1154.0`), tests/check-v2520.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "yes" to building spaced review and to a verse fading to "needs review" if missed; "do as you suggest" to the pass rule and guest storage; "yes upload to test as we go"; revert point a2b70df). **Files:** review.js (NEW), review.css (NEW), home.html (Today card, two new tags), the 8 live pages (`?v=2.1155.0`), tests/check-v2520.js (NEW).
 - **The schedule:** a memorised verse comes back for a quick review the next day, then after 3, 7, 14 and 30 days, then every 30 days. Each pass moves it one step on.
 - **A miss:** the verse is marked "needs review", stops counting as memorised, and comes back the next day. Its next pass makes it memorised again.
 - **What counts as a pass:** every word there and in order. Small misspellings (orange) still pass, and extra words are ignored, as in the game's 100%. "I don't remember" counts as a miss and shows the verse.
@@ -11461,7 +11468,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.51.0] — 2026-12-23 AEDT — 🪟 One glass surface and one behaviour for both corner pills
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "let's unify the top left and top right pill styles. like the behaviour when hovering over them and clicking them", and "yes" to one glass surface; revert point a1bd22f). **Files:** shell-pills.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2482.js (rewritten: keeps the three pills in step).
+**Status: 🚀 DEPLOYED to Test** (the owner: "let's unify the top left and top right pill styles. like the behaviour when hovering over them and clicking them", and "yes" to one glass surface; revert point a1bd22f). **Files:** shell-pills.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2482.js (rewritten: keeps the three pills in step).
 - **Fewer colours:** the logo and name now sit straight on the glass, with no pale inner pill. The menu disc and the avatar take the glass's own tint, each divided from its name by a short hairline. The bright rim is now a faint edge, in plain and liquid glass, light and dark.
 - **One behaviour:** the left pill, the profile chip and the session pill all lift 1px with a soft accent glow on hover, settle back (98%) when pressed, and show the same glow for keyboard focus, all with the same timing. The menu disc gets a faint wash on hover so it's clear which part you'll press.
 - **Replaces** v2.48.2's hover on the menu disc alone, which made the two pills behave differently.
@@ -11472,7 +11479,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.50.0] — 2026-12-23 AEDT — 🔊 Sound effects in the games and Origin
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "It will be good if everything has a sound effect in the games", then "do as suggested": on by default at 60%, Origin gets quiet sounds too; revert point 6a82766). **Files:** sfx.js (NEW), fast-victorious.html, stamp.html, origin.html, settings.html, app-common.js, the 8 live pages (`?v=2.1154.0`, new script tag), tests/check-v2500.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "It will be good if everything has a sound effect in the games", then "do as suggested": on by default at 60%, Origin gets quiet sounds too; revert point 6a82766). **Files:** sfx.js (NEW), fast-victorious.html, stamp.html, origin.html, settings.html, app-common.js, the 8 live pages (`?v=2.1155.0`, new script tag), tests/check-v2500.js (NEW).
 - **Made in the browser:** every sound is synthesised with the Web Audio API. There are no sound files and no licences.
 - **Own settings:** a Sound effects panel in Settings (on/off and volume, with a sample when you let go of the slider) and a switch in the profile panel on every page. On by default at 60%. Separate from music.
 - **Easy on repeat:** short sounds, a ±2% pitch wobble, quiet and rate-limited taps and key ticks, every note in C major pentatonic, a limiter so sounds never clip. Silent until the player first touches the page, and while the tab is hidden.
@@ -11488,7 +11495,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.49.1] — 2026-12-23 AEDT — ⭕ Curves inside the pills follow the outer curve
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "the ratio by which the curves of these elements are, not matching the outer pill"; revert point d33df79). **Files:** shell-pills.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2470.js (geometry rules may span both modes), tests/check-v2491.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "the ratio by which the curves of these elements are, not matching the outer pill"; revert point d33df79). **Files:** shell-pills.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2470.js (geometry rules may span both modes), tests/check-v2491.js (NEW).
 - **Rule:** a shape inside another sits the same gap from every edge, so its radius is the outer radius minus that gap and the curves run parallel.
 - **Top-left pill:** the gap is now 3px on every side (it was 12px on the left, 2px on the right and 5px above and below the menu disc). The menu disc grows from 40px to 44px, the same height as the logo pill, so both ends are half-circles exactly 3px inside the outer one.
 - **Profile chip:** the avatar sits 4px from the top, bottom and left, concentric with the chip's rounded end.
@@ -11499,7 +11506,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.49.0] — 2026-12-23 AEDT — 💧 Liquid glass on the corner pills (trial, Chrome and Edge)
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "sure let's try"; revert point c90982b). **Files:** liquid-glass.js (NEW), shell-pills.css, the 8 live pages (`?v=2.1154.0`, new script tag), tests/check-v2470.js (allows the lg-on scope and keyframes), tests/check-v2490.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "sure let's try"; revert point c90982b). **Files:** liquid-glass.js (NEW), shell-pills.css, the 8 live pages (`?v=2.1155.0`, new script tag), tests/check-v2470.js (allows the lg-on scope and keyframes), tests/check-v2490.js (NEW).
 - **What it is:** an imitation of Apple's liquid glass. A hidden SVG filter bends what sits behind the pills with a soft ripple, the glass is a little thinner so the bend shows, a bright inner rim makes it look curved, and a slow shine sweeps across every 7 seconds. Light and dark mode.
 - **Where it shows:** only Chromium browsers (Chrome, Edge, Opera, Samsung Internet) can bend a backdrop with an SVG filter. The script checks that the browser reports a Chromium brand and accepts the rule, so Safari (including every iPhone browser) and Firefox keep the frosted glass, unchanged.
 - **Readability, computed:** light mode at 60% white, the name 6.5:1 and "Project" 4.4:1 over the dark game stage. Dark mode at 66%, the name 5.2:1 even over pure white.
@@ -11511,7 +11518,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.48.2] — 2026-12-23 AEDT — ☰ The menu button animates on hover again
 
-**Status: 🚀 DEPLOYED to Test** (the owner: "the hamburger button doesn't animate when hovered over"; revert point 4f76d13). **Files:** shell-pills.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2470.js (motion-only rules may span both modes), tests/check-v2482.js (NEW).
+**Status: 🚀 DEPLOYED to Test** (the owner: "the hamburger button doesn't animate when hovered over"; revert point 4f76d13). **Files:** shell-pills.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2470.js (motion-only rules may span both modes), tests/check-v2482.js (NEW).
 - **Cause:** the frosted-glass rules (v2.47.0) are more specific than the site's button hover, so they wiped its hover change. My regression, from the pill restyle.
 - **Fix:** in both modes the menu disc now lifts and grows slightly, brightens, takes the accent edge and a soft glow, and settles back when pressed. With reduced motion it only changes colour.
 - **Prevention:** check-v2482 pins the hover rule after the glass rule, so a later restyle can't silently remove it again.
@@ -11520,7 +11527,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.48.1] — 2026-12-23 AEDT — 🧊 Frosted corner pills in dark mode too
 
-**Status: 🚀 DEPLOYED to Test** (on the owner's "yes for darkmode too" and "yes upload to test as we go"; revert point c62d672). **Files:** shell-pills.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2470.js (rule scope now light or dark), tests/check-v2481.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (on the owner's "yes for darkmode too" and "yes upload to test as we go"; revert point c62d672). **Files:** shell-pills.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2470.js (rule scope now light or dark), tests/check-v2481.js (NEW), CHANGELOG.md.
 - In dark mode the menu pill, profile chip and session pill are smoky see-through dark (74%) with the same blur as light mode, a faint light edge and a deeper shadow. The menu disc matches.
 - "Project" uses the lighter dark-mode blue and the session pill the lighter dark-mode orange, so both stay clear through the glass.
 - Measured over pure white behind the glass (the worst case): the name 7.0:1, "Project" 4.3:1, session orange 3.4:1 (large bold text). Over the hero blue: 13.7:1, 8.4:1, 6.6:1.
@@ -11530,7 +11537,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.48.0] — 2026-12-23 AEDT — 🔐 Words and session titles belong to the account that earned them
 
-**Status: 🚀 DEPLOYED to Test** (with v2.47.0, on the owner's "do as you suggest… yes upload to test as we go"; revert point e44844d). **Source:** the owner, 23 Dec 2026: "do as you suggest" — count words separately for each account and for guests, guest words don't carry over, the account's saved count wins at sign-in, and session titles only for games saved to that account. No saved data in Firebase is changed. **Files:** origin.html, fast-victorious.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2480.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (with v2.47.0, on the owner's "do as you suggest… yes upload to test as we go"; revert point e44844d). **Source:** the owner, 23 Dec 2026: "do as you suggest" — count words separately for each account and for guests, guest words don't carry over, the account's saved count wins at sign-in, and session titles only for games saved to that account. No saved data in Firebase is changed. **Files:** origin.html, fast-victorious.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2480.js (NEW), CHANGELOG.md.
 
 ### 🔍 Why TesterB's profile disagreed
 - **"100 words revealed" earned while the counter showed 5:** Origin kept its running word total, its unsent words and its starting figure for the whole device. On sign-in the account's saved count could only raise the local figure, never lower it. So words revealed by a guest or another account on the same device counted for whoever signed in next, earned their word milestones, and could even be sent to their account.
@@ -11548,7 +11555,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.47.0] — 2026-12-23 AEDT — 🧊 Frosted corner pills in light mode
 
-**Status: 🚀 DEPLOYED to Test** (together with v2.48.0, on the owner's "frosted glass… yes upload to test as we go"). **Source:** the owner, 23 Dec 2026: "Im not sure how I feel about how contrasty the top left and top right pills look on light mode to their backgrounds. the dark mode look fine but light, do they look a bit offensive?", then "let's do that" to frosted glass. **Files:** shell-pills.css (NEW), the 8 live pages (link + `?v=2.1154.0`), tests/check-v2470.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (together with v2.48.0, on the owner's "frosted glass… yes upload to test as we go"). **Source:** the owner, 23 Dec 2026: "Im not sure how I feel about how contrasty the top left and top right pills look on light mode to their backgrounds. the dark mode look fine but light, do they look a bit offensive?", then "let's do that" to frosted glass. **Files:** shell-pills.css (NEW), the 8 live pages (link + `?v=2.1155.0`), tests/check-v2470.js (NEW), CHANGELOG.md.
 - In light mode the corner pills (menu pill, profile chip, session pill) are see-through white with a blur, a faint white edge and a soft shadow, so the page shows through. The menu disc matches. On the game pages the comic outline and hard shadow come off the pills.
 - Measured: the pill's edge against the page drops from 14.8:1 (hero blue) and 20.1:1 (dark game art) to about 8.2:1 and 10.4:1. Text stays clear on the darkest backgrounds: the name 9.5:1 or more, and "Project" in a deeper blue 6.2:1 or more.
 - Dark mode is unchanged: every rule is scoped to light mode.
@@ -11558,11 +11565,11 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.46.9] — 2026-12-23 AEDT — ✨ The hero's dots bounce and drift with the page's dots
 
-**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #126, commit e44844d, on the owner's "Yes put on test"; revert point 5f9a5ad. Walked at 500 wide: two screenshots 4s apart differ only in the hero dots, so the wave runs on a phone-sized screen; messages.html opened straight to Home). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2466.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #126, commit e44844d, on the owner's "Yes put on test"; revert point 5f9a5ad. Walked at 500 wide: two screenshots 4s apart differ only in the hero dots, so the wave runs on a phone-sized screen; messages.html opened straight to Home). Built on branch `hero-dots` as 2.46.6 and 2.46.7 (both kept below); released together under this number after v2.46.8 went out alone. The bounce and the drift run at every screen size, phones included, and stay still only when reduced motion is turned on. **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2466.js (NEW), CHANGELOG.md.
 
 ### [built as 2.46.7] — 2026-12-23 AEDT — 🌌 The hero's dots drift with the scroll too
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "actually good if the dot matrix behind origin hero logo also parralaxes". **Files:** grand.js, the 8 live pages (`?v=2.1154.0`), tests/check-v2466.js, CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`, with v2.46.6; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "actually good if the dot matrix behind origin hero logo also parralaxes". **Files:** grand.js, the 8 live pages (`?v=2.1155.0`), tests/check-v2466.js, CHANGELOG.md.
 - The hero's dot grid (Home and Origin) now drifts with the scroll at the page background's parallax rate, so on screen it moves at the same speed as the dots below, in the same rhythm.
 - The drift is read straight from the scroll position every frame, so it never lags behind or jumps, and a phone's address bar showing or hiding doesn't move it. With reduced motion turned on there's no drift.
 - check-v2466 now 30/30 (no shift at the top, 0.85 × scroll wrapped to one grid step, none with reduced motion, no easing, height-only resizes ignored).
@@ -11571,7 +11578,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ### [built as 2.46.6] — 2026-12-23 AEDT — ✨ The hero's dots move with the page's dots
 
-**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "make the dot matrix behind the hero logo bounce a bit like the other dot matrix?". **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2466.js (NEW), CHANGELOG.md.
+**Status: 🔨 BUILT, NOT YET DEPLOYED** (branch `hero-dots`; waits for the owner's yes). **Source:** the owner, 23 Dec 2026: "make the dot matrix behind the hero logo bounce a bit like the other dot matrix?". **Files:** grand.js (NEW), grand.css, home.html, origin.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2466.js (NEW), CHANGELOG.md.
 - The dot grid over the blue is now drawn by grand.js with the page background's own travelling wave: the same rhythm, the same gentle lift and sway, and the same dots swelling and brightening as a crest passes. It stays white over the blue and fades out with it.
 - With reduced motion turned on it shows one still frame, like the page background. It stops drawing when the hero is scrolled away or the tab is hidden.
 - The v2.46.4 static grid stays as the fallback if the script can't run.
@@ -11581,7 +11588,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.46.8] — 2026-12-23 AEDT — 📪 The Messages page is offline until messages return
 
-**Status: 🚀 DEPLOYED to Test** (Pages run #125, commit 5f9a5ad, on the owner's "Messages page put it offline"; revert point 44ae2fe). v2.46.6 and v2.46.7 (the moving hero dots) are held on branch `hero-dots` for the owner's answer, so this entry skips them. **Source:** the owner, 23 Dec 2026: "Yes" to taking the Messages page offline (direct messages were hidden from the menu on 21 Dec, but the page still opened by its address). **Files:** messages.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2468.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (Pages run #125, commit 5f9a5ad, on the owner's "Messages page put it offline"; revert point 44ae2fe). v2.46.6 and v2.46.7 (the moving hero dots) are held on branch `hero-dots` for the owner's answer, so this entry skips them. **Source:** the owner, 23 Dec 2026: "Yes" to taking the Messages page offline (direct messages were hidden from the menu on 21 Dec, but the page still opened by its address). **Files:** messages.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2468.js (NEW), CHANGELOG.md.
 - Opening messages.html now goes straight to Home, before anything on the page loads, and search engines are told not to list it. The page's code is untouched: bringing Messages back means removing the three new lines at the top.
 - tests/check-v2468.js — 5/5.
 
@@ -11589,7 +11596,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.46.5] — 2026-12-23 AEDT — ⌨️ Fast & Victorious: a word you're still typing isn't marked wrong
 
-**Status: 🚀 DEPLOYED to Test** (Pages run #124, commit 44ae2fe, on the owner's "yes"; revert point b73d473). **Source:** the owner, 23 Dec 2026: "for the fast & victorious game, while the user is typing a word don't consider that word a wrong word because they haven't finished typing it yet". **Files:** fast-victorious.html, the 8 live pages (`?v=2.1154.0`), tests/check-v2465.js (NEW), CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test** (Pages run #124, commit 44ae2fe, on the owner's "yes"; revert point b73d473). **Source:** the owner, 23 Dec 2026: "for the fast & victorious game, while the user is typing a word don't consider that word a wrong word because they haven't finished typing it yet". **Files:** fast-victorious.html, the 8 live pages (`?v=2.1155.0`), tests/check-v2465.js (NEW), CHANGELOG.md.
 - **What it did before:** every keystroke re-graded the whole box, including the half-typed last word, so typing "wh" on the way to "what" counted 1 off for a moment, shook the off counter, could break the streak, and was sent to the room as progress.
 - **Now:** the live readings judge only finished words: the correct and off counter, the streak flame, your race marker and your progress in the room. A word is finished once a space or a line break follows it. Pressing Finish, or the time running out, still grades everything in the box, last word included.
 - tests/check-v2465.js — 11/11, run with the game's own grader: a half-typed word isn't counted wrong, a word waits until a space or line break follows it, a finished misspelling still counts against you, and hand-in still grades the whole box.
@@ -11598,7 +11605,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.46.4] — 2026-12-23 AEDT — 🌊 A long, textured fade on Home and Origin; room above the top pills
 
-**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #123, commit b73d473; revert point 6d6cc41; walked Home 1440 and Origin 500). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2460.js, CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #123, commit b73d473; revert point 6d6cc41; walked Home 1440 and Origin 500). **Source:** the owner, 23 Dec 2026: "the blue to white gradient is really sudden in the homepage. I think it can remain textured in some way like how we have the dot matrix in the background". **Files:** grand.css, app.css, origin.html, game-frame.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2460.js, CHANGELOG.md.
 - The deep blue holds behind the logo, then eases out over about 300px (260px on phones) in six eased steps, so there is no edge.
 - A dot grid in the same 24px rhythm as the page's dot background sits over the blue in soft white and fades out with it, so the hero hands over to the dots below.
 - The gold hairline at the old hard edge is removed. The gold glow stays.
@@ -11612,7 +11619,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 ## 🚀 [2.46.3] — 2026-12-23 AEDT — 👆 The first and last picked verses stand out again
 
-**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #122, commit a1804a5; revert point 8230617; walked at 500 wide in dark: 1 and 3 solid blue, 2 tinted). Found on the v2.46.2 walk. **Files:** comic.css, the 8 live pages (`?v=2.1154.0`), tests/check-v2460.js, CHANGELOG.md.
+**Status: 🚀 DEPLOYED to Test + VERIFIED LIVE** (Pages run #122, commit a1804a5; revert point 8230617; walked at 500 wide in dark: 1 and 3 solid blue, 2 tinted). Found on the v2.46.2 walk. **Files:** comic.css, the 8 live pages (`?v=2.1155.0`), tests/check-v2460.js, CHANGELOG.md.
 - v2.46.1's stronger in-range tint covered the solid blue on the first and last picked verse, so all picked verses looked the same. The first and last are solid blue again, with the range tinted between them.
 
 ---
@@ -11621,7 +11628,7 @@ Found while playing v2.110.0 with ten players on each game and on the Test site.
 
 **Status: 🚀 DEPLOYED to Test** (Pages run #121, commit 8230617; revert point 354977b). Walked: the game pages now show the v2.46.x look (white headings in dark, gold title drop). **Files:** the 8 live pages, tests/check-v24*.js, tests/check-v2462.js (NEW), CHANGELOG.md.
 - **Found on the v2.46.1 walk:** the test browser kept showing the v2.43.0 comic.css after two deploys, because the pages linked their own stylesheets and scripts with bare names, so a browser could keep an old copy. Players could have seen a half-old site after a deploy.
-- Every local stylesheet and script on the 8 live pages now carries `?v=2.1154.0`, the same version as the newest CHANGELOG entry. A new version number makes every browser fetch the new files.
+- Every local stylesheet and script on the 8 live pages now carries `?v=2.1155.0`, the same version as the newest CHANGELOG entry. A new version number makes every browser fetch the new files.
 - **To stop this happening again:** tests/check-v2462.js fails if any local stylesheet or script link is bare, if the pages disagree on the version, or if the version doesn't match the newest CHANGELOG entry. Each release bumps the `?v=` with its entry.
 
 ---

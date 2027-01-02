@@ -10,7 +10,7 @@
      It is drawn on everybody's own device from the steps it sees anyway: nothing goes over the wire.
      A place may say it in its own land file (head.feel.ground, square/WORLD.md): { sand: { keep: 40, deep: 1 }, … }; whatever says nothing has these: */
 import { THREE } from './impostor-3d/stage.js';
-import { HEAD } from './land-light.js?v=2.1154.0';
+import { HEAD } from './land-light.js?v=2.1155.0';
 /* keep: seconds until it is gone; deep: how clearly one sees it (0: none there) */
 export const GROUND = { snow: { keep: 46, deep: 1 }, sand: { keep: 34, deep: .85 }, road: { keep: 14, deep: .34 }, grass: { keep: 7, deep: .16 }, stone: null, wood: null, water: null };
 /* whose feet: 0 pads and toes, 1 three thin toes, 2 a web, 3 one long foot, 4 a smooth hollow */

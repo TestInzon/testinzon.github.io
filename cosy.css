@@ -246,6 +246,7 @@ html:is(#k#k#k#k, .cosy) .sq .fl .fl-answers.is-set button.on{ background:var(--
 html:is(#k#k#k#k, .cosy) .hp-pick .ws-head{ margin:0 0 9px 4px; } html:is(#k#k#k#k, .cosy) .hp-pick .ws-head h2{ margin:0; }
 @media (prefers-reduced-motion:no-preference){
   html:is(#k#k#k#k, .cosy) .sq .ws-tiles button{ animation:cosyLand .22s cubic-bezier(.2,.9,.3,1.25) backwards; } html:is(#k#k#k#k, .cosy) .sq .ws-tiles button:nth-child(2){ animation-delay:15ms; } html:is(#k#k#k#k, .cosy) .sq .ws-tiles button:nth-child(3){ animation-delay:30ms; } html:is(#k#k#k#k, .cosy) .sq .ws-tiles button:nth-child(4){ animation-delay:45ms; } html:is(#k#k#k#k, .cosy) .sq .ws-tiles button:nth-child(5){ animation-delay:60ms; } html:is(#k#k#k#k, .cosy) .sq .ws-tiles button:nth-child(n+6){ animation-delay:75ms; }
+  html:is(#k#k#k#k, .cosy) .sq .fl.turned .ws-tiles button{ animation:none; } /* opened again before it had gone (float.js): they are there still, and don't come a second time */
   html:is(#k#k#k#k, .cosy) .sq .vl-line.on:not(.kind)::before{ animation:cosyDove .5s .12s cubic-bezier(.2,.8,.3,1.1) backwards; }
   @keyframes cosyLand{ from{ opacity:0; transform:scale(.88); /* each grows in its own place: a finger that is quicker finds what it aimed at */ } } @keyframes cosyDove{ from{ opacity:0; translate:26px -22px; rotate:-14deg; } }
 }
