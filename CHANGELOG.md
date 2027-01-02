@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1185.0] — 2027-01-03 AEDT — The name of a place stays whole on a phone held sideways
+- 🐛 Whoever came to a new place with a phone held sideways read "Beac / h road" or "Th / e / lak / e" on the sign, since v2.1149.0. Every word is whole now, and "Race day circuit" takes two lines, not three.
+- 🐛 On a phone 812 px wide a line of words under that sign ends before one's own face.
+- ✅ arrive-over.mjs looks at every word on the sign, and that it covers no button and not the round map, in all six places, on eleven screens, sideways phones in both languages.
+
 ## 🐛 [2.1184.0] — 2027-01-03 AEDT — 13 Universe never stands still after a boat
 
 - Whoever had asked to ride along with a friend and then stepped into a boat could find the whole picture standing still for good, when that friend put the vehicle away in the meantime. The boat now ends the wish to ride along, and the picture goes on.
