@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1114.0] — 2027-01-02 AEDT — The door to your garage is dark in the dark look
+
+- **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". The last part of the second whole run, every window again, found two more
+- **Invite friends over:** the garage door that rolls down for a moment was white over the whole screen in the dark look too, it dazzled. It is brown wood there now, by day as before (visit.css)
+- **From Settings to a game's achievements:** on a phone the heading "Achievements" stood half under the button back. It is in full sight now (backdrop.css)
+- **So it doesn't come back:** after every run of pictures the command names each one of the dark look that is bright all over (tools/pictures/sheets.py), and tests/full-account.mjs takes every step from Settings into My profile and looks whether anything lies over the words there
+- **For us:** the round of the square no longer asks from outside for what stands inside the houses, two other journeys go in by the door
 ## 🧪 [2.1113.0] — 2027-01-02 AEDT — The well's camera check no longer counts a fall from its roof
 
 - tests/fount.mjs: for half a second after the walker was up on the roof the eye's height isn't judged.

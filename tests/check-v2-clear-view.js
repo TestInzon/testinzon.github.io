@@ -19,4 +19,6 @@ t("a lamp's iron right before the eye opens whole, its flat ends too", /lies_ = 
 t("a merchant's window is as tall as what it holds", /\.mc\.is-afloat \.mc-card\{ width:100%; height:auto; max-height:min\(/.test(fs.readFileSync(path.join(root, "merchant.css"), "utf8")));
 const FL = fs.readFileSync(path.join(root, "float.js"), "utf8");
 t("in a talk my own back never covers the speaker, and no hill hides either of us", /FREE = 1\.2/.test(FL) && /cam\.back > \.2/.test(FL) && /land && V\.map\.height/.test(FL) && /up_ = Math\.max\(up_/.test(FL));
+/* the door that rolls down before friends come over was white all over the screen in the dark look too; tools/pictures/sheets.py names every picture of the dark look that is bright all over */
+t("the garage door is dark in the dark look", /html\[data-theme="dark"\] \.vl-door\{ background:[^}]*--paper-c/.test(fs.readFileSync(path.join(root, "visit.css"), "utf8")) && /BRIGHT in the dark look/.test(fs.readFileSync(path.join(root, "tools/pictures/sheets.py"), "utf8")));
 console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

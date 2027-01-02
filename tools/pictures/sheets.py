@@ -38,6 +38,8 @@ for area in sorted(d for d in os.listdir(NEW) if os.path.isdir(os.path.join(NEW,
                 m = re.match(r"(.+?)[-~+_.]", f); wide = re.search(r"-(foldup|foldside|pc|side)-", f); part = (m.group(1) if m else f) + (", wide" if wide else ", phone")
             tree.setdefault((area, part), []).append(k)
 json.dump(now, open(os.path.join(NEW, "prints.json"), "w"))
+# a picture of the dark look that is bright all over: something there forgot the dark (the garage door, Jan 2, 2027). Pressing "Light" or "Auto" is meant to.
+glare = [k for k, v in now.items() if "-dark" in k and not re.search("Light|Auto|라이트|자동", k) and sum(zlib.decompress(base64.b64decode(v))) > 190 * W * H]
 gone = sorted(k for k in was if k not in now and any(k.startswith(a + os.sep) for a, _ in tree))
 
 COL = {"same": (255, 230, 120), "changed": (255, 140, 40), "new": (110, 225, 120)}
@@ -73,5 +75,6 @@ lines = ["# Pictures of every screen", "", f"{len(now)} pictures in {len(tree)} 
 for (area, part), ks in tree.items():
     fs = sheet(clean(area + (", " + part if part else "")), ks); c = sum(state[k] != "same" for k in ks); lines.append(f"- {area}{', ' + part if part else ''}: {len(ks)} pictures, {len(fs)} sheet{'s' if len(fs) > 1 else ''}" + (f", {c} new or changed" if was else ""))
 if was: ch = [k for k in now if state[k] != "same"]; fs = sheet("changed", ch) if ch else []; lines += ["", f"New or changed, {len(ch)} pictures: sheets/changed"]
+if glare: lines += ["", "BRIGHT in the dark look: " + ", ".join(glare)]; print(lines[-1])
 if gone: lines += ["", "No longer there: " + ", ".join(gone[:60]) + (" …" if len(gone) > 60 else "")]
 open(os.path.join(NEW, "README.md"), "w").write("\n".join(lines) + "\n"); print(lines[2])

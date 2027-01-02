@@ -69,7 +69,7 @@ a.bd-words > span, .bd-wait > span{ font-size:.83rem; font-weight:400; color:var
 .bd-steps i.got{ background:var(--accent); }
 
 /* ── Above a game's achievements ── */
-.ach-group[id]{ scroll-margin-top:78px; }
+.ach-group[id]{ scroll-margin-top:78px; }  .ach-title + .ach-group[id]{ scroll-margin-top:106px; }      /* the card's own heading stands above the first one: it stays in sight too, not half under the way back */
 .ach-prize{ display:inline-flex; align-items:center; gap:7px; min-height:32px; margin:0 0 6px; font-size:.88rem; font-weight:600; color:var(--accent); text-decoration:none; }
 .ach-prize:hover{ text-decoration:underline; }
 .ach-prize .tp-ic{ flex:none; margin:0; width:16px; height:16px; }

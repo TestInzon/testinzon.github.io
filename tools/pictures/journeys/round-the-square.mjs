@@ -11,6 +11,6 @@ export const thing = async (c, id, o = {}) => { const { p } = c; const at = awai
 const L = (...ids) => async c => { await c.p.waitForFunction(() => { const V = TPSquare.state().V; return V.beyond && V.beyond.lands && V.beyond.lands.beach && TPSquare.near.list.has("seat39"); }, { timeout: 90000 }).catch(() => c.log("lands late")); for (const i of ids) Array.isArray(i) ? await thing(c, ...i) : await thing(c, i); };
 export const J = {
   "t1-square-en": O("en", [390, 780], "koala", L("bell", "bench0", "two", ["dive", { wait: 3000 }])), "t2-square-ko": O("ko", [704, 829], "wombat", L("bell", "bench2", "guide", "tree")),
-  "t3-houses-en": O("en", [390, 780], "kangaroo", L("room1s0", "room1read", "room26play", "room3look")), "t4-houses-ko": O("ko", [844, 390], "magpie", L("room9read", "room36play", "room18s1")),
+  /* what stands in the houses is offered inside only: houses-weather-guest.mjs goes in by the door */
   "t5-rest-en": O("en", [390, 780], "wallaby", L("rest:harvest", "rest:beach")), "t6-rest-ko-pc": O("ko", [1360, 800, 1], "platypus", L("rest:circuit", "seat9")),
   "t7-mountain-en": O("en", [704, 829], "turtle", async c => { await c.hop(-113, -244); await c.til(() => TPSquare.near.list.has("door:recite"), 30000); await c.sleep(1500); await L("door:recite", "door:hall", ["spring", { from: [5, 3] }])(c); }), "t8-stones-ko": O("ko", [360, 640], "dolphin", L("skip:1", "skip:3", "seat39")) };

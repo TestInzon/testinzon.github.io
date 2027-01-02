@@ -64,6 +64,8 @@ html.vl-on .rrg-toast{ bottom:calc(max(12px, env(safe-area-inset-bottom)) + 88px
 /* the garage door: down while the room is being made ready, then it rolls up */
 .vl-door{ position:absolute; z-index:20; inset:0; display:flex; align-items:center; justify-content:center; background:repeating-linear-gradient(#F4F8FC 0 58px, #DCE7F2 58px 60px, #EAF1F8 60px 64px); box-shadow:0 10px 30px rgba(16,30,50,.35); animation:vlDown .34s cubic-bezier(.3,.7,.3,1) both; }
 .vl-door p{ margin:0; padding:12px 24px; border-radius:999px; background:#fff; color:#101418; font-size:1.05rem; font-weight:600; box-shadow:0 4px 16px rgba(16,42,80,.14); }
+/* in the dark look the door is dark as well: the whole white one dazzled (Jan 2, 2027) */
+html[data-theme="dark"] .vl-door{ background:repeating-linear-gradient(var(--paper-c, #2A2F3A) 0 58px, var(--lip, #171B23) 58px 60px, var(--rim, #343A47) 60px 64px); } html[data-theme="dark"] .vl-door p{ background:var(--line-c, #3C4352); color:var(--brown, #F4F6FA); }
 .vl.open .vl-door{ transform:translateY(-104%); animation:none; transition:transform .85s cubic-bezier(.55,.05,.25,1); }
 @keyframes vlDown{ from{ transform:translateY(-104%); } to{ transform:none; } }
 .vl-tags{ position:absolute; inset:0; overflow:hidden; } .vl-tag{ position:absolute; left:0; top:0; display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; } .vl-tag[hidden]{ display:none; } .vl-tag .vl-name{ transition:opacity .2s ease; } .vl-tag.under .vl-name{ opacity:0; }
