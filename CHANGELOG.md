@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1157.0] — 2027-01-02 AEDT — The garage no longer freezes at a press on a keepsake
+- **Why:** the owner: "my friend on his laptop the garage froze when pressing on any of the keepsakes", "for my fast mac, it also held for around 6 seconds after that freeze"
+- **Cause:** the first press on a piece that looks for its own place measures the whole garage, a dot every 17 mm. Since the gardens got their sky (v2.606.0) that sky, 70 metres away, was measured too: 203 million dots instead of two million. 23 seconds on our computer, once for each time My house is opened. Most things from the homes did it as well, and so did opening a garage somebody had arranged
+- **Now:** only what stands within the walls is measured, a little at a time and beforehand, so no press waits for it. The places are the same to the last dot in the homes compared (old and new map side by side)
+- **Also mended:** a lamp, a rug or a seat could hold the page while the chip put its drawing together; that is done beforehand now, and something new comes in once the chip has it, without waiting for what it doesn't need. While arranging, the place under the finger is looked for once for each picture, not at every one of a mouse's messages
+- **Prevention:** tests/check-v2-garage-press.js measures a pretend room with such a sky; tests/garage-press.mjs opens My house afresh on a processor slowed four times, presses things in every part of the list, picks up, drags and turns, and fails when the page's own work holds it for more than about a quarter of a second
+- **Why no check saw it:** they all waited until the piece stood there, however long that took, on a pretend chip where everything is slow. None had a clock
+- **Open:** real devices
+
 ## 🎨 [2.1156.0] — 2027-01-02 AEDT — In a race, the flying words stay inside the picture
 - **Why:** seen while filming the new question line: a long answer on a phone flew into the gap half cut off at the side, and too quickly to read
 - **Now:** the words start fully in the picture, take a little longer and fade only once they have arrived

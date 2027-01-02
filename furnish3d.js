@@ -13,7 +13,7 @@
    What a thing costs and who owns it: shells.js. Knows nothing about either. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { shaded } from './ownshade.js';
-import { map, shape, OFF } from './room-map.js';
+import { making, shape, OFF } from './room-map.js';
 const BASE = new URL('./furnish/', import.meta.url).href, version = '?v=5';      // raise this number whenever a file in furnish/ changes
 const SQUEEZED = typeof DecompressionStream === 'function', files = new Map(), HP = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /* where each place is, in metres: x right, y up, z towards us; q: turned; s: size. A home of its own shape says where instead */
@@ -72,6 +72,7 @@ function bowl() { // the goldfish's glass: seen through, so it isn't in the pain
   const top = new THREE.Mesh(new THREE.CircleGeometry(.252, 56).rotateX(-HP), new THREE.MeshBasicMaterial({ color: '#9fdcf2', transparent: true, opacity: .42, depthWrite: false })), rim = new THREE.Mesh(new THREE.TorusGeometry(.183, .009, 10, 56).rotateX(HP), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 }));
   const shine = new THREE.Mesh(new THREE.PlaneGeometry(.035, .16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .6, depthWrite: false })); shine.position.set(-.15, .23, .205); shine.rotation.set(-.12, -.62, .18); top.position.y = .29; rim.position.y = .41; glass.renderOrder = 3; top.renderOrder = 2; shine.renderOrder = 4; g.add(glass, top, rim, shine); g.position.y = .68; return g;
 }
+const thread = long => new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, long), new THREE.MeshBasicMaterial({ color: '#7a5636' }));
 /* the light of the lighthouse goes round: two soft fans and a glow, thinner than air, so nothing stands in their way */
 function beam() {
   const g = new THREE.Group(), n = 20, P = [], C = [], I = []; for (const [x, r, a] of [[.13, .05, .5], [.55, .13, .2], [1.05, .24, 0]]) for (let i = 0; i <= n; i++) { const q = i / n * Math.PI * 2; P.push(x, Math.sin(q) * r * .8, Math.cos(q) * r); C.push(1, .84, .5, a); }
@@ -88,7 +89,12 @@ function heights(m) {
 }
 export function furnish(scene, room, o = {}) {
   const root = new THREE.Group(), here = {}, spots = place => ({ ...SPOTS[place], ...((room.spots || HOMES[o.id] || {})[place]) }); let seq = 0, dead = false, plan = null; scene.add(root); root.renderOrder = 1;
-  const of = place => Object.values(here).find(t => t.place === place), rules = () => plan = plan || map(room, o.id);
+  const of = place => Object.values(here).find(t => t.place === place), rules = () => { while (!plan) measure(); return plan; };
+  /* the room measured, once: bit by bit beforehand (soon), a few thousandths of a second at a time, so that no press ever waits for all of it */
+  let work = null, going = null, extra = null; const measure = () => { work = work || making(room, o.id); const r = work.next(); if (r.done) plan = r.value; }, soon = () => going = going || (async () => { const breathe = window.TPGL.breather(6); while (!plan && !dead) { measure(); const w = breathe(); if (w) await w; }
+    /* and the shaders that the room hasn't, a piece seen from its front alone, a glow, a glass, a thread, a name on a plate: put together by the chip in the same quiet time, and
+       kept, so the first piece has nothing to wait for. (Drawn from both sides like the room, a piece would need none, but dark dots came through its seams.) */
+    if (o.ready && !dead) { const g = extra = new THREE.Group(); g.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shaded(new THREE.MeshBasicMaterial({ map: shadeTex() }))), beam(), bowl(), thread(.1), spotOf(1, 1)); await o.ready(g, () => dead); } })();
   const sizeOf = name => { const s = spots(THINGS[name].at), k = s.s * (THINGS[name].size || 1); return { k, wide: THINGS[name].w ? s.wide / THINGS[name].w : 1 }; };
   /* a piece as room-map.js measures it, in its own metres, once: what turns there by itself counts all the way round, and a seat has room for whoever sits down */
   function solid(name, m) {
@@ -96,15 +102,16 @@ export function furnish(scene, room, o = {}) {
     if (name === 'goldfish') for (const y of [.08, .2, .34]) L.push({ mesh: { geometry: new THREE.CylinderGeometry(.27, .27, .02, 20) }, m: new THREE.Matrix4().makeTranslation(0, .68 + y, 0) }); if (sit) L.push({ soft: 1, mesh: { geometry: new THREE.CylinderGeometry(.5, .5, 1.5, 16, 5) }, m: new THREE.Matrix4().makeTranslation(0, sit.y + .75, sit.z) });
     return m[key] = shape(L, { round: THINGS[name].at === 'lamp' });
   }
-  function build(name, m, p) {
+  /* made beside the room, and shown where it belongs once the chip has its picture and its drawing (o.ready) */
+  function make(name, m) {
     const place = THINGS[name].at, { k, wide } = sizeOf(name), g = new THREE.Group(), inner = new THREE.Group(), mat = shaded(new THREE.MeshBasicMaterial({ map: m.map, side: THINGS[name].keep ? THREE.DoubleSide : THREE.FrontSide })), parts = {}, names = THINGS[name].keep ? plate(name) : null;
     for (const p of m.parts) { const e = new THREE.Mesh(p.g, mat); if (p.pivot) { const h = new THREE.Group(); h.position.fromArray(p.pivot); if (place === 'table') h.position.y += .68; e.position.copy(h.position).negate(); h.add(e); inner.add(h); parts[p.name] = h; parts[p.name].home = h.position.clone(); } else inner.add(e); }
     if (names) inner.add(names); if (name === 'goldfish') inner.add(bowl()); const ray = name === 'lighthouse' ? beam() : null; if (ray) g.add(ray); g.add(inner); g.scale.set(k * wide, k, k);
     if (/seat|corner|table/.test(place)) { const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.35, (b[2] - a[2]) * 1.5).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2, .006, (a[2] + b[2]) / 2); g.add(q); }
     if (place === 'wall') { /* light comes from the upper left: what hangs darkens the wall a little below and to the right */
       const [a, b] = m.box, q = new THREE.Mesh(new THREE.PlaneGeometry((b[0] - a[0]) * 1.22, (b[1] - a[1]) * 1.26), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); q.position.set((a[0] + b[0]) / 2 + .05, (a[1] + b[1]) / 2 - .07, a[2] + .006); g.add(q); }
-    if (place === 'lamp') { const l = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, 5), new THREE.MeshBasicMaterial({ color: '#7a5636' })); l.position.y = m.box[1][1] + 2.49; g.add(l); }      // its string goes on up, out of the picture
-    root.add(g); inner.traverse(e => { e.userData.thing = name; }); const t = { name, place, names, kind: KIND[place], g, ray, inner, parts, mat, m, box: new THREE.Box3(), high: /rug|seat/.test(place) ? m.high = m.high || heights(m) : null, in: 0, act: 0 }; stand(t, p); return t;
+    if (place === 'lamp') { const l = thread(5); l.position.y = m.box[1][1] + 2.49; g.add(l); }      // its string goes on up, out of the picture
+    inner.traverse(e => { e.userData.thing = name; }); return { name, place, names, kind: KIND[place], g, ray, inner, parts, mat, m, box: new THREE.Box3(), high: /rug|seat/.test(place) ? m.high = m.high || heights(m) : null, in: 0, act: 0 };
   }
   /* here and nowhere else: at says it in the numbers an account keeps, null is the usual place */
   function stand(t, p) { t.pos = { x: p.x, y: p.y, z: p.z, q: p.q }; t.at = p.at || null; t.g.position.set(p.x, p.y, p.z); t.g.rotation.y = p.q; t.g.updateMatrixWorld(true); const y = t.inner.position.y; t.box.setFromObject(t.inner); t.box.translate(new THREE.Vector3(0, -y * t.g.scale.y, 0)); }
@@ -125,13 +132,16 @@ export function furnish(scene, room, o = {}) {
     /* those from the homes come in all sizes: each is asked whether it fits at the usual place of its kind, or where it does. After the others, so that nothing makes way for a new one */
     const asks = k => !!THINGS[k].size && THINGS[k].at !== 'rug' && !!room.group, last = e => THINGS[e[0]].at === 'rug' ? 0 : e.length < 2 && asks(e[0]) ? 2 : 1;
     const n = ++seq, L = (Array.isArray(want) ? want : Object.values(want).map(k => [k])).filter((e, i, all) => THINGS[e[0]] && all.findIndex(x => x[0] === e[0]) === i).sort((a, b) => last(a) - last(b)), M = await Promise.all(L.map(e => thing(e[0]).catch(() => null))); if (dead || n !== seq) return;
+    const free = L.some((e, i) => e.length > 1 || asks(e[0]) || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; if (free) { await soon(); if (dead || n !== seq) return; }
+    const made = {}, over = () => dead || n !== seq; L.forEach((e, i) => { if (M[i] && !here[e[0]]) made[e[0]] = make(e[0], M[i]); });
+    if (o.ready && Object.keys(made).length) { const g = new THREE.Group(); for (const k in made) g.add(made[k].g); await o.ready(g, over); if (over()) { for (const k in made) drop(made[k]); return; } }
     const keep = new Set(L.filter((e, i) => M[i]).map(e => e[0])); for (const k in here) if (!keep.has(k)) { drop(here[k]); delete here[k]; }
     /* the usual places are measured beforehand and simply taken (two of different kinds never meet there); as soon as one piece stands elsewhere, each is asked for its place, one after the other */
-    const free = L.some((e, i) => e.length > 1 || asks(e[0]) || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; F.left = [];
+    F.left = [];
     L.forEach((e, i) => { const name = e[0], m = M[i]; if (!m) return; let p = usual(name); if (free) { const B = one(done), kind = KIND[THINGS[name].at], flat = kind === 'wall' || kind === 'garland', a = e.length > 1 ? from(name, e.slice(1)) : flat ? { w: Math.abs(p.q) > .1 ? 0 : 1, a: Math.abs(p.q) > .1 ? p.z : p.x, y: p.y } : p;
         if (e.length > 1 || asks(name) || done.some(t => t.place !== 'rug' && THINGS[name].at !== 'rug' && (t.at || t.place === THINGS[name].at) && near(t, name, m, p) || t.place === 'rug' && THINGS[name].at === 'rug')) p = put(name, m, a, done, B, e.length > 1 ? .5 : 5) || flat && [0, 1, 2].filter(w => w !== a.w).reduce((q, w) => q || put(name, m, { w, a: 0, y: a.y }, done, B, 3.4), null); else p = under(name, m, p, done) || p; }
-      if (!p) { F.left.push(name); if (here[name]) { drop(here[name]); delete here[name]; } return; } if (here[name]) stand(here[name], p); else { here[name] = build(name, m, p); if (name === fresh && !o.calm) here[name].in = 1; } done.push(here[name]); });
-    after();
+      if (!p) { F.left.push(name); if (here[name]) { drop(here[name]); delete here[name]; } return; } if (here[name]) stand(here[name], p); else { const t = here[name] = made[name] || make(name, m); delete made[name]; root.add(t.g); stand(t, p); if (name === fresh && !o.calm) here[name].in = 1; } done.push(here[name]); });
+    for (const k in made) drop(made[k]); after();
   }
   /* would this one, at its usual place, touch that one */
   function near(t, name, m, p) { const P = solid(name, m), s = sizeOf(name).k, b = new THREE.Box3(new THREE.Vector3(...P.lo).multiplyScalar(s), new THREE.Vector3(...P.hi).multiplyScalar(s)).applyMatrix4(new THREE.Matrix4().makeRotationY(p.q).setPosition(p.x, p.y, p.z)); return b.intersectsBox(t.box); }
@@ -162,5 +172,5 @@ export function furnish(scene, room, o = {}) {
   const q = V3(0, 0, 0), ground = (x, z, L) => { let top = 0; for (const h of L) { h.inner.updateWorldMatrix(true, false); q.set(x, 0, z); h.inner.worldToLocal(q); const y = h.high(q.x, q.z); if (y <= 0) continue; q.y = y; top = Math.max(top, h.inner.localToWorld(q).y); } return top; };
   const floor = (x, z, on = 'rug') => root.visible ? ground(x, z, on === 'seat' && F.sits ? [F.sits.thing] : Object.values(here).filter(t => t.place === on)) : 0;
   document.addEventListener('tp-lang-change', again);
-  const F = { set, update, floor, tap, hit, poke, of, seat, after, rest, stand, put, one, solid, sizeOf, from, say, usual, spots, rules, left: [], sits: null, rug: false, root, here, end() { dead = true; document.removeEventListener('tp-lang-change', again); for (const p in here) drop(here[p]); root.removeFromParent(); } }; return F;
+  const F = { set, soon, update, floor, tap, hit, poke, of, seat, after, rest, stand, put, one, solid, sizeOf, from, say, usual, spots, rules, left: [], sits: null, rug: false, root, here, end() { dead = true; document.removeEventListener('tp-lang-change', again); for (const p in here) drop(here[p]); root.removeFromParent(); } }; return F;
 }

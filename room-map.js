@@ -22,24 +22,30 @@ export const REACH = { dolphin: [48, 49, 64, 72, 73, 100, 104, 107, 105, 93, 75,
 export const LONG = { wallaby: { 4: 205, 5: 209 }, magpie: { 3: 173 } };
 /* the one piece each home is known by: nothing hangs or stands before it. Left, right, low, high, and how far it reaches into the room */
 export const SIGN = { dolphin: [1.85, 3.5, 0, 2.3, -2.1], wombat: [1.7, 3.45, 1.1, 2.5, -2.3], turtle: [1.65, 3.35, 0, 2.55, -2.1], cockatoo: [1.7, 3.5, 0, 2.35, -2.0], koala: [.35, 2.65, 1.1, 3.25, -2.0], platypus: [1.85, 3.4, .45, 2.85, -2.25], kookaburra: [1.95, 3.6, 0, 2.75, -1.5], kangaroo: [1.9, 2.8, 1.2, 3.6, -1.75], magpie: [1.85, 3.45, 0, 2.85, -1.95], wallaby: [2.2, 3.55, 0, 2.25, -1.6] };
-/* every point of a mesh's faces, closer together than the grid is fine */
-function points(mesh, M, put) {
-  const P = mesh.geometry.attributes.position, I = mesh.geometry.index, n = I ? I.count : P.count, W = new Float64Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); W[i * 3] = v.x; W[i * 3 + 1] = v.y; W[i * 3 + 2] = v.z; }
-  for (let t = 0; t < n; t += 3) { let a = (I ? I.getX(t) : t) * 3, b = (I ? I.getX(t + 1) : t + 1) * 3, c = (I ? I.getX(t + 2) : t + 2) * 3; const L = (p, q) => Math.hypot(W[p] - W[q], W[p + 1] - W[q + 1], W[p + 2] - W[q + 2]); let ab = L(a, b), bc = L(b, c), ca = L(c, a);
+/* every point of a mesh's faces, closer together than the grid is fine. B, [low corner, high corner]: a face that lies outside it altogether is left out. A room is measured
+   within its grid only: the sky round about hangs 70 metres away, and dotting it every 17 mm made 200 million points for nothing. The page stood still for six seconds on a fast
+   computer, at the first press on any piece that asks for its place (the owner, 2 Jan 2027: "the garage froze when pressing on any of the keepsakes") */
+function* points(mesh, M, put, B) {
+  const P = mesh.geometry.attributes.position, I = mesh.geometry.index, n = I ? I.count : P.count, W = new Float64Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { if (i % 3000 === 2999) yield; v.fromBufferAttribute(P, i).applyMatrix4(M); W[i * 3] = v.x; W[i * 3 + 1] = v.y; W[i * 3 + 2] = v.z; }
+  const out = (a, b, c, k) => Math.max(W[a + k], W[b + k], W[c + k]) < B[0][k] || Math.min(W[a + k], W[b + k], W[c + k]) > B[1][k]; let held = 0; for (let t = 0; t < n; t += 3) { if (++held > 400) { held = 0; yield; } let a = (I ? I.getX(t) : t) * 3, b = (I ? I.getX(t + 1) : t + 1) * 3, c = (I ? I.getX(t + 2) : t + 2) * 3; const L = (p, q) => Math.hypot(W[p] - W[q], W[p + 1] - W[q + 1], W[p + 2] - W[q + 2]); if (B && (out(a, b, c, 0) || out(a, b, c, 1) || out(a, b, c, 2))) continue; let ab = L(a, b), bc = L(b, c), ca = L(c, a);
     while (ab > ca + 1e-9 || bc < ca - 1e-9) { const k = a; a = b; b = c; c = k; const m = ab; ab = bc; bc = ca; ca = m; if (ab <= bc && ca <= bc || ab === bc && bc === ca) break; }      // from the corner opposite the longest side
     const x = W[a], y = W[a + 1], z = W[a + 2], ux = W[b] - x, uy = W[b + 1] - y, uz = W[b + 2] - z, wx = W[c] - x, wy = W[c + 1] - y, wz = W[c + 2] - z, i1 = Math.max(1, Math.ceil(ab / FINE)), k1 = Math.max(1, Math.ceil(ca / FINE)), ny = uz * wx - ux * wz, flat = Math.abs(ny) > .7 * Math.hypot(uy * wz - uz * wy, ny, ux * wy - uy * wx);
-    for (let i = 0; i <= i1; i++) { const u = i / i1, m = Math.floor(k1 * (1 - u) + 1e-6); for (let k = 0; k <= m; k++) { const w = k / k1; put(x + ux * u + wx * w, y + uy * u + wy * w, z + uz * u + wz * w, flat); } } }
+    for (let i = 0; i <= i1; i++) { const u = i / i1, m = Math.floor(k1 * (1 - u) + 1e-6); held += m / 50; if (held > 400) { held = 0; yield; } for (let k = 0; k <= m; k++) { const w = k / k1; put(x + ux * u + wx * w, y + uy * u + wy * w, z + uz * u + wz * w, flat); } } }
 }
+const through = g => { let r; do r = g.next(); while (!r.done); return r.value; };      // all of it in one go
 const seen = (o, top) => { for (let q = o; q && q !== top; q = q.parent) if (!q.visible) return false; return true; };
 /* a piece: its points, one for each two centimetres it fills, in the piece's own metres. The last of them, from soft on, are the room for whoever sits there:
    the one who poses beside it is the same person, so that place may lie within their reach */
 export function shape(list, o = {}) {
   const had = new Set(), out = [], k = .02, put = (x, y, z) => { const key = (Math.round(x / k) + 512) * 1048576 + (Math.round(y / k) + 512) * 1024 + Math.round(z / k) + 512; if (had.has(key)) return; had.add(key); out.push(x, y, z); };
-  for (const { mesh, m, soft } of list) if (!soft) points(mesh, m, put); const hard = out.length; for (const { mesh, m, soft } of list) if (soft) points(mesh, m, put); let P = new Float32Array(out);
+  for (const { mesh, m, soft } of list) if (!soft) through(points(mesh, m, put)); const hard = out.length; for (const { mesh, m, soft } of list) if (soft) through(points(mesh, m, put)); let P = new Float32Array(out);
   if (o.round) { const far = new Map(); for (let i = 0; i < P.length; i += 3) { const y = Math.round(P[i + 1] / .04), r = Math.hypot(P[i], P[i + 2]); if (!(far.get(y) >= r)) far.set(y, r); } const R = []; for (const [y, r] of far) for (let d = r; d > 0; d -= .03) { const n = Math.ceil(2 * Math.PI * d / .03); for (let j = 0; j < n; j++) R.push(Math.cos(j / n * 2 * Math.PI) * d, y * .04, Math.sin(j / n * 2 * Math.PI) * d); } P = new Float32Array(R); }
   const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < P.length; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); } return { P, lo, hi, soft: o.round ? P.length : hard };
 }
-export function map(room, id) {
+/* The same as a piece of work that stops for breath after every few hundred faces: for (const x of making(room, id)), or next() until it is done, whose value is the map.
+   A room is some 40,000 faces, a quarter of a second on a fast computer and two on a slow one: nobody's press may wait for that (furnish3d.js, soon) */
+export const map = (room, id) => through(making(room, id));
+export function* making(room, id) {
   const N = NX * NZ, lo = new Uint32Array(N), hi = new Uint32Array(N), kl = new Uint32Array(N), kh = new Uint32Array(N), ground = new Uint8Array(N), roof = new Float32Array(N).fill(9), front = [0, 1, 2].map(() => new Float32Array(NZ > NX ? NZ * TOP * 2 : NX * TOP * 2).fill(-9)), g = room.group; g.updateMatrixWorld(true);
   const bit = (L, H, i, y) => { const k = Math.floor(y / STEP); if (k < 0 || k >= TOP) return; if (k < 32) L[i] |= 1 << k; else H[i] |= 1 << (k - 32); };
   const put = (x, y, z, flat) => { const i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL); if (i < 0 || j < 0 || i >= NX || j >= NZ) return; const c = j * NX + i;
@@ -47,12 +53,12 @@ export function map(room, id) {
     bit(lo, hi, c, y); if (y > 3.3 && y < roof[c]) roof[c] = y;
     const r = Math.floor(y / CELL); if (r < TOP * 2) { if (x < -2.9 && x > front[0][j * TOP * 2 + r]) front[0][j * TOP * 2 + r] = x; if (z < -2.35 && z > front[1][i * TOP * 2 + r]) front[1][i * TOP * 2 + r] = z; if (x > 2.9 && -x > front[2][j * TOP * 2 + r]) front[2][j * TOP * 2 + r] = -x; } };
   const loose = Object.values(room.pieces || {}), inside = (o, p) => { for (let q = o; q; q = q.parent) if (q === p) return true; return false; };
-  g.traverse(m => { if (!m.isMesh || !m.material || m.material.transparent || m.geometry.parameters || !m.geometry.attributes.position || inside(m, room.plate) || inside(m, room.rug) || loose.some(p => inside(m, p)) || !seen(m, g) && !/^m-/.test(m.name)) return;
-    const moves = m.name && m.name !== 'room' && !/^m-/.test(m.name); points(m, m.matrixWorld, moves ? (x, y, z, f) => { for (const d of [-.08, 0, .08]) put(x + d, y, z, f); } : put); });
+  const L = []; g.traverse(m => { if (!m.isMesh || !m.material || m.material.transparent || m.geometry.parameters || !m.geometry.attributes.position || inside(m, room.plate) || inside(m, room.rug) || loose.some(p => inside(m, p)) || !seen(m, g) && !/^m-/.test(m.name)) return; L.push(m); });
+  for (const m of L) { const moves = m.name && m.name !== 'room' && !/^m-/.test(m.name); yield* points(m, m.matrixWorld, moves ? (x, y, z, f) => { for (const d of [-.08, 0, .08]) put(x + d, y, z, f); } : put, [[X0 - .1, -.06, Z0 - .1], [X0 + NX * CELL + .1, 9.1, Z0 + NZ * CELL + .1]]); }
   /* kept free */
   const far = REACH[id] || REACH.koala, seat = KEEP.b.r.map((r, n) => LONG[id] && LONG[id][n] || r), sign = SIGN[id], stand = [KEEP.stand[0] - (room.aside || 0), KEEP.stand[1]], plate = c => { const x = X0 + (c % NX + .5) * CELL, z = Z0 + ((c / NX | 0) + .5) * CELL; return Math.hypot(x - KEEP.a.at[0], z - KEEP.a.at[1]) < KEEP.plate || Math.hypot(x - KEEP.b.at[0], z - KEEP.b.at[1]) < KEEP.plate; };
   const slab = (c, y0, y1) => { for (let y = y0 + .01; y < y1; y += STEP) bit(kl, kh, c, y); };
-  for (let c = 0; c < N; c++) { const x = X0 + (c % NX + .5) * CELL, z = Z0 + ((c / NX | 0) + .5) * CELL; if (plate(c)) slab(c, 0, .12);
+  for (let c = 0; c < N; c++) { if (c % 1500 === 0) yield; const x = X0 + (c % NX + .5) * CELL, z = Z0 + ((c / NX | 0) + .5) * CELL; if (plate(c)) slab(c, 0, .12);
     for (const [[a, b], r] of [[KEEP.a.at, KEEP.a.r], [KEEP.b.at, seat], [stand, far]]) { const d = Math.hypot(x - a, z - b) * 100; for (let n = 0; n < r.length; n++) if (d < r[n]) slab(c, n * .3, n * .3 + .3); }
     if (sign && x > sign[0] && x < sign[1] && z < sign[4]) slab(c, sign[2], sign[3]);
     if (Math.abs(x - stand[0]) < KEEP.before && z > stand[1]) slab(c, 0, 2.7); if (x > KEEP.way[0] && x < KEEP.way[1] && z < 0) slab(c, 0, KEEP.way[2]); }

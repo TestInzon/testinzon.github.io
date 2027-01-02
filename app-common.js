@@ -176,9 +176,10 @@ window.TPGL = (function(){
     // its surfaces are unpacked away from the page, the shaders put together by the chip while the page goes on, the surfaces handed over one at a
     // time. o: the scene, or something on its way into it (then to: the scene). gone: says that nobody wants it any more. Never rejects, and never waits
     // longer than ms. A chip that hasn't answered by then is handed nothing.
-    built: function(r, ms){      // every shader asked for so far is there: asked in a way nobody has to wait for
+    // only: just these, or null
+    built: function(r, ms, only){      // every shader asked for so far is there: asked in a way nobody has to wait for
       /* a browser that can't say so (Firefox, some phones) would answer "yes" at once, and the first question then waits for the chip: a mark behind everything asked so far tells the same (v2.788.0) */
-      const asked = Array.from(r.info.programs || []); let gl = null, mark = null; try { if (!r.extensions.has("KHR_parallel_shader_compile")){ gl = r.getContext(); mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } } catch(e){ mark = null; }
+      const asked = only || Array.from(r.info.programs || []); let gl = null, mark = null; try { if (!r.extensions.has("KHR_parallel_shader_compile")){ gl = r.getContext(); mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } } catch(e){ mark = null; }
       const end = performance.now() + (ms || 6000); return new Promise(function(go){ (function look(){ let yes = true; if (mark && !gl.isContextLost() && performance.now() < end){ if (gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) return setTimeout(look, 8); gl.deleteSync(mark); mark = null; } try { yes = asked.every(function(p){ return !p.isReady || p.isReady(); }); } catch(e){} if (yes || performance.now() > end) go(yes); else setTimeout(look, 12); })(); });
     },
     ready: function(r, o, cam, to, ms, gone){
@@ -186,8 +187,11 @@ window.TPGL = (function(){
       const maps = mapsOf(o), wait = new Promise(function(go){ setTimeout(go, ms || 6000); }), breathe = function(){ return new Promise(function(go){ setTimeout(go, 0); }); };
       const open = unpack(maps);
       const all = (async function(){
-        r.compile(o, cam, to || null); const mine = Array.from(r.info.programs) /* not what somebody else asks for meanwhile: that isn't there yet */, there = TPGL.built(r, ms); await Promise.all(open); if (!await there) return;
-        let t0 = performance.now(); for (const p of mine){ if (r.info.programs.indexOf(p) < 0) continue; p.getUniforms(); p.getAttributes(); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
+        const used = r.compile(o, cam, to || null);
+        /* something on its way into a scene waits for its own shaders alone, not for all that the chip is still putting together for later (a keepsake waited 12 s for the
+           show's, v2.1157.0); a whole scene for all asked so far, not for what somebody else asks for meanwhile */
+        const own = new Set(); if (to && used && r.properties) used.forEach(function(m){ const L = r.properties.get(m).programs; if (L) L.forEach(function(p){ own.add(p); }); }); const mine = own.size ? Array.from(own) : Array.from(r.info.programs), news = mine.filter(function(p){ return !p.__known; }), there = news.length ? TPGL.built(r, ms, news) : true;      // known: drawn with here before, so there is nothing to wait for await Promise.all(open); if (!await there) return;
+        let t0 = performance.now(); for (const p of mine){ if (r.info.programs.indexOf(p) < 0) continue; p.getUniforms(); p.getAttributes(); p.__known = true; if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
         for (const t of maps){ if (gone && gone()) return; if (t.isRenderTargetTexture || t.isVideoTexture) continue; r.initTexture(t); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
       })().catch(function(e){ console.warn("3D made ready", e); });
       return Promise.race([all, wait]);
