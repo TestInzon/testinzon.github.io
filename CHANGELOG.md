@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1127.0] — 2027-01-02 AEDT — Paddy copies a friend's special move, in his own funny way
+
+- **Why:** the owner, 1 January: with Sense "he can also copy a fellow nearby player's ability with a negative caveat to it (like can't fly that far obviously but cartoonishly trying)"; 2 January: "a 60 second cooldown before being able to copy again (ensure there is an indicator …)"
+- **Now:** a tap on a player's sign (K on a computer: the nearest) copies their move; nine of them, each with its own catch. Kept until another is copied or Paddy leaves the world
+- **How:** move-core.js (`TRY`, mode "mime"), mime3d.js (body and things), square.js (`COPY`, `copyOf`, `REST`), sense3d.js (`waits`, the ring), sfx.js. Friends get it from the walking line, nothing new is stored
+- **Off in one step:** `S.COPIES = false` in square.js (then also take the half sentence about copying out of own-moves.js)
+- **Checked by:** tests/check-v2-move.js, check-v2-sense.js (24 checks), sense.mjs with two people
+- **Status:** On Test, not on Live. No Firebase change. Two real accounts and real phones unchecked
+
 ## 🎨 [2.1126.0] — 2027-01-02 AEDT — Mud one sees and feels, and room to drive after Go
 
 - **Why:** four small things seen in our own clip of a hosted race: the mud lay hidden under one's own car, a hoverboard stood in the car's back wheel a second after Go, the round buttons changed colour three times in a race, and on Lyle's card an arrow lay on "Medium" and the row looked switched off
