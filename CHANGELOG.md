@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1109.0] — 2027-01-02 AEDT — What somebody says is never half behind a button
+
+- **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". The second whole run of pictures through 13 Universe found seven more places where something hid what one came to see
+- **Words over a head:** whoever stands close to the front of the picture says something, and the blue button lay over half of it. What is said goes above the button now, people's words and the villagers'; names rest meanwhile (square.js)
+- **A friend's question:** when somebody asks for a high five or wants to come along, no hint and no half "Say hello" look out behind that question any more (world-screen.css)
+- **Races on a phone held upright:** the dove's words about the last lap stand below the strip with place and time, no longer half under it (circuit-race.css)
+- **At the harbour:** a lamp right before the eye opened but for the flat ends of its four rods, they lay as dark specks over whoever sat in the boat (painted3d.js)
+- **Talks:** at the beach one's own koala stood before the merchant, and on the lighthouse's hill the grass hid both up to the belt. The eye keeps farther to the side of one's own back, looks for a side no hill covers and rises a little over a bank; where no side is free, one steps aside, as before for a post (float.js)
+- **Merchants on a computer:** their window is as tall as what it holds, it stood half empty with two hats in it or nothing to sell (merchant.css)
+- **Reciting at the great door on a small phone:** "0 of 13 pages" stands whole above the button (door-recite.css)
+- **So it doesn't come back:** every picture is asked whether words lie under a button or a strip (tools/pictures/help.mjs), and tests/check-v2-clear-view.js holds all seven
 ## ✨ [2.1108.0] — 2027-01-02 AEDT — Running and riding glide evenly on every screen
 
 - On foot, on vehicles and in boats a picture shows the way between two steps of the sums (`shown` in move-core.js and ride-core.js). Until now a runner stood still in one picture and went at double speed in the next, on every screen.

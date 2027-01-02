@@ -11,4 +11,12 @@ const sand = fs.readFileSync(path.join(root, "world-beach.js"), "utf8"), e = /uO
 t("the wet sand's edge is found", !!e && !!w); if (e) { t("it dries away softly", +e[2] - +e[1] >= .15 && +e[3] + +e[4] >= .12); } if (w) t("it is ragged in large and in small", w[1].split("no(").length - 1 >= 3);
 /* and no card of a race lies over half of the button for feelings */
 t("the button for feelings goes while a race's card covers its place", /orientation:portrait\)\{ \.sq:has\(\.cr:not\(\[hidden\]\) \.cr-card:not\(\[hidden\]\)\) \.fe-btn\{ visibility:hidden/.test(fs.readFileSync(path.join(root, "circuit-race.css"), "utf8")));
+t("on a phone what the dove says stands below the race's strip, its dove included", (/orientation:portrait\)\{ \.cr \.cr-top[^@]*?\.cr-on\.sq \.vl-line\{ top:calc\((\d+)px/.exec(fs.readFileSync(path.join(root, "circuit-race.css"), "utf8")) || [])[1] >= 134);
+t("nothing looks out behind a question of somebody else's", /\.sq:has\(\.vl-ask\) :is\(\.vl-line, \.hint-arrow, \.nr-go, \.nr-more\)\{ opacity:0 !important; pointer-events:none !important; \}/.test(fs.readFileSync(path.join(root, "world-screen.css"), "utf8")));
+const SQ = fs.readFileSync(path.join(root, "square.js"), "utf8");
+t("what somebody says stands above the blue button, people's words and the villagers'", /var put_ = words = goBox\(\)/.test(SQ) && /return \(!o\.go \|\| s\) &&/.test(SQ));
+t("a lamp's iron right before the eye opens whole, its flat ends too", /lies_ = step\(vM\.y, 6\.5\) \* \(1\. - step\(abs\(vM\.y - 4\.\), \.4\) \* step\(uMe\.y - \.3, vP\.y\)\)/.test(fs.readFileSync(path.join(root, "painted3d.js"), "utf8")));
+t("a merchant's window is as tall as what it holds", /\.mc\.is-afloat \.mc-card\{ width:100%; height:auto; max-height:min\(/.test(fs.readFileSync(path.join(root, "merchant.css"), "utf8")));
+const FL = fs.readFileSync(path.join(root, "float.js"), "utf8");
+t("in a talk my own back never covers the speaker, and no hill hides either of us", /FREE = 1\.2/.test(FL) && /cam\.back > \.2/.test(FL) && /land && V\.map\.height/.test(FL) && /up_ = Math\.max\(up_/.test(FL));
 console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

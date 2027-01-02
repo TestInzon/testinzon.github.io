@@ -100,6 +100,8 @@ html:has(body.sq-page){ scrollbar-gutter:auto; }
 
 /* a hint beside its button (hint-by.js): the words, an arrow from them to the button, and a ring round it */
 .sq .vl-line.by{ max-width:min(300px, calc(100% - 20px)); z-index:9; transform:scale(.9); transition:opacity .2s ease, transform .2s cubic-bezier(.2,.9,.3,1); } .sq .vl-line.by.on{ transform:none; }
+/* somebody asks for a high five or wants to come along: that question has the picture to itself. A hint looked out behind it and half of "Say hello" below it, which does nothing meanwhile (2 Jan 2027) */
+.sq:has(.vl-ask) :is(.vl-line, .hint-arrow, .nr-go, .nr-more){ opacity:0 !important; pointer-events:none !important; }
 .hint-arrow{ position:absolute; z-index:9; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; opacity:0; } .hint-arrow.on{ opacity:1; transition:opacity .2s .1s ease; } .hint-arrow path{ fill:none; stroke-linecap:round; stroke-linejoin:round; } .hint-arrow .rim{ stroke:var(--surface); stroke-width:9; } .hint-arrow .way{ stroke:var(--honey-lip, var(--accent)); stroke-width:4; } .hint-arrow .way.tip{ fill:var(--honey-lip, var(--accent)); stroke-width:2.5; } .hint-arrow .rim.tip{ stroke-width:7; }
 .sq .hinted.hinted::before{ content:""; position:absolute; inset:-6px; z-index:-1; border-radius:999px; border:3.5px solid var(--honey, #FFCB3D); pointer-events:none; animation:hintRing .8s ease-out 3; } @keyframes hintRing{ from{ transform:scale(.94); opacity:.2; } 45%{ opacity:1; } to{ transform:scale(1.05); opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .sq .vl-line.by, .hint-arrow.on, .ws-cog{ transition:none; } .sq .hinted.hinted::before{ animation:none; } }
