@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1117.0] — 2027-01-02 AEDT — On opening day the lap records start from nothing, too
+
+- **Switched off until opening day, like the rest of the fresh start:** best laps and verses driven at the race day circuit are kept in the account and on the device, and the two are laid together. After the fresh start a phone with old laps would have put them back. Now the device lets go of them (`tp_circuit_…`, a guest's too, and `tp_skip_best`, the stone skipped furthest), and `circuit.js` asks for the fresh start before it offers its copy.
+- How somebody likes to race (`tp_circuit_race`) stays. Without a fresh start nothing changes: the better lap counts, as before.
+- 🧪 `tests/check-v22000.js`: every name inside an account's `stats` has to be sorted now, and the circuit's own lines are run through a fresh start. It fails on the code before this.
+- ⚠️ No Firebase change. Not tried on real phones.
+
 ## 💬 [2.1116.0] — 2027-01-02 AEDT — Newcomers arrive all round the fountain
 
 - **Why:** since v2.1049.0 the first look at 13 Universe had to be a free one, and only five spots by the fountain were left for everybody who comes. On Sunday at noon many come at once; our own stress test found it

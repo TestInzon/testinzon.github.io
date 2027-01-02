@@ -63,6 +63,8 @@
     // tree-net.js, verse-quest.js, reef.js, verse-source.js). By account; what a guest found stays with the guest, like their chapters
     ["tp_world_due|", "tp_world_met|", "tp_world_rv|", "tp_tree_due|", "tp_field_due|", "tp_quest|", "tp_reef|", "tp_bottles|", "tp_verses_plan|", "tp_jobs|"].forEach(function(k){ each(k, function(q){ if (q !== k + "guest" && q !== k) drop(q); }); });
     var spot = read("tp_sq_at"); if (spot && old(spot.t)) drop("tp_sq_at");   // where one stood in 13 Overworld (TPSpot in leave-seat.js): everybody begins in Village Square
+    each("tp_circuit_", function(k){ if (k !== "tp_circuit_race") drop(k); });   // the circuit's best laps and the verses driven (circuit.js lays the device's and the account's together, so a copy left here would bring them back; a guest's goes too, it joins whoever signs in). How one likes to race stays
+    drop("tp_skip_best");   // the stone skipped furthest (world-finds.js)
     drop("tp_today");   // the verses card as Home drew it the last time (review.js)
     drop("tp_owed");   // a choice still on its way is from before, too (leave-seat.js)
     FIRSTS.forEach(function(k){ drop("tp_acct_" + k); });   // everybody meets the village's people anew; a copy left here would be written back to the account (rrgPrefAdopt)
