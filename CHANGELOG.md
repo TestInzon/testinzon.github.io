@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1148.0] — 2027-01-02 AEDT — Signs in the big map follow their cards, and the round map goes down as a circle
+
+- **Why:** in the big map's lists a round ground lay in a rounded card and ran onto the card's fine line (the owner: "circles here don't match the squircles around it"). Held down, the round map showed a dark square behind it ("pressing on the minimap makes an oddly shaped shadow"), since v2.893.0.
+- **cosy.css, world-map.css:** the ground is a rounded square, 9 px from every side, its corner the card's minus that gap; the small game pictures in the same list too. Faces stay round and keep off the line. The round map sinks onto its own edge, its shadow gets smaller with it, and the keyboard's ring round it is round
+- **press.js:** a button that is only a frame nobody sees lets the thing in it go down: the round map, the colours in My house, the eyes
+- **where.css:** no pale box behind a book on the shelf under the pointer
+- **Checks:** corners-kit.mjs measures whatever stands at the edge of a card, shape-kit.mjs every pressed or hovered button; family, pressable and, before every push, opens ask them
+- **Status:** For only13. No Firebase change
+
 ## ✨ [2.1147.0] — 2027-01-02 AEDT — Races ask with whole words, never first letters
 - **Why:** the owner, after racing with friends: "don't do the first letter thing, just missing words"
 - **Before:** on the last lap the answers read "t_ c_", "h_ w_", "s_ t_", on the second they had holes, and the question stood in a few small words at the top

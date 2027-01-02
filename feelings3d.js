@@ -9,7 +9,7 @@
      pictures({ gl, avatarId, look, … })  the player's own character showing each of them, for the buttons (feelings.js) */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { POSES, KIND_POSES, OWN_POSES, EXPRESSIONS, loadCharacter } from './characters3d.js';
-import './house-show3d.js?v=2.1147.0';
+import './house-show3d.js?v=2.1148.0';
 
 const both = q => ({ L: q, R: q }), s = Math.sin, ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, bump = (t, a, b) => s(Math.min(1, Math.max(0, (t - a) / (b - a))) * Math.PI);
 /* sad looks up from below: with the head down and the lids low it read as cross on seven of the ten */
