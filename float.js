@@ -25,7 +25,7 @@
              more: a small line under an answer that says what one gets. With it the answers are a choice that stays: one under the other, a ring before each, the tick in the one that holds (main)
              note: a small line under the words
      f.show(node, { label, gone })     the small window: your own element, at most half the picture on a phone. It takes the bubble's place. Give its scrolling part overflow:auto; its most is var(--fl-most). gone() when it is over.
-             tall: words one reads (a verse): on a phone it may take a little more than half, if it needs it
+             tall: words one reads (a verse): on a phone it may take a little more than half, if it needs it; "all": a card to choose on, which in a low window may also use nearly all of its height
      f.hold(yes)      stand quite still (a question is open). Typing, scrolling and a pointer over it do so by themselves
      f.leave()        back into the speaker
      f.end()          the same at once, without a movement (the page goes)
@@ -40,9 +40,9 @@ var GAP = 12, ROOM = 1.65, FREE = 1.2 /* so far to the side of the line from the
 /* where it lies and what stays free of it, both in px of the picture. high_: what can be seen above a phone's keyboard. side: 1 the speaker stands at the right */
 function place(W, H, seen, size, side, safe){
   var low = W < 600 && H >= W, m = low ? (root.TPCosy && TPCosy.ON ? 14 : 10) : Math.max(GAP, Math.round(Math.min(W, H) * .035)), typing = seen < H - 120, foot = m + (typing ? 0 : safe || 0), w, most;
-  if (low || typing && W < 600){ w = W - 2 * m; most = Math.floor(seen * (typing ? .62 : size === "tall" ? .62 : size === "say" && seen < 600 ? .535 : .5)) - foot; return { low: true, w: Math.min(w, 460), most: most, tight: size === "tall" && !typing ? Math.floor(seen * .5) - foot < 360 : most < 360, m: m, foot: foot }; }
-  w = size === "say" ? Math.min(340, Math.round(W * .42)) : Math.min(440, Math.round(W * (W < 900 ? .5 : .4))); most = Math.min(size === "say" ? 420 : 620, seen - 2 * (seen < 520 ? 10 : Math.max(m, Math.round(seen * .08))));
-  return { low: false, w: w, most: most, tight: most < 360, m: seen < 520 ? 10 : m, foot: foot, side: side };
+  if (low || typing && W < 600){ w = W - 2 * m; most = Math.floor(seen * (typing ? .62 : size === "all" ? seen < 700 ? .82 : .735 : size === "tall" ? .62 : size === "say" && seen < 600 ? .535 : .5)) - foot; return { low: true, w: Math.min(w, 460), most: most, tight: (size === "tall" || size === "all") && !typing ? Math.floor(seen * .5) - foot < 360 : most < 360, m: m, foot: foot }; }
+  w = size === "say" ? Math.min(340, Math.round(W * .42)) : Math.min(440, Math.round(W * (W < 900 ? .5 : .4))); var thin = seen < 520 || size === "all" && seen < 640; most = Math.min(size === "say" ? 420 : 620, seen - 2 * (thin ? 10 : Math.max(m, Math.round(seen * .08))));
+  return { low: false, w: w, most: most, tight: most < 360, m: thin ? 10 : m, foot: foot, side: side };
 }
 root.TPFloatCore = { place: place };
 if (typeof document === "undefined") return;
@@ -139,7 +139,7 @@ function Talk(o, from_){
   function seen(){ var v = root.visualViewport; return v && v.scale < 1.05 ? Math.min(host.clientHeight, v.height + Math.max(0, v.offsetTop)) : host.clientHeight; }
   function lay(){
     if (dead) return; var W = host.clientWidth, H = host.clientHeight, top = root.visualViewport && visualViewport.scale < 1.05 ? Math.max(0, visualViewport.offsetTop) : 0, S = seen(), safe = parseFloat(getComputedStyle(E).paddingBottom) || 0; if (!W) return;
-    var p = place(W, H, S, kind === "show" && content && content.tall ? "tall" : kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.tight); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
+    var p = place(W, H, S, kind === "show" && content && content.tall ? content.tall === "all" ? "all" : "tall" : kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.tight); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
     var lid = top + (H < 460 ? 10 : 62);      // the place's name and the line of words at the top
     /* a bubble hangs at its speaker's height, a window in the middle; the free part is told for the tallest it may become, so that the picture stands still while it grows */
     if (p.low){ x = Math.round((W - p.w) / 2); y = S - p.foot - h; highest = Math.max(highest, h); free = { x: 0, y: lid, w: W, h: Math.max(120, S - p.foot - (S < H - 120 ? h : highest) - lid - 14) }; }
@@ -183,7 +183,7 @@ function Talk(o, from_){
       if (foot){ var end = -1e9; [e, foot.parentNode].forEach(function(p){ [].forEach.call(p.children, function(x){ if (x !== foot && !x.contains(foot) && x.offsetHeight) end = Math.max(end, x.getBoundingClientRect().bottom); }); }); on = end - foot.getBoundingClientRect().top > 4; }
       else { var all = document.createRange(); all.selectNodeContents(e); on = all.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom > 4; } }      // only the window's own room is left below: nothing more to come, so no arrow over the last row (the bag on a tablet, 2 Jan 2027)
     if (long_ && long_ !== e) long_.classList.remove("fl-cut"); long_ = e; if (e) e.classList.toggle("fl-cut", on); goes.classList.toggle("on", on); if (on){ var b = box.getBoundingClientRect(), r = e.getBoundingClientRect(), k = box.offsetHeight / Math.max(1, b.height), up = foot ? Math.round((r.bottom - foot.getBoundingClientRect().top) * k + 9) : 0;      // the fade and the arrow above it, never over it
-      e.classList.toggle("fl-foot", !!foot); e.style.setProperty("--fl-foot", up + "px"); goes.style.bottom = Math.max(0, Math.round((b.bottom - r.bottom) * k)) + 5 + up + "px"; } else if (e) e.classList.remove("fl-foot");
+      e.classList.toggle("fl-foot", !!foot); e.style.setProperty("--fl-foot", up + "px"); var room = Math.round((b.bottom - r.bottom) * k), edge = !foot && room > 30; /* a list with something under it: the arrow sits on its rim, never on a row somebody reads or presses (2 Jan 2027) */ goes.classList.toggle("on-rim", edge); e.classList.toggle("on-rim", edge); goes.style.bottom = (edge ? room - 13 : Math.max(0, room) + 5 + up) + "px"; } else if (e) e.classList.remove("fl-foot");
   }
   function step(dt){
     if ((soon_ -= dt) < 0){ soon_ = .3; if (open) below(); }

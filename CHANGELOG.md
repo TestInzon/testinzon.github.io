@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1126.0] — 2027-01-02 AEDT — Mud one sees and feels, and room to drive after Go
+
+- **Why:** four small things seen in our own clip of a hosted race: the mud lay hidden under one's own car, a hoverboard stood in the car's back wheel a second after Go, the round buttons changed colour three times in a race, and on Lyle's card an arrow lay on "Medium" and the row looked switched off
+- **Mud:** wider, lighter, a wet middle; the eye rises before it; wheels sink in and rock; brown clods from both wheels (they had a white heart) and two brown tracks leading out. It slows one as long as before (world-race.js, circuit-race.js)
+- **Nobody in my wheels:** after the soft pushes the sums are worked through once more as if everybody were solid, each as wide as they stand across (circuit-race-core.js, firm). In the first seconds 7 of 100 looks before, fewer than 1 now; only what is drawn, places and times as before
+- **Round buttons:** one look from the lights to the finish (TPQuiet.one, quiet.js)
+- **Lyle's card:** as tall as what it holds (float.js, tall: "all"); where a list still goes on, a small arrow sits on its rim. On 320 wide phones "Another verse" was covered and a row cut off at the side
+- **Checked by:** check-v2-circuit-wheel.js, check-v2-circuit-loop.js, check-v2-lyle.js
+- **Status:** On Test, not on Live. No Firebase change, nothing new stored or sent. Real phones unchecked
+
 ## 💬 [2.1125.0] — 2027-01-02 AEDT — Arriving somewhere, one's own face stays in sight
 - 🎨 The stamp, the place's name and the new song never lie over your own character any more. On a phone they stand above you, and on a computer, a phone held sideways or an open Fold held wide they stand beside the round map.
 - 🎨 While you arrive, a hint waits for its turn, and a short message takes the song's place instead of covering your face.
@@ -21,7 +31,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - 🐛 The list beside the big map keeps its order while it is open, so no row slips away under your finger.
 - 🎨 The garden paths of the village run out into the road. Their ends stood up over it as small flaps, and thin green lines showed beside them.
 - 🎨 Reading the noticeboard, nobody's hat fills a corner of the picture, and a stall's awning right before the eye gives way.
-
 ## 🐛 [2.1124.0] — 2027-01-02 AEDT — Long lines no longer end under Settings
 
 - **Why:** at 720 px wide with a mouse the end of a long line at the top of 13 Universe lay under "Settings" (found while looking at a new piece)
