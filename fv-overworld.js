@@ -119,7 +119,7 @@ window.TPOverRace = (function(){
 
   /* ── off to the circuit ── */
   function made(P, H, B, v, laps){      // people first, then bots; in no fixed order: nobody has the front row for being the host
-    if (!v) return null; var L = H.slice(0, MOST), now = page.now(); for (var i = L.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; } function who(id){ var p = P[id]; return { id: id, name: p.name || "", avatarId: p.avatarId || "koala", look: p.look || null, level: p.difficulty || "medium" }; }
+    if (!v) return null; var L = H.slice(0, MOST), now = page.now(); for (var i = L.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; } function who(id){ var p = P[id]; return { id: id, name: p.name || "", avatarId: p.avatarId || DEFAULT_AVATAR_ID, look: p.look || null, level: p.difficulty || "medium" }; }
     var c = K.call({ k: v.k, people: L.map(who), bots: B.slice(0, MOST - L.length).map(who), laps: laps, stunts: !!K.STUNTS }); return c && { id: c.seed.toString(36) + Math.floor(now / 1000).toString(36), t: now + WAIT, k: v.k, ver: v.ver, made: now, call: c };
   }
   /* the page's own start asks here first. True: it is taken care of */

@@ -47,7 +47,7 @@ function again(){ if (S) draw(); }
 function line(){
   var P = S.room.players || {}, ids = Object.keys(P), w_ = {}, k = 0;
   ids.filter(function(id){ var p = P[id]; return p && !p.isBot && p.uid === id && p.online !== false && FACE.test(p.avatarId || ""); }).sort(function(a, b){ return (P[a].joinedAt || 0) - (P[b].joinedAt || 0) || (a < b ? -1 : 1); }).forEach(function(id){
-    if (k++ >= SHOWN) return; var p = P[id], l = p.look ? JSON.stringify(p.look) : ""; w_[id] = { n: p.name, a: p.avatarId }; if (l && l.length <= 400) w_[id].l = l; });
+    if (k++ >= SHOWN) return; var p = P[id], l = p.look ? JSON.stringify(p.look) : ""; w_[id] = { n: p.name, a: p.avatarId }; if (l && l.length <= 400 && /^[A-Za-z0-9{}\[\]":,._-]*$/.test(l)) w_[id].l = l; /* one line Firebase doesn't take refuses them all (square-net.js, fit) */ });
   return { g: S.game, n: ids.length, m: S.most, w: w_ };
 }
 function tell(){
