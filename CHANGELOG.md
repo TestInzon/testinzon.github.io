@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1132.0] — 2027-01-02 AEDT — Vehicles keep up with the hang glider, no more than that
+
+- **Changed:** the speeds of this morning were more than anybody needed. On the way from the square to the lake a skateboard or hoverboard now takes 25 seconds (20 this morning, 30 yesterday), a hang glider 27, a car 18 and a motorbike 19, as yesterday. On grass the boards go as fast as a glider flies, a little faster on a road. The better pick-up and grip stay, and so do the motorbike's Boost, Jump and drift.
+- **Mended:** a skateboard that ran round and round along the inside of a small closed yard was never brought out, because it never stood still. Whoever only pushes on and is still within a few metres after seven seconds is brought out now, on every vehicle.
+- **Checks:** tests/check-v2-ride-pace.js: no vehicle comes later than a glider, and the boards aren't far ahead of it either. tests/check-v2-ride.js tries closed yards of four sizes from four directions.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## ✨ [2.1131.0] — 2027-01-02 AEDT — The plain wheat shows the way to the nearest bed
 
 - **Why:** the owner asked "Are all harvests interactable?": only the 404 beds are, and they look much like the wheat around them

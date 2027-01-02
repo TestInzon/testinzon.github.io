@@ -38,15 +38,15 @@
      wet     crosses water
      push    how soon the engine and the brakes bite (m/s3): a foot goes down, it doesn't jump      drift   how much it slides out of a bend: metres a second outwards for each m/s2 it is pulled with
      ease    how much slower it goes at full lock (share of its speed)
-   The speeds since 2 Jan 2027 (the owner: "Skateboard feels slow on grass . Or possibly everywhere ? Maybe vehicles need to be faster to compete with flying"): each of them, on grass too, is at the lake, in
-   Harvest Field and at the circuit sooner than a hang glider or a bird, and a road is still the quickest. tests/check-v2-ride-pace.js measures it */
+   The speeds since 2 Jan 2027 (the owner: "Skateboard feels slow on grass . Or possibly everywhere ? Maybe vehicles need to be faster to compete with flying", and then "Vehicles dont need to bear flying or hang
+   glider in speed just at least same"): each of them, on grass too, is there no later than a hang glider, and a road is still the quickest. tests/check-v2-ride-pace.js measures it */
 var KINDS = {
-  car:        { top: 16.0, pick: 9.0, most: 19.5, play: true, round: 3.7, grip: 11.5, quick: 7.0, spin: 0,   brake: 10.2, roll: .80, air: .0014, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12, ease: .20 },
-  motorbike:  { top: 17.0, pick: 10.0, most: 20.5, play: true, round: 2.0, grip: 8.0, quick: 4.5, spin: 0,   brake: 8.5,  roll: .70, air: .0022, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2, push: 48, drift: .05, ease: .20 },
-  hoverboard: { top: 11.8, pick: 6.4, most: 15.5, play: true, round: 1.3, grip: 9.8, quick: 4.1, spin: 2.4, brake: 7.6,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true, push: 32, drift: .17, ease: .18 },
+  car:        { top: 13.0, pick: 7.6, most: 16.5, play: true, round: 3.7, grip: 11.5, quick: 6.7, spin: 0,   brake: 10.2, roll: .80, air: .0014, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12, ease: .16 },
+  motorbike:  { top: 14.5, pick: 9.0, most: 18.0, play: true, round: 2.0, grip: 8.0, quick: 4.5, spin: 0,   brake: 8.5,  roll: .70, air: .0022, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2, push: 48, drift: .05, ease: .20 },
+  hoverboard: { top: 9.2,  pick: 5.6, most: 13.0, play: true, round: 1.3, grip: 8.6, quick: 4.0, spin: 2.4, brake: 7.6,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true, push: 32, drift: .17, ease: .18 },
   /* electric (the owner, 28 Dec 2026: "go as fast as the hoverboard", "it's still fast when it's on ground. And it's a leisurely ride. And you can really feel the wind on your
      skin"): nobody pushes, one leans to go. Long smooth curves: it takes a bend up slowly and holds it, where the hoverboard flicks round. Only where wheels roll */
-  skateboard: { top: 11.8, pick: 5.6, most: 16.5, play: true, round: 2.0, grip: 9.5, quick: 3.9, spin: 1.3, brake: 7.0,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true, push: 24, drift: .05, ease: .20 },
+  skateboard: { top: 9.2,  pick: 5.0, most: 13.5, play: true, round: 2.0, grip: 8.4, quick: 3.7, spin: 1.3, brake: 7.0,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true, push: 24, drift: .05, ease: .20 },
   /* on foot under the wing; in the air see fly() */
   glider:     { top: 5.4,  pick: 6.0, most: 6.4,  round: .8,  grip: 9.0, quick: 7.0, spin: 3.2, brake: 9.0,  roll: 3.0, air: 0,     slide: .35, back: 1.4, long: .60, wide: .60, kind: 2.4 },
   /* no vehicle at all: a bird's own two wings (WING below). On the ground it is on foot */
@@ -83,7 +83,7 @@ var ALL = [1, 1, 1], GROUND = {
   road:  { car: ALL, motorbike: ALL, hoverboard: ALL, skateboard: ALL, glider: ALL },
   wood:  { car: [.92, .95, 1], motorbike: [.92, .90, 1], hoverboard: ALL, skateboard: [1.04, 1, .8], glider: ALL },
   stone: { car: [.92, .95, 1.2], motorbike: [.92, .92, 1.2], hoverboard: ALL, skateboard: [.94, .95, 1.4], glider: ALL },
-  grass: { car: [.76, .80, 1.7], motorbike: [.78, .76, 1.7], hoverboard: [.94, .95, 1.1], skateboard: [.86, .88, 1.6], glider: [.96, 1, 1] },
+  grass: { car: [.76, .80, 1.7], motorbike: [.78, .76, 1.7], hoverboard: [.95, .95, 1.1], skateboard: [.95, .88, 1.6], glider: [.96, 1, 1] },
   sand:  { car: [.56, .62, 3.2], motorbike: [.54, .55, 3.6], hoverboard: [.88, .90, 1.3], skateboard: [.68, .80, 3], glider: [.80, .9, 1] },
   snow:  { car: [.62, .42, 1.6], motorbike: [.58, .40, 1.8], hoverboard: [.94, .80, 1.1], skateboard: [.72, .60, 2.4], glider: [.84, .8, 1] },
   /* a ford everybody can wade through, and the small river (G.ford); deep water carries only what floats above it (wet) */
@@ -231,8 +231,10 @@ function seek(E, n){
 function clearing(E){ for (var r = 1.5; r < 30; r += 1) for (var i = 0; i < 20; i++){ var a = i / 20 * TAU, x = E.x + Math.sin(a) * r, z = E.z + Math.cos(a) * r; for (var h = 0; h < HEAD; h += 2){ var q = E.q0 + h * TAU / HEAD, ok = true; for (var d = 0; d < 6.4 && ok; d += .25) ok = fits(E, x + Math.sin(q) * d, z + Math.cos(q) * d, h); if (ok) return [x, z, h, 0, 1, 5]; } } return null; }
 function freed(s, I, G, dt){
   var go = I.go || 0, push = Math.abs(go) > .3 && !I.brake && !(s.want > 0) && KINDS[s.kind].kind !== 9 && s.kind !== "wings" && s.near > 1;
-  if (!push){ s.nook = s.esc = null; return false; } var E = s.esc;
-  if (!E){ var N = s.nook; if (!N || Math.hypot(N.x - s.x, N.z - s.z) > 1.9){ s.nook = { x: s.x, z: s.z, t: s.t }; return false; } if (s.t - N.t < NOOK) return false;
+  if (!push){ s.nook = s.pen = s.esc = null; return false; } var E = s.esc, round_ = false;
+  /* round and round along the inside of a yard it is never at one place, and never out either (2 Jan 2027): whoever only pushes on, steers nowhere and is still within a few metres after seven seconds */
+  if (!E){ var R = s.pen; if (!R || Math.abs(I.turn || 0) > .35 || Math.hypot(R.x - s.x, R.z - s.z) > 4.4) s.pen = { x: s.x, z: s.z, t: s.t }; else if (s.t - R.t > 7) round_ = true; }
+  if (!E){ var N = s.nook; if (!round_){ if (!N || Math.hypot(N.x - s.x, N.z - s.z) > 1.9){ s.nook = { x: s.x, z: s.z, t: s.t }; return false; } if (s.t - N.t < NOOK) return false; } s.pen = null;
     E = s.esc = { G: G, x: s.x, z: s.z, q0: s.q, o: { kind: s.kind, with: s.with, v: 0, gy: 0, air: false }, L: [[s.x, s.z, 0, -1, 0]], at: 0, seen: {}, way: null, t: s.t }; }
   if (!E.way){ var i = seek(E, 120); if (i === null){ s.v *= Math.exp(-dt * 9); s.kx = s.kz = s.w = 0; return true; } E.way = []; if (i < 0){ var o = clearing(E); if (!o){ s.nook = s.esc = null; return false; } E.way.push(o); } for (; i > 0; i = E.L[i][3]) E.way.unshift(E.L[i]); E.L = E.seen = null; }
   var c = E.way[0], q = E.q0 + c[2] * TAU / HEAD, dx = c[0] - s.x, dz = c[1] - s.z, l = Math.hypot(dx, dz), dq = turnTo(s.q, q), need = Math.max(l / (c[5] || 2.6), Math.abs(dq) / 2.4), k = need <= dt ? 1 : dt / need; s.x += dx * k; s.z += dz * k; s.q += dq * k; s.v += ((c[4] < 0 ? -2.4 : c[4] ? 2.4 : 0) - s.v) * Math.min(1, dt * 8); s.w = s.mean = dq * k / dt; s.kx = s.kz = 0; s.a = 0; s.near = 99; if (k === 1) E.way.shift();

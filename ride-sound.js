@@ -26,8 +26,8 @@ const REC = {
   motorbike: { hz: [19.39, 52.38, 80.53], long: [4.1946, 1.8045, 1.159], fire: [19.4, 128], vol: .36, bright: [1700, 8600] }
 };
 /* the others: how long one round of each file is */
-/* everything got faster on 2 Jan 2027: the same engine, hum and wheels at each one's own new top speed, not shriller */
-const PACE = { car: .81, motorbike: .85, hoverboard: .65, skateboard: .65 };
+/* the boards got faster on 2 Jan 2027: the same hum and wheels at their new top speed, not shriller */
+const PACE = { hoverboard: .83, skateboard: .83 };
 const LOOPS = { hoverboard: [3.2617, 2.9007], skateboard: [3.7104, 3.0115], glider: [4.4709], water: [1.9519] };
 const longOf = kind => (REC[kind] || {}).long || LOOPS[kind];
 const VER = new URL(import.meta.url).search;
