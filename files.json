@@ -1,4 +1,4 @@
-{"v":"2.1140.0","f":{
+{"v":"2.1141.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -3470,7 +3470,7 @@
 "characters3d-more.js":"WPjYIgHkn0k",
 "characters3d-own.js":"Po9FvdiG1d3n",
 "characters3d-wear.js":"II1pEXx9odk",
-"characters3d.js":"93Nt3Fm520jd",
+"characters3d.js":"wjQ07h9420za",
 "characters3d/finn-lite.glb":"NwWBD_A21q60",
 "characters3d/finn-lite.glb.gz":"1LKfbMpvz0p",
 "characters3d/finn-lite.webp":"Gi2nTS8p5rc",
@@ -5159,7 +5159,7 @@
 "ride-ui.js":"sNBf5ZWjpad",
 "ride.css":"TojZ68sQ55r",
 "ride.js":"K9D_LVom4n6",
-"ride3d.js":"lnVZgu9034wr",
+"ride3d.js":"xkDifG7A3513",
 "room-core.js":"3OcMVmF05wj",
 "room-map.js":"8Apcbs9Nbbs",
 "room.css":"XA2UzE_Vdct",
@@ -5197,7 +5197,7 @@
 "square-open.js":"7JVrQuhl6ss",
 "square-ride.js":"-UPEoGbYfcl",
 "square-see.js":"yZ1JuXVU3s8",
-"square-walk.js":"hQnId-541ltf",
+"square-walk.js":"3dmbznoi1lw5",
 "square-water.js":"HKmE3gfT9nh",
 "square.css":"nhfIMjztfrk",
 "square.html":"q1Ttj_5Qh18",

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1141.0] — 2027-01-02 AEDT — Everybody stays in their seat at a race's speed
+
+- **The owner,** of a race: "I can see the avatar is clipping through the vehicle partially during this race!"
+- **Why:** since v2.1085.0 whoever ends up half a metre on in one picture is led there softly. That was meant for people on foot. At a race's speed a picture that comes late is half a metre too, so the body stayed behind, up to two metres, out through the back of the car, off the board, out of the sidecar and the boat. On every vehicle, for oneself and for the others
+- **Now** whoever is carried goes with what carries them, however it moves (characters3d.js goesOver, square-walk.js). After a pause nobody is taken for having jumped before it is known how fast they go
+- **On the starting grid** and wherever somebody simply appears on a vehicle, they are in the seat at once and no longer glide into it through its side (ride3d.js)
+- **Prevention:** tests/seated.mjs drives the real 13 Universe with pictures as uneven as a device draws them: two whole races with all ten, oneself on every vehicle with boost, bends, jump and brakes, somebody else with a friend, a boat. It finds more than twenty faults in the version before and none now. Every upload that touches people or vehicles runs it
+- **Status:** On Test, not on Live. Real phones untried. No Firebase change
+
 ## ⚡ [2.1140.0] — 2027-01-02 AEDT — Races ask less of slower phones
 
 - **Why:** a race with eight drivers had never been counted. On Low and Medium one picture asked for up to 241,000 triangles, twice what the circuit may ask with a crowd standing there: every driver and vehicle was drawn as finely from a hundred metres as from two, even behind one

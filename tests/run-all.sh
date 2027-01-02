@@ -93,7 +93,7 @@ wait
 ( one node tests/whole-screen.mjs; one node tests/home-room.mjs; one node tests/name-once.mjs ) &   # and 13 Pages stands there once, large or in the bar
 wait
 # and how all ten move in 13 Universe, between the pictures: every limb, through everything they can do there
-( one node tests/motion.mjs all ) &
+( one node tests/motion.mjs all; one node tests/seated.mjs ) &
 ( one node tests/steady.mjs ) &
 wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
