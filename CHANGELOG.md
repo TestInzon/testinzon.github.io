@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1178.0] — 2027-01-03 AEDT — Where Fish is offered, the throw works
+
+- At many a bank Fish was offered, and after one had turned round on the spot it said "The water is too far away here." Only some directions were tried, and which ones hung on where one faced. It now throws into the water it has found, as long as the way there is free.
+- What somebody did together with friends today no longer stays on a shared device after signing out.
+- **How:** fishing.js (where), leave-seat.js (the list of what goes).
+- **Checks:** tests/fish-again.mjs turns nine ways at 26 places beside the water, signed in and as a guest (GUEST=1); tests/check-v21730.js.
+- **Status:** On the branch live for only13. No Firebase change. Not on a real phone.
+
 ## 🐛 [2.1177.0] — 2027-01-03 AEDT — Dust, sparks and tracks behind vehicles no longer flicker
 
 - Puffs thin out towards the ground (spray.js, `floor`), come and go softly, and none goes while it is still seen.

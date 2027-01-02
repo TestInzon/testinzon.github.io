@@ -48,7 +48,9 @@ root.TPFishing = function(o){
   function to(s){ S = s; t0 = o.clock(); sig = ""; box.dataset.s = s; box.classList.toggle("on", s !== "off"); if (o.shown) o.shown(s !== "off"); }
   function line(x){ m = x; o.F.told(o.me().id, x); if (o.send) o.send(T.write(x)); }
   function from(){ var p = o.me(); return o.from ? o.from() : { x: p.x, z: p.z, q: p.q, y: p.y }; }
-  function where(){ var f = from(); return T.shore(o.ground, f.x, f.z, f.q, f.y); }
+  /* the water one throws into: the nearest, looked for from where one faces. Only some directions are tried, so after turning round on the same spot the same water could be missed, and Fish, just offered, said "too far": water found from here stays good as long as the way to it is free */
+  var last = null;
+  function where(){ var f = from(), t = T.shore(o.ground, f.x, f.z, f.q, f.y); if (t){ last = { x: f.x, z: f.z, y: f.y, t: t }; return t; } if (!last || Math.hypot(f.x - last.x, f.z - last.z) > .6 || (f.y === undefined) !== (last.y === undefined) || Math.abs((f.y || 0) - (last.y || 0)) > .6 || indoors() || !T.deep(o.ground, last.t.x, last.t.z) || !T.open(o.ground, f.x, f.z, last.t.x, last.t.z, f.y)) return null; return last.t; }
   /* stands somebody indoors or under a roof? a rod there went through the wall (fish-core.js) */
   /* where the eyes find room behind whoever fishes: over the shoulder, over the other one, from the side; nearer only if a house stands all round. They were put behind a wall, which then opened round one like a room (the owner's picture, 2 Jan 2027) */
   var room = null; function free(p, q, n, c, wide){
