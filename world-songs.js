@@ -60,7 +60,7 @@ function page(o){
   var L = found(), p = pick(), x = now(o), on = musicPrefEnabled(), at = root.TPSfx && TPSfx.bedAt && TPSfx.bedAt(), runs = on && !!at && !(TPMusic.state().want || {}).still, list = songs();
   return '<div class="wso" data-of="' + esc(x.song || "") + '"><div class="wso-body"><div class="wso-screen">' + (x.song ? stamp(x, "big") : '<span class="wso-stamp big"><img alt="" src="' + esc(x.art) + '"></span>') +
     '<div class="wso-words" aria-live="polite"><b>' + esc(TPMusic.title(x)) + "</b><span>" + esc(!on ? t("off") : !p ? t("here", { place: o.name(x.song) }) : x.song ? t("picked") : t("extra")) + "</span>" +
-    '<i class="wso-line' + (runs ? " runs" : "") + '"' + (at ? ' style="--sec:' + at[1].toFixed(2) + "s;--at:-" + at[0].toFixed(2) + 's"' : "") + "><i></i></i></div></div>" +
+    '<i class="wso-line' + (runs ? " runs" : "") + '"><i></i></i></div></div>' +
     '<div class="wso-keys"><button type="button" data-so="prev" aria-label="' + esc(t("prev")) + '">' + ic(KEYS.prev, true) + '</button><button type="button" data-so="play" class="main" aria-label="' + esc(t(on ? "pause" : "play")) + '">' + ic(KEYS[on ? "pause" : "play"], !on) + '</button><button type="button" data-so="next" aria-label="' + esc(t("next")) + '">' + ic(KEYS.next, true) + "</button></div></div>" +
     '<div class="tp-seg wso-seg" role="group" aria-label="' + esc(t("who")) + '"><button type="button" data-so="own" aria-pressed="' + !p + '"' + (p ? "" : ' class="on"') + ">" + esc(t("own")) + '</button><button type="button" data-so="mine" aria-pressed="' + !!p + '"' + (p ? ' class="on"' : "") + ">" + esc(t("mine")) + "</button></div>" +
     '<div class="wso-album">' + list.map(function(s){ var has = L.indexOf(s.song) >= 0, cur = x === s; if (!has) return '<div class="wso-none"><span class="wso-stamp empty">' + sings() + "</span><b>" + esc(o.name(s.song)) + "</b><small>" + esc(LEAD[s.song] ? LEAD[s.song][ko() ? 1 : 0] : t("hidden")) + "</small></div>";
@@ -70,9 +70,12 @@ function page(o){
 /* the row of stamps after every drawing: it stays where it was; opened anew, or with another song on, the one that plays comes into the middle with a part of its neighbours, soft where the row goes on */
 var row_ = { x: 0, id: "" }; function stands(card, anew){
   var A = card && card.querySelector(".wso-album"), b = A && A.querySelector("button.on"), id = b ? b.getAttribute("data-id") : "", was = row_.id; if (!A) return;
+  /* how far the song is: told to the line itself, never in the page's words. A time in there made every page a new one, and the whole window was built again at every look */
+  var line = card.querySelector(".wso-line"), at = root.TPSfx && TPSfx.bedAt && TPSfx.bedAt(); if (line && at && !line._on){ line._on = 1; line.style.setProperty("--sec", at[1].toFixed(2) + "s"); line.style.setProperty("--at", "-" + at[0].toFixed(2) + "s"); }
   function edges(){ var x = row_.x = A.scrollLeft; A.classList.toggle("l", x > 3); A.classList.toggle("r", x < A.scrollWidth - A.clientWidth - 3); }
-  A.scrollLeft = row_.x; edges(); A.addEventListener("scroll", edges, { passive: true });
-  A.addEventListener("wheel", function(e){ var x = A.scrollLeft; if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; A.scrollLeft += e.deltaY; if (A.scrollLeft !== x) e.preventDefault(); }, { passive: false });      /* a mouse has only the one wheel */
+  if (!A._on){ A._on = 1; A.scrollLeft = row_.x; A.addEventListener("scroll", edges, { passive: true });
+  A.addEventListener("wheel", function(e){ var x = A.scrollLeft; if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; A.scrollLeft += e.deltaY; if (A.scrollLeft !== x) e.preventDefault(); }, { passive: false }); }      /* a mouse has only the one wheel */
+  edges();
   if (!b || !anew && id === was) return; row_.id = id;
   A.scrollTo({ left: b.offsetLeft - A.offsetLeft - (A.clientWidth - b.offsetWidth) / 2, behavior: anew || root.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }

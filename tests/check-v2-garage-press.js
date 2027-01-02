@@ -1,4 +1,4 @@
-// check-v2-garage-press: a room is measured within its own walls, and a little at a time (v2.1157.0; the owner, 2 Jan 2027: "the garage froze when pressing on any of the
+// check-v2-garage-press: a room is measured within its own walls, and a little at a time (v2.1158.0; the owner, 2 Jan 2027: "the garage froze when pressing on any of the
 // keepsakes", "for my fast mac, it also held for around 6 seconds"). The sky round the garden hangs 70 metres away and was dotted every 17 mm like the floor.
 // A pretend room with such a sky, a garden and a floor: fails when measuring it takes long, when one piece of that work does, when what lies outside changes what fits inside,
 // and when furnish3d.js measures all of it at the press. In the real page, with a clock: tests/garage-press.mjs

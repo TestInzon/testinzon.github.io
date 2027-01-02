@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1158.0] — 2027-01-02 AEDT — Every press in the Musical Conch counts again
+
+- **world-screen.js:** a button that isn't there came as "false" on foot and as "null" before: taken for a change, the whole screen was drawn anew in every picture, for everybody who walks (since v2.1060.0, Boost for birds). X.paints counts how often it is drawn
+- **world-songs.js:** the song's time stood in the page's words, so each of those drawings built the whole Conch again. A finger went down on one button and came up on another, and nothing happened: five of six presses got lost. On a slow laptop it looked frozen. The time is told to the line itself now
+- **tests/conch.mjs (new, in every upload that touches the world's screen):** nothing open, Bag, Conch, Settings and map stand still while nothing happens, and a press as long as a finger's counts. The older checks clicked within a thousandth of a second and never met it
+- **Status:** On live. No Firebase change. No real device tried
+
 ## 🐛 [2.1157.0] — 2027-01-02 AEDT — The garage no longer freezes at a press on a keepsake
 - **Why:** the owner: "my friend on his laptop the garage froze when pressing on any of the keepsakes", "for my fast mac, it also held for around 6 seconds after that freeze"
 - **Cause:** the first press on a piece that looks for its own place measures the whole garage, a dot every 17 mm. Since the gardens got their sky (v2.606.0) that sky, 70 metres away, was measured too: 203 million dots instead of two million. 23 seconds on our computer, once for each time My house is opened. Most things from the homes did it as well, and so did opening a garage somebody had arranged

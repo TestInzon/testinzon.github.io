@@ -54,6 +54,12 @@ while read -r _ sha ref _; do
     for c in check-v21920 check-v2-world-songs; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/heard/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/heard"; [ -z "$bad" ] || { echo "NOT PUSHED: a sound was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
+  # the windows of 13 Universe stand still until something changes, and a press as long as a finger's counts (tests/conch.mjs, half a minute): from v2.1060.0 to v2.1154.0 the whole screen was
+  # drawn anew in every picture, and no button of the Musical Conch answered (2 January 2027). A busy computer gets a second chance
+  if grep -qE '^(square|world-|near|ride-|float|music|sfx|sprint|own-moves|pals|cosy|tests/(conch|village-kit|pretend))' "$D/real"; then
+    for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$(git rev-parse --show-toplevel)" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/conch.mjs" hook > "$D/conch.txt" 2>&1; ok=$?; [ $ok = 0 ] && break; done
+    [ $ok = 0 ] || { cut -c1-400 "$D/conch.txt" | head -20; echo "NOT PUSHED: a window in 13 Universe is drawn again and again, or a press in it gets lost, see above (node tests/conch.mjs, SAY=1)"; exit 1; }
+  fi
   # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
   # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
   if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))' && ! was_right costumes; then

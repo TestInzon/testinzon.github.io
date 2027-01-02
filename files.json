@@ -1,4 +1,4 @@
-{"v":"2.1157.0","f":{
+{"v":"2.1158.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -7,7 +7,7 @@
 "ahead.js":"1WplwpzAghm",
 "aim.js":"lwbfGfcM35r",
 "alone.js":"Le6fBOl-biq",
-"app-common.js":"BMka-BTVf06n",
+"app-common.js":"zYP961QTf06n",
 "app.css":"4P2D4SGS4ny3",
 "arrange.js":"vAOFb9v37xi",
 "arrange3d.js":"7ORkzxzuadf",
@@ -5377,11 +5377,11 @@
 "world-names.js":"V7uyAzD151s",
 "world-race.js":"-VKEwWlgks5",
 "world-screen.css":"D-kU-2zumbg",
-"world-screen.js":"CxZnNogUmau",
+"world-screen.js":"6pyYOSOZmnj",
 "world-settings.js":"3lpDaq1T73o",
 "world-shadow.js":"9ifyrMWep7m",
 "world-songs.css":"2aN8-dKCbwc",
-"world-songs.js":"dmNOKpTaa1d",
+"world-songs.js":"RTIAVOLSabm",
 "world-still.js":"y2G_g2f8qf7",
 "world-tracks.js":"xse59b4F7hv",
 "world-verse.css":"aO_9fwrfckt",
