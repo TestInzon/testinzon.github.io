@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1177.0] — 2027-01-03 AEDT — Dust, sparks and tracks behind vehicles no longer flicker
+
+- Puffs thin out towards the ground (spray.js, `floor`), come and go softly, and none goes while it is still seen.
+- Wheel tracks are smooth while one rushes past them, one piece fades into the next, and old pieces fade before their place is needed (world-tracks.js).
+- The light of a drift stands, a boost is one warm tail, dust on roads is many faint puffs (ride3d.js).
+- `tests/trails.mjs` (pictures, high and low) and `tests/check-v2-trails.js` (every upload).
+
 ## 🎨 [2.1176.0] — 2027-01-02 AEDT — A place's sign is one clear line on phones
 
 - **What changed:** The sign under the round map says "Beach road" or "Race day circuit" in one line on every phone, clear of the screen's edge and of the Friends button below. In two lines it lay a little on that button
