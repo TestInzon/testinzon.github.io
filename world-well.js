@@ -5,7 +5,7 @@
      W.told(id, at)     somebody else drinks      W.swift(id)  are they quick just now?      W.left()  how long I still am, ms      W.pool  the middle of the bowl      W.step(dt)      W.end()
    Numbers and places: fount-core.js. The drinking itself: together-moves.js, drink. The speed: move-core.js (I.swift), and on a way one has tapped together3d.js. Quick is quick on one's own feet only: no vehicle,
    no race and no slide knows of it. */
-import { drops } from './fount3d.js?v=2.1148.0';
+import { drops } from './fount3d.js?v=2.1149.0';
 const DROP = '<path d="M12 3c3.6 4.6 5.6 7.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0C6.4 10.6 8.4 7.6 12 3z"/>';
 const SAYS = { verse: ['“Whoever is thirsty, let him come” (Rev 22:17)', '“목마른 자도 올 것이요” (계 22:17)'], swift: ['Refreshed! For two minutes you run faster', '기운이 솟아요! 2분 동안 더 빨리 달려요'] };
 export function drinks(o) {

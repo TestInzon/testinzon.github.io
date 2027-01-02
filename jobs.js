@@ -20,7 +20,7 @@ var C = root.TPJobsCore, BOARD = [-6.2, 4.2, .80], POSTIE = [-3.9, 4.8, .80], MI
 var W = {
   hey: ["G’day!", "안녕하세요!"], hello: ["Say hello", "인사하기"], who: ["The postie", "집배원"], board: ["Noticeboard", "게시판"], look: ["See the board", "게시판 보기"], mine: ["My jobs", "내가 맡은 일"],
   first: ["G’day, and welcome! I bring the letters here. Shall I show you around?", "안녕하세요, 어서 오세요! 저는 이곳 집배원이에요. 한 바퀴 안내해 드릴까요?"], round: ["Show me around", "안내해 주세요"], alone: ["I’ll explore by myself", "혼자 둘러볼게요"],
-  bag: ["Take this bag. Whatever you find goes in here.", "이 가방을 받으세요. 찾은 것은 모두 여기에 들어가요."], thanks: ["Thank you!", "고마워요!"],
+  bag: ["Whatever you find goes into your bag.", "찾은 것은 모두 가방에 들어가요."], thanks: ["Thank you!", "고마워요!"],
   bye: ["You’ll find me by the board. There’s something new on it every day.", "저는 게시판 옆에 있을게요. 날마다 새로운 일이 붙어요."], show: ["Show me the board", "게시판 볼래요"], later: ["See you later", "나중에 봐요"],
   back: ["Good to see you! What would you like to know?", "또 만나서 반가워요! 무엇이 궁금하세요?"], more: ["More", "더 보기"], got: ["Got it", "알겠어요"],
   today: ["Today", "오늘"], road: ["The long road", "먼 여행길"], fresh: ["New", "새 글"], from: ["From yesterday", "어제부터"], done: ["Done", "완료"], take: ["I’ll do it", "할게요"], way: ["Show me the way", "길 안내 받기"], off: ["Stop showing the way", "길 안내 끄기"], put: ["Put it back", "돌려놓기"],
@@ -234,7 +234,7 @@ root.TPJobs = function(o){
     if (mark) mark.show(fresh()); line = null; if (X.card === "bag") X.paint();
   }
   near.add({ id: "postie", at: [POSTIE[0], POSTIE[1]], r: REACH, icon: "chat", word: W.hello, who: W.who, can: function(){ return !off(); }, go: hello });
-  near.add({ id: "board", at: front(BOARD, BOARD[2], .5), r: 2.5, icon: IC.board, word: W.look, can: function(){ return !off() && (met() || X.stage() > 1 /* the postie first */); }, go: toBoard /* a step or two to where it is read from: from the side a bench or a stall stood in the picture */ });
+  near.add({ id: "board", at: front(BOARD, BOARD[2], .5), r: 2.5, icon: IC.board, word: W.look, can: function(){ return !off() && (met() || o.alone() /* the postie first */); }, go: toBoard /* a step or two to where it is read from: from the side a bench or a stall stood in the picture */ });
   X.row({ id: "jobs", icon: IC.board, word: W.mine, at: 6, gone: function(){ return !met() && !Object.keys(mine().on).length; }, side: function(){ var n = Object.keys(mine().on).length + (WK && WK.on() ? 1 : 0); return n ? String(n) : ""; }, go: mineToo });
 
   /* ── the way there ── */

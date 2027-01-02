@@ -56,7 +56,13 @@ function ui(o){
   function put(e, h){ if (e._h !== h){ e._h = h; e.innerHTML = h; } }
   function draw(){ put(b, FACE + "<span>" + esc(l(W.short)) + "</span><kbd aria-hidden='true'>G</kbd>"); b.setAttribute("aria-label", l(W.show)); if (open){ put(pad, kept().slice(0, AT_HAND).map(cell).join("")); pad.setAttribute("aria-label", l(W.show)); mark(pick); } }
   function mark(k){ pad.querySelectorAll(".fe-cell").forEach(function(c){ c.classList.toggle("pick", c.getAttribute("data-fe") === k); }); }
-  function show(yes){ if (open === yes || dead) return; open = yes; pick = ""; pad.hidden = !yes; b.setAttribute("aria-expanded", yes); b.classList.toggle("on", yes); el.classList.toggle("fe-open", yes); if (yes){ if (o.wants) o.wants(); draw(); o.play("open"); } else { o.feel(""); slide = null; } }
+  /* they come out of the face and go back into it, like the bag out of its button (float.js) */
+  var moves = null, SMALL = .12; function door(){ var r = b.getBoundingClientRect(), h = el.getBoundingClientRect(); var x = pad.style, k = SMALL, over = /^matrix\(1, 0, 0, 1, (-?[\d.]+)/.exec(getComputedStyle(pad).transform) /* on a wide screen it is hung up by its middle */; x.transformOrigin = Math.round((r.left + r.width / 2 - h.left - pad.offsetLeft - k * (pad.offsetWidth / 2 + (over ? +over[1] : 0))) / (1 - k)) + "px " + Math.round((r.top + r.height / 2 - h.top - pad.offsetTop - k * pad.offsetHeight / 2) / (1 - k)) + "px"; }
+  function glide(yes){
+    var k = moves && /running|paused/.test(moves.playState) ? +getComputedStyle(pad).scale || SMALL : yes ? SMALL : 1; if (moves) moves.cancel(); moves = null; pad.classList.toggle("goes", !yes); pad.inert = !yes; if (yes) pad.hidden = false; if (!pad.animate || !b.offsetWidth || (root.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)){ pad.hidden = !yes; return; } door();
+    var m = moves = pad.animate(yes ? [{ scale: String(k), opacity: k > .2 ? 1 : 0 }, { opacity: 1, offset: .2 }, { scale: "1", opacity: 1 }] : [{ scale: String(k), opacity: 1 }, { opacity: 1, offset: .72 }, { scale: String(SMALL), opacity: 0 }], { duration: yes ? 260 : Math.round(70 + 110 * k), easing: yes ? "cubic-bezier(.3,.55,.2,1)" : "cubic-bezier(.45,.05,.75,.35)", fill: yes ? "none" : "forwards" }); m.onfinish = function(){ if (moves !== m) return; moves = null; m.cancel(); if (!open) pad.hidden = true; };
+  }
+  function show(yes){ if (open === yes || dead || yes && !o.can()) return; open = yes; pick = ""; if (yes) pad.hidden = false; b.setAttribute("aria-expanded", yes); b.classList.toggle("on", yes); el.classList.toggle("fe-open", yes); if (yes){ if (o.wants) o.wants(); draw(); o.play("open"); } else { o.feel(""); slide = null; } glide(yes); }
   function choose(k){ show(false); if (k) o.send(k); }
   function under(e){ var c = D.elementFromPoint(e.clientX, e.clientY); c = c && c.closest && c.closest(".fe-cell"); return c && pad.contains(c) ? c.getAttribute("data-fe") : ""; }
   function over(k){ if (k === pick) return; pick = k; mark(k); o.feel(k && LIST[k] ? k : ""); if (k) o.play("tick"); }
@@ -74,7 +80,7 @@ function ui(o){
   /* a press beside them shuts them, and does nothing else */
   function beside(e){ if (!open || slide || pad.contains(e.target) || b.contains(e.target)) return; if (e.target.closest && e.target.closest(".sq-stick")) return show(false); show(false); if (el.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } }
   function key(e){ var t = e.target; if (dead || e.repeat || e.ctrlKey || e.metaKey || e.altKey || t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) || D.querySelector("[aria-modal='true']")) return;
-    if (e.key === "Escape" && open){ e.preventDefault(); e.stopPropagation(); return show(false); } if (b.hidden) return; if (e.code === "KeyG"){ e.preventDefault(); return show(!open); } var n = /^Digit([1-8])$/.exec(e.code); if (n){ e.preventDefault(); choose(kept()[+n[1] - 1]); } }
+    if (e.key === "Escape" && open){ e.preventDefault(); e.stopPropagation(); return show(false); } if (b.hidden || !o.can()) return; if (e.code === "KeyG"){ e.preventDefault(); return show(!open); } var n = /^Digit([1-8])$/.exec(e.code); if (n){ e.preventDefault(); choose(kept()[+n[1] - 1]); } }
   addEventListener("pointerdown", beside, true); addEventListener("keydown", key, true); if (fine.addEventListener) fine.addEventListener("change", place);
 
   /* ── the bag's page ── the eight at hand, then the rest. A tap shows one's feeling, a drag changes the order */
@@ -92,7 +98,7 @@ function ui(o){
   if (typeof rrgWatchPref === "function") rrgWatchPref(KEY, function(v){ if (typeof rrgPrefAdopt === "function") rrgPrefAdopt(KEY, v); draw(); if (X.card === "moves") X.paint(); });
   place(); draw();
   return { get open(){ return open; }, shut: function(){ show(false); }, page: page, btn: b, pad: pad,
-    sync: function(){ var c = !!o.can(), s = (c ? 1 : 0) + o.lang(); if (s === sig) return; sig = s; b.hidden = !c; if (!c) show(false); draw(); },
+    sync: function(){ var c = !!o.can(), v = c || !!(o.stays && o.stays()) /* unseen under an open window it keeps its room: without it the whole row moved over, and the bag went back to where its button no longer was */, s = (c ? 1 : 0) + (v ? 2 : 0) + o.lang(); if (s === sig) return; sig = s; b.hidden = !v; if (!c) show(false); draw(); },
     pic: function(k, url){ pics[k] = url; draw(); if (X.card === "moves" && !drag) X.paint(); }, art: art,
     end: function(){ if (dead) return; show(false); dead = true; removeEventListener("pointerdown", beside, true); removeEventListener("keydown", key, true); ["pointerdown", "pointermove", "pointerup", "pointercancel", "click"].forEach(function(n, i){ el.removeEventListener(n, [grab, pull, drop, drop, hit][i], i < 4); }); el.removeEventListener("keydown", arrows, true); b.remove(); pad.remove(); } };
 }

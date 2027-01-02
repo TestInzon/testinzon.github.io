@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1149.0] — 2027-01-02 AEDT — The Bag is there from the first moment and comes out of its button
+
+- **The owner,** of 13 Universe: the Bag's icon "doesn't appear until a delay after entering universe", and could the window "smoothly look like it's appearing from the bag button when pressed?"
+- **Why it was late:** the world used to hand out its buttons one by one: first only the stick, Jump after three metres of walking, the Bag and Feelings 26 seconds later, or a whole minute if nobody had spoken to the postie. What one had learned was kept on the device only, so on a new address or a new phone everybody began again from there. Measured: 27 seconds for somebody who knows the world, 62 for somebody new
+- **Now** every button stands there with the first picture: round map, Settings, Feelings, Bag, Jump. On a new device the account says whether somebody knows the world already. Somebody new still gets the one line that says how to walk, and after half a minute a word at the Bag if they haven't opened it
+- **The Bag grows out of its button** and goes back into it, and so do Settings, Feelings and the card behind "+2". It begins when the finger comes down, not when it lifts. Pressed again halfway, it turns round from where it is. With "reduce motion" on the device it only fades
+- **Quicker:** the first opening took about three times as long as the later ones, because the whole window was laid out at the press. It is laid out once, unseen, before the world shows
+- **Also mended:** a closing window was empty before it had gone; a Bag opened again very quickly could shut by itself; the row of buttons jumped sideways on computers after a window had closed; on phones a place's great name lay over Settings
+- **Prevention:** tests/bag-door.mjs (new, 186 points: six ways of arriving, four sizes, finger, mouse and key, interrupted halfway, reduced motion). No button of the world may wait for anything any more
+- **Left as it is:** the big map still opens by fading in its place, the "+2" card closes at once
+- **Status:** For only13. Real phones untried. No Firebase change
+
 ## 🎨 [2.1148.0] — 2027-01-02 AEDT — Signs in the big map follow their cards, and the round map goes down as a circle
 
 - **Why:** in the big map's lists a round ground lay in a rounded card and ran onto the card's fine line (the owner: "circles here don't match the squircles around it"). Held down, the round map showed a dark square behind it ("pressing on the minimap makes an oddly shaped shadow"), since v2.893.0.
