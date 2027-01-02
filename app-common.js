@@ -92,7 +92,8 @@ window.TPGL = (function(){
     if (first.done || fixed || pick !== "auto") return; first.done = true;
     try {
       if (localStorage.getItem("tp_ease") || localStorage.getItem("tp_first")) return;
-      const gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; const i = gl.getExtension("WEBGL_debug_renderer_info"), n = guess(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER), navigator.hardwareConcurrency, navigator.deviceMemory), x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext();
+      const c = document.createElement("canvas"); c.width = c.height = 1; const gl = c.getContext("webgl2"); if (!gl) return;      // a single dot, and simply let go of: giving the place back (see the top of TPGL) held a new visitor's first page for up to 1.6 seconds on a slow laptop
+      const i = gl.getExtension("WEBGL_debug_renderer_info"), n = guess(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER), navigator.hardwareConcurrency, navigator.deviceMemory);
       localStorage.setItem("tp_first", String(n)); if (!n) return; own.n = n; own.at = Date.now() - 54e4; remember(); ease = next = n; shown();      // a minute from now on it may go up
     } catch(e){}
   }

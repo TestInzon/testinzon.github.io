@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1167.0] — 2027-01-02 AEDT — A new visitor's first page no longer stands still
+- **Why:** the owner, 2 January: "avoid freezing at all costs". Found while v2.1166.0 was looked at before it went to only13
+- **Cause:** since v2.1166.0 a new device is asked once for its graphics chip's name, and the place on the chip that was opened for it was given back at once. Giving a place back makes the whole page wait, the same fault as in Impostor's lobby on 26 December (v2.424.0). On a computer slowed four times the first page stood still for 0.1 to 1.6 seconds
+- **Now:** the place is a single dot and is simply let go of: 10 to 20 thousandths of a second. Where a new device begins is the same as in v2.1166.0
+- **Prevention:** the check that forbids giving places back (check-v2-frozen) was there and red, but no push asked it. Every push asks it now, and the garage's press check too, which had not caught up with the ten cars being built one at a time
+- **For whoever pushes:** docs/COMMITS.md says how a copy made from a single branch gets to know `live`
+- **Status:** on only13 once it is put there, not on Test. Not yet on a real phone or a real slow laptop. No change in Firebase
+
 ## ⚡ [2.1166.0] — 2027-01-02 AEDT — 13 Universe opens without standing still
 - **Why:** the owner, 2 January: "for slower devices this game MUST be optimised", "but avoid freezing at all costs". On a computer four times slower than ours the picture stood still for up to three seconds while 13 Universe opened, and again and again in the first minute
 - **Cause:** whole places were measured or built in one go, in the middle of the picture: the solid ground against every square of the village, far pieces of the land at full fineness, the houses, the harbour, the beach, the circuit, the farm, the shadows, all ten race cars before anybody had asked for one

@@ -20,7 +20,7 @@ const os = require("os"), url = require("url");
   const F = read("furnish3d.js"); check("a press waits for the small pieces, never for all at once", /if \(free\) \{ await measured\(\);/.test(F) && /makin?g\(room/.test(F)); check("the page measures the room beforehand", /things\.soon\(\)/.test(read("house.js")));
   check("a garage at Low is the light one, in one's own house and in a friend's", /eased\(\) >= 4/.test((/function lite\(\)\{.*/.exec(read("garage-room.js")) || [""])[0]) && /lite: TPGarage\.lite\(\)/.test(read("garage-visit.js")) && /lite: TPGarage\.lite\(\)/.test(read("house.js")) && /lite: TPGarage\.lite\(\)/.test(read("home-room.js")));
   check("the line round a piece is made ready before anything can be picked up", /TPGL\.ready\(R, m\.soon/.test(read("house3d.js")) && /soon\.add\([^\n]*line[^\n]*spot\.material/.test(read("arrange3d.js")) && /const soon = async[^\n]*outline\(\)[^\n]*o\.ready\(g/.test(read("furnish3d.js")));
-  check("one garage has one car built, not ten", /if \(!window\.__raceCarsOnly\) for \(const ch of CHARS\) build\(ch\)/.test(read("race3d.js")));
+  check("one garage has one car built, not ten", /if \(!window\.__raceCarsOnly\)[^\n]*for \(const ch of CHARS\)[^\n]*build\(ch\)/.test(read("race3d.js")));
   check("the shaders of the things are put together beforehand too", /const soon = async \(\) => \{ await measured\(\); if \(extra [^\n]*if \(w\) \{ extra = g; await w; \}/.test(F) && /await o\.ready\(g, over\)/.test(F));
   fs.rmSync(dir, { recursive: true, force: true }); console.log((fail ? "FAILED " + fail + ", " : "") + "passed " + pass); process.exit(fail ? 1 : 0);
 })();

@@ -67,7 +67,7 @@ Commits already on GitHub stay as they are: rewriting them would break every cop
 
 - `live` is what only13.pages.dev gets, `main` is what testinzon.github.io shows.
 - **Until Sunday 3 January 2027, 12 PM in Sydney, every fix is joined and pushed on `live`, never on `main`.** At noon main gets exactly what live has, as a new commit on top.
-- `git fetch origin && git switch live` first, in every copy: the hook that looks at a push comes from the files that are checked out, and an older one lets a push to live through unseen.
+- `git remote set-branches --add origin live && git fetch origin && git switch live` first, in every copy (one made from a single branch doesn't know `live` otherwise): the hook that looks at a push comes from the files that are checked out, and an older one lets a push to live through unseen.
 - `tools/hooks/pre-push` looks at both branches alike and stops a push to main until then.
 
 ## Before a push
