@@ -14,6 +14,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1149.0] — 2027-01-02 AEDT — The Bag is there from the first moment and comes out of its button
+
+- **The owner,** of 13 Universe: the Bag's icon "doesn't appear until a delay after entering universe", and could the window "smoothly look like it's appearing from the bag button when pressed?"
+- **Why it was late:** the world used to hand out its buttons one by one: first only the stick, Jump after three metres of walking, the Bag and Feelings 26 seconds later, or a whole minute if nobody had spoken to the postie. What one had learned was kept on the device only, so on a new address or a new phone everybody began again from there. Measured: 27 seconds for somebody who knows the world, 62 for somebody new
+- **Now** every button stands there with the first picture: round map, Settings, Feelings, Bag, Jump. On a new device the account says whether somebody knows the world already. Somebody new still gets the one line that says how to walk, and after half a minute a word at the Bag if they haven't opened it
+- **The Bag grows out of its button** and goes back into it, and so do Settings, Feelings and the card behind "+2". It begins when the finger comes down, not when it lifts. Pressed again halfway, it turns round from where it is. With "reduce motion" on the device it only fades
+- **Quicker:** the first opening took about three times as long as the later ones, because the whole window was laid out at the press. It is laid out once, unseen, before the world shows
+- **Also mended:** a closing window was empty before it had gone; a Bag opened again very quickly could shut by itself; the row of buttons jumped sideways on computers after a window had closed; on phones a place's great name lay over Settings
+- **Prevention:** tests/bag-door.mjs (new, 186 points: six ways of arriving, four sizes, finger, mouse and key, interrupted halfway, reduced motion). No button of the world may wait for anything any more
+- **Left as it is:** the big map still opens by fading in its place, the "+2" card closes at once
+- **Status:** For only13. Real phones untried. No Firebase change
+
+## 🎨 [2.1148.0] — 2027-01-02 AEDT — Signs in the big map follow their cards, and the round map goes down as a circle
+
+- **Why:** in the big map's lists a round ground lay in a rounded card and ran onto the card's fine line (the owner: "circles here don't match the squircles around it"). Held down, the round map showed a dark square behind it ("pressing on the minimap makes an oddly shaped shadow"), since v2.893.0.
+- **cosy.css, world-map.css:** the ground is a rounded square, 9 px from every side, its corner the card's minus that gap; the small game pictures in the same list too. Faces stay round and keep off the line. The round map sinks onto its own edge, its shadow gets smaller with it, and the keyboard's ring round it is round
+- **press.js:** a button that is only a frame nobody sees lets the thing in it go down: the round map, the colours in My house, the eyes
+- **where.css:** no pale box behind a book on the shelf under the pointer
+- **Checks:** corners-kit.mjs measures whatever stands at the edge of a card, shape-kit.mjs every pressed or hovered button; family, pressable and, before every push, opens ask them
+- **Status:** For only13. No Firebase change
+
+## ✨ [2.1147.0] — 2027-01-02 AEDT — Races ask with whole words, never first letters
+- **Why:** the owner, after racing with friends: "don't do the first letter thing, just missing words"
+- **Before:** on the last lap the answers read "t_ c_", "h_ w_", "s_ t_", on the second they had holes, and the question stood in a few small words at the top
+- **Now:** whole words in every answer and on every arch, on every lap, English and Korean. Harder from lap to lap by three answers instead of two, and on the last lap by fewer words to go by in the strip. Words just said are no longer offered
+- **Same as before:** speed, pushes, bots, which lane is right
+- **Prevention:** tests/check-v2-circuit-race.js reads every verse that can be raced, in three translations: no hole, no first letter, no question that fits two places of the verse, and time to read and steer (238 words a minute), also with a push. Until now only the distance between the arches was measured, never the words
+- **Open:** a real race with this version on real phones
+
 ## 🐛 [2.1146.0] — 2027-01-02 AEDT — Everybody is seen as the character they chose
 - **Why:** the owner: a friend who plays Finn "is showing up as Koda", right after the last version let that friend into 13 Universe
 - **Cause:** an account made between December 17 and 21 may still hold one of the first five animals, which left the site on December 21 (v2.27.0). Every page showed Finn in its place, but never changed the account, so whatever the page sent out still named the old animal. Firebase's list for 13 Universe knows only today's ten and refused the whole place. Since v2.1145.0 the place is given, with a stand-in, and that was Koda

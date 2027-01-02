@@ -1,11 +1,12 @@
-/* circuit-race-core.js · a race at the race day circuit in numbers: how a verse fades from lap to lap, which arch holds what, how everybody drives, what the bots know
+/* circuit-race-core.js · a race at the race day circuit in numbers: which words stand on which arch, how the question gets harder from lap to lap, how everybody drives, what the bots know
    ─────────────────────────────────────────────────────────────────
    The owner, 29 Dec 2026: "should we allow actual racing at the racing?", "But the racing should incorporate sealing somehow." The plan: 13pages/friends-together/world/circuit/RACE.md.
    Everything in here comes out the same on every page, from the race's own number (seed): so nobody has to run a race for the others, the bots drive alike everywhere, and whoever opened it may leave.
      many(key)                        into how many pieces a verse is cut for a race, the same in every Bible version; 0: too long to race
      cut(text, n)                     exactly n pieces, where the sentence breathes
-     plan(seed, n, laps)              → [{ lap, f, i, lanes, right, by: [j, …] }, …]  every arch of the race, in order. laps: 2, 3 or 5 (ROUNDS), three if nothing is said; f: how much of the verse is gone in that lap, 0 (nothing) .. 2 (first letters)
-     signs(parts, A, seed)            → what stands on that arch, faded as its lap has it. right words: parts[A.i]
+     plan(seed, n, laps)              → [{ lap, f, i, lanes, right, by: [j, …] }, …]  every arch of the race, in order. laps: 2, 3 or 5 (ROUNDS), three if nothing is said; f: how hard that lap asks, 0 .. 2. Every lane holds whole words in every lap
+     signs(parts, A, seed)            → what stands on that arch, always whole words. right words: parts[A.i]
+     question(parts, A)               → the line with the gap, { before: [words, the last one right before the gap], after: [words], shut: how many more words went before, shown as empty boxes }
      grid(i) park(i)                  { u, side } where one starts, and where one comes to rest
      start(i) rail(s, turn, dt, T, slide)   one racer; T: { N, bend(u), half, arches: [u, …], ramps: [{ u, side }], gifts: [{ u, sides }] }.   turn -1..1: to which side; slide: the drift button is held
      push(s, ok) after an arch        boost(s, kind, much)  any other push: "start", "drift", "ramp", "gift", "far", "kind"      s.done: what has just happened, for whoever draws it
@@ -42,31 +43,34 @@ function cut(text, n){
   for (k = 1; k <= n; k++) for (i = k; i <= L - (n - k); i++) for (var l = 1; l <= big && l <= i; l++){ if (C[k - 1][i - l] > 1e8) continue; var c = C[k - 1][i - l] + (l - per) * (l - per); for (var j = i - l; j < i - 1; j++) c += ends(W[j]) * 2.2; c -= ends(W[i - 1]) * .8; if (i < L && LOOSE.test(bare(W[i - 1])) && !ends(W[i - 1])) c += 1.7; if (c < C[k][i]){ C[k][i] = c; B[k][i] = l; } }
   var o = []; for (k = n, i = L; k > 0; k--){ o.unshift(W.slice(i - B[k][i], i).join(" ")); i -= B[k][i]; } return o;
 }
-/* every arch of a race. The right lane is never the same one three times running; beside it stand pieces near by, those still to come before those gone by */
+/* every arch of a race. The right lane is never the same one three times running; beside it stand pieces near by, those still to come before those gone by. What the line of the question shows already
+   (the piece just said, and in the first lap the one behind the gap) is hardly ever offered: it would look like a mistake of ours */
 function rounds(x){ return ROUNDS.indexOf(+x) < 0 ? LAPS : +x; }
-/* however many laps: the first shows all of it, the last only first letters, and those between lose it in even steps */
+/* however many laps: from 0, the easiest, to 2, in even steps */
 function gone(lap, laps){ return 2 * lap / (laps - 1); }
 function plan(seed, n, laps){
   var r = dice(seed), o = [], last = [-1, -1]; laps = rounds(laps);
   for (var lap = 0; lap < laps; lap++) for (var i = 0; i < n; i++){
     var f = gone(lap, laps), lanes = Math.min(LANES[Math.ceil(f)], n), x = Math.floor(r() * lanes); if (x === last[0] && x === last[1]) x = (x + 1 + Math.floor(r() * (lanes - 1))) % lanes; last = [last[1], x];
-    var L = []; for (var j = 0; j < n; j++) if (j !== i) L.push([j, (j > i ? j - i : (i - j) * 1.5 + 2) + (j === i - 1 ? 3 : 0) + r() * 4]); L.sort(function(a, b){ return a[1] - b[1]; }); o.push({ lap: lap, f: f, i: i, lanes: lanes, right: x, by: L.map(function(e){ return e[0]; }) });
+    var L = []; for (var j = 0; j < n; j++) if (j !== i) L.push([j, (j > i ? j - i : (i - j) * 1.5 + 2) + (j === i - 1 || !lap && j === i + 1 ? 30 : j === i - 2 ? 9 : 0) + r() * 4]); L.sort(function(a, b){ return a[1] - b[1]; }); o.push({ lap: lap, f: f, i: i, lanes: lanes, right: x, by: L.map(function(e){ return e[0]; }) });
   } return o;
 }
-/* what is left of a piece: lap 1 all of it, lap 2 some of its words, lap 3 the first letter of each. more: so many letters more, when two would look alike */
-var HANGUL = /[가-힣]/;
-function letters(w, k){ var m = /^([^\p{L}\p{N}]*)([\p{L}\p{N}'’\-]+)/u.exec(w); if (!m) return w; var s = Array.from(m[2]); return s.length <= k ? s.join("") : s.slice(0, k).join("") + "_"; }
-function fade(piece, f, seed, more){
-  var W = words(piece); more = more || 0; if (!f) return piece; if (f >= 2) return W.map(function(w){ return letters(w, 1 + more); }).join(" ");
-  if (W.length < 2) return letters(W[0], Math.max(1, Math.round(bare(W[0]).length * (f === 1 ? .4 : .8 - .4 * f))) + more); var r = dice(seed), hide = f < 1 ? Math.floor(W.length * f / 2 + r() * .99) /* five laps: some pieces still whole in the second */ : Math.max(1, Math.floor(W.length / 2) - more), L = W.map(function(w, i){ return [i, bare(w).length * (LOOSE.test(bare(w)) ? .3 : 1) + r() * 5]; }).sort(function(a, b){ return b[1] - a[1]; }), H = {}; L.slice(0, hide).forEach(function(e){ H[e[0]] = 1; });
-  return W.map(function(w, i){ return H[i] ? "___" : f > 1 ? letters(w, Math.ceil(bare(w).length * .6) + more) /* and in the fourth what stands is cut short too */ : w; }).join(" ").replace(/___(?: ___)+/g, "______");
-}
-function signs(parts, A, seed){
-  var me = bare(parts[A.i]), seen = {}, P = [A.i]; seen[me] = 1; A.by.forEach(function(j){ var b = bare(parts[j]); if (P.length < A.lanes && !seen[b]){ seen[b] = 1; P.push(j); } });
-  for (var more = 0; more < 5; more++){ var T = P.map(function(j){ return fade(parts[j], A.f == null ? A.lap : A.f, (seed ^ (A.lap * 97 + j * 31)) >>> 0, more); }), S = {}; T.forEach(function(t){ S[t.toLowerCase()] = 1; }); if (Object.keys(S).length === T.length) break; }
-  if (more === 5) T = P.map(function(j){ return parts[j]; }); while (T.length < A.lanes) T.push("");      // a verse that says the same all through: an empty arch is never the right one
+/* the lanes of an arch: whole words, in every lap. They had holes and first letters once, and the question stood nowhere: two riddles at once, at full speed. The owner, 2 Jan 2027, after racing
+   with friends: "we don't know what the question is currently. also don't do the first letter thing, just missing words". What is missing is missing in the verse now (question), never in an answer */
+function signs(parts, A){
+  var seen = {}, P = [A.i]; seen[bare(parts[A.i])] = 1; A.by.forEach(function(j){ var b = bare(parts[j]); if (P.length < A.lanes && !seen[b]){ seen[b] = 1; P.push(j); } });
+  var T = P.map(function(j){ return parts[j]; }); while (T.length < A.lanes) T.push("");      // a verse that says the same all through: an empty arch is never the right one
   var o = T.slice(1); o.splice(A.right, 0, T[0]); return o;
 }
+/* the verse round the gap. The first lap shows the words before it and the piece behind it; then only those before; five laps: a few fewer in the fourth; the last one no more than the LAST few words, and
+   empty boxes for the rest. Never so few that they would fit before two gaps of the verse, with something else in each */
+var LAST = 3, FEWER = 6;
+function question(parts, A){
+  var f = A.f == null ? A.lap : A.f, B = words(parts.slice(0, A.i).join(" ")), n = Math.min(B.length, f >= 2 ? LAST : f > 1 ? FEWER : B.length);
+  while (n < B.length && unsure(parts, A.i, n)) n++; return { before: B.slice(B.length - n), after: f ? [] : words(parts[A.i + 1]), shut: B.length - n };
+}
+function tail(parts, i, n){ return bare(words(parts.slice(0, i).join(" ")).slice(-n).join(" ")); }
+function unsure(parts, i, n){ var me = tail(parts, i, n); for (var j = 1; j < parts.length; j++) if (j !== i && bare(parts[j]) !== bare(parts[i]) && tail(parts, j, n) === me) return true; return false; }
 /* ── how everybody drives ── u: metres along the road since the line, side: metres to the right of its middle, v: along, vs: to the side; k: how hard it goes just now, for kt seconds */
 /* what makes one fast: how many times the usual speed, and for how many seconds. The owner, 30 Dec 2026: "Add mario kart fun and boosts?" Who knows the words gets most of them; the rest is play.
    Nothing here ever makes anybody else slower, and every push ends before the next arch (QUIET metres), so that its words can be read */
@@ -228,7 +232,7 @@ function guess(d, was, ms, seat, o){
   if (was){ var q = Math.max(0, Math.min(1, (ms - was.t) / 700)), k = q * q * (3 - 2 * q); u = (was.u + was.v * q * .7) * (1 - k) + u * k; side = was.side + (side - was.side) * k; vs = (d.side - was.side) * 6 * q * (1 - q) / .7; }
   var far = u, p = -1, n = 0; my.some(function(l){ if (u <= l.u) { if (d.u < l.u && l.u - d.u < 20) side = d.side + (LOOP.side[0] - d.side) * soft((u - d.u) / (l.u - d.u)); return true; } if (u < l.u + len){ p = (u - l.u) / len; u = l.u; side = LOOP.side[0] + (LOOP.side[1] - LOOP.side[0]) * soft(p); vs = 0; return true; } u -= len; n++; }); if (n > n0 || in_ && p < 0) side = LOOP.side[1]; return { u: u, far: far, side: side, v: v, vs: vs, loop: p };
 }
-var CORE = { LAPS: LAPS, ROUNDS: ROUNDS, rounds: rounds, gone: gone, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, gate: gate, stunt: stunt, round: round, along: along, LOOP: LOOP, get STUNTS(){ return STUNTS; }, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told, PLACES: PLACES, call: call, called: called, line: line, unline: unline, guess: guess };
+var CORE = { LAPS: LAPS, ROUNDS: ROUNDS, rounds: rounds, gone: gone, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, signs: signs, question: question, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, gate: gate, stunt: stunt, round: round, along: along, LOOP: LOOP, get STUNTS(){ return STUNTS; }, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told, PLACES: PLACES, call: call, called: called, line: line, unline: unline, guess: guess };
 //__RACE_END__
 root.TPCircuitRaceCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -19,6 +19,7 @@
         view    where the eye is, for whoever shows something larger than a speaker (the page of sand, beach.js): view({ w, h }) the free part of the picture as shares of its height → { eye, at }, in the land's own metres
         still   nobody steps back for the picture (both hold on to something). Else whoever stands right before the speaker takes a step back, so that nobody covers the speaker's face
         noBack  whoever calls has the phone's back button in hand already
+        door    a function: the button it comes out of and goes back into (the bag), instead of the speaker; null while that isn't to be seen
         near    farther away than this, metres, and the talk is over (5)           label   the speaker's name, for screen readers     who   the same, to be read over its words
         back()  Escape and the phone's back button: true when something was taken back, else the talk ends           done()  once it is all over
      f.say(words, [{ word, icon, main, more, go }], note)      a speech bubble with up to three short answers. go() may say or show the next thing; without a word from it the talk ends
@@ -47,7 +48,7 @@ function place(W, H, seen, size, side, safe){
 root.TPFloatCore = { place: place };
 if (typeof document === "undefined") return;
 
-function Talk(o, from_){
+function Talk(o, from_, going){
   var V = o.V, host = o.host, K = V.look, dead = false, open = true, held = false, kind = "", back = document.activeElement, scrolled = 0, over_ = false, pushed = false, lastT = 0, shown = 0;
   var calm = typeof o.calm === "function" ? o.calm : function(){ return !!o.calm; }, play = o.play || function(){}, eased = function(){ return root.TPGL ? TPGL.eased() : 0; }, plain = function(){ return calm() || eased() >= 4; };      // Low and Ultra low; the blur goes one step earlier
   var at = function(){ return typeof o.at === "function" ? o.at() : o.at; }, mouth = o.high || .9;
@@ -139,14 +140,14 @@ function Talk(o, from_){
   function seen(){ var v = root.visualViewport; return v && v.scale < 1.05 ? Math.min(host.clientHeight, v.height + Math.max(0, v.offsetTop)) : host.clientHeight; }
   function lay(){
     if (dead) return; var W = host.clientWidth, H = host.clientHeight, top = root.visualViewport && visualViewport.scale < 1.05 ? Math.max(0, visualViewport.offsetTop) : 0, S = seen(), safe = parseFloat(getComputedStyle(E).paddingBottom) || 0; if (!W) return;
-    var p = place(W, H, S, kind === "show" && content && content.tall ? content.tall === "all" ? "all" : "tall" : kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.tight); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; var h = Math.min(p.most, box.offsetHeight), x, y, free;
+    var p = place(W, H, S, kind === "show" && content && content.tall ? content.tall === "all" ? "all" : "tall" : kind, cam.side, safe); E.classList.toggle("is-low", p.low); E.classList.toggle("is-tight", p.tight); E.classList.toggle("is-left", !p.low && p.side < 0); box.style.width = p.w + "px"; box.style.maxHeight = p.most + "px"; box.style.setProperty("--fl-most", p.most + "px"); /* before it is measured: on a phone held sideways it was laid twice, and jumped */ var h = Math.min(p.most, box.offsetHeight), x, y, free;
     var lid = top + (H < 460 ? 10 : 62);      // the place's name and the line of words at the top
     /* a bubble hangs at its speaker's height, a window in the middle; the free part is told for the tallest it may become, so that the picture stands still while it grows */
     if (p.low){ x = Math.round((W - p.w) / 2); y = S - p.foot - h; highest = Math.max(highest, h); free = { x: 0, y: lid, w: W, h: Math.max(120, S - p.foot - (S < H - 120 ? h : highest) - lid - 14) }; }
     else { x = p.side > 0 ? W - p.m - p.w - (H < 460 ? 0 : Math.round(W * .015)) : p.m + Math.round(W * .015); y = Math.round(Math.max(top + p.m, (S + top - h) * (kind === "say" ? .42 : .5))); free = p.side > 0 ? { x: 0, y: top, w: x - 14, h: S - top } : { x: x + p.w + 14, y: top, w: W - x - p.w - 14, h: S - top }; }
     if (o.aside){ if (p.low || H < 460){ x = Math.round((W - p.w) / 2); y = H < 460 ? 10 : lid; } free = { x: 0, y: 0, w: W, h: H }; }      // above everything there is to press, and the picture stays where it is
     var was = L; L = { x: x, y: y, w: p.w, h: h, low: p.low, above: !!o.aside && (p.low || H < 460), side: p.side, free: free, W: W, H: H, top: top, seen: S }; if (!was || was.x !== x || was.y !== y || was.h !== h || was.w !== p.w || was.low !== p.low){ inn.style.left = x + "px"; inn.style.top = y + "px"; rest = null; P.w = ""; tail(); }
-    E.classList.toggle("is-rich", eased() < 2 && !plain()); box.style.setProperty("--fl-most", p.most + "px");
+    E.classList.toggle("is-rich", eased() < 2 && !plain());
   }
   /* a point in the world as px of the picture, with k: how many of them a metre is there. out: it isn't in it (behind me, or past an edge); then x and y only say which way it is */
   function seenAt(x, y, z){
@@ -166,7 +167,7 @@ function Talk(o, from_){
     if (A.own || o.quiet) tip.none(); else if (A.out) tip.away(L.w, L.h, A.x < L.W / 2 ? -1 : 1, L.low, e);
     else if (L.above) tip.aim(L.w, L.h, [[x, y - .3 * A.k, 0, x > L.w / 2 ? -14 : 14]], e); else if (L.low) tip.aim(L.w, L.h, [[x + to * by * .55, y + .06 * A.k, 2, to * 16]], e);
     else tip.aim(L.w, L.h, [[x + (L.side > 0 ? 1 : -1) * by, y, 4, 14]], e);
-    var g = Math.round(clamp(x, -L.W, L.W * 2)) + "px " + Math.round(clamp(y, -L.H, L.H * 2)) + "px"; if (g !== ow && (!ow || shown > .5 || !E.classList.contains("in")) /* while it grows it grows out of one spot: that spot swayed along with whoever holds the bag */) inn.style.transformOrigin = ow = g;
+    if (gate) return; var g = Math.round(clamp(x, -L.W, L.W * 2)) + "px " + Math.round(clamp(y, -L.H, L.H * 2)) + "px"; if (g !== ow && (!ow || shown > .5 || !E.classList.contains("in")) /* while it grows it grows out of one spot: that spot swayed along with whoever holds the bag */) inn.style.transformOrigin = ow = g;
   }
   /* a bubble comes to its speaker, so that the tail can stay short: at the side to their cheek. On a phone it lies low and the two come to it (lower). It stays there while they only sway */
   function pull(){
@@ -198,9 +199,16 @@ function Talk(o, from_){
   V.also.push(step); room();
 
   /* ── what it shows ── */
-  var grows = null; function grow(from){
+  /* ── out of a button ── (the owner, 2 Jan 2027, of the bag: "can it smoothly look like it's appearing from the bag button when pressed?") It lies on the button first, as large as that, and grows from there to its own place; going, the same way back. gate: k: how small it begins, { x, y } the one point of the window that stands still: so chosen that the small window's middle lies on the button's. Halfway pressed again it turns round right there: what it looks like just now is where the next movement begins */
+  var gate = null, grows = null; function door(){
+    var b = o.door && o.door(), r, h; if (!b || !L || !b.offsetWidth) return gate; r = b.getBoundingClientRect(); h = host.getBoundingClientRect();
+    var k = clamp(Math.min(r.height, r.width) / Math.max(L.w, L.h, 1), .06, .4); gate = { b: b, k: k, x: (r.left + r.width / 2 - h.left - L.x - P.x - k * L.w / 2) / (1 - k), y: (r.top + r.height / 2 - h.top - L.y - P.y - k * L.h / 2) / (1 - k) }; inn.style.transformOrigin = ow = Math.round(gate.x) + "px " + Math.round(gate.y) + "px"; return gate;
+  }
+  function looks(){ var c = getComputedStyle(inn), m = /matrix\(([-\d.e]+)/.exec(c.transform); return { k: m ? +m[1] : 1, o: +c.opacity }; }
+  function grow(from){
     if (!inn.animate) return; if (grows) grows.cancel(); grows = null; if (calm()){ grows = inn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
     if (from){ /* a window out of the bubble: the same piece becomes larger, its words come in as it arrives */ var to = inn.getBoundingClientRect(), o_ = "0 0", sx = from.width / to.width, sy = from.height / to.height, X = from.left - to.left, Y = from.top - to.top; box.animate([{ transform: "translate(" + X + "px," + Y + "px) scale(" + sx + "," + sy + ")", transformOrigin: o_ }, { transform: "none", transformOrigin: o_ }], { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" }); [].forEach.call(box.children, function(e){ e.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 300 }); }); [].forEach.call(inn.children, function(e){ if (e !== box) e.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 340 }); }); return; }
+    if (door()){ var g = going && going.b === gate.b ? going : { k: gate.k, o: 0 }; grows = inn.animate([{ transform: "scale(" + g.k + ")", opacity: g.o }, { opacity: 1, offset: .2 }, { transform: "scale(1)", opacity: 1 }], { duration: 320 - 140 * g.k, easing: "cubic-bezier(.3,.55,.2,1)" }); return; }
 /* one movement from nothing to full size, and no stop on the way: it had four pictures with a curve of its own between each two, so it came to rest at half its size and set off again (the owner, 2 Jan 2027, of the
        bag: "it briefly slows in the middle then continues"). Checked by tests/check-v2-even.js */
     grows = inn.animate([{ transform: "scale(.3)", opacity: 0 }, { opacity: 1, offset: .35 }, { transform: "scale(1)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.18,.9,.28,1)" });
@@ -225,8 +233,8 @@ function Talk(o, from_){
     if (back && back.isConnected) try { back.focus({ preventScroll: true }); } catch(e){}
   }
   function leave(){
-    if (!open) return F; undo(); let_go(); play("close"); var a = null; tail(); if (inn.animate) if (grows) grows.cancel(); grows = null; if (inn.animate && E.classList.contains("in")) a = inn.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.45)", opacity: 1, offset: .6 }, { transform: "scale(.05)", opacity: 0 }], { duration: calm() ? 140 : 260, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
-    E.classList.add("out"); setTimeout(gone, a ? (calm() ? 150 : 270) : 0); if (pushed){ pushed = false; if (history.state && history.state.fl) history.back(); } return F;
+    if (!open) return F; undo(); let_go(); play("close"); var a = null, was = grows && /running|paused/.test(grows.playState) ? looks() : { k: 1, o: 1 }, ms = calm() ? 140 : 260; tail(); if (grows) grows.cancel(); grows = null; if (inn.animate && E.classList.contains("in")) if (!calm() && door()){ ms = Math.round(90 + 130 * was.k); a = grows = inn.animate([{ transform: "scale(" + was.k + ")", opacity: was.o }, { opacity: 1, offset: .72 }, { transform: "scale(" + gate.k + ")", opacity: 0 }], { duration: ms, easing: "cubic-bezier(.45,.05,.75,.35)", fill: "forwards" }); } else a = inn.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.45)", opacity: 1, offset: .6 }, { transform: "scale(.05)", opacity: 0 }], { duration: ms, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+    E.classList.add("out"); setTimeout(gone, a ? ms + 10 : 0); if (pushed){ pushed = false; if (history.state && history.state.fl) history.back(); } return F;
   }
   function gone(){ while (box.firstChild) box.removeChild(box.firstChild); E.remove(); if (o.done){ var d = o.done; o.done = null; d(); } var n = performance.now(), i; (function wait(){ if (dead) return; if (!cam.sx && !cam.sy || performance.now() - n > 3000) end(); else setTimeout(wait, 200); })(); }
   function end(){ if (dead) return; if (open){ undo(); let_go(); } dead = true; var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); [V.cam, V.ground.flat].forEach(function(C){ C.clearViewOffset(); }); E.remove(); if (o.done){ var d = o.done; o.done = null; d(); } }
@@ -239,11 +247,11 @@ function Talk(o, from_){
   root.addEventListener("keydown", key, true); root.addEventListener("popstate", popped); root.addEventListener("resize", lay); if (root.visualViewport){ visualViewport.addEventListener("resize", lay); visualViewport.addEventListener("scroll", lay); }
   var eye = root.ResizeObserver ? new ResizeObserver(function(){ if (open) lay(); }) : null; if (eye) eye.observe(box);
   E.addEventListener("scroll", function(){ scrolled = performance.now(); soon_ = 0; }, true); box.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") over_ = true; }); box.addEventListener("pointerleave", function(){ over_ = false; }); ["pointerdown", "wheel"].forEach(function(n){ box.addEventListener(n, function(e){ e.stopPropagation(); }, { passive: true }); });
-  var F = { aside: !!o.aside, say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get spot(){ return at(); }, get way(){ return cam.way; }, get lies(){ return L; }, lay: lay, get shifted(){ return dead ? null : [cam.sx, cam.sy]; }, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
+  var F = { aside: !!o.aside, say: say, show: show, hold: function(v){ held = !!v; return F; }, leave: leave, end: end, el: E, get open(){ return open; }, get kind(){ return kind; }, get at(){ return A; }, get spot(){ return at(); }, get way(){ return cam.way; }, get lies(){ return L; }, lay: lay, get shifted(){ return dead ? null : [cam.sx, cam.sy]; }, /* while it goes back into its button: how far it is */ get going(){ return dead || open || !gate || !E.isConnected || !grows ? null : Object.assign(looks(), { b: gate.b }); }, holds: function(n){ return !!content && content.node === n; } }; T.now = F; return F;
 }
 /* a ring round what has the focus is for whoever goes by the keyboard */
 var keys = false; function by(v){ return function(e){ if (v && (e.metaKey || e.ctrlKey || e.altKey)) return; keys = v; if (T.now) T.now.el.classList.toggle("by-keys", v); }; } root.addEventListener("keydown", by(true), true); root.addEventListener("pointerdown", by(false), true);
 /* one that is still going away ends for good, and the new one takes over where the picture stands: two of them moved it against each other */
-var last = null; function T(o){ var c = last && last.shifted; if (T.now) T.now.end(); if (last) last.end(); return last = Talk(o, c); }
+var last = null; function T(o){ var c = last && last.shifted, g = last && last.going; if (T.now) T.now.end(); if (last) last.end(); return last = Talk(o, c, g); }
 T.now = null; root.TPFloat = T;
 })(typeof window !== "undefined" ? window : globalThis);

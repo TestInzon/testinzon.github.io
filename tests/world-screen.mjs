@@ -85,9 +85,9 @@ if (!process.env.TP_MOUSE && part("rides")) for (const size of [[360, 780], [320
   check(size + ": no errors", !p.errs.length, p.errs); await p.close();
 }
 if (!process.env.TP_MOUSE && part("first")){
-  const p = await open([360, 780], "en", { first: true }); check("the first line stands by the stick", await until(p, () => /stick/.test((document.querySelector(".ws-nudge.on") || {}).textContent || ""), 5000)); let s = await look(p); check("somebody new sees the stick and the name", s.free.length === 2 && !s.out.length, s); await shot(p, "first");
-  await go(p, () => V.stick(0, 1)); check("three metres on: Jump, and the line has gone", await until(p, () => TPSquare.X.stage() === 1 && !document.querySelector(".ws-nudge.on") && !document.querySelector(".ws-jump").hidden, 20000)); await go(p, () => V.stick(0, 0)); s = await look(p); check("four to press", s.free.filter(n => !/Go in|Sit|Have|Say hello/.test(n) && !s.own.includes(n)).length === 4, s.free);
-  check("a minute later, for whoever walks past the postie (jobs.js), the bag with a word on it", await until(p, () => TPSquare.X.stage() === 2 && /carry/.test(document.querySelector(".vl-line.on")?.textContent || ""), 80000)); check("no errors", !p.errs.length, p.errs); await p.close();
+  const p = await open([360, 780], "en", { first: true }); check("the first line stands by the stick", await until(p, () => /stick/.test((document.querySelector(".vl-line.on") || {}).textContent || ""), 5000)); let s = await look(p); check("somebody new has every button from the first picture on (the owner, 2 Jan 2027, of the bag's: \"doesn't appear until a delay\")", s.free.filter(n => !/Go in|Sit|Have|Say hello/.test(n) && !s.own.includes(n)).length === 6 && !s.out.length, s); await shot(p, "first");
+  await go(p, () => V.stick(0, 1)); check("three metres on the line has gone", await until(p, () => TPSquare.X.stage() === 2 && !/stick to walk/.test((document.querySelector(".vl-line.on") || {}).textContent || ""), 20000)); await go(p, () => V.stick(0, 0));
+  check("half a minute later a word at the bag, for whoever hasn't opened it", await until(p, () => /carry/.test(document.querySelector(".vl-line.on")?.textContent || ""), 80000)); check("no errors", !p.errs.length, p.errs); await p.close();
 }
 /* the water of the world (world-water.js): one can look down to the bed, it is deep in the middle and shallow at the bank, floats stand on it, rings come and go */
 if (!process.env.TP_MOUSE && part("water")) await Promise.all(["high", "low"].map(async gfx => {

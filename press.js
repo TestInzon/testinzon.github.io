@@ -34,9 +34,18 @@
     return !clear.test(c.backgroundColor) || c.backgroundImage !== "none" || (parseFloat(c.borderTopWidth) > 0 && !clear.test(c.borderTopColor)) || c.boxShadow !== "none" || (c.display !== "inline" && parseFloat(c.borderTopLeftRadius) > 0);
   }
   function clipped(el){ var c = getComputedStyle(el.parentElement); return c.overflowX !== "visible" && parseFloat(c.borderTopLeftRadius) > 0; } // half of a pill: the pill cuts it to shape
+  function bare(c){ var clear = /, 0\)$|transparent/; return clear.test(c.backgroundColor) && c.backgroundImage === "none" && !(parseFloat(c.borderTopWidth) > 0 && !clear.test(c.borderTopColor)) && c.boxShadow === "none"; }
+  // the one thing seen in a bare button: a painted child in its middle, at least half as wide. A sign is a mask, never a ground; in a row of words the row itself is pressed
+  function core(el){
+    if (!bare(getComputedStyle(el))) return null; var R = el.getBoundingClientRect(), best = null, most = 0;
+    for (var i = 0; i < el.children.length; i++){ var k = el.children[i], r = k.getBoundingClientRect(); if (k.matches("svg, img, .tp-ic") || r.width < R.width * .5 || Math.abs(r.left + r.right - R.left - R.right) > 4 && !k.matches(".ws-disc") /* on a phone on its side the map's name stands beside it */ || r.width * r.height <= most || bare(getComputedStyle(k)) || getComputedStyle(k).display === "inline") continue; best = k; most = r.width * r.height; }
+    return best;
+  }
   function mark(el, how){
     var words = !!el && !face(el) && !clipped(el), in1 = words && el.children.length === 1 && el.children[0];
     if (in1 && face(in1) && in1.offsetWidth > el.offsetWidth * .7){ el = in1; words = false; } // a link round a button's face
+    /* a button that is only a frame nobody sees, round something with a shape of its own (the round map, a colour, an eye): that goes down, not the frame. Its tint used to fill the frame, a square shadow behind a round map (the owner, 2 Jan 2027) */
+    if (el && !words){ var seen = core(el); if (seen) el = seen; }
     if (last){ last.removeAttribute("data-press"); last.removeAttribute("data-held"); ["--press-x", "--press-y", "--press-rest", "--press-tr", "--press-ink"].forEach(function(k){ last.style.removeProperty(k); }); if (!last.getAttribute("style")) last.removeAttribute("style"); }
     last = el; if (!el) return;
     /* it stands on an edge that it knows itself (--raised, cosy.css): it goes down onto it by its own rules. Measuring it here froze the look of the moment before: pressed while see-through, its paper came back
