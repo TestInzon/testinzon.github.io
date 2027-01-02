@@ -61,7 +61,7 @@ at=lambda x,z,q=0,r=0:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(q,3
 fr=lambda x,z,q=0.,s=1.,up=0.:[round(float(CM[0]+x),2),round(float(CM[1]+z),2),round(float(q)%TAU,3),round(float(s),3)]+([round(float(up),2)] if up else [])
 REST=[at(16.5,-61.5,0)[:3]+['pitstop']] # where one rests and is refreshed: [x, z, turned, what] (rest-core.js knows the kinds)
 STAND=dict(stall=at(66,-84,-.7,3),board=at(27,-58.6,0,2),flag=at(4.4,-43.4,0,1.4))
-BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-120,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(103,-60,1.7))]
+BE=[at(*p) for p in ((64,58,.6),(61,62,-2.6),(-86,38,1.9),(-56,48.6,-2.9),(-114,-14,-1.57),(112,-24,-1.57),(6,92,3.0),(103,-60,1.7))]
 def off(s,side,far): i=int(round(s))%LAP; t=TD[i]; q=TR[i]+np.array([-t[1],t[0]])*side*far; return q[0]-CM[0],q[1]-CM[1],math.atan2(t[0],t[1]) # beside the track: side +1 is its right
 def park(): # what stands where, for world-circuit.js: [x, z, turned (its front looks along +z when 0), how large, how far off the ground]
     o=dict(gantry=[fr(9,-50.6,-HP_)],pits=[fr(-4,-73.4,0)],stand=[fr(x,-38.6,math.pi) for x in (-21.5,-10,1.5,13)],wheel=[fr(-96,6,1.95)],board=[fr(-34,-39.6,math.pi+.35)],desk=[fr(27,-58.6,math.pi)],rostrum=[fr(4.4,-43.2,math.pi)])
@@ -173,6 +173,8 @@ if __name__=='__main__':
         i+=1
     print('bridges',BR)
     head=dict(v=1,name='circuit',mid=[float(v) for v in CM],box=BOX,s=S,nx=NX,nz=NZ,lo=round(lo,4),unit=.02,water=WATER,pond=list(POND),bridges=BR,benches=[b[:3] for b in BE],lamps=r2(LA),road=r2(ROAD[::6]),ways=[r2(np.vstack([w[::5],w[-1:]])) for w in WAYS],track=dict(line=r2(TR),half=HALF),stand=dict(STAND,rest=REST),park=PARK,yard=[YC[0],YC[1],YARD],apron=APRON,isles=[])
+    for b in BE:      # a bench stands dry, its feet and the ground before it (a new shore had put one into the sea, 2 Jan 2027)
+        f=(b[0]+.9*math.sin(b[2]),b[1]+.9*math.cos(b[2])); h=min(Y[int(round((z-BOX[1])/S)),int(round((x-BOX[0])/S))] for x,z in (b[:2],f)); assert h>WATER+.3,('a bench in the water',b,h)
     print('file',write(OUT+'/circuit.land',head,[('h',hb),('k',np.array(run,np.uint8)),('trees',B2(tr)),('rocks',B2(bl))])); W=1184 if len(sys.argv)>2 else 2376; HH=round(W*(BOX[3]-BOX[1])/(BOX[2]-BOX[0])); P=paint(W,HH,T,K,Y); im=Image.fromarray((srgb(P)*255+.5).astype(np.uint8))
     im.save(OUT+'/circuit-look.png')
     for w,n in ((1188,"circuit"),(594,"circuit-s")): im.resize((w,round(w*HH/W)),Image.LANCZOS).save(OUT+'/'+n+'.webp',quality=80,method=6)

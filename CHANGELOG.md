@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1119.0] — 2027-01-02 AEDT — The bench by the sea on Race day island stands dry again
+
+- **Race day island**: the softer shore had put one bench into shallow water. It stands on the sand now.
 ## 💬 [2.1118.0] — 2027-01-02 AEDT — Nothing lies over a title any more, and every name can be read
 
 - **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". These stood on the list of small things
