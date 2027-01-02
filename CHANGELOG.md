@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1128.0] — 2027-01-02 AEDT — A shout in a race no longer lies on the line above it
+
+- **Why:** "Catch up!" lay right on "Lap 2: some words are gone" (seen in our own clip)
+- **Now:** a shout stands under the world's line of words, whichever came first (circuit-race.js, below)
+- **Checked by:** check-v2-circuit-loop.js; check-v2-scripts.js now also finds two functions of one name in one place
+- **Status:** On Test, not on Live. No Firebase change, nothing new stored or sent. Real phones unchecked
+
 ## ✨ [2.1127.0] — 2027-01-02 AEDT — Paddy copies a friend's special move, in his own funny way
 
 - **Why:** the owner, 1 January: with Sense "he can also copy a fellow nearby player's ability with a negative caveat to it (like can't fly that far obviously but cartoonishly trying)"; 2 January: "a 60 second cooldown before being able to copy again (ensure there is an indicator …)"
@@ -22,7 +29,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Off in one step:** `S.COPIES = false` in square.js (then also take the half sentence about copying out of own-moves.js)
 - **Checked by:** tests/check-v2-move.js, check-v2-sense.js (24 checks), sense.mjs with two people
 - **Status:** On Test, not on Live. No Firebase change. Two real accounts and real phones unchecked
-
 ## 🎨 [2.1126.0] — 2027-01-02 AEDT — Mud one sees and feels, and room to drive after Go
 
 - **Why:** four small things seen in our own clip of a hosted race: the mud lay hidden under one's own car, a hoverboard stood in the car's back wheel a second after Go, the round buttons changed colour three times in a race, and on Lyle's card an arrow lay on "Medium" and the row looked switched off
