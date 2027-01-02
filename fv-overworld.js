@@ -115,12 +115,12 @@ window.TPOverRace = (function(){
     fetch("square.html").then(function(r){ return r.text(); }).then(function(h){ var m = /\}\)\("(\.js\?v=[\d.]+)", "([^"]*)", "([^"]*)", "([^"]*)"\)/.exec(h), L = []; if (!m) return; m[2].split(" ").concat(m[3].split(" ")).forEach(function(u){ if (!/^https:/.test(u)) L.push(/\.js$|\?/.test(u) ? u : u + m[1]); }); L.push(m[4].split(" ")[0]); MORE.forEach(function(u){ L.push(u + VER); });
       (function next(){ var u = L.shift(); if (!u || open_) return; fetch(u, { priority: "low" }).then(function(r){ return r.blob(); }).catch(function(){}).then(next); })(); }).catch(function(){ fetched = false; });
   }
-  var MORE = ["world-beyond.js", "world-circuit.js", "world-race.js", "circuit-core.js", "circuit.js", "circuit-race-core.js", "circuit-race.js", "count-in.js", "review.js", "goals.js", "verse-source.js", "square-ride.js"];
+  var MORE = ["world-beyond.js", "world-circuit.js", "world-race.js", "circuit-core.js", "circuit.js", "circuit-race-core.js", "circuit-wheel.js", "circuit-race.js", "count-in.js", "review.js", "goals.js", "verse-source.js", "square-ride.js"];
 
   /* ── off to the circuit ── */
   function made(P, H, B, v, laps){      // people first, then bots; in no fixed order: nobody has the front row for being the host
     if (!v) return null; var L = H.slice(0, MOST), now = page.now(); for (var i = L.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; } function who(id){ var p = P[id]; return { id: id, name: p.name || "", avatarId: p.avatarId || "koala", look: p.look || null, level: p.difficulty || "medium" }; }
-    var c = K.call({ k: v.k, people: L.map(who), bots: B.slice(0, MOST - L.length).map(who), laps: laps }); return c && { id: c.seed.toString(36) + Math.floor(now / 1000).toString(36), t: now + WAIT, k: v.k, ver: v.ver, made: now, call: c };
+    var c = K.call({ k: v.k, people: L.map(who), bots: B.slice(0, MOST - L.length).map(who), laps: laps, stunts: !!K.STUNTS }); return c && { id: c.seed.toString(36) + Math.floor(now / 1000).toString(36), t: now + WAIT, k: v.k, ver: v.ver, made: now, call: c };
   }
   /* the page's own start asks here first. True: it is taken care of */
   function start(room){

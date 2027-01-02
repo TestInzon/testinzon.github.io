@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1121.0] — 2027-01-02 AEDT — Races at the circuit are driven like everything in 13 Universe
+
+- **Why:** the owner asked whether a race uses the world's driving controls, and said yes to it: nobody should have to learn a second way to drive
+- **Now:** the stick or W A S D steer, Boost (Shift), Jump (Space) and drift (Jump held in a bend) work as on every vehicle out there, with the same buttons in the same places, for all seven vehicles. One drives through the words that come next. Tapping them, or 1, 2, 3, still works, and then it steers by itself
+- **The verse wins:** the Boost starts empty and only right words fill it; the third in a row fills more, a full one goes off by itself. Wrong words slow one for a moment
+- **How:** circuit-wheel.js lays the road out straight and lets ride-core.js drive on it, so the numbers are the world's own; what is counted stays in circuit-race-core.js, and bots and friends on older pages race along as before. A verse driven alone keeps its own way and its best times
+- **Fair:** 200 races in numbers (tests/check-v2-circuit-wheel.js): tapped and steered come home within a second of each other, a slide is worth two seconds, knowing the verse eleven
+- **On the screen:** on a phone held upright the answers stand over the stick and the buttons, held sideways between them. The perfect start is W now, since Space jumps
+- **Mended on the way:** the verse's bar stood off centre on computers, beside a map that isn't there in a race. What a page says of a vehicle that can't boost in the world could not be read by others
+- **Asleep for now:** the pieces of a loop and a mud patch are in the code, switched off (STUNTS = false in circuit-race-core.js); they come on their own
+- **Off in one step:** ON: false in circuit-wheel.js
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Real phones are still unchecked
+
 ## ✨ [2.1120.0] — 2027-01-02 AEDT — Lyle lines up a race at the circuit, with 2, 3 or 5 laps
 
 - **Why:** the owner asked for a character at the race track who can start a real race, with laps, bots and friends, as an alternate version of Fast & Victorious that seals the Word

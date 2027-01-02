@@ -10,7 +10,7 @@
    Turned away, it comes round again by itself after a little while, and it looks at whoever looks at it.
    Nothing here knows about accounts, shells or rooms. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { loadCharacter } from './characters3d.js?v=2.1120.0';
+import { loadCharacter } from './characters3d.js?v=2.1121.0';
 
 export const FACE = .7;
 const FOV = 22, TAN = Math.tan(FOV * Math.PI / 360), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;

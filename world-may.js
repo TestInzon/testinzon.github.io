@@ -50,7 +50,7 @@ var ROWS = {
   /* the two buttons above Jump and the one for speed, two of the faces, three things in the bag, and the map's way home */
   fly:       "+<+++++--+---<-- +--",
   own:       "+<+++++--+---<-- +++",
-  boost:     "--------++------ +--",
+  boost:     "--------++-----+ +--",
   joy:       "+--------------- +++",
   dance:     "+<-------------- +++",
   sit:       "+<-------------- +++",

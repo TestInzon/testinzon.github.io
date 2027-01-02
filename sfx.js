@@ -181,6 +181,7 @@
     /* v2.900.0: a push on the road (level 1 to 3): a breath of wind and notes that climb, a leap, a gift */
     raceBoost:[140, function(t, j, o){ var l = o && o.level || 1, L = [[N.G4, N.C5], [N.G4, N.C5, N.E5], [N.C5, N.E5, N.G5, N.C6]][l - 1]; noise(t, 0.2 + l * 0.14, { freq: 420, to: 1800 + l * 900, gain: 0.05 + l * 0.022, q: 0.7, attack: 0.05 }); L.forEach(function(f, i){ tone(f, t + i * 0.055, i === L.length - 1 ? 0.2 : 0.09, { type: "triangle", gain: 0.075 + l * 0.012 }); }); }],
     raceUp:   [300, function(t, j){ noise(t, 0.34, { freq: 700, to: 2600, gain: 0.07, q: 0.8, attack: 0.1 }); tone(N.C5, t, 0.3, { type: "triangle", gain: 0.09, to: N.G5 }); }],
+    raceMud:  [300, function(t, j){ noise(t, 0.16, { freq: 420, to: 130, gain: 0.16, q: 0.9 }); noise(t + 0.13, 0.22, { freq: 300, to: 90, gain: 0.13, q: 0.8 }); noise(t + 0.3, 0.2, { freq: 360, to: 120, gain: 0.09, q: 0.9 }); }],
     raceGift: [200, function(t, j){ noise(t, 0.12, { freq: 2200, to: 5200, gain: 0.08, q: 0.8 }); [N.E5, N.G5, N.C6].forEach(function(f, i){ tone(f, t + 0.03 + i * 0.05, 0.16, { type: "triangle", gain: 0.09 }); }); }],
     racePassed:[1500,function(t, j){ noise(t, 0.3, { freq: 2600, to: 420, gain: 0.07, q: 0.8, attack: 0.05 }); }],
     /* Stamp the Word */

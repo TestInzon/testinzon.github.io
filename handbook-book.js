@@ -97,7 +97,8 @@ var PARTS = [
       { show: "fv" },
       { h: ["Two kinds of race", "두 가지 경주"], rows: [
         ["pencil", ["Classic", "클래식"], ["Type the verse to move your car. Up to {room.showdown} players. The steps below are for this one.", "말씀을 입력하면 차가 달려요. 최대 {room.showdown}명까지 할 수 있어요. 아래 설명은 클래식이에요."]],
-        ["flag", ["Universe", "유니버스"], ["Drive it yourself at the circuit of 13 Universe, up to {fv.over} players. At every arch, pick the words that come next, and after the last lap seal the verse. Lyle at the start line opens the lobby too.", "13 유니버스 경주장에서 직접 운전해요. 최대 {fv.over}명이에요. 문마다 다음에 오는 말씀을 고르고, 마지막 바퀴를 돈 뒤 말씀을 인쳐요. 출발선의 라일도 로비를 열어 줘요."]],
+        ["flag", ["Universe", "유니버스"], ["Drive it yourself at the circuit of 13 Universe, up to {fv.over} players. Take the lane with the words that come next. Each right one fills your Boost. After the last lap, seal the verse.", "13 유니버스 경주장에서 직접 운전해요. 최대 {fv.over}명이에요. 다음 말씀이 있는 길로 모세요. 맞힐 때마다 부스트가 차요. 마지막 바퀴를 돈 뒤 말씀을 인쳐요."]],
+        ["users", ["Lyle", "라일"], ["At the circuit’s start line he opens this lobby for you: verse, laps, bots and who may come in.", "경주장 출발선에서 이 로비를 열어 줘요. 구절, 바퀴 수, 봇, 누가 들어올지 고르면 돼요."]],
         ["users", ["Choose at the top of the lobby", "로비 맨 위에서 고르세요"], ["The host or a co-host picks, and everybody goes together. Afterwards you are back in the same lobby. Alone, you choose it before you start.", "호스트나 공동 호스트가 고르면 모두 함께 가요. 끝나면 같은 로비로 돌아와요. 혼자 할 때는 시작하기 전에 골라요."]] ] },
       { h: ["How it goes", "이렇게 해요"], steps: [
         [["Choose your verses", "구절을 고르세요"], ["Read them once more under Preview passage.", "본문 미리보기에서 한 번 더 읽어 보세요."]],
