@@ -64,6 +64,14 @@ while read -r _ sha ref _; do
     for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$(git rev-parse --show-toplevel)" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/conch.mjs" hook > "$D/conch.txt" 2>&1; ok=$?; [ $ok = 0 ] && break; done
     [ $ok = 0 ] || { cut -c1-400 "$D/conch.txt" | head -20; echo "NOT PUSHED: a window in 13 Universe is drawn again and again, or a press in it gets lost, see above (node tests/conch.mjs, SAY=1)"; exit 1; }
   fi
+  # what lies over 13 Universe on a computer with a mouse, in big and small windows, EN + KO (tests/world-screen.mjs with TP_MOUSE=1, under a minute): from v2.1124.0 on "Settings" ran down the
+  # edge letter by letter in every window under 900, and only the long run asked for a mouse (3 January 2027). A busy computer gets a second chance
+  if grep -qE '^(world-screen|world-map|world-songs|near|square|cosy|visit|tests/world-screen)' "$D/real"; then
+    git worktree prune; git worktree add -q --detach "$D/mouse" "$sha" || exit 1
+    for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE TP_MOUSE=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/mouse/tests/world-screen.mjs" mouse > "$D/mouse.txt" 2>&1; ok=$?; [ $ok = 0 ] && break; done
+    git worktree remove --force "$D/mouse"
+    [ $ok = 0 ] || { grep -v '^ok' "$D/mouse.txt" | cut -c1-400 | head -20; echo "NOT PUSHED: something over 13 Universe is cut, small or lies on something else on a computer, see above (TP_MOUSE=1 node tests/world-screen.mjs)"; exit 1; }
+  fi
   # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
   # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
   if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))' && ! was_right costumes; then

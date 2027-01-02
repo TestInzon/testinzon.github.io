@@ -6,7 +6,7 @@
    Where it lies is worked out on each one: the body, a shell, a fin, a hat or a scarf are read once, and it lies as close behind them as it can without touching. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.1181.0';
+import { coated } from './models3d.js?v=2.1182.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, CLOTH = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: THREE.DoubleSide }), MADE = new Map(), LIES = new WeakMap();
 /* one folded wing: a slim bundle, thick below the nose and thin at the tip, with the folds of the cloth along it */
 function bundle(L, s, col, nu, nv) {

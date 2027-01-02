@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1182.0] — 2027-01-03 AEDT — Buttons in small windows are whole again
+- 🐛 In 13 Universe on a computer "Settings" no longer runs down the edge letter by letter when the window is small: there the cog stands alone.
+- 🐛 On the narrowest phones Coach Hup's three buttons are whole words again, all ten faces are in sight at once, and "Change in My house" stays inside his card.
+
 ## 💬 [2.1181.0] — 2027-01-03 AEDT — Words in 13 Universe no longer lie on each other
 - 🐛 A long hint at the top of 13 Universe no longer ends under Settings on an open Fold or a tablet, nor under the map and Friends on a phone held sideways. It keeps to the room between them.
 - 🐛 "You're there: The lake" no longer covers what the merchant calls out. Their words wait until the line has gone, and what a villager says stays below it.
