@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1161.0] — 2027-01-02 AEDT — The garage opens, dresses and arranges smoothly on slow devices
+- **Why:** the owner: "there's also lag in the arranging garage feature on slow device. assess whole garage for optimisation", "for slower devices this game MUST be optimised"
+- **Opening:** one garage had the cars of all ten characters built for it, and so had 13 Universe. Now each car is built when it is asked for. A full garage is furnished one piece after the other. Longest stop on a processor slowed four times: from 1.8 to 0.2 seconds (the sky's 23 seconds went with v2.1157.0)
+- **Arranging:** the search for a free place close by took up to 50 ms, for every message of the mouse, many for each picture; now at most 6 ms, once for each picture. The line round a piece is worked out faster
+- **Graphics at Low and Medium:** My house, Home's garage and a friend's house took no notice of it but for a few dots. Low now draws the light garage: 45% fewer dots, a quarter fewer triangles, no moving shadows, 30 pictures a second. Medium: 18% fewer dots, the shadow follows every second picture, every fourth while a piece is in the hand. High is as it was
+- **Dressing and poses:** the fur under something new is laid flat a little at a time, while the old look still stands there; the first pose no longer waits while the garden's posts are counted; the picture for Home's door is only taken once the chip has nothing else to do
+- **Same as before:** where everything stands, and how it looks at High
+- **Prevention:** tests/garage-press.mjs times the opening and the search too; tests/check-v2-garage-press.js says that Low is light in all three places and that one garage builds one car
+- **Open:** real devices; putting on an accessory still holds a processor slowed four times for 0.3 seconds
+
 ## 🐛 [2.1160.0] — 2027-01-02 AEDT — 3D places wait for the chip on the side again
 - **Mended:** in v2.1157.0 a comment in app-common.js had taken the next line with it, the one that waits until the graphics chip has made its shaders. Every 3D place asked too early and stood still until the chip was done. It was never on only13
 - **Prevention:** tests/check-v2-loads.js, asked before every push, finds any work that has slipped behind a "//". It fails on v2.1157.0; in all other scripts and pages there is none

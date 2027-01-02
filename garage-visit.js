@@ -34,8 +34,7 @@
     var i = info(), who = avatar(i), badge = RRG.achievementsVisibleFor(i);
     if (live() || room === who || (badge && !i.achievements && Date.now() - since < 1800)) return;      // their badges a moment later: they stand on the shelf
     room = who; if (H3){ H3.end(); H3 = null; var c = $("hsCanvas"), n = c.cloneNode(); c.replaceWith(n); $("hsView").classList.remove("is-3d"); }
-    var lite = Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4;
-    TPGarage.solid(VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: lite, badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched, looked: function(){ if (look) look.used(); } }); }).then(function(h){
+    TPGarage.solid(VER).then(function(m){ return m.open($("hsCanvas"), { id: who, calm: calm(), lite: TPGarage.lite(), badges: badge ? Math.min(5, Object.keys(i.achievements || {}).length) : 0, touched: touched, looked: function(){ if (look) look.used(); } }); }).then(function(h){
       if (room !== who){ h.end(); return; } H3 = h; size(); shown = JSON.stringify(scene());
       return h.show(scene()).then(function(){ if (H3 !== h) return; size(); h.start(); h.react("hello"); requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("hsView").classList.add("is-3d"); size(); }); }); });
     }).catch(function(e){ if (e) console.warn("visit", e); $("hsView").classList.add("no-3d"); paint(); });

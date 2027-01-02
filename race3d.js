@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1160.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1160.0';
-import { fit, model } from './models3d.js?v=2.1160.0';
-import { makeRoad, bump } from './race-road.js?v=2.1160.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1160.0';
-import { AIR, airOf } from './race-air.js?v=2.1160.0';
+import { loadCharacter } from './characters3d.js?v=2.1161.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1161.0';
+import { fit, model } from './models3d.js?v=2.1161.0';
+import { makeRoad, bump } from './race-road.js?v=2.1161.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1161.0';
+import { AIR, airOf } from './race-air.js?v=2.1161.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1566,7 +1566,7 @@ function paint(shell, rows, total) {
   if (!running && !grid) { running = true; requestAnimationFrame(loop); }
   return true;
 }
-for (const ch of CHARS) build(ch);
+if (!window.__raceCarsOnly) for (const ch of CHARS) build(ch);      // a race needs all ten at hand. Somebody's garage and 13 Universe ask for one car at a time: until v2.1161.0 all ten were built for it, which held a slow laptop for over a second
 /* another place, or another stretch of the same one. It is fetched first; until
    it is here, and while a race is on, the road stays as it is. */
 const defs = {}, heavy = new Set(); let wanted = { id: 'circuit', from: 0, to: 1 };

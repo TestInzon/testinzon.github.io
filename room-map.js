@@ -65,11 +65,12 @@ export function* making(room, id) {
   /* what the pieces fill */
   const busy = (list = []) => { const B = { lo: new Uint32Array(N), hi: new Uint32Array(N), rug: new Uint8Array(N) }; for (const p of list) { const C = Math.cos(p.q) * p.s, S = Math.sin(p.q) * p.s, P = p.P.P; for (let i = 0; i < P.length; i += 3) { const x = p.x + P[i] * C + P[i + 2] * S, z = p.z - P[i] * S + P[i + 2] * C, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; const c = b * NX + a; if (p.rug) B.rug[c] = 1; else bit(B.lo, B.hi, c, Math.max(.001, p.y + P[i + 1] * p.s)); } } return B; };
   const none = busy();
+  /* the point that was in the way a moment ago is asked first: three centimetres further on it mostly still is, and a search close by took 50 ms for a beanbag (v2.1161.0) */
   function free(kind, P, s, at, B) {
     const C = Math.cos(at.q) * s, S = Math.sin(at.q) * s, L = P.P, rug = kind === 'rug', floor = rug || kind === 'floor';
-    for (let i = 0; i < L.length; i += 3) { const x = at.x + L[i] * C + L[i + 2] * S, z = at.z - L[i] * S + L[i + 2] * C, y = at.y + L[i + 1] * s, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) return false; const c = b * NX + a;
-      if ((floor || kind === 'lamp') && (z > KEEP.front || x < KEEP.left || x > KEEP.right) || floor && L[i + 1] * s < .06 && ground[c] !== 1) return false; if (rug) { if (B.rug[c] || lo[c] & 7 || plate(c)) return false; continue; }
-      const k = Math.floor(Math.max(y, .001) / STEP), own = i < P.soft; if (k >= TOP) continue; if (k < 32 ? (lo[c] | (own ? kl[c] : 0) | B.lo[c]) & 1 << k : (hi[c] | (own ? kh[c] : 0) | B.hi[c]) & 1 << (k - 32)) return false; }
+    for (let n = 0, i = P.hit < L.length ? P.hit : 0; n < L.length; n += 3, i += 3, i < L.length || (i = 0)) { const x = at.x + L[i] * C + L[i + 2] * S, z = at.z - L[i] * S + L[i + 2] * C, y = at.y + L[i + 1] * s, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) return P.hit = i, false; const c = b * NX + a;
+      if ((floor || kind === 'lamp') && (z > KEEP.front || x < KEEP.left || x > KEEP.right) || floor && L[i + 1] * s < .06 && ground[c] !== 1) return P.hit = i, false; if (rug) { if (B.rug[c] || lo[c] & 7 || plate(c)) return P.hit = i, false; continue; }
+      const k = Math.floor(Math.max(y, .001) / STEP), own = i < P.soft; if (k >= TOP) continue; if (k < 32 ? (lo[c] | (own ? kl[c] : 0) | B.lo[c]) & 1 << k : (hi[c] | (own ? kh[c] : 0) | B.hi[c]) & 1 << (k - 32)) return P.hit = i, false; }
     return true;
   }
   /* on a wall: as far out as the wall is there, on a part of it that is even; a garland holds on to it with its two ends only, and hangs clear of what is between them */

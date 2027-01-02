@@ -17,7 +17,9 @@
   "use strict";
   var KEY = "tp_garage_over", page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, ""), OTHER = { home: "house", house: "home" }[page], root = document.documentElement, got = null, img = null, view = null, mine = null, going = 0, put = 0;
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4; }
+  /* the garage's own light version: no fur, no shadows, no blades of grass, a third of the dots. For a small weak phone, and since v2.1161.0 for whoever has Graphics at Low, or whose
+     device settled there by itself: until then that changed nothing here (the owner, 2 Jan 2027: "for slower devices this game MUST be optimised") */
+  function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4 || !!(window.TPGL && TPGL.eased && TPGL.eased() >= 4); }
 
   // The strip a phone paints under the site goes on in the ground's colour where the room reaches the bottom of the window (homescreen.js)
   var GROUND = { dolphin: "#E0C690", wombat: "#A9CE77", turtle: "#FDDE89", cockatoo: "#A0D47A", koala: "#6B944A", platypus: "#92C26D", kookaburra: "#9EAD63", magpie: "#D9A07A", kangaroo: "#C57D52", wallaby: "#93D169" }, footOf = "";

@@ -18,6 +18,8 @@ const os = require("os"), url = require("url");
   let most = 0, n = 0; const g = M.making(room(true), "koala"); for (;;) { const a = performance.now(), r = g.next(); most = Math.max(most, performance.now() - a); n++; if (r.done) break; } check("it is done in small pieces", n > 40 && most < 120, [n, Math.round(most)]);
   const box = [{ mesh: new X.Mesh(new X.BoxGeometry(.5, .5, .5).translate(0, .25, 0)), m: new X.Matrix4() }], P = M.shape(box), at = { x: -2.9, z: -1.6, q: 0 }; check("a small piece fits into it, and not behind the wall", !!all.fits("floor", P, 1, at) && !all.fits("floor", P, 1, { x: -2.9, z: -3, q: 0 }));
   const F = read("furnish3d.js"); check("a press waits for the small pieces, never for all at once", /if \(free\) \{ await soon\(\);/.test(F) && /makin?g\(room/.test(F)); check("the page measures the room beforehand", /things\.soon\(\)/.test(read("house.js")));
+  check("a garage at Low is the light one, in one's own house and in a friend's", /eased\(\) >= 4/.test((/function lite\(\)\{.*/.exec(read("garage-room.js")) || [""])[0]) && /lite: TPGarage\.lite\(\)/.test(read("garage-visit.js")) && /lite: TPGarage\.lite\(\)/.test(read("house.js")) && /lite: TPGarage\.lite\(\)/.test(read("home-room.js")));
+  check("one garage has one car built, not ten", /if \(!window\.__raceCarsOnly\) for \(const ch of CHARS\) build\(ch\)/.test(read("race3d.js")));
   check("the shaders of the things are put together beforehand too", /extra = new THREE\.Group\(\)/.test(F) && /await o\.ready\(g, over\)/.test(F));
   fs.rmSync(dir, { recursive: true, force: true }); console.log((fail ? "FAILED " + fail + ", " : "") + "passed " + pass); process.exit(fail ? 1 : 0);
 })();
