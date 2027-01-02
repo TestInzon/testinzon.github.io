@@ -42,7 +42,7 @@ async function names(size, lang){
 }
 /* the very first look glides from where the opening picture was taken to behind whoever arrives: over things, never through them (the well's roof, Jan 2, 2027, seen in a row of pictures), and no lamp, roof or tree beside the eye fills the picture where it ends */
 async function glide(size){
-  const p = await open(size, "en"); await K.hand(p); const o = await p.evaluate(() => { const bad = [], look = [], E = [[7.6, 5.6, 11.5], [-.6, 1.1, -1]]; let n = 0; for (let i = 0; i < 9; i++){ const at = S.arrive(), m = V.G.me; if (!V.roomy(...at)) look.push(at.map(v => +v.toFixed(2))); hop(at[0], at[1]); m.q = at[2]; V.look.yaw = at[2] + Math.PI; ff(1.5, 20); V.from(E, .01, 1.9);
+  const p = await open(size, "en"); await K.hand(p); const o = await p.evaluate(() => { const bad = [], look = [], E = [[7.6, 5.6, 11.5], [-.6, 1.1, -1]]; let n = 0; for (let i = 0; i < 9; i++){ const at = S.arrive(), m = V.G.me; if (!V.roomy(...at)) look.push(at.map(v => +v.toFixed(2))); hop(at[0], at[1]); m.q = at[2]; V.look.to.yaw = V.look.yaw = at[2] + Math.PI; ff(1.5, 20); V.from(E, .01, 1.9);
     for (let k = 0; k < 40; k++){ ff(.05, 20); const c = V.cam.position; n++; for (const [a, b] of [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]){ const t = V.ground.tall(c.x + a, c.z + b); if (t > c.y - .35){ bad.push([i, k, +c.x.toFixed(1), +c.y.toFixed(1), +c.z.toFixed(1), +t.toFixed(1)]); break; } } } } return { n, bad: bad.slice(0, 6), look }; });
   check(`${size}: the first look glides over what stands on its way`, o.n > 300 && !o.bad.length, o); check(`${size}: and ends where nothing stands before the eye`, !o.look.length, o.look); await p.close();
 }

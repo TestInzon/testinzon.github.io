@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1116.0] — 2027-01-02 AEDT — Newcomers arrive all round the fountain
+
+- **Why:** since v2.1049.0 the first look at 13 Universe had to be a free one, and only five spots by the fountain were left for everybody who comes. On Sunday at noon many come at once; our own stress test found it
+- **Arriving:** anywhere round the fountain now, more than sixty places instead of five, always with the fountain in sight and nothing before the eye, never onto somebody's toes (square.js, arrive)
+- **Friends:** who has a friend there already arrives a few steps beside them
+- **A full square:** when many stand there, the eye still gets the free way right behind and before oneself (square-walk.js, roomy)
+- **So it doesn't come back:** tests/spot.mjs lets 1,500 arrive and looks how they spread, then a hundred in a row, then somebody with a friend there. tests/first-minute.mjs looked sideways at the end of its first look, mended
 ## 🐛 [2.1115.0] — 2027-01-02 AEDT — More of the verse on small phones, every word to tap in sight
 
 - **Verses in 13 Universe**: with a study plan, a small phone shows four lines of the verse instead of two. Where the verse comes from stands in one short line.
