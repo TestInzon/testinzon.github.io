@@ -1272,6 +1272,12 @@ body.in-round .roundbar{ display:flex; }
 .acct-row-main b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .acct-row-main span{ display:block; color:var(--ink-mid); font-size:.85rem;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* on a phone the two buttons stand under the name: beside them it was cut to "Ne…", and nobody could tell which account they'd switch to */
+@media (max-width:480px){
+  .acct-row:has(button){ flex-wrap:wrap; }
+  .acct-row:has(button) .acct-row-main{ flex:1 0 calc(100% - 44px); }
+  .acct-row button[data-acct-switch]{ margin-left:44px; }
+}
 .acct-active-tag{ font-size:.8rem; font-weight:700; color:var(--accent); white-space:nowrap; }
 .pp-music-row{ display:flex; align-items:center; gap:12px; font-size:.95rem; }
 .pp-music-row .track-sub{ flex:1; }
@@ -2179,6 +2185,9 @@ body.game-page.stamp-page #testPanel:not(.st-finished) .st-wait-line{ display:no
   body.game-page.stamp-page #stageMain .st-chip{ padding:8px 12px; min-height:44px; }
   /* v2.310.0: with many words hidden the chips go on below the screen: the verse stays in sight above them */
   body.game-page.stamp-page.in-round .st-verse{ position:sticky; top:62px; z-index:3; }
+  /* a verse so long that its words to tap would have no room under it: set closer, and where that isn't enough it scrolls away with the page (stSee in stamp.html) */
+  body.game-page.stamp-page.in-round .st-verse.is-snug{ font-size:1rem; line-height:1.55; padding:8px 12px; }
+  body.game-page.stamp-page.in-round .st-verse.is-long{ position:static; }
   body.game-page.stamp-page .st-bank{ gap:7px; }
   /* v2.131.0: the race stands above the verse. It used to come after
      everything else, below the edge of the screen, so nobody saw it. */

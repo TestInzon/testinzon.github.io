@@ -344,7 +344,7 @@
       finished = num(ev.words) >= P.words || num(ev.pct) >= P.pct;      // v2.405.0: a round given up after a word or two is none
       var bits = bitsOf(ev.verses), people = (ev.people || []).filter(function(id, i, a){ return id && a.indexOf(id) === i; });
       if (!people.length && !newToday(d, bits)) note = "";      // the same verses once more: not a word about shells
-      else if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = "low";
+      else if (num(ev.pct) < P.pct || num(ev.words) < P.words) note = num(ev.pct) < P.pct ? "low" : "few";      // all right in a round of four words is not "get 60% right"
       else if (people.length){
         var pair = people.length === 1 ? String(people[0]).replace(/[.#$\/\[\]]/g, "") : "";
         if (num(d.tog) >= P.togDay) note = "togDay";
@@ -818,6 +818,7 @@
     gift: { en: "Daily gift {n}", ko: "오늘의 선물 {n}" }, double: { en: "Daily gift doubled {n}", ko: "오늘의 선물 두 배 {n}" },
     welcome: { en: "Welcome gift {n}", ko: "환영 선물 {n}" }, guest: { en: "Brought from your guest play {n}", ko: "게스트 때 모은 조가비 {n}" },
     low: { en: "Get {pct}% right to earn shells for a round.", ko: "{pct}% 이상 맞히면 조가비를 받아요." },
+    few: { en: "Get {words} words or more right to earn shells for a round.", ko: "{words}단어 이상 맞히면 조가비를 받아요." },
     soloDay: { en: "Rounds alone give shells {soloDay} times a day. Play with others for more.", ko: "혼자 하는 라운드는 하루 {soloDay}번까지 조가비를 받아요. 함께하면 더 받을 수 있어요." },
     togDay: { en: "That's all the shells for rounds today. More tomorrow.", ko: "오늘 라운드로 받을 조가비는 다 받았어요. 내일 또 만나요." },
     pair: { en: "Playing with only the same person gives shells {samePair} times a day. Invite somebody else too.", ko: "같은 사람과 둘이서는 하루 {samePair}번까지 조가비를 받아요. 다른 사람도 초대해 보세요." },

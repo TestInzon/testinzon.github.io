@@ -103,7 +103,7 @@ function open(host, o){
   if (now && now.key === o.key && now.host === host) return now;
   close();
   if (!host || !ok() && !o.side) return null;      // Impostor: without 3D its ending is drawn
-  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm(), first: o.at[1], one: o.side ? o.side.beats.one : o.at[1] + ONE, photo: o.side ? o.side.beats.photo : o.at[1] + PHOTO, gaps: [], from: 0 };
+  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm(), first: o.at[1], oneAt: o.side ? o.side.beats.one : o.at[1] + ONE, photo: o.side ? o.side.beats.photo : o.at[1] + PHOTO, gaps: [], from: 0 };
   var n = o.order.length;
   host.classList.add("p3-on");
   var box = S.box = el("p3" + (S.calm ? " p3-calm" : ""), host); box.setAttribute("data-place", o.place);
@@ -214,7 +214,7 @@ function frame(S, at){
   // the results page is gone (back in the lobby): nothing to draw, and soon nothing to keep
   if (S.host.offsetParent === null) { S.lastAt = 0; S.gone = S.gone || at; if (at - S.gone > 2500) close(); return; }
   S.gone = 0;
-  if (S.calm){ var still = e >= S.one ? "one" : "podium"; if (S.still !== still){ S.still = still; S.scene.draw(e); } }
+  if (S.calm){ var still = e >= S.oneAt ? "one" : "podium"; if (S.still !== still){ S.still = still; S.scene.draw(e); } }
   else if (S.scene.draw(e) !== false) pace(S, at);
   words(S, e); if (!S.calm) sounds(S, e);
 }
@@ -254,7 +254,7 @@ function words(S, e){
 /* Impostor: which side won, when it is there and once more under the last picture, with how it happened. Everybody's name
    stands over their head in that picture, and nowhere before it: nobody is picked out. */
 function sideWords(S, e){
-  var d = S.o.side, key = S.drawn ? "end" : S.calm ? (e >= S.one ? "end" : "won") : e >= S.photo - 250 ? "end" : e >= S.first + 260 && e < d.beats.behind - 150 ? "won" : "", id = key + S.lang;
+  var d = S.o.side, key = S.drawn ? "end" : S.calm ? (e >= S.oneAt ? "end" : "won") : e >= S.photo - 250 ? "end" : e >= S.first + 260 && e < d.beats.behind - 150 ? "won" : "", id = key + S.lang;
   if (S.wordKey !== id){
     S.wordKey = id; S.box.setAttribute("data-win", d.win); S.one.textContent = ""; S.one.classList.toggle("on", !!key);
     if (key){ el("p3-head", S.one, t(d.head)); if (key === "end") el("p3-how", S.one, t(d.how)); }
@@ -320,7 +320,7 @@ function fits(S){
    on anything, and a page that stops for a moment never leaves anybody in the air for good. */
 function drawn(S, why){
   if (S.dead || S.drawn) return;
-  var o = S.o, d = o.side, town = d.win === "town"; S.drawn = true; S.why = why || S.why || ""; clearInterval(S.eye);
+  var o = S.o, d = o.side, town = d.win === "town"; S.drawn = true; S.drawnAt = performance.now(); S.why = why || S.why || ""; clearInterval(S.eye);
   if (S.scene) try { S.scene.dispose(); } catch(e){} S.scene = null; S.view.textContent = "";
   if (window.console && console.info) console.info("podium3d: the ending is drawn, " + S.why);
   var face = function(id, i, side){ var p = o.people[id], q = el("p3-doll" + (p.me ? " me" : ""), side); q.style.setProperty("--i", i); q.innerHTML = "<span class=\"p3-hop\">" + avatarHTML(p) + "</span><small class=\"p3-tag on" + (p.me ? " me" : "") + "\">" + label(o, id) + "</small>"; };
@@ -383,5 +383,5 @@ function round(host, x){
 function lasts(win){ return beats(win).photo + 2600; }
 setInterval(warmRoom, 1500);
 /* keep: for tests on a computer without a graphics chip (?3d=always, as in race3d.js) */
-var Podium3D = window.Podium3D = { wait: WAIT, recap: recap, ok: ok, warm: warm, round: round, lasts: lasts, beats: beats, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
+var Podium3D = window.Podium3D = { wait: WAIT, recap: recap, ok: ok, warm: warm, round: round, lasts: lasts, beats: beats, open: open, close: close, skip: skip, active: function(){ return !!now; }, over: function(){ return !!now && !!now.shown && (now.drawn ? performance.now() - now.drawnAt > 6000 : time(now) > now.photo + 2600); } /* everybody stands together and only waves on: other things may come again */, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
 })();

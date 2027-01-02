@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1180.0] — 2027-01-03 AEDT — Stamp on a phone: the words to tap are in sight as a verse opens
+
+- **stamp.html, app.css:** since the big clock, the words to tap began below the edge of a phone's screen in about half of all verses, the very first one (1:1) among them, and in two or three long verses they could not be reached at all, because the verse stays on top while one scrolls. Now each new verse opens with at least two rows of words in sight: a long verse is set a little tighter, a very long one scrolls along, and the page goes down only as far as it must. Whoever moves the page by hand is left alone
+- **shells.js:** everything right in a round of four words was told "Get 60% right to earn shells". It says now how many words it takes
+- **podium3d.js, bell.js, impostor-cine.js:** the bell was gone for as long as Impostor's results stood, so invites and friend requests waited until the lobby. It comes back once the celebration is over
+- **podium3d.js:** with "less movement" chosen on the device, an ending never came to its last picture, everybody together
+- **app.css:** Account, "Accounts on this device": on a phone the other account's name was cut to two letters beside Switch and Remove, on the smallest to none. The buttons stand under the name there
+- **tests:** check-v21730.js, words-in-sight.mjs (new: all 404 verses on five phone sizes, English and Korean), kept.mjs, ending-goes.mjs, check-v22790.js
+- **Status:** For only13. No Firebase change
+
 ## 🐛 [2.1179.0] — 2027-01-03 AEDT — Wheel tracks without dotted lines, and Origin knows everybody
 - **Why:** found in the last stress test before the opening
 - **Wheel tracks:** since v2.1177.0 a track asked how wide a dot of the screen is behind an if. Neighbouring dots may disagree there, and on some phones a line turns into dots, as on the faces in v2.483.0. It is asked first of all now. Nothing looks different where it was right

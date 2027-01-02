@@ -168,6 +168,7 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
   let seen = 0; files.filter(f => f !== "leave-seat.js").forEach(f => { for (const m of read(f).matchAll(/\b(?:lsSet|ssSet|setItem)\(\s*([^,\n]+?)\s*,/g)){ const e = m[1]; if (LOOSE.test(e)) continue; seen++;
     const lit = (e.match(/^["'`]([^"'`]+)["'`]/) || [])[1], name = (e.match(/^[A-Z_]+/) || [])[0], k = lit || defs[f + "|" + name] || defs[name];
     check(f + ": \"" + (k || e) + "\" is on the list of what goes at sign-out (leave-seat.js, THEIRS) or of what stays (this check)", !!k && known(k)); } });
+  check("on a phone the other accounts' names stand whole, with Switch and Remove under them", /@media \(max-width:480px\)\{\s*\.acct-row:has\(button\)\{ flex-wrap:wrap; \}\s*\.acct-row:has\(button\) \.acct-row-main\{ flex:1 0 calc\(100% - 44px\)/.test(require("fs").readFileSync(require("path").join(__dirname, "..", "app.css"), "utf8")));
   check("the keys were found", seen > 40);
   check("a new key would be caught", !known("tpDraftOfMine"));
   console.log("check-v21730: " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

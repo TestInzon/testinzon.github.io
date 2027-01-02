@@ -86,7 +86,7 @@
   // once its results stand and the podium is over. It says nothing about roles.
   window.__tpPrizeWait = function(){
     const room = impState.room; if (!room) return false;
-    return !!now || podium() || room.status === "starting" || (room.status === "playing" && ((room.imp || {}).phase !== "results" || impState.bankKey !== impState.code + ":" + room.round));
+    return !!now || (podium() && !(Podium3D.over && Podium3D.over())) || room.status === "starting" || (room.status === "playing" && ((room.imp || {}).phase !== "results" || impState.bankKey !== impState.code + ":" + room.round));
   };
   // Called once, when the page is ready: did they come by Play?
   function arrive(){
