@@ -13,7 +13,7 @@ let n = 0, bad = 0; const check = (w, ok, x) => { n++; if (!ok) { bad++; console
   check('a grain comes and goes softly', most < .3, +most.toFixed(2));
   check('a puff knows how high it is over the ground', F && F.some(v => v > .5 && v < 1.5) , F && F.slice(0, 3)); check('and thins out towards it', /high = vg\.z \+/.test(read('spray.js')));
   check('vehicles say where the ground is', /spray\(S, o\.lite \? \d+ : \d+, G\.show, \(x, z\) => level\(G, x, z\)\)/.test(read('ride3d.js')));
-  const W = read('world-tracks.js'); check('the notches in a track are not drawn while one rushes past', /\* \(1\. - uGo\)/.test(W) && /uGo\.value = /.test(W)); check('and never finer than the picture', /fwidth\(p\.y\)/.test(W)); check('a piece of track fades before its place is needed', /mod\(uPut/.test(W));
+  const W = read('world-tracks.js'); check('the notches in a track are not drawn while one rushes past', /\* \(1\. - uGo\)/.test(W) && /uGo\.value = /.test(W)); check('and never finer than the picture', /gW = fwidth\(vU\); bool wheel/.test(W) && /gW\.y \* vL/.test(W) /* asked first of all: tests/check-v24830.js */); check('a piece of track fades before its place is needed', /mod\(uPut/.test(W));
   /* the light of a drift: enough of its grains at any time that one coming or going isn't seen */ const R = read('ride3d.js'), m = R.match(/if \(n && m % 4 < 2\) dust\.puff\([^;]*?\.95 \+ n \* \.25, (\.\d+), (\.\d+),/), few = R.match(/r\.spk = \(r\.spk \|\| 0\) \+ dt \* \(o\.lite \? (\d+)/);
   check('the light of a drift stands, it does not pulse', m && few && few[1] / 2 * m[1] >= 5, m && few && [few[1], m[1]]);
   console.log('check-v2-trails: ' + (bad ? bad + ' of ' + n + ' failed' : n + ' passed')); process.exit(bad ? 1 : 0);

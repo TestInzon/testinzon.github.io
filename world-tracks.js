@@ -10,7 +10,7 @@
      It is drawn on everybody's own device from the steps it sees anyway: nothing goes over the wire.
      A place may say it in its own land file (head.feel.ground, square/WORLD.md): { sand: { keep: 40, deep: 1 }, … }; whatever says nothing has these: */
 import { THREE } from './impostor-3d/stage.js';
-import { HEAD } from './land-light.js?v=2.1178.0';
+import { HEAD } from './land-light.js?v=2.1179.0';
 /* keep: seconds until it is gone; deep: how clearly one sees it (0: none there) */
 export const GROUND = { snow: { keep: 46, deep: 1 }, sand: { keep: 34, deep: .85 }, road: { keep: 14, deep: .34 }, grass: { keep: 7, deep: .16 }, stone: null, wood: null, water: null };
 /* whose feet: 0 pads and toes, 1 three thin toes, 2 a web, 3 one long foot, 4 a smooth hollow */
@@ -25,7 +25,7 @@ export function tracks(o) {
       void main(){ float age = (uNow - iHow.x) / iHow.y; vU = position.xz * 2.; vL = iLie.w; vK = vec3(mod(iHow.w, 10.), iHow.z * smoothstep(1., .55, age) * smoothstep(0., .16, uNow - iHow.x + .02) /* it comes softly, and goes softly before a newer one takes its place */ * smoothstep(0., ${LAST}., ${N}. - mod(uPut - 1. - float(gl_InstanceID), ${N}.)), step(9.5, iHow.w));
         float c = cos(iAt.w), s = sin(iAt.w); vec2 q = position.xz * iLie.zw, r = vec2(q.x * c + q.y * s, -q.x * s + q.y * c); vec4 w = vec4(iAt.x + r.x, iAt.y + dot(r, iLie.xy), iAt.z + r.y, 1.); if (age >= 1.) w.y -= 900.;
         vP = w.xyz; vec4 p = viewMatrix * w; vD = -p.z; vK.y *= 1. - smoothstep(18., 34., vD); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: HEAD + `varying vec2 vU; varying vec3 vK; varying float vL; uniform float uGo;
+    fragmentShader: HEAD + `varying vec2 vU; varying vec3 vK; varying float vL; uniform float uGo; vec2 gW; /* how wide a dot of the screen is: asked first of all in main. Behind an if, neighbouring dots disagree and some phones draw dotted lines (tests/check-v24830.js) */
       float pad(vec2 p, vec2 c, vec2 r){ return 1. - length((p - c) / r); }
       float toe(vec2 p, vec2 a, vec2 b, float r){ vec2 d = b - a; float k = clamp(dot(p - a, d) / dot(d, d), 0., 1.); return 1. - length(p - a - d * k) / (r * mix(1.25, .8, k)); }
       float shape(vec2 p){ float k = vK.x, x = abs(p.x);
@@ -34,10 +34,10 @@ export function tracks(o) {
         if (k < 2.5) { float a = max(max(toe(p, vec2(0., -.6), vec2(0., .82), .17), toe(vec2(x, p.y), vec2(0., -.6), vec2(.66, .60), .17)), pad(p, vec2(0., -.55), vec2(.34, .36))), w = min(1. - smoothstep(.0, .9, x - (p.y + .8) * .46) * 2., .74 - p.y) * step(-.7, p.y); return max(a, min(w, .22)); }
         if (k < 3.5) return max(pad(p, vec2(0., -.52), vec2(.50, .44)), max(toe(p, vec2(0., -.5), vec2(0., .80), .34), pad(vec2(x, p.y), vec2(.52, .22), vec2(.20, .34))));
         if (k < 4.5) return pad(p, vec2(0.), vec2(.92));
-        float w = k < 5.5 ? .11 : .5, e = k < 5.5 ? abs(x - .86) : x, z = p.y * vL * 3.3, f = fwidth(p.x), g = max(w, f * 1.5); /* never thinner than the picture can show; paler instead (main, below) */
+        float w = k < 5.5 ? .11 : .5, e = k < 5.5 ? abs(x - .86) : x, z = p.y * vL * 3.3, f = gW.x, g = max(w, f * 1.5); /* never thinner than the picture can show; paler instead (main, below) */
         /* the notches: none where they would be finer than the picture can show, and none while one rushes past them. At nine metres a second a notch is where the next one was a picture ago, so they jumped and flickered */
-        return (1. - e / g) * .9 - .42 * smoothstep(.12, .0, abs(fract(z + e / w * .45) - .5) - .12) * (1. - smoothstep(.12, .35, fwidth(p.y) * vL * 3.3 + f / w * .45)) * (1. - uGo); }
-      void main(){ bool wheel = vK.x > 4.5; float d = shape(vU), a = vK.y * smoothstep(1.02, .86, max(abs(vU.x), wheel ? 0. : abs(vU.y))); if (wheel) { float w = vK.x < 5.5 ? .11 : .5; a *= min(1., w / max(1e-4, fwidth(vU.x) * 1.5)) * clamp((1. - abs(vU.y)) * vL / ${SEAM * 4}, 0., 1.); /* one piece fades out while the next comes in, so no seam is darker or lighter */ } if (a < .02 || d < -.45) discard;
+        return (1. - e / g) * .9 - .42 * smoothstep(.12, .0, abs(fract(z + e / w * .45) - .5) - .12) * (1. - smoothstep(.12, .35, gW.y * vL * 3.3 + f / w * .45)) * (1. - uGo); }
+      void main(){ gW = fwidth(vU); bool wheel = vK.x > 4.5; float d = shape(vU), a = vK.y * smoothstep(1.02, .86, max(abs(vU.x), wheel ? 0. : abs(vU.y))); if (wheel) { float w = vK.x < 5.5 ? .11 : .5; a *= min(1., w / max(1e-4, gW.x * 1.5)) * clamp((1. - abs(vU.y)) * vL / ${SEAM * 4}, 0., 1.); /* one piece fades out while the next comes in, so no seam is darker or lighter */ } if (a < .02 || d < -.45) discard;
         float in_ = smoothstep(-.06, .48, d), rim = smoothstep(-.45, -.10, d) * (1. - smoothstep(-.10, .06, d)); /* pressed in, and a small wall pushed up round it that catches the light */
         float light_ = mix(.55, 1., uDay); vec3 c = vec3(.5) - in_ * a * mix(vec3(.105, .125, .150), vec3(.165, .125, .070), vK.z) * light_ + rim * a * .075 * light_; gl_FragColor = vec4(c, 1.); }` }), id);
   m.side = THREE.DoubleSide; const mesh = new THREE.Mesh(g, m); mesh.name = 'tracks'; mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.raycast = () => {}; mesh.userData.noShadow = 'prints in the ground'; mesh.visible = false; o.S.add(mesh);

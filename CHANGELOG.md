@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1179.0] — 2027-01-03 AEDT — Wheel tracks without dotted lines, and Origin knows everybody
+- **Why:** found in the last stress test before the opening
+- **Wheel tracks:** since v2.1177.0 a track asked how wide a dot of the screen is behind an if. Neighbouring dots may disagree there, and on some phones a line turns into dots, as on the faces in v2.483.0. It is asked first of all now. Nothing looks different where it was right
+- **Origin:** an account from the first days without any character, which opened Origin before every other page, was asked "First, who are you?" when it began a room, and then its own name counted as taken. Now it is Finn there too, as on its own screen, and the room opens. Whoever still holds one of the first five animals is written down as Finn in Origin's rooms as well
+- **Also:** the notice "That didn't load" in Origin showed the marks of a page in the middle of its first word
+- **Prevention:** tests/check-v24830.js was red for the tracks; tests/check-v2-avatar-id.js now asks Origin's own way in too, and that no notice is made safe twice
+- **Checks:** tests/steps.mjs waits up to 20 seconds for Home, not 6. It asks where "Go home" leads. On a busy computer without a graphics chip the way took longer now and then, and it always got there
+- **Status:** No Firebase change. Private copy only, no real phone
+
 ## 🐛 [2.1178.0] — 2027-01-03 AEDT — Where Fish is offered, the throw works
 
 - At many a bank Fish was offered, and after one had turned round on the spot it said "The water is too far away here." Only some directions were tried, and which ones hung on where one faced. It now throws into the water it has found, as long as the way there is free.
