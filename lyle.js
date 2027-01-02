@@ -57,7 +57,7 @@ root.TPLyle = function(o){
   if (!o.mute) o.near.add({ id: "lyle", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, who: W.name, can: may, go: function(){ talk(); } });
   /* somebody waits in a lobby for everyone: it can be joined here at once */
   var shown = ""; function told(L){ list = (L || []).filter(function(x){ return x && x.people && x.people.length; }); if (o.mute) return; var a = list[0], k = a ? a.code : ""; if (k !== shown){ shown = k; o.near.drop("lyleJoin"); if (a) o.near.add({ id: "lyleJoin", at: [AT[0], AT[1]], r: 9, icon: "users", word: W.joinB, who: [a.people[0].name, a.people[0].name], can: may, go: function(){ join(a); } }); }
-    var m = V.G.me, near_ = m && Math.hypot(m.x - AT[0], m.z - AT[1]) < 175; if (a && near_ && !called[a.code] && !f && may()){ called[a.code] = 1; o.near.say(both("calls", { name: a.people[0].name }), { of: "lyle", rank: 2, ms: 5200 }); } if (stage === "ask") ask(); }
+    var m = V.G.me, near_ = m && Math.hypot(m.x - AT[0], m.z - AT[1]) < 175; if (a && near_ && !called[a.code] && !f && may() && !(o.called && o.called()) /* the calls on the screen say it already (screen-more.js) */){ called[a.code] = 1; o.near.say(both("calls", { name: a.people[0].name }), { of: "lyle", rank: 2, ms: 5200 }); } if (stage === "ask") ask(); }
   function join(a){ o.play("start"); o.go(RRG.GAME_CARDS.showdown.url + "?code=" + a.code); }
 
   function talk(){

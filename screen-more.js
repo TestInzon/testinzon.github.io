@@ -10,7 +10,7 @@
      const M = TPMore({ V, X, near, lead, host, l, lang, play, calm, touch, folk, friend, lobbies, game, free, mayCall, join, ride, face })       square.js, S.more_
         folk()      everybody heard: [{ id, name, x, z, near, friend, face, busy }]       friend(name)
         lobbies()   the lobbies open to everyone: [{ code, g, n, m, people: [{ name, avatarId, look }] }]       game(g) its name       race(o) true: that one races at the circuit       join(o)
-        free()      nothing else has the picture just now       mayCall() "all", "friends" or "": whose calls I may hear       ride() my ride comes
+        free(own)      nothing else has the picture just now (own: I ask for it myself, so the stamp of arriving is no reason to wait)       mayCall() "all", "friends" or "": whose calls I may hear       ride() my ride comes
      M.step(dt)   once a picture       M.add(name)   that friend and I play together (asked over, invited)       M.mates   their names       M.page()   the four switches       M.corner()   where the faces end       M.end()
 
    WHO COUNTS AS SOMEBODY I PLAY WITH: a friend, and nobody else (only friends have a face on the map). Eight seconds side by side are enough, or one of us is led to the other, or asks them over. They stay until
@@ -105,9 +105,9 @@ function TPMore(o){
   function under(e){ var a = null, d = 46; ring.querySelectorAll(".bs-b").forEach(function(b){ var r = b.getBoundingClientRect(), n = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); if (n < d){ d = n; a = b; } }); return a ? a.getAttribute("data-bs") : ""; }
   function mark(k){ if (k === over) return; over = k; ring.querySelectorAll(".bs-b").forEach(function(b){ b.classList.toggle("pick", b.getAttribute("data-bs") === k); }); if (k){ o.play("tick"); try { if (navigator.vibrate) navigator.vibrate(8); } catch(e){} } }
   function take(k){ shut(); if (!k) return; if (k === "rides"){ o.play("tap"); o.ride(); } else X.use(k, "press"); }
-  function open_(){ if (!H || H.up) return; if (o.free() && on("slide") && show()) H.up = true; }
+  function open_(){ if (!H || H.up) return; if (o.free(true) && on("slide") && show()) H.up = true; }
   if (bag){
-    listen(bag, "pointerdown", function(e){ if (e.button > 0 || !on("slide")) return; if (!ring.hidden){ shut(); skip = performance.now(); return; } H = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false, up: false }; H.t = setTimeout(open_, HOLD); try { bag.setPointerCapture(e.pointerId); } catch(x){} });
+    listen(bag, "pointerdown", function(e){ if (e.button > 0 || !on("slide")) return; if (!ring.hidden){ shut(); skip = performance.now(); return; } skip = 0; H = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false, up: false }; H.t = setTimeout(open_, HOLD); try { bag.setPointerCapture(e.pointerId); } catch(x){} });
     listen(bag, "pointermove", function(e){ if (!H || H.id !== e.pointerId) return; if (Math.hypot(e.clientX - H.x, e.clientY - H.y) > FAR){ H.far = true; if (!H.up && (e.pointerType !== "mouse" || e.buttons)) open_(); } if (H.up && H.far) mark(under(e)); });
     listen(bag, "pointerup", function(e){ var h = H; if (!h || h.id !== e.pointerId) return; clearTimeout(h.t); H = null; if (!h.up) return; skip = performance.now(); if (h.far) take(under(e)); /* held and let go again in the same place: they stay, a tap picks one */ });
     listen(bag, "pointercancel", function(e){ if (!H || H.id !== e.pointerId) return; clearTimeout(H.t); H = null; shut(); }); listen(bag, "contextmenu", function(e){ e.preventDefault(); });
@@ -132,7 +132,7 @@ function TPMore(o){
   X.row({ id: "screen", in: "set", icon: "<rect x='3.500' y='5' width='17' height='14' rx='3'/><circle cx='8' cy='9.500' r='1.700'/><path d='M12 9.500h5M12 15.500h5M7 15.500h2'/>", word: W.title, at: 35, page: page });
   if (o.near && ON.slide) setTimeout(function(){ if (!dead && on("slide") && o.touch()) o.near.say(W.hint, { hint: "bagSlide", by: "bag", can: function(){ return !X.card && things().length > 1; } }); }, 70000);
 
-  here = { step: function(dt){ if (dead) return; mates(dt); calls(dt); shorts(dt); if (!ring.hidden && !o.free()) shut(); }, add: function(n){ if (o.friend(n)) add(n); }, get mates(){ return shown.slice(); }, get call(){ return C && C.o.code; }, ask: ask, page: page, changed: changed, open: show, shut: shut, el: box,
+  here = { step: function(dt){ if (dead) return; mates(dt); calls(dt); shorts(dt); if (!ring.hidden && !o.free(true)) shut(); }, add: function(n){ if (o.friend(n)) add(n); }, get mates(){ return shown.slice(); }, get call(){ return C && C.o.code; }, ask: ask, page: page, changed: changed, open: show, shut: shut, el: box,
     corner: function(){ if (box.hidden || !box.offsetParent) return null; return [box.offsetLeft + box.offsetWidth + 4, box.offsetTop + box.offsetHeight + 4]; },
     end: function(){ dead = true; shut(); if (H) clearTimeout(H.t); off_.forEach(function(f){ f(); }); [box, call, ring].forEach(function(e){ e.remove(); }); el.classList.remove("cl-on", "bs-open"); here = null; } };
   return here;
