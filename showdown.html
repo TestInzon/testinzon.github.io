@@ -2,52 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Pages</title>
 <script>
-// ── Clean start on Live (v2.106.0) ──
-// The site that stood at 13pages.github.io before this one kept its
-// saves in the browser under the three keys below, and nothing else.
-// A visitor's first page here clears them, once, before any other
-// script reads storage; everything they do afterwards stays. It does
-// nothing at any other address, Test included. A sign-in is never
-// touched, nor a save this site made (only ours carries "nl"). The
-// snippet is identical in every page and stays the first script:
-// tests/check-v21060.js.
+/* LEADS ON TO THE NEW ADDRESS (tools/lead-on.mjs) */
 (function(){
-  if (window.location.hostname !== "13pages.github.io") return;
-  try {
-    var ls = window.localStorage, done = "tp_clean_start";
-    if (ls.getItem(done)) return;
-    try { ls.setItem(done, "1"); } catch(e){}
-    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
-    ls.removeItem("thirteenPagesKbHint");
-    ls.removeItem("heavenlyExamBuddy");
-    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
-  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+  if (location.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  var c = document.documentElement.classList, t = ""; try { t = localStorage.getItem("tp_theme"); } catch(e){}
+  c.add("on"); if (t === "dark" || t === "light") c.add(t);
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com wss://here-6f36b990d0.pages.dev; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Fast &amp; Victorious — moved</title>
-<!-- v2.31.0 (the owner, 22 Dec 2026): the Fast & Victorious game page
-     moved from showdown.html to fast-victorious.html, renamed
-     ahead of Go Live while the audience is still testers. This
-     file is now only a redirect stub, so an old link — a shared
-     room invite, a bookmark, a saved session link — still lands
-     in the game. The script carries the query string and the
-     hash across verbatim (room codes and fragments travel in
-     them); the meta refresh is the no-script fallback to the
-     bare new page, and the link below is the visible way
-     through if neither fires. The stub carries no shell, no
-     Firebase, nothing else. Internal identifiers were NOT
-     renamed: the game is still game:"showdown" in rooms, its
-     classes are still sd-*, its achievements showdown_*. -->
-<script>
-  window.location.replace("fast-victorious.html" + window.location.search + window.location.hash);
-</script>
-<meta http-equiv="refresh" content="0; url=fast-victorious.html">
+<noscript><meta http-equiv="refresh" content="0; url=https://only13.pages.dev/showdown.html"></noscript>
+<link rel="canonical" href="https://only13.pages.dev/showdown.html">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+html{--ground:#F7FAFC;--ink:#0B2545;color-scheme:light}
+@media (prefers-color-scheme:dark){html:not(.light){--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}}
+html.dark{--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}
+html,body{background:var(--ground);color:var(--ink)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;font:18px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@keyframes later{from{visibility:hidden}to{visibility:visible}}
+html.on main{animation:later 1ms 1.5s both}
+h1{font-size:28px;margin:0 0 8px}p{margin:0 0 20px}
+a{display:inline-block;padding:14px 28px;border-radius:999px;background:#0B63D1;color:#fff;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #FFB400;outline-offset:3px}
+</style>
 </head>
 <body>
-<p>This game has moved. <a href="fast-victorious.html">Continue to Fast &amp; Victorious</a>.</p>
+<main>
+<h1>13 Pages has moved</h1>
+<p>It opens at its new address: only13.pages.dev<br><span lang="ko">새 주소에서 열려요: only13.pages.dev</span></p>
+<a id="go" href="https://only13.pages.dev/showdown.html" target="_top">Open 13 Pages <span lang="ko">· 열기</span></a>
+</main>
+<script>
+(function(){
+  var l = location, go = document.getElementById("go"); if (l.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  go.href = "https://only13.pages.dev" + (l.pathname === "/index.html" ? "/" : l.pathname.replace(/\/{2,}/g, "/")) + l.search + l.hash;
+  l.replace(go.href);
+})();
+</script>
 </body>
 </html>

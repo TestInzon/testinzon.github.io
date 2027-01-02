@@ -16,7 +16,7 @@
      TPDevice.all              the download: state(), start(), pause(), stop(), drop(), look()                                */
 (function(){
   "use strict";
-  var w = window, d = document, n = w.navigator || {}, ON = true;
+  var w = window, d = document, n = w.navigator || {}, ON = false;
   var release = (function(){ var s = d.currentScript, m = s && /\?v=(\d+\.\d+\.\d+)/.exec(s.src || ""); return m ? m[1] : ""; })();
   var newest = "", oldest = "", ears = { "new": [], change: [] };
   function say(k, x){ ears[k].slice().forEach(function(f){ try { f(x); } catch(e){} }); }

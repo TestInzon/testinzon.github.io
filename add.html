@@ -1,396 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Pages</title>
 <script>
-// ── Clean start on Live (v2.106.0) ──
-// The site that stood at 13pages.github.io before this one kept its
-// saves in the browser under the three keys below, and nothing else.
-// A visitor's first page here clears them, once, before any other
-// script reads storage; everything they do afterwards stays. It does
-// nothing at any other address, Test included. A sign-in is never
-// touched, nor a save this site made (only ours carries "nl"). The
-// snippet is identical in every page and stays the first script:
-// tests/check-v21060.js.
+/* LEADS ON TO THE NEW ADDRESS (tools/lead-on.mjs) */
 (function(){
-  if (window.location.hostname !== "13pages.github.io") return;
-  try {
-    var ls = window.localStorage, done = "tp_clean_start";
-    if (ls.getItem(done)) return;
-    try { ls.setItem(done, "1"); } catch(e){}
-    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
-    ls.removeItem("thirteenPagesKbHint");
-    ls.removeItem("heavenlyExamBuddy");
-    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
-  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+  if (location.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  var c = document.documentElement.classList, t = ""; try { t = localStorage.getItem("tp_theme"); } catch(e){}
+  c.add("on"); if (t === "dark" || t === "light") c.add(t);
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com wss://here-6f36b990d0.pages.dev; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script>
-// ── A file that didn't come (v2.365.0) ──
-// GitHub may turn a request away when many people open the site at once, and
-// a weak line loses one now and then. One missing script of thirty used to
-// leave a dead page without a word. Now a style file or a picture is asked
-// for again by itself; for a script the page opens once more, a little later
-// each time (what has come is kept by the browser), and says so. A file that
-// never comes (an ad blocker, say) is let go of until the tab is closed.
-// The snippet is identical in every page and stands before the first file:
-// tests/check-v23650.js.
-(function(){
-  var WAIT = [1200, 3000, 7000, 15000], lost = [], gone = false, tries = {}, set = false, S = window.sessionStorage, KEY = "tp_again";
-  function mem(v){ try { if (v) S.setItem(KEY, JSON.stringify(v)); return JSON.parse(S.getItem(KEY) || "{}") || {}; } catch(e){ return null; } }
-  function plain(u){ return String(u).split(/[?#]/)[0]; }
-  function soon(n){ return WAIT[n] * (0.7 + Math.random() * 0.6); }
-  function own(u){ return u.indexOf(window.location.origin + "/") === 0; }
-  function say(over){
-    var ko = (document.documentElement.lang || "").indexOf("ko") === 0, box = document.getElementById("tpAgain") || document.createElement("div");
-    try { ko = ko || window.localStorage.getItem("tp_lang") === "ko"; } catch(e){}
-    if (!document.body) return;
-    box.id = "tpAgain"; box.setAttribute("role", "status");
-    box.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;margin:0 auto;max-width:420px;padding:14px 18px;border-radius:18px;background:#194990;color:#fff;font:500 16px/1.45 Lexend,'Noto Sans KR',system-ui,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28)";
-    box.textContent = over ? (ko ? "페이지 일부를 받지 못했어요. 잠시 뒤에 다시 열어 주세요." : "A part of this page didn't arrive. Please open it again in a moment.") : (ko ? "페이지 일부를 다시 받고 있어요…" : "Getting the rest of this page…");
-    if (over){
-      var b = document.createElement("button"); b.type = "button"; b.textContent = ko ? "다시 열기" : "Open it again";
-      b.style.cssText = "display:block;margin:12px auto 0;padding:10px 22px;min-height:44px;border:0;border-radius:999px;background:#fff;color:#194990;font:inherit;font-weight:700;cursor:pointer";
-      b.addEventListener("click", function(){ var m = mem(); if (m){ m.n = 0; m.no = {}; mem(m); } window.location.reload(); });
-      box.appendChild(b);
-    }
-    document.body.appendChild(box);
-  }
-  function once(){
-    if (set || !lost.length) return;
-    var m = mem(mem() || {}); if (!m) return say(true);   // a browser that keeps nothing: it can't count, so it asks
-    var page = plain(window.location.href), n = m.page === page ? m.n || 0 : 0, max = lost.some(own) ? WAIT.length : 2;
-    set = true;
-    if (n >= max){
-      m.no = m.no || {}; lost.forEach(function(u){ m.no[u] = 1; }); m.n = 0; mem(m);
-      if (lost.some(own)) say(true);
-      return;
-    }
-    say(false);
-    var go = function(){ if (navigator.onLine === false){ window.addEventListener("online", go, { once: true }); return; } m.page = page; m.n = n + 1; mem(m); window.location.reload(); };
-    setTimeout(go, soon(n));
-  }
-  window.addEventListener("error", function(e){
-    var t = e.target, tag = t && t.tagName, u = tag === "LINK" ? t.href : t && t.src, n;
-    if (!u || t.onerror) return;
-    if (tag === "SCRIPT"){
-      u = plain(u); if (!own(u) && navigator.webdriver) return;   // our own test computers can't reach Google
-      if (/\/visits\.js$/.test(u) || window.__tpWhole) return;
-      if (((mem() || {}).no || {})[u]){ gone = gone || /\/app-common\.js$/.test(u); return; }
-      lost.push(u); if (document.readyState === "complete") once();
-    } else if (own(u) && (tag === "IMG" || (tag === "LINK" && t.rel === "stylesheet"))){
-      n = tries[u] = (tries[u] || 0) + 1; if (n > WAIT.length) return;
-      setTimeout(function(){
-        if (!t.isConnected) return;
-        if (tag === "IMG"){ if (t.src === u) t.src = u; return; }
-        var c = t.cloneNode(); t.parentNode.replaceChild(c, t);
-      }, soon(n - 1));
-    }
-  }, true);
-  window.addEventListener("load", function(){
-    if (lost.length) return once();
-    if (gone) return say(true);
-    window.__tpWhole = true;
-    var m = mem(); if (m && m.n){ m.n = 0; mem(m); }
-  });
-})();
-</script>
-<script>/* all at once: every script this page needs, or the browser fetches them one by one (tools/files.js writes this line) */(function(v, l, m, f){ function ask(u, as, x){ var e = document.createElement("link"); e.rel = "preload"; e.as = as; if (x) e.crossOrigin = "anonymous"; e.href = /\.js$|\?/.test(u) ? u : u + v; document.head.appendChild(e); } l.split(" ").forEach(function(u){ ask(u, "script"); }); })(".js?v=2.1141.0", "one-app keyboard press rest soft icons ach-toast nav-groups sfx plain conn leave-seat one-lobby tally session-menu fresh shells character handbook liquid-glass desk bell door homescreen device friend-link firebase-config https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js safe https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js status app-common glide");</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="one-app.js?v=2.1141.0"></script>
-<script src="keyboard.js?v=2.1141.0"></script>
-<link rel="stylesheet" href="press.css?v=2.1141.0">
-<script src="press.js?v=2.1141.0"></script>
-<script src="rest.js?v=2.1141.0"></script>
-<script src="soft.js?v=2.1141.0" defer></script>
-<title>13 Pages — Add a friend</title>
-<!-- what a chat app shows under the link; it is the same for everybody and names nobody -->
-<meta property="og:title" content="A friend invited you to 13 Pages · 친구가 13 Pages로 초대했어요">
-<meta property="og:description" content="Study Revelation and play together. · 요한계시록을 함께 공부하고 플레이해요.">
-<meta property="og:site_name" content="13 Pages">
-<meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/favicon.ico?i=6" sizes="32x32">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=6">
-<link rel="apple-touch-icon" href="assets/homescreen/line-black-apple.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="13 Pages">
-<meta name="theme-color" content="#F7FAFC" data-light="#F7FAFC" data-dark="#0D141B">
-<link rel="stylesheet" href="app.css?v=2.1141.0">
-<link rel="stylesheet" href="status.css?v=2.1141.0">
-<link rel="stylesheet" href="icons.css?v=2.1141.0">
-<script src="icons.js?v=2.1141.0"></script>
-<script src="ach-toast.js?v=2.1141.0"></script>
-<script>
-// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
-// The Project theme preference (localStorage tp_theme:
-// light | dark | auto — shared with 13 Pages Origin on this
-// origin) is resolved and put on <html> before first paint, so a
-// dark-theme player never sees a flash of light. This snippet is
-// identical in every hub page; the live engine is in app-common.js.
-(function(){
-  try {
-    var v = window.localStorage.getItem("tp_theme");
-    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
-    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    if (dark) document.documentElement.setAttribute("data-theme", "dark");
-  } catch(e){}
-})();
-</script>
-<script>
-// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
-// The Project language preference (localStorage tp_lang:
-// en | ko — shared with 13 Pages Origin on this origin) is
-// resolved and put on <html lang> before first paint, so a
-// Korean player never sees a flash of English chrome. With no
-// stored choice, a Korean device (navigator.language ko-*)
-// preselects Korean for this page only — nothing is stored
-// until the player picks a language. This snippet is identical
-// in every page; the live engine is in app-common.js.
-(function(){
-  try {
-    var v = window.localStorage.getItem("tp_lang");
-    if (v !== "en" && v !== "ko"){
-      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
-      window.__tpLang = v;
-    }
-    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
-  } catch(e){}
-})();
-</script>
-<script>
-// ── Pre-paint boot data (v2.0.4, the owner's no-snapping rule) ──
-// Reads the locally cached account / guest profile before first paint
-// so the page can render in its final layout immediately and refresh
-// silently from Firebase — no loading swap, no layout shift.
-(function(){
-  window.__rrgBoot = { account: null, guest: false };
-  try {
-    // v2.13.0: the account cache is per slot; slot 0 keeps the
-    // legacy key (see rrgAccountCacheKey in app-common.js).
-    var cacheKey = "rrgAccountCache";
-    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
-    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
-    var raw = window.localStorage.getItem(cacheKey);
-    if (raw){
-      var c = JSON.parse(raw);
-      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
-    }
-    var gRaw = window.localStorage.getItem("rrgGuestProfile");
-    if (gRaw){
-      var g = JSON.parse(gRaw);
-      /* v2.27.0: the valid-pick set follows the registry —
-         the Aussie seven (an old-cast guest id is no longer
-         a completed pick, matching guestComplete()'s
-         avatarById gate in app-common.js).
-         v2.30.0: the set follows the registry again — the
-         cast of ten (magpie, kangaroo, wallaby joined). */
-      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
-      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
-    }
-    if (window.__rrgBoot.account || window.__rrgBoot.guest){
-      document.documentElement.classList.add("rrg-booted");
-    }
-  } catch(e){}
-})();
-</script>
-<script>
-// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
-// The remembered sidebar state (expanded / hidden — the mini state
-// was retired in v2.5.6; a stored "mini" loads as expanded) is put
-// on <html> before first paint, so the layout — content margin
-// included — is final from the first frame and never snaps.
-(function(){
-  try {
-    var v = window.localStorage.getItem("rrgSidebar");
-    if (v !== "hidden") v = "expanded";
-    document.documentElement.classList.add("sb-" + v);
-  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
-})();
-</script>
-<link rel="stylesheet" href="nav-groups.css?v=2.1141.0">
-<script src="nav-groups.js?v=2.1141.0" defer></script>
-<!-- v2.47.0: frosted corner pills in light mode (the owner, "let's do that"), loaded last. -->
-<link rel="stylesheet" href="selector.css?v=2.1141.0">
-<link rel="stylesheet" href="shells.css?v=2.1141.0">
-<link rel="stylesheet" href="character.css?v=2.1141.0">
-<link rel="stylesheet" href="handbook.css?v=2.1141.0">
-<link rel="stylesheet" href="bell.css?v=2.1141.0">
-<link rel="stylesheet" href="session-menu.css?v=2.1141.0">
-<link rel="stylesheet" href="motion.css?v=2.1141.0">
-<link rel="stylesheet" href="friend-link.css?v=2.1141.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.1141.0">
-<script src="sfx.js?v=2.1141.0"></script>
-<script src="plain.js?v=2.1141.0"></script>
-<script src="conn.js?v=2.1141.0"></script>
-<script src="leave-seat.js?v=2.1141.0"></script>
-<script src="one-lobby.js?v=2.1141.0"></script>
-<script src="tally.js?v=2.1141.0"></script>
-<script src="session-menu.js?v=2.1141.0"></script>
-<script src="fresh.js?v=2.1141.0"></script>
-<script src="shells.js?v=2.1141.0"></script>
-<script src="character.js?v=2.1141.0"></script>
-<script src="handbook.js?v=2.1141.0"></script>
-<script src="liquid-glass.js?v=2.1141.0" defer></script>
-<script src="desk.js?v=2.1141.0"></script>
-<script src="bell.js?v=2.1141.0"></script>
-<script src="door.js?v=2.1141.0"></script>
-<script src="homescreen.js?v=2.1141.0"></script>
-<script src="device.js?v=2.1141.0"></script>
-<script src="ahead.js?v=2.1141.0" async></script>
-<script src="friend-link.js?v=2.1141.0"></script>
-<script src="visits.js?v=2.1141.0" async></script>
+<noscript><meta http-equiv="refresh" content="0; url=https://only13.pages.dev/add.html"></noscript>
+<link rel="canonical" href="https://only13.pages.dev/add.html">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+html{--ground:#F7FAFC;--ink:#0B2545;color-scheme:light}
+@media (prefers-color-scheme:dark){html:not(.light){--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}}
+html.dark{--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}
+html,body{background:var(--ground);color:var(--ink)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;font:18px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@keyframes later{from{visibility:hidden}to{visibility:visible}}
+html.on main{animation:later 1ms 1.5s both}
+h1{font-size:28px;margin:0 0 8px}p{margin:0 0 20px}
+a{display:inline-block;padding:14px 28px;border-radius:999px;background:#0B63D1;color:#fff;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #FFB400;outline-offset:3px}
+</style>
 </head>
-<body class="narrow" data-glide>
-<canvas id="projBg" aria-hidden="true"></canvas>
-<div id="topbar"></div>
-<div id="sidebar"></div>
-<!-- What a friend's link opens: add.html?f=CODE (friend-link.js). One person, one button.
-     Who the code belongs to is for signed-in people only (the database rules), so
-     before that it says "A friend invited you", and the way in leads back here. -->
-<main class="ob-card fl-card" id="flCard">
-  <div class="fl-faces" id="flFaces"></div>
-  <h1 id="flH" tabindex="-1"></h1>
-  <p class="ob-sub" id="flSub"></p>
-  <div class="fl-acts" id="flActs"></div>
-  <p class="field-error" id="flErr" role="status"></p>
+<body>
+<main>
+<h1>13 Pages has moved</h1>
+<p>It opens at its new address: only13.pages.dev<br><span lang="ko">새 주소에서 열려요: only13.pages.dev</span></p>
+<a id="go" href="https://only13.pages.dev/add.html" target="_top">Open 13 Pages <span lang="ko">· 열기</span></a>
 </main>
-
-<script src="firebase-config.js?v=2.1141.0"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.1141.0"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.1141.0"></script>
-<script src="app-common.js?v=2.1141.0"></script>
-<script src="glide.js?v=2.1141.0"></script>
 <script>
-"use strict";
-// ── The page a friend's link opens ──
-// view: wait, invited (nobody signed in), ask, in (they asked too), out, friends, self, gone, away
-const CODE = TPFriendLink.here();
-const add = { view: "wait", uid: "", name: "", avatarId: "", asked: "", busy: false, routed: false, fresh: false, drawn: "", since: 0 };
-const LOOKED = ["dolphin", "wombat", "turtle", "cockatoo", "koala", "platypus", "kookaburra", "magpie", "kangaroo", "wallaby"];
-function face(who, cls){ return '<span class="' + cls + '">' + avatarHTML(who) + "</span>"; }
-function button(what, key, cls){ return '<button type="button" class="' + (cls || "ob-wide") + '" data-add="' + what + '"' + (add.busy ? " disabled" : "") + ">" + RRG.label(key) + "</button>"; }
-const VIEWS = {
-  wait: function(){ return ['<span class="fl-blank"></span>', RRG.t("add.title"), RRG.t("signin.loading"), ""]; },
-  invited: function(){
-    const guest = guestComplete();
-    return ['<div class="ob-hero">' + LOOKED.map(function(id){ return avatarHTML({ avatarId: id }); }).join("") + "</div>", RRG.t("add.invitedH"),
-      RRG.t("add.invitedSub") + (guest ? " " + RRG.t("add.guestNote") : ""),
-      '<div class="ob-two">' + button("create", "pw.create", "primary ob-wide") + button("signin", "pw.signIn") + "</div>" + button("look", "add.look", "ob-textbtn")];
-  },
-  ask: function(){ return [theirs(), named("add.askH"), named("add.askSub"), button("add", add.busy ? "fr.sending" : "add.btn", "primary ob-wide")]; },
-  "in": function(){ return [theirs(), named("add.inH"), RRG.t("add.inSub"), button("add", add.busy ? "fr.sending" : "add.btn", "primary ob-wide")]; },
-  out: function(){ return [both(), named("add.outH"), named("add.outSub"), button("home", "signin.goHome", "primary ob-wide")]; },
-  friends: function(){ return [both(), named("add.friendsH"), RRG.t("add.friendsSub"), button("friends", "add.toFriends", "primary ob-wide") + button("home", "signin.goHome")]; },
-  self: function(){ return [face(RRG.identity() || {}, "fl-them"), RRG.t("add.selfH"), RRG.t("add.selfSub"), '<button type="button" class="primary ob-wide" data-friend-share>' + RRG.label("fl.share") + "</button>" + button("home", "signin.goHome")]; },
-  blocked: function(){ return [theirs(), named("add.blockedH"), RRG.t("add.blockedSub"), button("unblock", "block.undo", "primary ob-wide") + button("home", "signin.goHome")]; },
-  gone: function(){ return ["", RRG.t("add.goneH"), RRG.t("add.goneSub"), button("home", "signin.goHome", "primary ob-wide")]; },
-  away: function(){ return ["", RRG.t("add.awayH"), RRG.t("add.awaySub"), button("again", "add.again", "primary ob-wide")]; }
-};
-function named(key){ return RRG.t(key, { name: add.name }); }
-function theirs(){ return face(add, "fl-them"); }
-function both(){ return theirs() + face(RRG.identity() || {}, "fl-me"); }
-function paint(){
-  const v = VIEWS[add.view](), key = JSON.stringify(v);
-  if (key === add.drawn) return;
-  const first = !add.drawn, pressed = document.activeElement && $("flActs").contains(document.activeElement);
-  add.drawn = key;
-  const put = function(){
-    if ($("flFaces").dataset.html !== v[0]){
-      $("flFaces").dataset.html = v[0]; $("flFaces").innerHTML = v[0];
-      $("flFaces").classList.toggle("hidden", !v[0]);
-      $("flFaces").classList.toggle("is-new", add.fresh);   // yours steps in beside theirs, once, when it has just happened
-      add.fresh = false;
-    }
-    $("flH").textContent = v[1]; $("flSub").textContent = v[2]; $("flActs").innerHTML = v[3];
-  };
-  if (first) put(); else TPGlide.around($("flCard"), put);
-  if (pressed) $("flH").focus({ preventScroll: true });   // read out, and the next Tab starts from here
-}
-function show(view, fresh){
-  if (fresh && add.view !== view) add.fresh = true;
-  if (add.view !== view) add.since = performance.now();
-  add.view = view;
-  paint();
-}
-function say(words){ TPGlide.say($("flErr"), words || ""); }
-// Where the two stand, from the account's own lists. The rest of the site's rules: RRG.friendState.
-const STANDS = { blocked: "blocked", friends: "friends", "in": "in", out: "out" };
-let asking = 0;
-async function lookUp(){
-  const me = RRG.user.uid, turn = ++asking, db = RRG._db, once = function(path){ return db.ref(path).once("value").then(function(s){ return s.val(); }); };
-  add.asked = me;
-  const late = setTimeout(function(){ if (turn === asking && add.view === "wait") show("away"); }, 9000);   // an answer that still comes is shown all the same
-  try {
-    if (!CODE) return show("gone");
-    if (RRG.profile && CODE === RRG.profile.friendCode) return show("self");
-    const uid = await once("friendCodes/" + CODE);
-    if (turn !== asking) return;
-    if (!uid || typeof uid !== "string") return show("gone");
-    if (uid === me) return show("self");
-    const got = await Promise.all(["users/" + uid + "/profile/username", "users/" + uid + "/profile/avatarId", "users/" + me + "/friends/" + uid, "users/" + me + "/friendRequests/in/" + uid, "users/" + me + "/friendRequests/out/" + uid, "users/" + me + "/blocked/" + uid].map(once));
-    if (turn !== asking) return;
-    if (!got[0]) return show("gone");   // the account behind it was deleted
-    add.uid = uid; add.name = got[0]; add.avatarId = got[1] || "";
-    show(got[5] ? "blocked" : got[2] ? "friends" : got[3] ? "in" : got[4] ? "out" : "ask");
-  } catch(e){ if (turn === asking) show("away"); }
-  finally { clearTimeout(late); }
-}
-async function send(){
-  if (add.busy) return;
-  if (navigator.onLine === false) return say(RRG.t("fr.sendFailed"));
-  add.busy = true; say(""); paint();
-  const slow = setTimeout(function(){ say(RRG.t("add.slow")); }, 8000);
-  const result = await RRG.sendFriendRequest(CODE);
-  clearTimeout(slow); add.busy = false;
-  const stands = STANDS[RRG.friendState(add.uid)] || "out";
-  if (result.ok || stands !== "out" || RRG.friendState(add.uid) === "out"){ say(""); show(stands, true); }
-  else { say(result.msg); paint(); }
-}
-async function unblock(){
-  if (add.busy) return;
-  add.busy = true; say(""); paint();
-  const result = await RRG.unblock(add.uid);
-  add.busy = false; add.unblocked = true;
-  if (result.ok) lookUp(); else { say(result.msg); paint(); }
-}
-function follow(){
-  if (!RRG.ready || add.routed) return;
-  if (!RRG.user){ add.asked = ""; asking++; return show(CODE ? "invited" : "gone"); }
-  if (!RRG.profile) return;   // it reports again when it has the profile
-  if (!RRG.profileComplete()){ add.routed = true; RRG.goSignIn(); return; }
-  TPFriendLink.clear();       // it is on screen for somebody who can use it, and in the address
-  if (add.asked !== RRG.user.uid) return lookUp();
-  // They accepted, or asked too, while this page is open. A no is never told (silent by design).
-  const now = STANDS[RRG.friendState(add.uid)];
-  if (add.uid && !add.busy && now && now !== add.view && !(now === "out" && add.view !== "ask")) show(now, true); else paint();
-}
-$("flActs").addEventListener("click", function(ev){
-  const b = ev.target.closest("[data-add]"), what = b && b.getAttribute("data-add");
-  // The next button stands where "Add friend" stood: the second half of a double tap isn't meant for it.
-  if (b && (what !== "add" || add.unblocked) && performance.now() - add.since < 500) return;
-  if (what === "add") send();
-  else if (what === "create" || what === "signin") RRG.goSignIn(what);
-  else if (what === "look") rrgGo(guestComplete() ? "home.html" : "index.html");
-  else if (what === "friends") rrgGo("friends.html");
-  else if (what === "home") rrgGo("home.html");
-  else if (what === "again"){ show("wait"); lookUp(); }
-  else if (what === "unblock") unblock();   // v2.400.0
-});
-window.addEventListener("online", function(){ if (add.view === "away" && RRG.user) lookUp(); });
-renderShell();
-RRG.applyI18n(document);
-document.title = "13 Pages — " + RRG.t("add.title");
-document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); document.title = "13 Pages — " + RRG.t("add.title"); paint(); });
-paint();
-RRG.init();
-RRG.onChange(function(){ renderShell(); follow(); });
+(function(){
+  var l = location, go = document.getElementById("go"); if (l.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  go.href = "https://only13.pages.dev" + (l.pathname === "/index.html" ? "/" : l.pathname.replace(/\/{2,}/g, "/")) + l.search + l.hash;
+  l.replace(go.href);
+})();
 </script>
 </body>
 </html>

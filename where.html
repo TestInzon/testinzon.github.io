@@ -1,388 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Pages</title>
 <script>
-// ── Clean start on Live (v2.106.0) ──
-// The site that stood at 13pages.github.io before this one kept its
-// saves in the browser under the three keys below, and nothing else.
-// A visitor's first page here clears them, once, before any other
-// script reads storage; everything they do afterwards stays. It does
-// nothing at any other address, Test included. A sign-in is never
-// touched, nor a save this site made (only ours carries "nl"). The
-// snippet is identical in every page and stays the first script:
-// tests/check-v21060.js.
+/* LEADS ON TO THE NEW ADDRESS (tools/lead-on.mjs) */
 (function(){
-  if (window.location.hostname !== "13pages.github.io") return;
-  try {
-    var ls = window.localStorage, done = "tp_clean_start";
-    if (ls.getItem(done)) return;
-    try { ls.setItem(done, "1"); } catch(e){}
-    if ((ls.getItem("thirteenPages") || "").indexOf('"nl":') < 0) ls.removeItem("thirteenPages");
-    ls.removeItem("thirteenPagesKbHint");
-    ls.removeItem("heavenlyExamBuddy");
-    if (!ls.getItem(done)) ls.setItem(done, "1"); // full storage: there is room now
-  } catch(e){} // storage blocked: nothing was saved, nothing to clear
+  if (location.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  var c = document.documentElement.classList, t = ""; try { t = localStorage.getItem("tp_theme"); } catch(e){}
+  c.add("on"); if (t === "dark" || t === "light") c.add(t);
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com *.firebaseio.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: *.firebaseio.com wss://&#42;.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://revelation-reciting-game.goatcounter.com https://13pages.goatcounter.com wss://here-6f36b990d0.pages.dev; frame-src 'self' https://thirteen-pages-project.firebaseapp.com *.firebaseio.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<script>
-// ── A file that didn't come (v2.365.0) ──
-// GitHub may turn a request away when many people open the site at once, and
-// a weak line loses one now and then. One missing script of thirty used to
-// leave a dead page without a word. Now a style file or a picture is asked
-// for again by itself; for a script the page opens once more, a little later
-// each time (what has come is kept by the browser), and says so. A file that
-// never comes (an ad blocker, say) is let go of until the tab is closed.
-// The snippet is identical in every page and stands before the first file:
-// tests/check-v23650.js.
-(function(){
-  var WAIT = [1200, 3000, 7000, 15000], lost = [], gone = false, tries = {}, set = false, S = window.sessionStorage, KEY = "tp_again";
-  function mem(v){ try { if (v) S.setItem(KEY, JSON.stringify(v)); return JSON.parse(S.getItem(KEY) || "{}") || {}; } catch(e){ return null; } }
-  function plain(u){ return String(u).split(/[?#]/)[0]; }
-  function soon(n){ return WAIT[n] * (0.7 + Math.random() * 0.6); }
-  function own(u){ return u.indexOf(window.location.origin + "/") === 0; }
-  function say(over){
-    var ko = (document.documentElement.lang || "").indexOf("ko") === 0, box = document.getElementById("tpAgain") || document.createElement("div");
-    try { ko = ko || window.localStorage.getItem("tp_lang") === "ko"; } catch(e){}
-    if (!document.body) return;
-    box.id = "tpAgain"; box.setAttribute("role", "status");
-    box.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;margin:0 auto;max-width:420px;padding:14px 18px;border-radius:18px;background:#194990;color:#fff;font:500 16px/1.45 Lexend,'Noto Sans KR',system-ui,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28)";
-    box.textContent = over ? (ko ? "페이지 일부를 받지 못했어요. 잠시 뒤에 다시 열어 주세요." : "A part of this page didn't arrive. Please open it again in a moment.") : (ko ? "페이지 일부를 다시 받고 있어요…" : "Getting the rest of this page…");
-    if (over){
-      var b = document.createElement("button"); b.type = "button"; b.textContent = ko ? "다시 열기" : "Open it again";
-      b.style.cssText = "display:block;margin:12px auto 0;padding:10px 22px;min-height:44px;border:0;border-radius:999px;background:#fff;color:#194990;font:inherit;font-weight:700;cursor:pointer";
-      b.addEventListener("click", function(){ var m = mem(); if (m){ m.n = 0; m.no = {}; mem(m); } window.location.reload(); });
-      box.appendChild(b);
-    }
-    document.body.appendChild(box);
-  }
-  function once(){
-    if (set || !lost.length) return;
-    var m = mem(mem() || {}); if (!m) return say(true);   // a browser that keeps nothing: it can't count, so it asks
-    var page = plain(window.location.href), n = m.page === page ? m.n || 0 : 0, max = lost.some(own) ? WAIT.length : 2;
-    set = true;
-    if (n >= max){
-      m.no = m.no || {}; lost.forEach(function(u){ m.no[u] = 1; }); m.n = 0; mem(m);
-      if (lost.some(own)) say(true);
-      return;
-    }
-    say(false);
-    var go = function(){ if (navigator.onLine === false){ window.addEventListener("online", go, { once: true }); return; } m.page = page; m.n = n + 1; mem(m); window.location.reload(); };
-    setTimeout(go, soon(n));
-  }
-  window.addEventListener("error", function(e){
-    var t = e.target, tag = t && t.tagName, u = tag === "LINK" ? t.href : t && t.src, n;
-    if (!u || t.onerror) return;
-    if (tag === "SCRIPT"){
-      u = plain(u); if (!own(u) && navigator.webdriver) return;   // our own test computers can't reach Google
-      if (/\/visits\.js$/.test(u) || window.__tpWhole) return;
-      if (((mem() || {}).no || {})[u]){ gone = gone || /\/app-common\.js$/.test(u); return; }
-      lost.push(u); if (document.readyState === "complete") once();
-    } else if (own(u) && (tag === "IMG" || (tag === "LINK" && t.rel === "stylesheet"))){
-      n = tries[u] = (tries[u] || 0) + 1; if (n > WAIT.length) return;
-      setTimeout(function(){
-        if (!t.isConnected) return;
-        if (tag === "IMG"){ if (t.src === u) t.src = u; return; }
-        var c = t.cloneNode(); t.parentNode.replaceChild(c, t);
-      }, soon(n - 1));
-    }
-  }, true);
-  window.addEventListener("load", function(){
-    if (lost.length) return once();
-    if (gone) return say(true);
-    window.__tpWhole = true;
-    var m = mem(); if (m && m.n){ m.n = 0; mem(m); }
-  });
-})();
-</script>
-<script>/* all at once: every script this page needs, or the browser fetches them one by one (tools/files.js writes this line) */(function(v, l, m, f){ function ask(u, as, x){ var e = document.createElement("link"); e.rel = "preload"; e.as = as; if (x) e.crossOrigin = "anonymous"; e.href = /\.js$|\?/.test(u) ? u : u + v; document.head.appendChild(e); } l.split(" ").forEach(function(u){ ask(u, "script"); }); })(".js?v=2.1141.0", "one-app keyboard press rest soft icons ach-toast nav-groups sfx plain conn leave-seat one-lobby tally session-menu fresh shells character handbook liquid-glass desk bell door sound homescreen device lobby open-lobby firebase-config https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js safe https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js status app-common glide typed way-back review where-places where-points where-bots alone ghost live host-menu ready music still-here podium3d study-room where where-score big-room teams where-together");</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<script src="one-app.js?v=2.1141.0"></script>
-<script src="keyboard.js?v=2.1141.0"></script>
-<link rel="stylesheet" href="press.css?v=2.1141.0">
-<script src="press.js?v=2.1141.0"></script>
-<script src="rest.js?v=2.1141.0"></script>
-<script src="soft.js?v=2.1141.0" defer></script>
-<title>13 Pages — What's that verse again?</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&family=Noto+Sans+KR:wght@400..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/favicon.ico?i=6" sizes="32x32">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg?i=6">
-<link rel="apple-touch-icon" href="assets/homescreen/line-black-apple.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="13 Pages">
-<meta name="theme-color" content="#05070D" data-light="#05070D" data-dark="#05070D">
-<link rel="stylesheet" href="app.css?v=2.1141.0">
-<link rel="stylesheet" href="status.css?v=2.1141.0">
-<link rel="stylesheet" href="icons.css?v=2.1141.0">
-<link rel="stylesheet" href="game-frame.css?v=2.1141.0">
-<script src="icons.js?v=2.1141.0"></script>
-<script src="ach-toast.js?v=2.1141.0"></script>
-<script>
-// ── Pre-paint theme (v2.3.0, the owner's no-snapping rule) ──
-// The Project theme preference (localStorage tp_theme:
-// light | dark | auto — shared with 13 Pages Origin on this
-// origin) is resolved and put on <html> before first paint, so a
-// dark-theme player never sees a flash of light. This snippet is
-// identical in every hub page; the live engine is in app-common.js.
-(function(){
-  try {
-    var v = window.localStorage.getItem("tp_theme");
-    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
-    var dark = v === "dark" || (v === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    if (dark) document.documentElement.setAttribute("data-theme", "dark");
-  } catch(e){}
-})();
-</script>
-<script>
-// ── A game that plays by night (v2.502.0) ──
-// Everything here is dark, whatever a player chose for the rest of the site, so every window that opens over the game is dark
-// too, a new one by itself, and none is white for a moment first. Their own choice still picks the hour: light is the evening,
-// dark is midnight (game-surface.css; kept live by themeApply in app-common.js). tests/check-v2-night.js, tests/night.mjs.
-(function(r){ r.setAttribute("data-night", r.getAttribute("data-theme") === "dark" ? "midnight" : "evening"); r.setAttribute("data-theme", "dark"); })(document.documentElement);
-</script>
-<script>
-// ── Pre-paint language (v2.21.0, the owner's no-snapping rule) ──
-// The Project language preference (localStorage tp_lang:
-// en | ko — shared with 13 Pages Origin on this origin) is
-// resolved and put on <html lang> before first paint, so a
-// Korean player never sees a flash of English chrome. With no
-// stored choice, a Korean device (navigator.language ko-*)
-// preselects Korean for this page only — nothing is stored
-// until the player picks a language. This snippet is identical
-// in every page; the live engine is in app-common.js.
-(function(){
-  try {
-    var v = window.localStorage.getItem("tp_lang");
-    if (v !== "en" && v !== "ko"){
-      v = /^ko/i.test(window.navigator.language || "") ? "ko" : "en";
-      window.__tpLang = v;
-    }
-    if (v === "ko") document.documentElement.setAttribute("lang", "ko");
-  } catch(e){}
-})();
-</script>
-<script>
-// ── Pre-paint boot data (v2.0.4, the owner's no-snapping rule) ──
-// Reads the locally cached account / guest profile before first paint
-// so the page can render in its final layout immediately and refresh
-// silently from Firebase — no loading swap, no layout shift.
-(function(){
-  window.__rrgBoot = { account: null, guest: false };
-  try {
-    // v2.13.0: the account cache is per slot; slot 0 keeps the
-    // legacy key (see rrgAccountCacheKey in app-common.js).
-    var cacheKey = "rrgAccountCache";
-    var activeSlot = parseInt(window.localStorage.getItem("tp_active_slot") || "0", 10);
-    if (activeSlot > 0 && activeSlot < 5) cacheKey = "rrgAccountCache_acct" + activeSlot;
-    var raw = window.localStorage.getItem(cacheKey);
-    if (raw){
-      var c = JSON.parse(raw);
-      if (c && c.profile && (c.profile.username || c.profile.displayName)) window.__rrgBoot.account = c;
-    }
-    var gRaw = window.localStorage.getItem("rrgGuestProfile");
-    if (gRaw){
-      var g = JSON.parse(gRaw);
-      /* v2.27.0: the valid-pick set follows the registry —
-         the Aussie seven (an old-cast guest id is no longer
-         a completed pick, matching guestComplete()'s
-         avatarById gate in app-common.js).
-         v2.30.0: the set follows the registry again — the
-         cast of ten (magpie, kangaroo, wallaby joined). */
-      var avatars = { dolphin: 1, wombat: 1, turtle: 1, cockatoo: 1, koala: 1, platypus: 1, kookaburra: 1, magpie: 1, kangaroo: 1, wallaby: 1 };
-      if (g && g.name && avatars[g.avatarId]) window.__rrgBoot.guest = true;
-    }
-    if (window.__rrgBoot.account || window.__rrgBoot.guest){
-      document.documentElement.classList.add("rrg-booted");
-    }
-  } catch(e){}
-})();
-</script>
-<script>
-// ── Pre-paint sidebar state (v2.1.0, the owner's no-snapping rule) ──
-// The remembered sidebar state (expanded / hidden — the mini state
-// was retired in v2.5.6; a stored "mini" loads as expanded) is put
-// on <html> before first paint, so the layout — content margin
-// included — is final from the first frame and never snaps.
-(function(){
-  try {
-    var v = window.localStorage.getItem("rrgSidebar");
-    if (v !== "hidden") v = "expanded";
-    document.documentElement.classList.add("sb-" + v);
-  } catch(e){ document.documentElement.classList.add("sb-expanded"); }
-})();
-</script>
-<link rel="stylesheet" href="nav-groups.css?v=2.1141.0">
-<!-- where.js, where-places.js: a verse and its place in the book. The frame, the lobby and the results are the games' own files. -->
-<link rel="stylesheet" href="verse-picker.css?v=2.1141.0">
-<link rel="stylesheet" href="comic.css?v=2.1141.0">
-<link rel="stylesheet" href="host-menu.css?v=2.1141.0">
-<link rel="stylesheet" href="live.css?v=2.1141.0">
-<link rel="stylesheet" href="still-here.css?v=2.1141.0">
-<link rel="stylesheet" href="study-room.css?v=2.1141.0">
-<script src="nav-groups.js?v=2.1141.0" defer></script>
-<link rel="stylesheet" href="selector.css?v=2.1141.0">
-<link rel="stylesheet" href="shells.css?v=2.1141.0">
-<link rel="stylesheet" href="character.css?v=2.1141.0">
-<link rel="stylesheet" href="handbook.css?v=2.1141.0">
-<link rel="stylesheet" href="bell.css?v=2.1141.0">
-<link rel="stylesheet" href="session-menu.css?v=2.1141.0">
-<link rel="stylesheet" href="motion.css?v=2.1141.0">
-<link rel="stylesheet" href="shell-pills.css?v=2.1141.0">
-<link rel="stylesheet" href="sound.css?v=2.1141.0">
-<link rel="stylesheet" href="lobby.css?v=2.1141.0">
-<link rel="stylesheet" href="ready.css?v=2.1141.0">
-<link rel="stylesheet" href="game-surface.css?v=2.1141.0">
-<link rel="stylesheet" href="ghost.css?v=2.1141.0">
-<link rel="stylesheet" href="podium3d.css?v=2.1141.0">
-<link rel="stylesheet" href="teams.css?v=2.1141.0">
-<link rel="stylesheet" href="big-room.css?v=2.1141.0">
-<link rel="stylesheet" href="where.css?v=2.1141.0">
-<script src="sfx.js?v=2.1141.0"></script>
-<script src="plain.js?v=2.1141.0"></script>
-<script src="conn.js?v=2.1141.0"></script>
-<script src="leave-seat.js?v=2.1141.0"></script>
-<script src="one-lobby.js?v=2.1141.0"></script>
-<script src="tally.js?v=2.1141.0"></script>
-<script src="session-menu.js?v=2.1141.0"></script>
-<script src="fresh.js?v=2.1141.0"></script>
-<script src="shells.js?v=2.1141.0"></script>
-<script src="character.js?v=2.1141.0"></script>
-<script src="handbook.js?v=2.1141.0"></script>
-<script src="liquid-glass.js?v=2.1141.0" defer></script>
-<script src="desk.js?v=2.1141.0"></script>
-<script src="bell.js?v=2.1141.0"></script>
-<script src="door.js?v=2.1141.0"></script>
-<script src="sound.js?v=2.1141.0"></script>
-<script src="homescreen.js?v=2.1141.0"></script>
-<script src="device.js?v=2.1141.0"></script>
-<script src="ahead.js?v=2.1141.0" async></script>
-<script src="visits.js?v=2.1141.0" async></script>
-<script src="lobby.js?v=2.1141.0"></script>
-<script src="open-lobby.js?v=2.1141.0"></script>
+<noscript><meta http-equiv="refresh" content="0; url=https://only13.pages.dev/where.html"></noscript>
+<link rel="canonical" href="https://only13.pages.dev/where.html">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+html{--ground:#F7FAFC;--ink:#0B2545;color-scheme:light}
+@media (prefers-color-scheme:dark){html:not(.light){--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}}
+html.dark{--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}
+html,body{background:var(--ground);color:var(--ink)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;font:18px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@keyframes later{from{visibility:hidden}to{visibility:visible}}
+html.on main{animation:later 1ms 1.5s both}
+h1{font-size:28px;margin:0 0 8px}p{margin:0 0 20px}
+a{display:inline-block;padding:14px 28px;border-radius:999px;background:#0B63D1;color:#fff;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #FFB400;outline-offset:3px}
+</style>
 </head>
-<body class="game-page where-page gs">
-<script>/* v2.211.0: the page paints whole, or only its backdrop (motion.css) */
-(function(h){ h.classList.add("game-opening"); document.addEventListener("DOMContentLoaded", function(){ h.classList.remove("game-opening"); }); })(document.documentElement);</script>
-<canvas id="projBg" aria-hidden="true"></canvas>
-<div class="game-bg" aria-hidden="true"></div>
-<div id="topbar"></div>
-<div id="sidebar"></div>
-<!-- The owner, 27 Dec 2026: one more item in Study beside Origin; 28 Dec: as familiar as the games, "because it's also lobby based",
-     and "as exciting as the other 4 activities". The ids are the games' own, so lobby.css, lobby.js, ready.js and
-     game-surface.css do here what they do there. Drawn by where.js (alone) and where-together.js (with friends). -->
-<div id="sdHero"><div class="logo-band with-word"><img src="assets/logo-wide-white.svg" data-i18n-alt="signin.logoAlt" alt="13 Pages, the 1 is a dove" width="1200" height="385"><h1 class="logo-band-word" data-i18n="where.title">What's that verse again?</h1></div><p class="wh-tag" data-i18n="where.tag">See a verse, find its chapter and number</p></div>
-<div id="stageRoot" data-stage="setup" data-layout="single">
-  <div id="stageMain"><p class="note u-center" data-tp-loading>…</p></div>
-  <aside id="sdRail" class="sd-rail" hidden>
-    <div class="sd-rail-strip"><button type="button" class="sd-strip-chat" id="railStripChatBtn" aria-label="Open chat" data-i18n-aria="sd.openChat"><span class="tp-ic tp-ic-chat" aria-hidden="true"></span><span class="sd-badge-count" id="railUnread" hidden>0</span></button></div>
-    <div class="sd-rail-body">
-      <div class="sd-rail-head"><span class="sd-rail-title" data-i18n="sd.chatTab">Chat</span><span class="sd-rail-code" id="railCode"></span><button type="button" class="sd-rail-toggle" id="railToggleBtn" aria-label="Collapse the side panel" data-i18n-aria="sd.collapseRail"></button></div>
-      <div class="sd-rail-chat" id="railChatSlot"></div>
-    </div>
-  </aside>
-</div>
-<button type="button" id="sdChatPill" class="sd-chat-pill lv3-ic lv3-ic-chat" aria-label="Open chat" data-i18n-aria="sd.openChat" hidden><span class="sd-pill-count" id="sdChatPillCount" hidden>0</span></button>
-<div id="sdSheet" class="sd-sheet" hidden>
-  <div class="sd-sheet-grab" id="sheetGrab"></div>
-  <div class="sd-sheet-tabs"><b class="wh-sheet-t" data-i18n="sd.lobbyChat">Lobby chat</b><button type="button" class="sd-sheet-close" id="sheetCloseBtn" aria-label="Close chat" data-i18n-aria="sd.closeChat"><span class="tp-ic tp-ic-x" aria-hidden="true"></span></button></div>
-  <div class="sd-sheet-slot" id="sheetChatSlot"></div>
-</div>
-<div id="stageStore" class="stage-store" aria-hidden="true"><div class="chat-wrap" id="chatWrap">
-  <div class="chat-title lv3-ic lv3-ic-chat" data-i18n="sd.lobbyChat">Lobby chat</div>
-  <div class="chat-box" id="chatMessages" role="log"></div>
-  <p class="note wh-held" id="chatHeld" role="status" hidden></p>
-  <form class="chat-row" id="chatForm"><input type="text" id="chatInput" maxlength="300" placeholder="Message the lobby…" data-i18n-ph="sd.chatPh" aria-label="Lobby chat" data-i18n-aria="sd.lobbyChat" autocomplete="off"><button type="submit" id="chatSendBtn" data-i18n="msg.send">Send</button></form>
-  <p class="note" id="chatNote" role="alert"></p>
-</div></div>
-<div id="playerMenu" class="player-menu hidden" role="menu"></div>
-<div id="pgBar" class="pg-bar" hidden>
-  <div class="pg-bar-main" id="pgBarMain">
-    <button type="button" id="mpLeaveBtn" class="arc-btn arc-leave lv3-ic lv3-ic-door" data-i18n="sd.lv.leave">Leave</button>
-    <div class="pg-bar-actions">
-      <button type="button" id="mpRejoinBtn" class="hidden" data-i18n="sd.backToRound">Back to the round</button>
-      <button type="button" id="mpCancelStartBtn" class="hidden" data-i18n="sd.endRound">End round</button>
-      <button type="button" id="mpMuteBtn" class="mute-btn lv3-ic lv3-ic-sound" data-sound-open aria-haspopup="dialog" aria-expanded="false" aria-label="Sound" data-i18n-aria="sound.btn"></button>
-      <span class="lv3-wait" data-i18n="sd.lv.waitHost">Waiting for the host to start</span>
-      <button type="button" id="mpStartBtn" class="primary arc-btn arc-start lv3-ic lv3-ic-play hidden" data-i18n="where.start">Start round</button>
-    </div>
-  </div>
-  <div class="confirm-box pg-confirm" id="pgLeaveConfirm" hidden>
-    <span data-i18n="sd.leaveRoomAsk">Leave this room?</span>
-    <button type="button" id="pgLeaveYes" class="danger lv3-ic lv3-ic-door" data-i18n="sd.leaveRoom">Leave room</button>
-    <button type="button" id="pgLeaveNo" data-i18n="common.cancel">Cancel</button>
-    <button type="button" class="hm-end" data-host-close data-i18n="host.close" hidden>Close the whole game</button>
-  </div>
-</div>
-<!-- after a verse and at the end: everybody presses Ready, the host's ways on beside it (ready.js, as in the games) -->
-<div id="rdBar" class="rd-bar" hidden>
-  <div class="rd-main">
-    <div class="rd-top" id="rdTop"><div class="rd-seats" id="rdSeats"></div><div class="rd-words"><p class="rd-note" id="rdNote" role="status"></p></div></div>
-    <div class="rd-act">
-      <button id="rdBtn" class="primary" type="button" aria-pressed="false" data-i18n="rd.btn">Ready</button>
-      <span class="rd-host" id="rdHost">
-        <button id="whNextBtn" class="rd-now hidden" type="button" data-i18n="where.next">Next verse</button>
-        <button id="whAgainBtn" class="hidden" type="button" data-i18n="where.again">Another round</button>
-        <button id="whLobbyBtn" class="rd-now hidden" type="button" data-final data-i18n="rd.toLobby">Back to the lobby</button>
-      </span>
-    </div>
-  </div>
-</div>
-
-<script src="firebase-config.js?v=2.1141.0"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="safe.js?v=2.1141.0"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="status.js?v=2.1141.0"></script>
-<script src="app-common.js?v=2.1141.0"></script>
-<script src="glide.js?v=2.1141.0"></script>
-<script src="typed.js?v=2.1141.0"></script>
-<script src="way-back.js?v=2.1141.0"></script>
-<script src="review.js?v=2.1141.0"></script>
-<script src="where-places.js?v=2.1141.0"></script>
-<script src="where-points.js?v=2.1141.0"></script>
-<script src="where-bots.js?v=2.1141.0"></script>
-<script src="alone.js?v=2.1141.0"></script>
-<script src="ghost.js?v=2.1141.0"></script>
-<script src="live.js?v=2.1141.0"></script>
-<script src="host-menu.js?v=2.1141.0"></script>
-<script src="ready.js?v=2.1141.0"></script>
-<script src="music.js?v=2.1141.0"></script>
-<script src="still-here.js?v=2.1141.0"></script>
-<script src="podium3d.js?v=2.1141.0"></script>
-<script type="importmap">{ "imports": { "./podium3d-show.js": "./podium3d-show.js?v=2.1141.0" } }</script>
-<script src="study-room.js?v=2.1141.0"></script>
-<script src="where.js?v=2.1141.0"></script>
-<script src="where-score.js?v=2.1141.0"></script>
-<script src="big-room.js?v=2.1141.0"></script>
-<script src="teams.js?v=2.1141.0"></script>
-<script src="where-together.js?v=2.1141.0"></script>
+<body>
+<main>
+<h1>13 Pages has moved</h1>
+<p>It opens at its new address: only13.pages.dev<br><span lang="ko">새 주소에서 열려요: only13.pages.dev</span></p>
+<a id="go" href="https://only13.pages.dev/where.html" target="_top">Open 13 Pages <span lang="ko">· 열기</span></a>
+</main>
 <script>
-"use strict";
-// ── What's that verse again? ──
-// The same identity rule as Home: anyone with no identity yet goes
-// to the sign-in page to make one.
-const whp = { routed: false };
-function guardRoute(){
-  if (!RRG.ready || whp.routed) return true;
-  if (RRG.user && !RRG.profileComplete()){ whp.routed = true; markBounce(); rrgGo("index.html"); return false; }
-  if (!RRG.user && !guestComplete()){ whp.routed = true; markBounce(); rrgGo("index.html"); return false; }
-  try { window.sessionStorage.removeItem("rrgNoAutoHome"); } catch(e){}
-  return true;
-}
-function markBounce(){
-  try { window.sessionStorage.setItem("rrgNoAutoHome", "1"); } catch(e){}
-}
-renderShell();
-RRG.applyI18n(document);
-document.addEventListener("tp-lang-change", function(){ RRG.applyI18n(document); });
-RRG.init();
-RRG.onChange(function(){ renderShell(); guardRoute(); });
-if (window.TPWhere) window.TPWhere.boot();
+(function(){
+  var l = location, go = document.getElementById("go"); if (l.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  go.href = "https://only13.pages.dev" + (l.pathname === "/index.html" ? "/" : l.pathname.replace(/\/{2,}/g, "/")) + l.search + l.hash;
+  l.replace(go.href);
+})();
 </script>
 </body>
 </html>

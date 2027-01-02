@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 Pages</title>
+<script>
+/* LEADS ON TO THE NEW ADDRESS (tools/lead-on.mjs) */
+(function(){
+  if (location.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  var c = document.documentElement.classList, t = ""; try { t = localStorage.getItem("tp_theme"); } catch(e){}
+  c.add("on"); if (t === "dark" || t === "light") c.add(t);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://only13.pages.dev/"></noscript>
+<link rel="canonical" href="https://only13.pages.dev/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+html{--ground:#F7FAFC;--ink:#0B2545;color-scheme:light}
+@media (prefers-color-scheme:dark){html:not(.light){--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}}
+html.dark{--ground:#0D141B;--ink:#EAF2FF;color-scheme:dark}
+html,body{background:var(--ground);color:var(--ink)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;font:18px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@keyframes later{from{visibility:hidden}to{visibility:visible}}
+html.on main{animation:later 1ms 1.5s both}
+h1{font-size:28px;margin:0 0 8px}p{margin:0 0 20px}
+a{display:inline-block;padding:14px 28px;border-radius:999px;background:#0B63D1;color:#fff;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #FFB400;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>13 Pages has moved</h1>
+<p>It opens at its new address: only13.pages.dev<br><span lang="ko">새 주소에서 열려요: only13.pages.dev</span></p>
+<a id="go" href="https://only13.pages.dev/" target="_top">Open 13 Pages <span lang="ko">· 열기</span></a>
+</main>
+<script>
+(function(){
+  var l = location, go = document.getElementById("go"); if (l.hostname === "only13.pages.dev" || window.top !== window.self) return;
+  go.href = "https://only13.pages.dev" + (l.pathname === "/index.html" ? "/" : l.pathname.replace(/\/{2,}/g, "/")) + l.search + l.hash;
+  l.replace(go.href);
+})();
+</script>
+</body>
+</html>
