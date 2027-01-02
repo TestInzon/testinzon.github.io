@@ -16,18 +16,24 @@
 var HOUR = 3600e3, LONG = 1800, OUT = 75, HOME = 100, SLOW = .92;      // seconds: by when the last one has come out, and how long before dark they are home; metres a second at pace 1
 function seed(text){ var h = 2166136261; for (var i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function dice(a){ return function(){ a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function day(t){ var n = Math.floor((t - HOUR / 2) / HOUR), s = (t - HOUR / 2 - n * HOUR) / 1000, next = s > LONG + 600; /* late at night it is the coming day's own number, with the seconds until it begins */ return { n: next ? n + 1 : n, s: next ? s - HOUR / 1000 : s, long: LONG }; }
+/* how many seconds day n is light: half an hour, or longer where the night after it is left out (world-day.js, LIT) */
+function light(n){ return root.TPDay ? Math.round((root.TPDay.now(n * HOUR + HOUR * .75).till + HOUR / 4) / 1000) : LONG; }
+function day(t){
+  var n = Math.floor((t - HOUR / 2) / HOUR), s = (t - HOUR / 2 - n * HOUR) / 1000, l = light(n), b = light(n - 1);
+  if (b > LONG && s + HOUR / 1000 <= b + 600) return { n: n - 1, s: s + HOUR / 1000, long: b };      // still the long day before
+  var next = s > l + 600; /* late at night it is the coming day's own number, with the seconds until it begins */ return { n: next ? n + 1 : n, s: next ? s - HOUR / 1000 : s, long: next ? light(n + 1) : l };
+}
 function long(P){ var l = 0, L = [0]; for (var i = 1; i < P.length; i++) L.push(l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return L; }
 function facing(a, b){ return Math.atan2(b[0] - a[0], b[1] - a[1]); }
 /* who: { id, pace, home: [x, z], into: [x, z], spots: [{ at: [x, z], see: [x, z], sit: true }] } */
 function plan(who, n, way){
-  var R = dice(seed(who.id + ":" + n)), v = SLOW * (who.pace || 1), S = who.spots, left = [], T = 6 + R() * (OUT - 6), G = [], here = who.home, last = -1, known = {}, end = LONG - HOME + R() * (HOME - 40);
+  var R = dice(seed(who.id + ":" + n)), v = SLOW * (who.pace || 1), S = who.spots, left = [], T = 6 + R() * (OUT - 6), G = [], here = who.home, last = -1, known = {}, l = light(n), end = l - HOME + R() * (HOME - 40);
   function route(a, b){ var k = a + ">" + b, w = known[k]; if (w === undefined){ w = way(a, b); known[k] = w = w && w.length > 1 ? w : null; } return w; }
   function walk(to, t){ var P = route(here, to); if (!P) return 0; var L = long(P), d = L[L.length - 1]; if (d < .05) return 0; G.push({ t0: t, t1: t + d / v, P: P, L: L, v: v }); return d / v; }
   function far(a){ var P = route(a, who.home); if (!P) return 9999; var L = long(P); return L[L.length - 1] / v; }
   if (who.into){ G.push({ t0: T, t1: T + 1.6 / v, P: [mid(who.into, who.home, 1.6), who.home], L: [0, 1.6], v: v }); T += 1.6 / v; }
   var start = who.into ? T - 1.6 / v : T, tries = 0;
-  while (tries < 40){
+  while (tries < 40 * l / LONG){
     if (!left.length){ left = S.map(function(x, i){ return i; }); for (var i = left.length - 1; i > 0; i--){ var j = Math.floor(R() * (i + 1)), q = left[i]; left[i] = left[j]; left[j] = q; } if (left[0] === last && left.length > 1) left.push(left.shift()); }
     var k = left.shift(), s = S[k], stay = (s.sit ? 48 : 20) + R() * (s.sit ? 44 : 34), P = route(here, s.at); tries++; if (k === last || !P) continue; var L = long(P), go = L[L.length - 1] / v; if (T + go + 12 + far(s.at) > end) break;
     T += walk(s.at, T); here = s.at; stay = Math.min(stay, end - T - far(here)); G.push({ t0: T, t1: T + stay, spot: s, k: k, q: s.see ? facing(s.at, s.see) : null }); T += stay; last = k;

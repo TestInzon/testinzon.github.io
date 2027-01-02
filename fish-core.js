@@ -91,7 +91,7 @@ function shore(G, x, z, q, y){ if (y !== undefined && G.roofed && G.roofed(x, z,
 function gather(place, G, now){ var L = [], slot = Math.floor(now / N.spotFor), w = G.w || { x: -56, z: -92, nx: 224, nz: 272, c: .5 }; for (var n = 0; n < N.spots; n++) for (var k = 0; k < 60; k++){ var s = hash(place + slot + "|" + n + "|" + k), x = w.x + rnd(s, 1) * w.nx * w.c, z = w.z + rnd(s, 2) * w.nz * w.c; if (deep(G, x, z) && deep(G, x + 2, z) && deep(G, x - 2, z) && deep(G, x, z + 2) && deep(G, x, z - 2) && L.every(function(e){ return Math.hypot(e[0] - x, e[1] - z) > N.spotWide * 1.6; })){ L.push([x, z]); break; } } return L; }
 function good(L, x, z){ return L.some(function(e){ return Math.hypot(e[0] - x, e[1] - z) < N.spotWide; }); }
 /* half an hour each, for everybody the same: night from the full hour, day from half past (the owner: "a day and night cycle. Which can also change what activities are available") */
-function night(now){ return Math.floor(now / 1800000) % 2 === 0; }
+function night(now){ return root.TPDay ? root.TPDay.now(now).dark /* the world's own clock, with the nights it leaves out (world-day.js) */ : Math.floor(now / 1800000) % 2 === 0; }
 /* ── the other side ── John 21:6, the owner, 28 Dec 2026: "the fish aren't being caught on one side of the boat, so they'll have to fish on just the other side of the boat.
    Sometimes." Now and then, for so long, the same for everybody in that boat: which side has none (1: to the left of whoever looks ahead), or 0 */
 var SIDE = { every: 8 * 60000, share: .24 };

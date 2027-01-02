@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1123.0] — 2027-01-02 AEDT — Daytime in 13 Universe for the opening
+
+- **Why:** the owner, 2 January 2027, asked whether it should be day for the opening on Sunday 3 January, 12 noon in Sydney, when a night would just begin there: "Day time"
+- **What changed (world-day.js, LIT):** the night from 12:00 to 12:30 that Sunday is left out: light from 11:30 AM until 1 PM in Sydney, at the same moment for everybody wherever they are, then the usual half hours. No dusk at noon, no dawn at 12:30. It is over by itself
+- **Everything asks the one clock now:** the villagers' day (folk-core.js: out from 11:31 until just before 1 PM, without going home between), the night's fish (fish-core.js), "It gets dark in {n} min." (near.js), and the picture shown while the page opens (square.html, universe.html)
+- **Prevention:** tests/check-v2-day.js goes through that Sunday from 10 AM to 1:30 PM second by second, the light, the villagers, the fish and the first picture, and a month of other half hours that must stay as they are
+- **Status:** On Test, not on Live. No Firebase change. 3D on our own copy only, with the clock moved; real phones unchecked
 ## ✨ [2.1122.0] — 2027-01-02 AEDT — The right words open a loop at the circuit
 
 - **Why:** the owner asked for ramps, "even upside down ramps", boosts and places that slow one down, and for a way to seal the Word with the race. So the words decide which road one takes
