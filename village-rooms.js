@@ -7,8 +7,8 @@
    How it stays light: a room comes when somebody is near its house (tests/light.json: places3d/room-*.gz) and is drawn only while its door is open or I am in it, one room at a time: two drawings.
    The picture of a room and of its door: tools/painted/rooms.py. Checked by tests/check-v2-rooms.js and tests/rooms.mjs */
 import { THREE } from './impostor-3d/stage.js';
-import { open, shape } from './painted3d.js?v=2.1135.0';
-import { roomGround } from './room-core.js?v=2.1135.0';
+import { open, shape } from './painted3d.js?v=2.1136.0';
+import { roomGround } from './room-core.js?v=2.1136.0';
 const BASE = new URL('./places3d/', import.meta.url).href, VER = '?v=1' /* tools/files.js */, soft = (k, a, b, dt) => k + Math.sign(b - k) * Math.min(Math.abs(b - k), dt / a);
 export function rooms(o) {
   const { S, H, map, light, eye } = o, G = roomGround(H.all), made = [], files = new Map(), group = new THREE.Group(), E = new THREE.Vector3(); group.name = 'rooms'; G.dress(map);
@@ -30,7 +30,7 @@ export function rooms(o) {
     /* what is in the way of the eye there: nothing of the house I am in */ clear(x, z) { if (!mine) return false; const [u, v] = mine.in(x, z), f = mine.h.plan.foot; return u > f[0] - 1 && u < f[1] + 1 && v > f[2] - 1 && v < f[3] + 1; },
     step(dt) {
       const me = o.me(); let near = null, d0 = 1e9; mine = null; G.shut.clear();
-      if (me) { const p = G.feet(me.x, me.z, me.y); if (p && p.in) mine = p.e; for (const e of G.list) { const d = Math.hypot(e.mid[0] - me.x, e.mid[2] - me.z) - e.wide; if (d < 22) file(e.h.kind); if (d < 14) { const f = files.get(e.h.kind); if (f.data) { build(f); break; /* one a picture */ } } if (d < d0) { d0 = d; near = e; } } }
+      if (me) { const p = G.feet(me.x, me.z, me.y); if (p && p.in) mine = p.e; for (const e of G.list) { const d = Math.hypot(e.mid[0] - me.x, e.mid[2] - me.z) - e.wide; if (d < 22 && (!o.open || o.open()) /* not for a spot one is only set down on before the page is there, on the way to somewhere else */) file(e.h.kind); if (d < 14) { const f = files.get(e.h.kind); if (f && f.data) { build(f); break; /* one a picture */ } } if (d < d0) { d0 = d; near = e; } } }
       const ready = e => { const f = files.get(e.h.kind); return !!f && !!f.room; }; if (near && d0 < 3 && !ready(near) && mine !== near) G.shut.add(near.i);
       const P = o.people(); for (const e of G.list) { let x = null; if (ready(e)) for (const p of P) { if (!p || Math.abs(p.x - e.mid[0]) > e.wide + 4 || Math.abs(p.z - e.mid[2]) > e.wide + 4) continue; const q = at(e, p); if (q !== null && (x === null || p === me)) x = q; } e.hold = x !== null ? .7 : Math.max(0, (e.hold || 0) - dt); if (x !== null && x !== e.dx && e.o > 0 && e.r.doors) e.hold = 0; else if (x !== null) e.dx = x;
         const was = e.wish; e.wish = e.hold > 0 ? 1 : 0; if (e.wish !== was && api.heard && Math.hypot(e.mid[0] - (me ? me.x : 1e9), e.mid[2] - (me ? me.z : 1e9)) < 12) { const q = e.to(e.dx, e.r.door[1]); api.heard(e.wish ? 'open' : 'shut', q[0], q[2]); } e.o = soft(e.o, e.wish ? .38 : .55, e.wish, dt); e.k = soft(e.k, .32, e === mine ? 1 : 0, dt); }

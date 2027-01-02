@@ -40,7 +40,7 @@ var W = {
 };
 var SEED = '<path d="M12 21v-8M12 13c0-4 3-6.5 7-6.5 0 4.2-2.8 6.5-7 6.5zM12 16c0-3-2.4-5-6-5 0 3.4 2.2 5 6 5z"/>', DROP = '<path d="M12 3.500c3.400 4 5.600 6.900 5.600 10a5.600 5.600 0 0 1-11.200 0c0-3.100 2.200-6 5.600-10z"/>', EAR = '<path d="M12 21V9M12 9c-1.8-1.2-1.8-4 0-6 1.8 2 1.8 4.8 0 6zM12 13.5c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 13.5c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8zM12 18c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 18c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8z"/>';
 var PIN = '<path d="M12 20.500s6-5.600 6-10.500a6 6 0 0 0-12 0c0 4.900 6 10.500 6 10.500z"/><circle cx="12" cy="10" r="2.200"/>';
-var STILL = 1.4, PAUSE = 25, TIMES = 3, KNOWS = 4, USED = "tp_field_beds"; /* the way from the plain wheat: seconds one has stood, seconds between two, how often, and after how many beds one knows them */
+var STILL = 1.4, PAUSE = 25, TIMES = 3, KNOWS = 4, USED_KEY = "tp_field_beds"; /* the way from the plain wheat: seconds one has stood, seconds between two, how often, and after how many beds one knows them */
 function svg(d){ return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 function both(k, p){ return (Array.isArray(k) ? k : W[k]).map(function(s){ return s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] !== undefined ? Array.isArray(p[x]) ? "\u0001" + x : p[x] : m; }); }).map(function(s, i){ return s.replace(/\u0001(\w+)/g, function(m, x){ return p[x][i]; }); }); }
@@ -133,7 +133,7 @@ root.TPField = { W: W, open: async function(o){
   }
   /* ── from the plain wheat to a bed ── */
   var way = { on: null, to: "", job: "", still: 0, x: 1e9, z: 0, n: 0, rest: 0, far: true };
-  function used(add){ var n = 0; try { n = +localStorage.getItem(USED) || 0; if (add && n < 99) localStorage.setItem(USED, n += add); } catch(e){} return n; }
+  function used(add){ var n = 0; try { n = +localStorage.getItem(USED_KEY) || 0; if (add && n < 99) localStorage.setItem(USED_KEY, n += add); } catch(e){} return n; }
   /* one of mine I could go on with just now: everybody's field takes its water, and I haven't said it today */
   function goOn(k){ var r = store.r[k]; return sees() && !!r && look(k).own < 5 && Date.now() - (+r.t || 0) > C.GROW; }
   function hideWay(){ if (way.on){ way.on = null; o.near.drop("fieldway"); } }

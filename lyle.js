@@ -41,11 +41,13 @@ var here = null; rrgWatchPref(MET, function(v){ if (rrgPrefAdopt(MET, v) && here
 root.TPLyle = function(o){
   var V = o.V, M = null, dead = false, coming = false, t = 0, v = null, f = null, pick = null, stage = "", list = [], called = {}, flag = "", y = o.land.ground(AT[0], AT[1]);
   function esc(x){ return escapeHTML(String(x)); }
-  function real(){ if (coming || M) return; coming = true; import("./lyle3d.js" + o.v).then(function(D){ return D.lyle({ light: V.light, calm: o.calm(), shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){ if (dead) return m.dispose(); M = m; V.S.add(M.root); V.ground.put(M.root, AT[0], y, AT[1], AT[2]); V.shadow(M.root, { foot: [1.1, .8], high: 1.5, tap: "lyle" }); marked(); }).catch(function(e){ console.warn("lyle", e); setTimeout(function(){ coming = false; }, 8000); }); }
+  /* from afar the lighter body, which looks the same there; the finest one from FINE metres on, as with every villager (folk.js, trade) */ var next = null, ready = 0, up = 0, FINE = 13;
+  function real(fine){ if (coming || next || M && M.fine === fine) return; coming = true; import("./lyle3d.js" + o.v).then(function(D){ return D.lyle({ light: V.light || !fine, calm: o.calm(), shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){ if (dead) return m.dispose(); coming = false; m.fine = fine; V.S.add(m.root); V.ground.put(m.root, AT[0], y, AT[1], AT[2]); V.shadow(m.root, { foot: [1.1, .8], high: 1.5, tap: "lyle" }); if (M){ next = m; ready = 0; m.root.visible = false; } else M = m; marked(); }).catch(function(e){ console.warn("lyle", e); setTimeout(function(){ coming = false; }, 8000); }); }
+  function trade(dt){ var all = true; next.root.visible = true; next.update(dt, 0); next.root.traverse(function(e){ if (e.isMesh && !e.layers.mask) all = false; }); ready = all ? ready + 1 : 0; if (ready < 4) return; var old = M; M = next; next = null; if (flag === "up") M.flag("up"); if (f) M.talk(true); M.goOn(old); old.root.removeFromParent(); old.dispose(); marked(); }
   function marked(){ if (M) M.mark(!met() && !o.mute); if (!o.mute) TPMet.told(); }
   if (V.map.block) V.map.block(AT[0], AT[1], .5);
   var step = function(dt){
-    var m = V.G.me; if (!m) return; var d = Math.hypot(m.x - AT[0], m.z - AT[1]); if (d < 70) real(); if (!M) return; t += dt; M.root.visible = d < 90; if (!M.root.visible || d > 40 && t < .05) return; var p = null; if (d < 9){ p = v = v || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); }
+    var m = V.G.me; if (!m) return; var d = Math.hypot(m.x - AT[0], m.z - AT[1]); up += dt; if (!M){ if (d < 70 && up > 2 /* the land comes first */) real(false); return; } if (next) trade(dt); else if (!V.light){ if (d < FINE && !M.fine) real(true); else if (d > FINE + 9 && M.fine) real(false); } t += dt; M.root.visible = d < 90; if (!M.root.visible || d > 40 && t < .05) return; var p = null; if (d < 9){ p = v = v || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); }
     /* the flag goes up with the lights and comes down with "Go!" */
     var r = o.race && o.race(), R = r && r.R, now = R ? RRG.serverNow() - R.info.t : 0, to = R && R.phase === "line" && now > -4200 ? "up" : flag === "up" && R && R.phase === "run" ? "swish" : flag === "up" && R ? "up" : ""; if (to !== flag){ if (to) M.flag(to); else if (flag === "up") M.flag("rest"); flag = to; }
     M.look(p); M.update(Math.min(t, .1)); t = 0; };
@@ -89,7 +91,7 @@ root.TPLyle = function(o){
 
   here = { at: AT, marked: marked, talk: talk, card: function(){ if (!f) talk(); if (f) card(); }, told: told, made: function(){ return M; }, get stage(){ return stage; }, name: function(){ return l("name"); }, waits: function(){ return !met(); }, get lobby(){ return list[0] || null; },
     walk: function(){ return V.walk(AT[0] + Math.sin(AT[2]) * 1.9, AT[1] + Math.cos(AT[2]) * 1.9, AT[2] + Math.PI); },
-    end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); if (!o.mute){ o.near.drop("lyle"); o.near.drop("lyleJoin"); TPMet.drop("lyle"); } if (M) M.dispose(); M = null; here = null; } };
+    end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); if (!o.mute){ o.near.drop("lyle"); o.near.drop("lyleJoin"); TPMet.drop("lyle"); } if (M) M.dispose(); if (next) next.dispose(); M = next = null; here = null; } };
   if (!o.mute) TPMet.add({ id: "lyle", at: [AT[0], AT[1]], name: function(){ return l("name"); }, waits: function(){ return !met(); } }); told(o.lobbies ? o.lobbies() : []); return here;
 };
 })(typeof window !== "undefined" ? window : globalThis);

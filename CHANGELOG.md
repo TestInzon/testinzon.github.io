@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1136.0] — 2027-01-02 AEDT — 13 Universe is lighter again, words fit their buttons
+
+- **Why:** one to two percent over our own drawing limit before the opening; long words reached the rim of the round buttons on 320 wide phones
+- **Now:** under the limit at every level (High at the circuit 491,000 to 479,000 triangles, 270 to 261 MB on the chip; 100 KB less before one can walk far from the village); no word nearer than 2.7 px to its rim
+- **How:** lyle.js (`trade`, as folk.js), lyle3d.js (one mesh for the flag), world-shadow.js (`userData.cast`), boat3d.js, square.js (`there`), village-rooms.js (`open`), square-walk.js (gate: several materials), world-screen.js (`fit`), world-screen.css
+- **Checked by:** tests/village-light.mjs (day and night; `far` alone takes half a minute), tests/button-words.mjs, check-v2-lyle.js
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🎨 [2.1135.0] — 2027-01-02 AEDT — The five game icons are one set, clear at the smallest size
 
 - **Why:** the owner: "The icons of Stamp the Word and What's that verse again should match the same theme. Even if you have to redo them all with your own graphics creator. Make it clean and understandable". Four were chrome pictures full of detail, one was a piece cut out of a painted cover. On a sign in 13 Universe they were a grey smudge and a brown dot

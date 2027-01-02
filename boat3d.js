@@ -7,11 +7,11 @@
        B.draw(dt)                 once a picture, before the company's own step
    People aboard keep their own place in the world (x, z, y, q), so everything they do elsewhere works here too: waving, fishing, looking at each other. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { fetched, mod } from './fish3d.js?v=2.1135.0';
+import { fetched, mod } from './fish3d.js?v=2.1136.0';
 const T = window.TPBoat, FILES = new URL('./boats/', import.meta.url).href, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / TAU) * TAU; }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const q_ = new THREE.Quaternion(), u_ = new THREE.Quaternion(), UP = V(0, 1, 0), e_ = new THREE.Euler(), a_ = V(), b_ = V(), c_ = V(), M4 = new THREE.Matrix4();
 let paint = null; const look = lite => paint || (paint = mod(lite));
-async function piece(name, lite, shade) { const { g } = await fetched(name + (lite ? '-lite' : ''), FILES), m = new THREE.Mesh(g, look(lite)); m.castShadow = m.receiveShadow = !!shade; return m; }
+async function piece(name, lite, shade) { const { g } = await fetched(name + (lite ? '-lite' : ''), FILES), m = new THREE.Mesh(g, look(lite)); m.castShadow = m.receiveShadow = !!shade; if (shade && !lite) fetched(name + '-lite', FILES).then(r => { m.userData.cast = r.g; }).catch(() => {}); /* its shadow on the quay is thrown by the lighter one: the same outline for a third of the work */ return m; }
 /* what turns: the sail round its mast, the tiller at the stern, the wheel */
 const TURNS = { sail: { cloth: ['sail-cloth', 0, 0, 1.02], helm: ['sail-tiller', 0, 0, -2.60] }, six: { helm: ['six-wheel', 0, 1.06, -2.44] } };
 class Boat {
