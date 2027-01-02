@@ -2,15 +2,19 @@
 # tools/hooks/pre-push: git itself asks this before every push and stops it on a no. node tools/files.js, which goes with every release, switches it on in a
 # clone (git config core.hooksPath tools/hooks). It looks at the very commit that goes up, whatever script sends it and however late something was joined.
 # Root cause: tests/check-v2-loads.js. A push that must go in spite of it: git push --no-verify, and say why in the commit.
-# main is what testinzon.github.io shows, live is what only13.pages.dev gets: both are looked at alike, each against what stands there now.
+# live is what only13.pages.dev gets. main is testinzon.github.io, and since 3 January 2027 its pages only lead on to only13 (the owner: "Redirect all
+# testinzon.github.io to only13.pages.dev"; tools/lead-on.mjs). Should main be a site again (MAIN_TOO=1, on the owner's yes), it is looked at just as live is, against what stands there.
+told() { for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done }
 while read -r _ sha ref _; do
   case $ref in refs/heads/main|refs/heads/live) ;; *) continue;; esac; [ "${sha//0/}" ] || continue
-  # the owner, 2 January 2027: nothing new on testinzon.github.io until Sunday 3 January, 12 PM in Sydney (01:00 UTC). MAIN_TOO=1 is for a step the owner has said yes to
-  [ "$ref" = refs/heads/main ] && [ "$(date +%s)" -lt 1798938000 ] && [ -z "$MAIN_TOO" ] && { echo "NOT PUSHED: main stands still until Sunday 12 PM in Sydney. Join today's live and push there: git push origin HEAD:live"; exit 1; }
   B=origin/${ref#refs/heads/}; git rev-parse -q --verify "$B" > /dev/null || B=origin/main
   D=$(mktemp -d) || exit 1; trap 'rm -rf "$D"' EXIT; git ls-tree -r --name-only "$sha" > "$D/list" || exit 1; mkdir "$D/site"
-  grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
+  grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest|yml)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
   [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's ${B#origin/} first"; exit 1; }
+  if [ "$ref" = refs/heads/main ] && [ -z "$MAIN_TOO" ]; then      # none of the site's own checks fits pages that only lead on: these have theirs
+    [ -f "$D/site/tests/check-v2-lead-on.js" ] && env -u TP_ROOT -u GIT_DIR node "$D/site/tests/check-v2-lead-on.js" main || { echo "NOT PUSHED: testinzon.github.io only leads on to only13.pages.dev now. What is for players goes to live: git push origin HEAD:live"; exit 1; }
+    told; continue
+  fi
   env -u TP_ROOT -u GIT_DIR TP_LIST="$D/list" node "$D/site/tests/check-v2-loads.js" || { echo "NOT PUSHED: a page can't load all of its scripts together. Mend it, or join it again"; exit 1; }
   # and the site really opens: 13 Overworld, Home, My house, the games, every module (tests/opens.mjs, about 15 seconds), when anything of the site itself has changed.
   # v2.940.0 kept 13 Overworld shut for everybody for twelve minutes (30 December 2026): two changes that git joined without a word, and nobody had opened the page after joining
@@ -26,7 +30,7 @@ while read -r _ sha ref _; do
   # (30 December 2026), because whoever changed the colour had only run the new check for it, not the old one
   # and every made sound keeps to the one cheerful scale, every script has one address, and the Korean "님" stands right behind a name (two seconds together): v2.1127.0 went up with all three
   # red and stayed so for nine releases (2 January 2027), because a new move runs its own checks and nobody had asked these
-  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday check-v2-pref-names check-v2-seat check-v2-avatar-id check-v2-steps check-v2-clear-view check-v2-frozen check-v2-garage-press; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday check-v2-pref-names check-v2-seat check-v2-avatar-id check-v2-steps check-v2-clear-view check-v2-frozen check-v2-garage-press check-v2-lead-on; do [ "$ref" = refs/heads/main ] && [ ! -f "$D/site/tests/$c.js" ] && continue; env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
   [ -z "$bad" ] || { echo "NOT PUSHED: something doesn't match the rest of the site:$bad, see above"; exit 1; }
   # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
   # whoever was quicker got in between, again and again (2 January 2027)
@@ -127,6 +131,6 @@ while read -r _ sha ref _; do
     is_right seats
   fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
-  for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
+  told
 done
 exit 0

@@ -1,13 +1,14 @@
 # Puts the site on Cloudflare Pages, a minute or two after every push.
 #   live  goes to only13, which everybody visits. Since 2 January 2027 every fix goes there first.
 #         LIVE_HIDDEN keeps search engines away until the opening: empty it then.
-#   main  goes to MAIN_GOES_TO, if a name stands there. Never only13. Whether testin13 is wanted is not decided yet.
+#   main  goes nowhere: since 3 January 2027 testinzon.github.io only leads on to only13 (tools/lead-on.mjs). For a place of its own
+#         name it in MAIN_GOES_TO and add main to the branches below. Never only13.
 # Needs one secret, CLOUDFLARE_API_TOKEN, that may edit Cloudflare Pages and nothing else. Without it nothing is uploaded, and nothing fails.
 # Uploads don't count as Cloudflare's builds (500 a month), and only files that changed travel.
 name: To Cloudflare
 on:
   push:
-    branches: [main, live]
+    branches: [live]
 permissions:
   contents: read
 concurrency:            # one at a time for each: an upload under way is finished, and of those waiting only the newest goes
