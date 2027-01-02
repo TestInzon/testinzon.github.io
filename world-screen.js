@@ -133,7 +133,7 @@ root.TPScreen = function(o){
     var e = { bag: bag, set: gear, map: place, jump: jump, own: own_.b, fly: fly_.b, boost: boost_.b, stick: o.stick, face: el.querySelector(".fe-btn") }[k]; if (!e || e.hidden || !e.offsetWidth) return null; return e.checkVisibility && !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) ? null : e;
   }
   return {
-    get card(){ return card; }, spot: spot, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known,
+    get card(){ return card; }, spot: spot, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, jumps: jumps, letter: letter, known: known, has: function(id){ var t = tiles[id]; return !!t && !(t.gone && t.gone()); },
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
     sign: sign, fresh: function(id, again){ if (again || !known(id)){ news[id] = 1; paint(); } }, jump: function(j, on){ /* on: the finger stays down, and what it held goes over into the new one */ if (J && J.up && held && !on) let_(); J = j; paint(); }, second: own_.set, fly: fly_.set, boost: boost_.set,
     ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); SLOTS.forEach(function(s){ s.ring(); }); },
