@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1184.0] — 2027-01-03 AEDT — 13 Universe never stands still after a boat
+
+- Whoever had asked to ride along with a friend and then stepped into a boat could find the whole picture standing still for good, when that friend put the vehicle away in the meantime. The boat now ends the wish to ride along, and the picture goes on.
+- **How:** ride3d.js (`aboard`: a boat's name instead of a vehicle).
+- **Checks:** tests/along.mjs, new part `boat`: red before, green now.
+- **Status:** For the branch live, with the owner's yes. No Firebase change. Found by two friends who press anything at once, 1,800 presses on the private copy; not on a real phone.
+
 ## 🐛 [2.1183.0] — 2027-01-03 AEDT — God, Jesus and every name keep their capital letter, and two verses are whole again
 
 - **impostor-bank.js:** the clues of Impostor's bots had been typed in small letters from end to end, so they wrote "god gave it", "jesus wept over it", "belongs to the lamb". 89 clues and the short words behind them have their capitals now: God, Jesus, the Father, the Spirit, the Lamb, people, places and feasts. Clues still begin small, the way people type. Every bot takes its clues from this one list, impostor or not, so nothing can be told from the letters. What players type stays as they typed it
