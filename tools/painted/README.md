@@ -26,3 +26,4 @@ The Queenslander, the beach boxes and the homestead have one room each. `homepla
 - `village-rooms.js`: fetched within 22 metres, one room drawn at a time. While one is inside, the house gives way above its floor, and so do the walls the eye is behind. `indoors.js`: seats, the Book, the telescope, the piano, and who answers a knock at all other doors.
 - A new room: `ROOM` in `homeplan.py`, a function in `rooms.py`, `room` in the house's plan, nothing else. Off in one step: `S.ROOMS = false` in `square.js`.
 - Checks: `node tests/check-v2-rooms.js` (a way out of every corner, nobody through a wall), `node tests/rooms.mjs` (tried like a player), `node tests/two-faces.mjs rooms`.
+- After `pack.py OUT race`: `python3 far.py OUT/circuit.gz OUT/circuit-s.gz`. It puts the plain far tyres (122 faces instead of 461, same colours and shade) into the two packed files; `check-v2-circuit.js` says when that was forgotten.

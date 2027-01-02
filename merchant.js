@@ -213,11 +213,17 @@ function press(a, i){
 /* ── in the world ── */
 function stand(o){
   var V = o.V, at = o.at, y = V.map.height(at[0], at[1]), M = null, f = null, dead = false, T_ = 0, id = "m-" + o.place, me3 = null;
-  import("./merchants3d.js" + (o.v || "")).then(function(D){ return D.merchant(o.place, { light: V.light, calm: o.calm, shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){
-    if (dead) return m.dispose(); M = m; V.S.add(M.root); V.ground.put(M.root, at[0], y, at[1], at[2]); V.shadow(M.root, { foot: [.8, .75], high: 1.5, tap: id }); V.map.block(at[0], at[1], .5);
-  }).catch(function(e){ console.warn("merchant", e); });
+  /* at the race day circuit, where most stands round one: two on fine levels, as Lyle (lyle.js). From afar the light one, the fine one only for whoever comes near */
+  var two = { light: null, fine: null }, coming = false, both_ = o.place === "circuit" && !V.light;
+  function bring(k){ if (coming || two[k]) return; coming = true; import("./merchants3d.js" + (o.v || "")).then(function(D){ return D.merchant(o.place, { light: k === "light", calm: o.calm, shadows: !V.light, now: RRG.serverNow() / 1000 }); }).then(function(m){ coming = false;
+    if (dead) return m.dispose(); two[k] = m; m.root.visible = false; V.S.add(m.root); V.ground.put(m.root, at[0], y, at[1], at[2]); V.shadow(m.root, { foot: [.8, .75], high: 1.5, tap: id }); if (!M) V.map.block(at[0], at[1], .5); if (!M || k === "fine" && !busy_()) use(m);
+  }).catch(function(e){ coming = false; console.warn("merchant", e); }); }
+  function busy_(){ return !!(f && f.open) || !!(o.win && o.win() && o.win().busy); }
+  function use(m){ if (m === M) return; if (M){ m.root.visible = M.root.visible; M.root.visible = false; } M = m; }
+  function level(d){ if (!both_ || busy_()) return; if (d < 18) two.fine ? use(two.fine) : bring("fine"); else if (d > 24) use(two.light); }
+  bring(both_ || V.light ? "light" : "fine");
   // whoever is far away is not moved at all, whoever is near looks up
-  var step = function(dt){ if (!M) return; T_ += dt; var m = V.G.me, d = m ? Math.hypot(m.x - at[0], m.z - at[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d > 45 || d > 18 && T_ < .1) return; if (d < 7){ p = me3 = me3 || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(T_); T_ = 0; };
+  var step = function(dt){ if (!M) return; T_ += dt; var m = V.G.me, d = m ? Math.hypot(m.x - at[0], m.z - at[1]) : 99, p = null; level(d); M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides them */; if (d > 45 || d > 18 && T_ < .1) return; if (d < 7){ p = me3 = me3 || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } M.look(p); M.update(T_); T_ = 0; };
   V.also.push(step);
   o.near.add({ id: id, at: [at[0], at[1]], r: 2.7, icon: "chat", get word(){ return verse() ? W.gift : W.hi; }, who: function(){ return t("who"); }, can: function(){ return !(o.riding && o.riding()); }, go: talk });
   function verse(){ var w = root.TPWorld; return !!(w && w.core && w.core.GIVES[o.place] && !w.has(o.place)); }
@@ -235,7 +241,7 @@ function stand(o){
   function epic(x, shut){ var w = o.win && o.win(), ok = celebrate(w, x, shut); if (!ok && w) w.hold(false); return ok; }
   function celebrate(w, x, shut){ if (!w || !w.can || V.G.me && V.G.me.riding) return false; var from = o.signs && o.signs() && o.signs().spot(o.place); if (!w.page(Object.assign({ piece: TPWorld.core.GIVES[o.place], M: M, at: at, from: from }, x))) return false; if (o.signs && o.signs()) o.signs().hide(o.place, true); shut(); return true; }
   function given(){ if (M && !(o.win && o.win() && o.win().busy)) M.glad(); if (o.given) o.given(o.place); }
-  return { talk: talk, id: id, at: at, name: function(){ return t("who"); }, made: function(){ return M; }, walk: function(){ return V.walk(at[0] + Math.sin(at[2]) * 1.7, at[1] + Math.cos(at[2]) * 1.7, at[2] + Math.PI); }, shut: function(){ if (f) f.leave(); }, end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop(id); if (M) M.dispose(); } };
+  return { talk: talk, id: id, at: at, name: function(){ return t("who"); }, made: function(){ return M; }, walk: function(){ return V.walk(at[0] + Math.sin(at[2]) * 1.7, at[1] + Math.cos(at[2]) * 1.7, at[2] + Math.PI); }, shut: function(){ if (f) f.leave(); }, end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); o.near.drop(id); ["light", "fine"].forEach(function(k){ if (two[k]) two[k].dispose(); }); M = null; } };
 }
 root.TPMerchant = { core: CORE, withIt: withIt, stand: stand, open: open, close: close, shown: function(){ return !!X; } };
 })(typeof window !== "undefined" ? window : globalThis);

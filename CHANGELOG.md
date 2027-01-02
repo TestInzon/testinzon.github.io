@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1137.0] — 2027-01-02 AEDT — The race day circuit asks less of a device
+
+- **Why:** the loop, the mud and Lyle made the circuit heavier, and a whole race had never been counted
+- **Now:** standing there with a crowd on High 457,000 triangles (limit 484,000), on Medium and Low 96,000 (limit 108,000), three drawings fewer; in a race 5,000 to 15,000 fewer. It looks the same, held beside each other on High and Low
+- **How:** tools/painted/far.py (plain far tyres in circuit.gz and circuit-s.gz, 122 faces instead of 461), merchant.js (two finenesses at the circuit), world-race.js (`gift`, plain from 15 m), world-circuit.js (`one`: boards with the same words)
+- **Open:** a race with eight drivers on Low still asks 155,000 to 205,000 triangles, standing there 95,000: the drivers and their vehicles have no plain shape for afar
+- **Checked by:** tests/village-light.mjs, check-v2-circuit.js (the far tyres), check-v2-circuit-race.js, check-v2-circuit-loop.js
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## ⚡ [2.1136.0] — 2027-01-02 AEDT — 13 Universe is lighter again, words fit their buttons
 
 - **Why:** one to two percent over our own drawing limit before the opening; long words reached the rim of the round buttons on 320 wide phones
