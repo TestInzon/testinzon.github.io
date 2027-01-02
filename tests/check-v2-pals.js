@@ -19,7 +19,7 @@ check("pals.js moves nobody", !/\bG\.me\s*\.\s*[xyz]\s*=|TPWay|\.body\b|toVillag
 check("Join goes into a lobby and nowhere else", /function join\(u\)\{ var at = o\.lobby\(name\(u\)\); if \(!at\) return/.test(js) && /\?code="/.test(js));
 /* privacy, and how little goes over the wire */
 check("friends come from whoever the village hears and from their own presence, blocked ones never", /o\.folk\(\)\.forEach/.test(js) && /return !b\[u\]/.test(js)); check("pals.js itself asks Firebase for nothing", !/firebase|_db|\.ref\(/.test(js));
-{ const m = /ref\.set\(\{ ([^}]+) \}\)/.exec(door.slice(door.indexOf("function over(uid)"))); check("the note holds what the rules let through and no place", !!m && (m[1].match(/(?:^|, )(\w+): /g) || []).map(x => x.replace(/\W/g, "")).sort().join() === "code,from,fromUid,game,ts", m && m[1]); }
+{ const m = /ref\.set\(\{ ([^}]+) \}\)/.exec(door.slice(door.indexOf("function over(uid"))); check("the note holds what the rules let through and no place", !!m && (m[1].match(/(?:^|, )(\w+): /g) || []).map(x => x.replace(/\W/g, "")).sort().join() === "code,from,fromUid,game,ts", m && m[1]); }
 check("the note goes with the page, and after three minutes", /ref\.onDisconnect\(\)\.remove\(\)/.test(door) && /OVER = 180000/.test(door) && /setTimeout\(stop, OVER\)/.test(door)); check("one place switches all of it off", /\bPALS: (true|false)/.test(sq) && /S\.PALS/.test(sq));
 /* a :has( inside another one, however deep */ function nested(css){ for (let i = css.indexOf(":has("); i >= 0; i = css.indexOf(":has(", i + 1)) for (let j = i + 5, d = 1; d && j < css.length; j++){ if (css[j] === "(") d++; else if (css[j] === ")") d--; if (d && css.startsWith(":has(", j)) return true; } return false; }
 /* the page */

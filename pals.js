@@ -18,11 +18,11 @@
    Nothing is saved, and nothing new goes over the wire but that one note when somebody is asked over. Checked by tests/check-v2-pals.js and tests/pals.mjs. */
 (function(root){
 "use strict";
-var ICON = "<circle cx='8.5' cy='9' r='3.2'/><path d='M2.8 19c.5-3.300 2.700-5.200 5.700-5.200s5.200 1.900 5.700 5.200'/><path d='M17.200 13.600l-2.500-2.500a1.700 1.700 0 0 1 2.500-2.300 1.700 1.700 0 0 1 2.500 2.300z'/>", FLAG = "<path d='M5.500 21V3.500M5.500 4.500h13v8.500h-13M10 4.500V13M14.300 4.500V13M5.500 8.800h13'/>";
+var ICON = "<circle cx='8.5' cy='9' r='3.2'/><path d='M2.8 19c.5-3.300 2.700-5.200 5.700-5.200s5.200 1.900 5.700 5.200'/><path d='M17.200 13.600l-2.500-2.500a1.700 1.700 0 0 1 2.500-2.300 1.700 1.700 0 0 1 2.500 2.300z'/>", GO = "<path d='M4.500 12h14M13 6.500l5.500 5.500-5.500 5.500'/>", FLAG = "<path d='M5.500 21V3.500M5.500 4.500h13v8.500h-13M10 4.500V13M14.300 4.500V13M5.500 8.800h13'/>";
 var W = {
   title: ["Friends", "친구"], open: ["Friends, {n} online", "친구, {n}명 접속 중"], here: ["In 13 Universe", "13 유니버스에 있어요"], else_: ["Online", "접속 중"],
   at: ["{place} · {n} m", "{place} · {n} m"], by: ["Right beside you", "바로 옆에 있어요"], inside: ["Somewhere in 13 Universe", "13 유니버스 어딘가에 있어요"], top: ["High up on the Mountain", "산 높은 곳에 있어요"],
-  join: ["Join", "함께하기"], find: ["Find", "찾아가기"], on: ["On the way", "가는 중"], ask: ["Ask over", "부르기"], asked: ["Asked", "불렀어요"], wayH: ["Show the way", "길 안내 받기"], stop: ["Stop showing the way", "길 안내 끄기"], stopH: ["Stop leading", "안내 끄기"], waits: ["Waiting in {game}", "{game}에서 기다리는 중"],
+  join: ["Join", "함께하기"], find: ["Find", "찾아가기"], on: ["On the way", "가는 중"], ask: ["Ask over", "부르기"], asked: ["Asked", "불렀어요"], wayH: ["Show the way", "길 안내 받기"], once: ["Walk there once. Next time, go straight there.", "한번 걸어서 가면 다음부터는 바로 갈 수 있어요."], stop: ["Stop showing the way", "길 안내 끄기"], stopH: ["Stop leading", "안내 끄기"], waits: ["Waiting in {game}", "{game}에서 기다리는 중"],
   joinL: ["Join {name}", "{name}님과 함께하기"], findL: ["Show me the way to {name}", "{name}님에게 길 안내 받기"], askL: ["Ask {name} over", "{name}님 부르기"], askedL: ["Asked. They’ll see it now.", "불렀어요. 바로 볼 수 있어요."],
   inv: ["Invite to", "초대하기"], invite: ["Invite", "초대하기"], inviteL: ["Invite {name}", "{name}님 초대하기"], race: ["Race day", "경주"], round: ["In a round just now. An invite waits until it’s over.", "지금 게임 중이에요. 초대는 끝나면 볼 수 있어요."], busy: ["Busy just now. An invite waits for them.", "지금은 바빠요. 초대는 나중에 볼 수 있어요."],
   one: ["1 friend isn’t online", "친구 1명은 접속하지 않았어요"], many: ["{n} friends aren’t online", "친구 {n}명은 접속하지 않았어요"], all: ["All friends", "친구 모두 보기"],
@@ -48,9 +48,10 @@ root.TPPals = function(o){
   var X = o.X, V = o.V, el = o.host, dead = false, order = [], uid = "", box = null, T = 0, calls = {} /* uid: { at, stop, far } */, told = false;
   function l(p){ return typeof p === "string" ? p : p[o.lang() === "ko" ? 1 : 0]; } function t(k, m){ return l(W[k]).replace(/\{(\w+)\}/g, function(_, x){ return m[x]; }); } function esc(x){ return escapeHTML(String(x == null ? "" : x)); }
   function F0(u){ return (RRG.friendInfo || {})[u] || {}; } function name(u){ return F0(u).name || ((RRG.friends || {})[u] || {}).name || ""; }
+  var last = null, lastAt = 0; /* worked out twice a second here; whoever else asks (do-together.js) gets that one */ function lately(){ return last && performance.now() - lastAt < 480 ? last : friends(); }
   function friends(){
     var m = V.there ? V.there(V.G.me) : V.G.me, on = {}, b = RRG.blocked || {}; o.folk().forEach(function(p){ if (p.friend && !p.door) on[p.name] = p; });
-    return Object.keys(RRG.friends || {}).filter(function(u){ return !b[u] && name(u); }).map(function(u){ var i = F0(u), p = on[name(u)] || null; return { uid: u, name: name(u), info: i, st: RRG.statusOf(i), doing: RRG.doingOf(i), p: p, far: p && m ? Math.hypot(p.x - m.x, p.z - m.z) : 1e6, high: !!p && o.high(p), lobby: o.lobby(name(u)) }; });
+    lastAt = performance.now(); return last = Object.keys(RRG.friends || {}).filter(function(u){ return !b[u] && name(u); }).map(function(u){ var i = F0(u), p = on[name(u)] || null; return { uid: u, name: name(u), info: i, st: RRG.statusOf(i), doing: RRG.doingOf(i), p: p, far: p && m ? Math.hypot(p.x - m.x, p.z - m.z) : 1e6, high: !!p && o.high(p), lobby: o.lobby(name(u)) }; });
   }
   function can(f){ return root.TPDoor ? f.p && f.st !== "busy" && f.st !== "offline" ? "knock" : TPDoor.can(f.uid) : "away"; }
   function does(f){ return acts(f, o.see(), can(f), !!calls[f.uid] && Date.now() - calls[f.uid].at < CALLED, (o.lead.now || {}).kind === "friend" ? o.lead.now.id : ""); }
@@ -76,15 +77,15 @@ root.TPPals = function(o){
   function notice(){ var s = o.see(); return s === "off" ? '<div class="pl-note"><p>' + esc(t("off")) + '</p><button type="button" data-pals="see">' + esc(t("see")) + "</button></div>" : s === "ghost" ? '<div class="pl-note"><p>' + esc(t("ghost")) + "</p></div>" : ""; }
   function list(L){
     var G = groups(L, order, root.TPWorldMapCore.steady); order = G.here.map(function(f){ return f.uid; });
-    return notice() + part("here", G.here) + part("else_", G.on) + (!L.length ? '<div class="pl-none">' + X.ic(ICON) + "<p>" + esc(t("none")) + '</p><button type="button" class="primary" data-pals="all">' + esc(t("add")) + "</button></div>" :
+    return notice() + part("here", G.here) + (o.together ? o.together() : "") /* what one can do with them just now (do-together.js) */ + part("else_", G.on) + (!L.length ? '<div class="pl-none">' + X.ic(ICON) + "<p>" + esc(t("none")) + '</p><button type="button" class="primary" data-pals="all">' + esc(t("add")) + "</button></div>" :
       '<button type="button" class="pl-all" data-pals="all"><span>' + esc(G.off ? t(G.here.length + G.on.length ? G.off === 1 ? "one" : "many" : "quiet", { n: G.off }) : t("all")) + (G.off ? "<small>" + esc(t("all")) + "</small>" : "") + "</span>" + RRG.ic("right") + "</button>");
   }
   /* ── one friend ── */
   function one(f){
-    var a = does(f), b = function(k, words, icon, cl){ return '<button type="button" class="pl-big ' + (cl || "") + '" data-pals="' + k + '" data-u="' + esc(f.uid) + '">' + icon + "<span>" + esc(words) + "</span></button>"; }, G = RRG.GAME_CARDS, busy = f.st === "offline" && !f.p;
-    return '<div class="pl-one">' + face(f) + "<p>" + esc(where(f)) + "</p></div>" + (f.p || o.see() === "ghost" ? notice() : "") + '<div class="pl-acts">' + (a.join ? b("join", t("joinL", { name: f.name }), RRG.ic("users"), "primary") : "") +
-      (a.way ? b(a.way === "on" ? "stop" : "find", t(a.way === "on" ? a.ask === "yes" ? "stopH" : "stop" : a.join || a.ask === "yes" ? "wayH" : "findL", { name: f.name }), X.ic("<path d='M12 20.500s6-5.600 6-10.500a6 6 0 0 0-12 0c0 4.900 6 10.500 6 10.500z'/><circle cx='12' cy='10' r='2.200'/>"), (a.join || a.way === "on" ? "" : "primary") + (a.ask === "yes" ? " half" : "")) : "") +
-      (a.ask === "yes" ? b("ask", t(a.way ? "ask" : "askL", { name: f.name }), RRG.ic("hand"), a.way ? "half" : a.join ? "" : "primary") : a.ask === "asked" ? '<p class="pl-said" role="status">' + RRG.ic("check") + esc(t("askedL")) + "</p>" : a.ask === "round" || a.ask === "busy" ? '<p class="pl-said">' + esc(t(a.ask)) + "</p>" : "") + "</div>" +
+    var a = does(f), b = function(k, words, icon, cl){ return '<button type="button" class="pl-big ' + (cl || "") + '" data-pals="' + k + '" data-u="' + esc(f.uid) + '">' + icon + "<span>" + esc(words) + "</span></button>"; }, G = RRG.GAME_CARDS, busy = f.st === "offline" && !f.p, g = f.p && a.way && o.toward ? o.toward({ name: f.name }) : null /* straight to the main spot of the place they are in, once I have found it myself (S.goTo): "allow users to go to their friends if they've already discovered that place", "but only to main areas" (the owner, 2 Jan 2027). From there the way leads to them */, still = g && !g.go && (g.once ? t("once") : g.no);
+    return '<div class="pl-one' + (g && g.go ? " says" : "") + '">' + face(f) + "<p>" + esc(where(f)) + (still ? '<small class="pl-once">' + esc(still) + "</small>" : "") + "</p></div>" + (f.p || o.see() === "ghost" ? notice() : "") + '<div class="pl-acts">' + (a.join ? b("join", t("joinL", { name: f.name }), RRG.ic("users"), "primary") : "") + (g && g.go ? b("go", g.word, X.ic(GO), a.join ? "" : "primary") : "") +
+      (a.way ? b(a.way === "on" ? "stop" : "find", t(a.way === "on" ? a.ask === "yes" || a.ask === "asked" ? "stopH" : "stop" : a.join || a.ask === "yes" || a.ask === "asked" ? "wayH" : "findL", { name: f.name }), X.ic("<path d='M12 20.500s6-5.600 6-10.500a6 6 0 0 0-12 0c0 4.900 6 10.500 6 10.500z'/><circle cx='12' cy='10' r='2.200'/>"), (a.join || a.way === "on" || g && g.go ? "" : "primary") + (a.ask === "yes" || a.ask === "asked" ? " half" : "")) : "") +
+      (a.ask === "yes" ? b("ask", t(a.way ? "ask" : "askL", { name: f.name }), RRG.ic("hand"), a.way ? "half" : a.join ? "" : "primary") : a.ask === "asked" ? '<p class="pl-said' + (a.way ? " half" : "") + '" role="status">' + RRG.ic("check") + esc(t(a.way ? "asked" : "askedL")) + "</p>" : a.ask === "round" || a.ask === "busy" ? '<p class="pl-said">' + esc(t(a.ask)) + "</p>" : "") + "</div>" +
       (busy || o.see() === "ghost" ? "" : '<h3 class="pl-h">' + esc(t("inv")) + '</h3><div class="pl-games">' + ["showdown", "stamp", "impostor"].map(function(g){ return '<button type="button" data-pals="game" data-g="' + g + '" data-u="' + esc(f.uid) + '"><img src="' + G[g].icon + '" alt="" width="44" height="44"><span>' + esc(RRG.gameName(g)) + "</span></button>"; }).join("") + (o.race() ? '<button type="button" data-pals="race" data-u="' + esc(f.uid) + '"><i>' + X.ic(FLAG) + "</i><span>" + esc(t("race")) + "</span></button>" : "") + "</div>");
   }
   function fill(L){ if (!box || !box.isConnected || !shown()) return; L = L || friends(); if (X.card === "pals") return RRG.draw(box, list(L)); var f = L.filter(function(x){ return x.uid === uid; })[0]; if (!f) return X.back(); RRG.draw(box, one(f)); }
@@ -102,7 +103,7 @@ root.TPPals = function(o){
     var k = e.target.closest && e.target.closest("[data-pals]"); if (!k || !el.contains(k)) return; var a = k.getAttribute("data-pals"), u = k.getAttribute("data-u"); e.stopPropagation(); if (e.detail > 0) k.blur();
     if (a === "open"){ if (e.detail === 0){ order = []; X.toggle("pals"); } return; /* a finger or the mouse: at the press already, as the bag */ }
     if (a === "one" || a === "invite"){ if (o.play) o.play("tap"); uid = u; return X.open("pal", "pals"); } if (a === "join") return join(u); if (a === "ask") return ask(u);
-    if (a === "find") return find(u); if (a === "stop"){ o.lead.stop(); return fill(); }
+    if (a === "do"){ var g = k.getAttribute("data-g"); return X.shut(function(){ o.start(g, u); }, true); } if (a === "go"){ var to = o.toward && o.toward({ name: name(u) }); return to && to.go ? to.go() : fill(); } if (a === "find") return find(u); if (a === "stop"){ o.lead.stop(); return fill(); }
     if (a === "see") return X.open("see", X.card); if (a === "all") return o.go("friends.html");
     if (a === "game") return o.leave(function(){ RRG.startGameInvite(u, k.getAttribute("data-g")); }); if (a === "race"){ var r = o.race(); if (r) r(u); }
   }
@@ -110,9 +111,9 @@ root.TPPals = function(o){
   b.addEventListener("pointerdown", function(){ order = []; }); X.atPress(b, "pals"); el.addEventListener("click", pressed, true); root.addEventListener("keydown", key);
 
   /* whoever was asked and comes: said once, and a wave is at hand */
-  function came(L){ L.forEach(function(f){ var c = calls[f.uid]; if (!c) return; if (c.was === undefined) c.was = f.far; if (!c.came && f.far < 14 && c.was > 20){ c.came = true; c.stop(); delete calls[f.uid]; o.near.say(both("came", f.name), { rank: 2, ms: 3600, of: "pals" }); if (o.came) o.came(f.name); } else if (Date.now() - c.at > 15 * 60000) delete calls[f.uid]; }); }
+  function came(L){ L.forEach(function(f){ var c = calls[f.uid]; if (!c) return; if (c.was === undefined) c.was = f.far; if (!c.came && f.far < 14 && c.was > 16){ c.came = true; c.stop(); delete calls[f.uid]; o.near.say(both("came", f.name), { rank: 2, ms: 3600, of: "pals" }); if (o.came) o.came(f.name); } else if (Date.now() - c.at > 15 * 60000) delete calls[f.uid]; }); }
   function step(dt){ if (dead || (T += dt) < .5) return; T = 0; if (!RRG.user){ b.hidden = true; return; } var L = friends(); button(L); came(L); fill(L); }
   button(RRG.user ? friends() : []);
-  return { step: step, open: open, friends: friends, button: b, get uid(){ return uid; }, end: function(){ dead = true; Object.keys(calls).forEach(function(u){ calls[u].stop(); }); el.removeEventListener("click", pressed, true); root.removeEventListener("keydown", key); X.drop("pals"); X.drop("pal"); b.remove(); } };
+  return { step: step, open: open, friends: lately, button: b, get uid(){ return uid; }, end: function(){ dead = true; Object.keys(calls).forEach(function(u){ calls[u].stop(); }); el.removeEventListener("click", pressed, true); root.removeEventListener("keydown", key); X.drop("pals"); X.drop("pal"); b.remove(); } };
 };
 })(typeof window !== "undefined" ? window : globalThis);

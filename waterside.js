@@ -59,7 +59,7 @@ root.TPWaterside = async function(o){
   /* one hook in the eyes for good, and the water of the day behind it: new water may come while a window or a vehicle holds the eyes, and they give back what they found */
   if (!V.look.wet) (function(){ var was = V.look.view, H = V.look.wet = { view: null }; V.look.view = function(C, p, dt, K){ return H.view && H.view(C, p, dt, K) || (was ? was(C, p, dt, K) : null); }; })();
   V.look.wet.view = view; if (V.also) V.also.push(step);
-  return { F: F, B: B, fishing: A, boats: O, level: level /* how high the water stands there, as one sees it */, mood: mood, stay: stay, kept: kept, took: took, get on(){ return A.on || !!O.id; },
+  return { F: F, B: B, fishing: A, boats: O, level: level /* how high the water stands there, as one sees it */, mood: mood, away: away, stay: stay, kept: kept, took: took, get on(){ return A.on || !!O.id; },
     heard: function(s, line){ if (typeof line !== "string") return false; if (/^[bB]/.test(line)) return O.heard(s, line);
       var f = T.read(line); if (!f) return false; var p = o.person && o.person(s); if (p) F.told(p.id, f); return true; },
     out: function(id){ F.gone(id); }, end: function(){ if (dead) return; O.end(); A.end(); dead = true; if (V.also && V.also.indexOf(step) >= 0) V.also.splice(V.also.indexOf(step), 1); if (V.look.wet.view === view) V.look.wet.view = null; if (tips) tips(); if (things && things.end) things.end(); F.end(); B.end(); o.near.drop("fish"); }

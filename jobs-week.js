@@ -158,6 +158,13 @@ root.TPJobsWeek = function(o, H){
   function redraw(){ if (!dead && H.open() && H.view() === "week:" + at) detail(at); H.sync(); }
   function take(u){ var w = week(), K = wk(), p = TPShells.week("take", { k: w, j: jobOf(w), of: u }); if (K && u && K.k === w) { var up = {}; Object.keys((RRG.profile.jobs || {})["w" + w] || {}).forEach(function(x){ if (/^(to|all|end|till)$/.test(x)) up[x] = null; }); RRG.weekNote(w, up); } seenP = null; return Promise.race([p, new Promise(function(ok){ setTimeout(ok, 1500); })]).then(function(){ tell(); H.sync(); }); }
 
+  /* asked from a card (do-together.js). room: can they do it with me; call: mine with them in it, begun if there is none; come: theirs, as soon as their page has said that they asked me. Somebody whose own order already has friends in it keeps that one: the fish are caught side by side all the same */
+  function alone(K){ var v = see(K); return v.mine && v.who.length < 2 && !Object.keys(v.note && v.note.to || {}).length; }
+  function room(u){ var K = wk(), v, to; if (!acct()) return false; if (!K) return true; v = see(K); to = v.note && v.note.to || {}; return v.who.indexOf(u) >= 0 || !!to[u] || v.mine && Object.keys(to).length < FRIENDS; }
+  function add(u){ var K = wk(), v = K && see(K); if (!v || !v.mine || v.done || (v.note && v.note.to || {})[u] || Object.keys(v.note && v.note.to || {}).length >= FRIENDS) return Promise.resolve(false); var up = {}; up["to/" + u] = now(); tell(); return RRG.weekNote(K.k, up); }
+  function call(u){ return wk() ? add(u) : take("").then(function(){ return add(u); }); }
+  async function come(u){ for (var i = 0; i < 40 && !dead; i++){ var K = wk(); if (K && !alone(K)) return false; if (asking()[u]) return take(u).then(function(){ return true; }); await new Promise(function(r){ setTimeout(r, 300); }); } return wk() || dead ? false : take("").then(function(){ return true; }); }
+
   /* ── what one does for it ── */
   function carrying(){ var K = wk(), v = K && K.j === "letter" && !K.paid && see(K); return !!v && !v.done && H.state().leg === K.k + ":" + v.have; }
   function targets(){ var K = wk(), v = K && !K.paid && see(K); if (!v) return []; if (v.done) return JOB[K.j].home ? [JOB[K.j].home] : []; if (K.j === "fish") return ["jetty"]; if (K.j === "letter") return mayCarry(v, me(), now()) ? [STOPS[v.have + (carrying() ? 1 : 0)]] : []; return []; }
@@ -199,7 +206,7 @@ root.TPJobsWeek = function(o, H){
   function places(){ var K = wk(), v = K && !K.paid && see(K); if (!v) return []; if (v.done) return JOB[K.j].home ? [{ n: JOB[K.j].home, word: W[K.j === "fish" ? "hand" : "read"], icon: K.j === "fish" ? IC.crate : "chat" }] : []; if (K.j !== "letter" || !mayCarry(v, me(), now())) return []; var c = carrying(); return [{ n: STOPS[v.have + (c ? 1 : 0)], word: W[c ? "pass" : "carry"], icon: H.IC.letter }]; }
   function calls(){ var A = asking(), K = wk(), s = H.state().called || ""; if (!free(K && see(K), K, week())) return false; return Object.keys(A).some(function(u){ return s.indexOf(u + A[u].at) < 0; }); }
   function seen(){ var A = asking(), L = Object.keys(A).map(function(u){ return u + A[u].at; }).join(); if (L && L !== H.state().called) H.change(function(s){ s.called = L; }); }
-  return { core: CORE, offer: offer, begin: begin, calling: calling, rows: rows, pressed: pressed, detail: function(){ detail(at); }, whom: whom, places: places, act: act, targets: targets, step: step, calls: calls, seen: seen, said: saidSome, carrying: carrying, tell: tell, watch: watch, get mine(){ return wk(); }, get seeing(){ var K = wk(); return K ? see(K) : null; }, asks: asking, take: take, pay: pay, on: function(){ var K = wk(); return !!K && !K.paid; }, end: function(){ dead = true; if (gold) gold.end(); } };
+  return { core: CORE, offer: offer, begin: begin, calling: calling, rows: rows, pressed: pressed, detail: function(){ detail(at); }, whom: whom, places: places, act: act, targets: targets, step: step, calls: calls, seen: seen, said: saidSome, carrying: carrying, tell: tell, watch: watch, get mine(){ return wk(); }, get seeing(){ var K = wk(); return K ? see(K) : null; }, asks: asking, take: take, room: room, call: call, come: come, pay: pay, on: function(){ var K = wk(); return !!K && !K.paid; }, end: function(){ dead = true; if (gold) gold.end(); } };
 };
 root.TPJobsWeek.IC = IC; root.TPJobsWeek.W = W; root.TPJobsWeek.JOB = JOB;
 })(typeof window !== "undefined" ? window : globalThis);
