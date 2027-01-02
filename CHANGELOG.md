@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1131.0] — 2027-01-02 AEDT — The plain wheat shows the way to the nearest bed
+
+- **Why:** the owner asked "Are all harvests interactable?": only the 404 beds are, and they look much like the wheat around them
+- **Nearest bed:** whoever stops in the plain wheat gets one button, "Nearest bed: 5:9" / "가까운 자리: 5:9", and the way there in the picture and on both maps. A ready bed first, then one of your own that can go on, then the nearest empty one (field.js, field-core.js toward())
+- **Never in the way:** not while running, riding, sitting or on the way to a friend, never beside another button, gone as one walks on; three times at most for a newcomer, once for whoever knows the beds
+- **Number boards:** larger, lighter, and readable from both sides (world-field.js)
+- **Checked by:** tests/field.mjs way, check-v2-field.js, states.mjs
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## ✨ [2.1130.0] — 2027-01-02 AEDT — When all 100 places are taken, everybody else plays alone and is told so kindly
 - **Why:** Firebase's free plan holds 100 connections. Whoever came after them could already play most things alone, but met a large note over their character and over other windows, repeated on every page, and Impostor could not be played at all. The owner, for Sunday's opening: "Yes can sign up and play alone even the universe, just notify them".
 - **Now:** one small window says it once: many people are here, you play on your own for the moment, everything you do is kept, and friends and lobbies open by themselves as soon as there's room. Then a small round sign stays beside the bell (in 13 Universe under Settings), and one cheerful line comes when there is room. English and Korean, in the look of each page (soon.js, soon.css).

@@ -3,8 +3,8 @@
    The owner, 29 Dec 2026: "… really fill it up with a purpose that makes it interactive and useful for sealing the Word go for it". The plan and what the studies say:
    13pages/friends-together/world/harvest/PLAN.md. In numbers: field-core.js. How it looks: world-field.js. The verse's window: world-verse.js (learn, know).
 
-     TPField.open({ V, B, land, near, host, ver, calm, play, free, net, now, shared, named })  → a promise of { F, key, step, draw, end }
-        bread(k)  a harvested verse gives a loaf to share        free()  on foot, dry, not seated       shared  everybody's field      named()  my name may stand on a sign      net()  the wire, for a cheer the others see       now(name)  words of the page
+     TPField.open({ V, B, land, near, host, ver, calm, play, free, net, now, shared, named, plain, lead, job })  → a promise of { F, key, step, draw, end }
+        bread(k)  a harvested verse gives a loaf to share        free()  on foot, dry, not seated       shared  everybody's field      named()  my name may stand on a sign      plain(x, z)  wheat stands there      lead()  way-lead.js      job(id)  the way to a job again      net()  the wire, for a cheer the others see       now(name)  words of the page
    Sow     at a bed nobody has sown: the verse is read, its words go away step by step, and typed whole from memory it is learned. RRG.versesLearned puts it into Your verses for tomorrow.
    Say     at a bed that is ready today (the soft light, ten at most, as in Your verses): it is typed or spoken into the keyboard. TPReview.said makes that its review: right and it grows.
    Harvest the fourth later day it is right: a sheaf stands on its bed, and stays.
@@ -13,6 +13,8 @@
            is farther. Learning a verse plants its bed or waters it, saying it right waters it, also one somebody else has planted; a bed grows a step a day at most. A flag stands on one's own. Over
            the bed one stands at is written who planted it and who watered it last, and a tap on that shows more. Your verses, their days and the harvest stay one's own. The wire: field-net.js;
            off in one step: S.FIELD_SHARED = false in square.js, or as long as Firebase doesn't know the field.
+   Plain wheat  (the owner, 2 Jan 2027: "Are all harvests interactable?") looks like the beds and is only wheat. Whoever stops in it for a moment gets one button, "Nearest bed: 5:9", and the way there as the map
+           shows it (way-lead.js). Never beside another button, gone as one walks on, three times at most for whoever comes in, once for somebody who has used a few beds already.
    The first right one of a day pays what the quest of every place pays (TPQuest.pays), a review what it pays anywhere. */
 (function(root){
 "use strict";
@@ -33,9 +35,12 @@ var W = {
   by: ["Planted by {n}", "{n}님이 심었어요"], byMe: ["Planted by you", "내가 심었어요"], last: ["Last watered by {n}", "{n}님이 마지막으로 물을 줬어요"], lastMe: ["Last watered by you", "내가 마지막으로 물을 줬어요"], some: ["Somebody", "누군가"], someBy: ["Planted by somebody", "누군가 심었어요"], someLast: ["Last watered by somebody", "누군가 마지막으로 물을 줬어요"],
   both: ["Planted and watered by {n}", "{n}님이 심고 물을 줬어요"], bothMe: ["Planted and watered by you", "내가 심고 물을 줬어요"],
   you: ["You", "나"], more: ["Who grows {r}", "{r} 말씀을 키우는 사람들"], guest: ["Sign in to see who grows it with you.", "로그인하면 누가 함께 키우는지 볼 수 있어요."], yours: ["Yours too", "내 말씀"], mineOnly: ["Only you see this one so far. Say it on its next day and it grows in everybody’s field.", "아직은 나에게만 보여요. 다시 할 수 있는 날에 암송하면 모두의 밭에서도 자라요."], give: ["Say it and water it", "암송하고 물 주기"], all: ["Everybody grows this field together. The flags show which verses are yours.", "모두가 함께 키우는 밭이에요. 깃발이 있는 곳이 내 말씀이에요."],
+  toReady: ["Ready bed: {r}", "오늘 할 자리: {r}"], toMine: ["My bed: {r}", "내 자리: {r}"], toFree: ["Nearest bed: {r}", "가까운 자리: {r}"],
   off: ["No connection just now, so your field can’t be read. It’s all still there.", "지금은 연결이 끊겨 밭을 불러올 수 없어요. 모두 그대로 있어요."]
 };
 var SEED = '<path d="M12 21v-8M12 13c0-4 3-6.5 7-6.5 0 4.2-2.8 6.5-7 6.5zM12 16c0-3-2.4-5-6-5 0 3.4 2.2 5 6 5z"/>', DROP = '<path d="M12 3.500c3.400 4 5.600 6.900 5.600 10a5.600 5.600 0 0 1-11.200 0c0-3.100 2.200-6 5.600-10z"/>', EAR = '<path d="M12 21V9M12 9c-1.8-1.2-1.8-4 0-6 1.8 2 1.8 4.8 0 6zM12 13.5c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 13.5c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8zM12 18c-2.6 .2-4.3-1.2-4.5-3.8 2.6 0 4.3 1.3 4.5 3.8zM12 18c2.6 .2 4.3-1.2 4.5-3.8-2.6 0-4.3 1.3-4.5 3.8z"/>';
+var PIN = '<path d="M12 20.500s6-5.600 6-10.500a6 6 0 0 0-12 0c0 4.900 6 10.500 6 10.500z"/><circle cx="12" cy="10" r="2.200"/>';
+var STILL = 1.4, PAUSE = 25, TIMES = 3, KNOWS = 4, USED = "tp_field_beds"; /* the way from the plain wheat: seconds one has stood, seconds between two, how often, and after how many beds one knows them */
 function svg(d){ return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 function both(k, p){ return (Array.isArray(k) ? k : W[k]).map(function(s){ return s.replace(/\{(\w+)\}/g, function(m, x){ return p[x] !== undefined ? Array.isArray(p[x]) ? "\u0001" + x : p[x] : m; }); }).map(function(s, i){ return s.replace(/\u0001(\w+)/g, function(m, x){ return p[x][i]; }); }); }
@@ -71,7 +76,7 @@ root.TPField = { W: W, open: async function(o){
   function draw(){ var m = me(), b = m && inside && !busy ? C.at(F.beds, m.x, m.z) : null, s = b && store ? b.k + "|" + b.look.stage + b.look.own + b.look.due + b.look.tired + sees() : ""; at_ = s ? b : null; if (s === shown) return; shown = s; if (s) offer(b); else o.near.drop("field"); }
   function turn(b){ var m = me(), e = C.beside(b, m.x); if (V.G.to) V.G.to(e[0], e[1], Math.atan2(b.x - e[0], b.z - e[1])); }      // onto the grass, facing it: nothing passes through anybody while the verse is said
   function talk(b, label){ if (!root.TPFloat) return null; turn(b); return TPFloat({ V: V, host: o.host, at: [b.x, b.z], high: Math.max(.35, M.HIGH[b.look.stage] * .7), tall: Math.max(.5, M.HIGH[b.look.stage]), near: 7, calm: o.calm, play: o.play, label: label, quiet: true }); }
-  function go(b){ if (busy || !store || !root.TPWorld || !TPWorld.recite) return; if (!b.look.own) sow(b); else if (b.look.due) recall(b); else peek(b); }
+  function go(b){ if (busy || !store || !root.TPWorld || !TPWorld.recite) return; used(1); if (!b.look.own) sow(b); else if (b.look.due) recall(b); else peek(b); }
 
   /* it grows while the window is still there and the eye sees the bed from the side; afterwards one's own back would hide it */
   function seen(f){ setTimeout(function(){ if (!dead) f(); }, o.calm() ? 0 : 650); }
@@ -126,16 +131,32 @@ root.TPField = { W: W, open: async function(o){
         (!own || ready ? '<button type="button" class="primary wv-go" data-fd="go">' + esc(both(!own ? sees() ? "water" : "learnToo" : "say", { r: k })[ko() ? 1 : 0]) + "</button>" : sees() && !fresh ? '<button type="button" class="wv-go" data-fd="give">' + esc(t("give")) + "</button>" : "");
       var then = ""; e.addEventListener("click", function(x){ var q = x.target.closest("[data-fd]"); if (!q) return; then = q.getAttribute("data-fd"); f.leave(); }); f.show(e, { label: k, gone: function(){ busy = false; shown = ""; if (!dead && then === "go") go(b); else if (!dead && then === "give") give(b); } }); }, function(){ free(f); });
   }
+  /* ── from the plain wheat to a bed ── */
+  var way = { on: null, to: "", job: "", still: 0, x: 1e9, z: 0, n: 0, rest: 0, far: true };
+  function used(add){ var n = 0; try { n = +localStorage.getItem(USED) || 0; if (add && n < 99) localStorage.setItem(USED, n += add); } catch(e){} return n; }
+  /* one of mine I could go on with just now: everybody's field takes its water, and I haven't said it today */
+  function goOn(k){ var r = store.r[k]; return sees() && !!r && look(k).own < 5 && Date.now() - (+r.t || 0) > C.GROW; }
+  function hideWay(){ if (way.on){ way.on = null; o.near.drop("fieldway"); } }
+  function lead(){ return o.lead && o.lead(); } function led(){ var l = lead(), n = l && l.now; return !!n && n.id === "bed:" + way.to; }
+  function endWay(stop){ if (!way.to) return; if (stop && led()) lead().stop(); var l = lead(), j = way.job; way.to = way.job = ""; if (j && o.job && l && !l.now) o.job(j); /* whoever was on the way to a job is led there again */ }
+  function toBed(w){ var l = lead(), n = l && l.now, b = w.b; way.job = n && n.kind === "job" ? n.id : ""; hideWay(); way.to = b.k; way.n = 9; l.follow({ kind: "place", id: "bed:" + b.k, at: [b.x, b.z], name: [b.k, b.k], icon: b.look.stage ? EAR : SEED, near: 1.7 }); }
+  function plain(m, dt, near_){
+    if (way.to && (!led() || at_ && at_.k === way.to)) endWay(true); if (way.far !== !near_){ way.far = !near_; if (near_) way.n = 0; else endWay(true); } way.rest -= dt;
+    var d = Math.hypot(m.x - way.x, m.z - way.z); if (way.on ? d > 1.2 : d > .06){ way.x = m.x; way.z = m.z; way.still = 0; hideWay(); return; } way.still += dt; if (way.on || !near_ || !o.plain || !store || way.still < STILL) return;
+    var l = lead(), n = l && l.now; if (!l || busy || way.rest > 0 || way.n >= (used() >= KNOWS ? 1 : TIMES) || n && n.kind !== "job" || o.near.now || !o.free() || !o.plain(m.x, m.z) || C.at(F.beds, m.x, m.z)) return;
+    var w = C.toward(F.beds, m.x, m.z, goOn); if (!w) return; way.on = w; way.n++; way.rest = PAUSE; o.near.add({ id: "fieldway", far: function(){ return 0; }, last: true, icon: PIN, word: both({ ready: "toReady", mine: "toMine" }[w.why] || "toFree", { r: w.b.k }), can: function(){ return way.on === w && !busy && o.free() && (!o.near.now || o.near.now === "fieldway"); }, go: function(){ toBed(w); } });
+  }
+
   /* what the others see, and one's own hands */
   function act(what, b){ var m = me(); if (!m || !m.w || !m.w.gesture || o.calm()) return; m.w.gesture(what === "sow" ? "point" : "pray"); setTimeout(function(){ if (!dead && m.w) m.w.gesture(null); }, what === "sow" ? 1300 : 1000); if (what === "reap"){ setTimeout(function(){ if (dead) return; V.G.act && V.G.act("me", "cheer"); var n = o.net && o.net(); if (n && n.act) n.act("cheer", RRG.serverNow()); }, 900); } }
 
   var mid = [o.land.w.mid[0], o.land.w.mid[1] - 70];
-  function step(dt){ if (dead) return; F.step(dt); wait -= dt; if (wait > 0) return; wait = .15; var m = me(); if (!m) return; var d = Math.hypot(m.x - mid[0], m.z - mid[1]), was = inside; inside = d < 95; if (N) N.near(d < 150); if (inside && !was) read(); if (!inside){ at_ = null; if (shown){ shown = ""; o.near.drop("field"); } return; }
+  function step(dt){ if (dead) return; F.step(dt); wait -= dt; if (wait > 0) return; wait = .15; var m = me(); if (!m) return; var d = Math.hypot(m.x - mid[0], m.z - mid[1]), was = inside; plain(m, .15, d < 175); inside = d < 95; if (N) N.near(d < 150); if (inside && !was) read(); if (!inside){ at_ = null; if (shown){ shown = ""; o.near.drop("field"); } return; }
     if (store && R().day(Date.now()) !== today) paint(); draw(); if (store && d < 58 && !busy) { var any = Object.keys(light.lit).length > 0; o.near.say(any ? light.own ? W.lightOwn : W.light : W.first, { hint: any ? light.own ? "fieldOwn" : "fieldLight" : "field", rank: 3 }); if (all()) o.near.say(W.all, { hint: "fieldAll", rank: 3 }); } }
   var again = function(){ if (!busy) read(); }, langs = function(){ shown = ""; }, acc = "";
   document.addEventListener("tp-review-closed", again); document.addEventListener("tp-verses-added", again); document.addEventListener("tp-verses-change", paint); document.addEventListener("tp-lang-change", langs);
   if (typeof RRG !== "undefined" && RRG.onChange) RRG.onChange(function(){ if (dead) return; var w = (RRG.ready ? 1 : 0) + "|" + (RRG.user ? RRG.user.uid : ""); if (w !== acc){ acc = w; store = null; if (N) N.forget(); whos.k = ""; read(); } });
   read();
-  return { F: F, N: N, sign: sign, peek: peek, step: step, go: go, read: read, get store(){ return store; }, get busy(){ return busy; }, end: function(){ dead = true; if (N) N.end(); if (tag) tag.remove(); o.near.drop("field"); document.removeEventListener("tp-review-closed", again); document.removeEventListener("tp-verses-added", again); document.removeEventListener("tp-verses-change", paint); document.removeEventListener("tp-lang-change", langs); F.end(); } };
+  return { F: F, N: N, sign: sign, peek: peek, step: step, go: go, read: read, get store(){ return store; }, get busy(){ return busy; }, end: function(){ dead = true; if (N) N.end(); if (tag) tag.remove(); o.near.drop("field"); hideWay(); endWay(true); document.removeEventListener("tp-review-closed", again); document.removeEventListener("tp-verses-added", again); document.removeEventListener("tp-verses-change", paint); document.removeEventListener("tp-lang-change", langs); F.end(); } };
 } };
 })(typeof window !== "undefined" ? window : globalThis);

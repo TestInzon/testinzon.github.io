@@ -9,6 +9,7 @@
      TPFieldCore.pour(…)         one watering of the field everybody grows (field-net.js)      TPFieldCore.no("5:9") → 91, ref(91) → "5:9"
      TPFieldCore.beds(book)      → [{ k: "5:9", c, v, x, z }] from the land's file (tools/world/harvestland.py: a strip for each chapter on either side of the road, like an open book)
      TPFieldCore.lights(source, due, now)  → { due: { k: 1 }, lit: { k: 1 }, own: n }     which beds can be said today, and which of them shine: the chosen verses before all others
+     TPFieldCore.toward(beds, x, z, mine)  the bed somebody in the plain wheat is shown the way to
      TPFieldCore.at(beds, x, z)  the bed one stands at, or null        TPFieldCore.next(source, store, n)  the verses with a bag of seed on their bed
    Checked by tests/check-v2-field.js. */
 (function(root){
@@ -51,11 +52,17 @@ function next(source, store, n){
    bed of today's ten can still be said: nothing is taken away */
 function lights(source, due, now){ var o = { due: {}, lit: {}, own: 0 }, mine = {}; now.forEach(function(k){ o.due[k] = 1; }); if (source && source.m !== "all" && source.keys) source.keys.forEach(function(k){ mine[k] = 1; });
   var L = due.filter(function(k){ return mine[k]; }).slice(0, now.length); o.own = L.length; (L.length ? L : now).forEach(function(k){ o.lit[k] = o.due[k] = 1; }); return o; }
+/* from the plain wheat to the beds (the owner, 2 Jan 2027: "Are all harvests interactable?", and to a button that shows the nearest bed: "Yes, add the hint"). Which bed it leads to: one with a light,
+   then one that is ready, then one of mine that I can go on with today (mine(k) says so), then the nearest nobody has sown, last any. Of each kind the nearest. → { b, why: "ready", "mine", "free" or "any" } */
+function toward(L, x, z, mine){
+  var best = null, r = 9, d = 0; L.forEach(function(b){ var l = b.look, q = l.lit ? 0 : l.due ? 1 : l.own && mine && mine(b.k) ? 2 : !l.stage ? 3 : 4, e = Math.hypot(b.x - x, b.z - z); if (q < r || q === r && e < d){ r = q; d = e; best = b; } });
+  return best && { b: best, why: r < 2 ? "ready" : r < 3 ? "mine" : r < 4 ? "free" : "any" };
+}
 /* how many stand at each stage, of a chapter or of all: { n: verses, 1: …, 5: … } */
 function sum(L, store, c){ var o = { n: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; L.forEach(function(b){ if (c && b.c !== c) return; o.n++; var s = stage(store.r[b.k]); if (s) o[s]++; }); return o; }
 /* where one stands while saying it: on the grass beside the bed, never in it. A chapter's strip is two beds deep, so the grass lies before its odd verses and behind its even ones */
 function beside(b, x){ return [Math.max(b.x - WIDE * .55, Math.min(b.x + WIDE * .55, x)), b.z + (b.v % 2 ? -1 : 1) * (DEEP + .52)]; }
-var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, next: next, lights: lights, sum: sum, no: no, ref: ref, pour: pour, GROW: GROW };
+var CORE = { beside: beside,  LAST: LAST, DAYS: DAYS, FIRST: FIRST, stage: stage, look: look, beds: beds, off: off, at: at, toward: toward, next: next, lights: lights, sum: sum, no: no, ref: ref, pour: pour, GROW: GROW };
 //__FIELD_END__
 root.TPFieldCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);
