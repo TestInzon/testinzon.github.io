@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1143.0] — 2027-01-02 AEDT — Nobody sinks into the ground after a jump any more
+
+- **Why:** the owner's recording from a phone: Paddy sank into the grass after his jumps. Plain landings were clean until v2.1084.0
+- **Cause:** goesOver() went on at the speed of the fall after a landing (since v2.1108.0, up to 2 m at 30 pictures a second); soft_() took a roll or a somersault for a jolt and held it back (v2.1085.0); the roll turned round the hips (v2.821.0). The checks of motion looked for jerks, none at the ground
+- **Now:** all ten stand where they land, whatever they do and get off of, for themselves and for friends
+- **How:** characters3d.js (`carry`, `spins`, `above_`, the root softened round the middle of the body), square-move.js (`spin`, `w.clear`), mime3d.js through it, move-core.js (`follow`: slopes are no steps; ledge: up, then in)
+- **Checked by:** tests/landings.mjs (new; in the upload hook with two of the ten, in run-all with all), motion, head-turn, steady
+- **Status:** On the branch live, for only13; not on Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🧪 [2.1142.0] — 2027-01-02 — Fixes go to only13 first
 
 - Until Sunday 3 January 2027, 12 PM in Sydney, nothing new goes to testinzon.github.io. Every fix goes to the branch `live`, which is what only13.pages.dev gets.
