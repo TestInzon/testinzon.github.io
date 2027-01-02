@@ -65,7 +65,7 @@ export function* making(room, id) {
   /* what the pieces fill */
   const busy = (list = []) => { const B = { lo: new Uint32Array(N), hi: new Uint32Array(N), rug: new Uint8Array(N) }; for (const p of list) { const C = Math.cos(p.q) * p.s, S = Math.sin(p.q) * p.s, P = p.P.P; for (let i = 0; i < P.length; i += 3) { const x = p.x + P[i] * C + P[i + 2] * S, z = p.z - P[i] * S + P[i + 2] * C, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; const c = b * NX + a; if (p.rug) B.rug[c] = 1; else bit(B.lo, B.hi, c, Math.max(.001, p.y + P[i + 1] * p.s)); } } return B; };
   const none = busy();
-  /* the point that was in the way a moment ago is asked first: three centimetres further on it mostly still is, and a search close by took 50 ms for a beanbag (v2.1162.0) */
+  /* the point that was in the way a moment ago is asked first: three centimetres further on it mostly still is, and a search close by took 50 ms for a beanbag (v2.1163.0) */
   function free(kind, P, s, at, B) {
     const C = Math.cos(at.q) * s, S = Math.sin(at.q) * s, L = P.P, rug = kind === 'rug', floor = rug || kind === 'floor';
     for (let n = 0, i = P.hit < L.length ? P.hit : 0; n < L.length; n += 3, i += 3, i < L.length || (i = 0)) { const x = at.x + L[i] * C + L[i + 2] * S, z = at.z - L[i] * S + L[i + 2] * C, y = at.y + L[i + 1] * s, a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); if (a < 0 || b < 0 || a >= NX || b >= NZ) return P.hit = i, false; const c = b * NX + a;

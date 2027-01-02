@@ -17,7 +17,7 @@
   "use strict";
   var KEY = "tp_garage_over", page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, ""), OTHER = { home: "house", house: "home" }[page], root = document.documentElement, got = null, img = null, view = null, mine = null, going = 0, put = 0;
   function calm(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  /* the garage's own light version: no fur, no shadows, no blades of grass, a third of the dots. For a small weak phone, and since v2.1162.0 for whoever has Graphics at Low, or whose
+  /* the garage's own light version: no fur, no shadows, no blades of grass, a third of the dots. For a small weak phone, and since v2.1163.0 for whoever has Graphics at Low, or whose
      device settled there by itself: until then that changed nothing here (the owner, 2 Jan 2027: "for slower devices this game MUST be optimised") */
   function lite(){ return Math.min(window.innerWidth, window.innerHeight) < 700 && (navigator.hardwareConcurrency || 4) <= 4 || !!(window.TPGL && TPGL.eased && TPGL.eased() >= 4); }
 

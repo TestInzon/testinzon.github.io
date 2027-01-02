@@ -633,7 +633,7 @@
      the sound of a place (Impostor's rain, wind, fire) and follows the
      effects' switch and volume, like every other sound of the scene. */
   function loop(effects){
-    var on = null, want = null, again = null, line = null;   // line: since when the tune of how.along has been running
+    var on = null, want = null, again = null, line = null, held = null /* a place's song that was paused, or the page put aside: it goes on where it stopped */;   // line: since when the tune of how.along has been running
     /* a file that didn't come (a bad line) is asked for again while it's wanted */
     function ask(key){ voiceFetch(key, sync, true); if (!again) again = setTimeout(function(){ again = null; if (want && (!on || on.name !== want.name)) sync(); }, 6000); }
     /* how.hit: a new loop comes in at once, on its first beat (GO!). how.bar:
@@ -665,7 +665,7 @@
         if (on && w && w.name !== on.name && !voiceBuf[clipKey(w.name)]){ var nk = clipKey(w.name); if (voiceRaw[nk]) voiceDecode(nk, sync); else ask(nk); return; }
         var wait = 0, along = !!w && !!w.how.along, soft = along && on && on.along, blend = w && on && w.how.blend || 0, from = blend && w.how.tune && on.tune === w.how.tune && on.sec === w.sec ? (ctx.currentTime - on.t0 + on.from) % w.sec : 0;
         if (on && (!w || w.name !== on.name)){
-          var old = on, bar = w && w.how.bar; on = null; if (bar) wait = bar - Math.max(0, ctx.currentTime - old.t0) % bar;
+          var old = on, bar = w && w.how.bar; on = null; held = !w && old.tune ? { name: old.name, sec: old.sec, at: Math.max(0, ctx.currentTime - old.t0 + (old.from || 0)) % old.sec } : null; if (bar) wait = bar - Math.max(0, ctx.currentTime - old.t0) % bar;
           old.g.gain.cancelScheduledValues(ctx.currentTime); old.g.gain.setTargetAtTime(0, ctx.currentTime + wait, wait ? 0.03 : soft ? 0.16 : blend ? blend / 3 : 0.25); old.s.stop(ctx.currentTime + wait + Math.max(1.5, blend * 2));
         }
         if (!w) return;
@@ -677,6 +677,7 @@
         if (!on){
           var s = c.createBufferSource(), g = c.createGain();
           s.buffer = voiceBuf[key]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + w.sec;
+          if (held && held.name === w.name && held.sec === w.sec && !along && !wait) from = held.at; held = null;
           g.gain.value = 0; s.connect(g); g.connect(effects ? veiled() : underMusic());
           if (along && line === null) line = c.currentTime;
           s.start(c.currentTime + wait, 0.2 + (along ? (c.currentTime - line) % w.sec : from));

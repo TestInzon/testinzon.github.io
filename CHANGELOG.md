@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1163.0] — 2027-01-02 AEDT — The Musical Conch answers at once, and Pause is a pause
+
+- **world-songs.js:** the page stands; a press only tells what has changed to what is there, nothing is built anew. On a computer slowed down six times the press itself takes 6 to 13 ms, it was up to 84 with v2.1158.0. The sound follows a moment later; pressed on and on, only the song one stops at is fetched and opened. While a song is still on its way the old one plays on, a small bar moves and it says "Coming up…". Stamps not found yet shake when pressed. Play also works when the slider stands at nought
+- **sfx.js:** a place's song that was paused, or whose page was put aside, goes on where it stopped; it began anew each time
+- **world-songs.css:** on phones title and keys stand in one line, so the stamps' names are in the window; the arrow for "there is more" lay on the chosen song's name. The keys never move under the thumb, whether a title takes one line or two
+- **settings.html:** the list of songs draws only the rows that say something else now
+- **tests/conch.mjs:** also a slow line, Pause and on, nine quick presses, and that the buttons stay the same ones
+- **Status:** On live. No Firebase change. No real device tried
+
 ## ✨ [2.1162.0] — 2027-01-02 AEDT — Straight to a place one has been to
 
 - **What changed:** On 13 Universe's page each place one has found has a button, "Go there", and the world opens right there. In the world's big map the place's card has the same button: a soft light, and one stands in Harvest Field, at the circuit, on the beach road, at the lake, at the foot of the Mountain or in Village Square
