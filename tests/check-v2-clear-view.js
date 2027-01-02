@@ -15,6 +15,8 @@ t("on a phone what the dove says stands below the race's strip, its dove include
 t("nothing looks out behind a question of somebody else's", /\.sq:has\(\.vl-ask\) :is\(\.vl-line, \.hint-arrow, \.nr-go, \.nr-more\)\{ opacity:0 !important; pointer-events:none !important; \}/.test(fs.readFileSync(path.join(root, "world-screen.css"), "utf8")));
 const SQ = fs.readFileSync(path.join(root, "square.js"), "utf8");
 t("what somebody says stands above the blue button, people's words and the villagers'", /var put_ = words = goBox\(\)/.test(SQ) && /return \(!o\.go \|\| s\) &&/.test(SQ));
+t("a stall's awning right under the eye is a roof, no plank: it gives way too", (fs.readFileSync(path.join(root, "land-light.js"), "utf8").match(/step\(vP\.y, uMe\.y \+ \.9\)/g) || []).length === 2);
+t("a talk or the noticeboard isn't looked at from behind another villager's hat", /function company\(s, me\)[^]{0,400}guide\$\|coach\$\|postie\$/.test(fs.readFileSync(path.join(root, "float.js"), "utf8")) && /\(o\.clear \|\| \[\]\)\.concat\(stand\)/.test(fs.readFileSync(path.join(root, "float.js"), "utf8")));
 t("a lamp's iron right before the eye opens whole, its flat ends too", /lies_ = step\(vM\.y, 6\.5\) \* \(1\. - step\(abs\(vM\.y - 4\.\), \.4\) \* step\(uMe\.y - \.3, vP\.y\)\)/.test(fs.readFileSync(path.join(root, "painted3d.js"), "utf8")));
 t("a merchant's window is as tall as what it holds", /\.mc\.is-afloat \.mc-card\{ width:100%; height:auto; max-height:min\(/.test(fs.readFileSync(path.join(root, "merchant.css"), "utf8")));
 const FL = fs.readFileSync(path.join(root, "float.js"), "utf8");

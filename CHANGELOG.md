@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1125.0] — 2027-01-02 AEDT — Arriving somewhere, one's own face stays in sight
+- 🎨 The stamp, the place's name and the new song never lie over your own character any more. On a phone they stand above you, and on a computer, a phone held sideways or an open Fold held wide they stand beside the round map.
+- 🎨 While you arrive, a hint waits for its turn, and a short message takes the song's place instead of covering your face.
+- 🐛 The big map and the way's sign now say the same distance. The lake was 260 m away on the one and 220 m on the other.
+- 🐛 The list beside the big map keeps its order while it is open, so no row slips away under your finger.
+- 🎨 The garden paths of the village run out into the road. Their ends stood up over it as small flaps, and thin green lines showed beside them.
+- 🎨 Reading the noticeboard, nobody's hat fills a corner of the picture, and a stall's awning right before the eye gives way.
+
 ## 🐛 [2.1124.0] — 2027-01-02 AEDT — Long lines no longer end under Settings
 
 - **Why:** at 720 px wide with a mouse the end of a long line at the top of 13 Universe lay under "Settings" (found while looking at a new piece)

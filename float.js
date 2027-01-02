@@ -75,12 +75,14 @@ function Talk(o, from_){
     x = over(e[0], e[2]); if (x && Math.abs(x - e[1]) < 1.1) near += 6; /* the eye right under a stall's roof or on it: half the picture was its thinned out rim (float.mjs, clear; 2 Jan 2027) */
     return [n, near, face];
   }
+  /* whoever else of the village stands about here: the picture isn't taken from behind their hat (the book quokka's filled a corner of it while one read the noticeboard, 2 Jan 2027) */
+  function company(s, me){ var N = root.TPSquare && root.TPSquare.near, L_ = []; if (!N || !N.list || !N.list.forEach) return L_; N.list.forEach(function(e, id){ if (!/^(m-|guide$|coach$|postie$)/.test(id)) return; var q = typeof e.at === "function" ? e.at() : e.at; if (q && Math.hypot(q[0] - s[0], q[1] - s[1]) > .6 && Math.hypot(q[0] - me.x, q[1] - me.z) < 9) L_.push(q); }); return L_; }
   function choose(me){      // from which side: where nothing stands between, the speaker's face more than mine
-    var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw, like = o.angle == null ? null : typeof o.angle === "function" ? o.angle(a) : o.angle;
+    var s = at(), dx = me.x - s[0], dz = me.z - s[1], a = Math.atan2(dx, dz), mx = (me.x + s[0]) / 2, mz = (me.z + s[1]) / 2, y = V.map.height(s[0], s[1]) + 1, best = null, cur = K.yaw, like = o.angle == null ? null : typeof o.angle === "function" ? o.angle(a) : o.angle; var stand = company(s, me);
     /* whoever asks for a side of their own (like) gets it, or the nearest one with a clear view */
     var L_ = like == null ? [.95, -.95, 1.25, -1.25, .6, -.6, 1.5, -1.5, .3, -.3, .8, -.8, 1.1, -1.1] : [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6].map(function(b){ return like + b; }).concat(o.tall ? [] : [-like, -like - .15, -like + .15, -like - .3, -like + .3, -like - .5]);
     L_.forEach(function(b, i){ var n = Math.sin(a + b), c = Math.cos(a + b), bad = like == null ? Math.min(i, 9) * .35 : i > 8 ? 2.5 : Math.abs(b - like) * 3, r, w; for (r = .8; r < 8.6; r += .3) if (V.tall(mx + n * r, mz + c * r) > y + r * .14 - .2) bad += (9 - r) * 1.4;
-      (o.clear || []).forEach(function(g){ [mx, s[0], me.x].forEach(function(X, j){ var Z = [mz, s[1], me.z][j], ex = mx + n * 6, ez = mz + c * 6, vx = X - ex, vz = Z - ez, k = clamp(((g[0] - ex) * vx + (g[1] - ez) * vz) / (vx * vx + vz * vz), 0, 1); if (k < .97 && Math.hypot(g[0] - ex - vx * k, g[1] - ez - vz * k) < .95) bad += 3; }); });
+      (o.clear || []).concat(stand).forEach(function(g){ [mx, s[0], me.x].forEach(function(X, j){ var Z = [mz, s[1], me.z][j], ex = mx + n * 6, ez = mz + c * 6, vx = X - ex, vz = Z - ez, k = clamp(((g[0] - ex) * vx + (g[1] - ez) * vz) / (vx * vx + vz * vz), 0, 1); if (k < .97 && Math.hypot(g[0] - ex - vx * k, g[1] - ez - vz * k) < .95) bad += 3; }); });
       if (!o.tall && Math.cos(b) > -.2) bad += Math.max(0, FREE - Math.hypot(dx, dz) * Math.abs(Math.sin(b))) * 7;      // my back never before the speaker's face
       if (o.tall) bad += Math.max(0, .75 - Math.abs(b)) * 8;      // my back never before what is read
       else if (like != null) bad += Math.max(0, .5 - Math.abs(b)) * 6 + Math.max(0, Math.abs(b) - 1.2) * 6;      // nor from behind the speaker

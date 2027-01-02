@@ -78,7 +78,7 @@ function paint(){
 }
 function seals(){ if (root.TPCosy) [].forEach.call(document.querySelectorAll(".un-sign, .un-card"), function(e){ TPCosy.seal(e); }); }
 /* the picture goes with the world's clock and with the window */
-/*FACES*/var FACES = {"wide":[[195,394,234,437],[368,361,455,440],[555,359,615,430],[620,287,666,343],[743,365,795,462],[770,291,796,324]],"tall":[[137,369,377,437],[652,368,815,429],[832,307,961,355]]};/*END*/      // where each head is, ears and hat included, in thousandths of the picture: from left, from above, to right, to below
+/*FACES*/var FACES = {"wide":[[185,391,234,439],[368,361,454,440],[482,343,512,393],[555,359,615,430],[620,287,666,343],[743,365,796,462],[770,291,796,324]],"tall":[[141,369,377,437],[451,355,534,397],[650,368,815,429],[833,307,961,354]]};/*END*/      // where each head is, ears and hat included, in thousandths of the picture: from left, from above, to right, to below
 var SIZE = { wide: [1800, 1300], tall: [900, 2100] }, put_ = null;
 /* A card that covers half a face, or an edge that cuts one (the owner, 26 Dec 2026, of Home: "I can't see all of wommys face"): the picture is moved, and if need be drawn a little larger, until whoever
    is to be seen has the whole face clear of the name board, the cards and the bar, as many of them as there is room for. Nobody at all is better than half of somebody. The name board counts as tall as it
