@@ -25,5 +25,6 @@ check("the note goes with the page, and after three minutes", /ref\.onDisconnect
 /* the page */
 const html = read("square.html"); check("square.html brings both files", /pals\.css\?v=/.test(html) && /pals\.js\?v=/.test(html)); check("no :has() within a :has(): browsers drop the whole rule", !nested(read("pals.css")) && nested(".a:has(> b:not(:has(> i))){}") && !nested(".a:not(:has(> b)):has(> i){}"));
 check("the button makes room under the map by the styles, in the same picture as the sign, not by a look now and then", /:where\(\.ws-place:not\(:has\(> \.ws-name > b\)\):has\(> \.ws-name\.rests\)\) ~ \.ws-pals/.test(read("pals.css")) && !/toggle\("up"/.test(read("pals.js")));
+check("on phones a place's sign is one line, in every place: two lay on the button below", /\.ws-name > span\{ white-space:nowrap; \}/.test(read("cosy.css")));
 check("an arrow for more doesn't stay from the page before", /lay\(\); below\(\)/.test(read("float.js")));
 console.log(bad ? `check-v2-pals: ${bad} of ${n} failed` : `check-v2-pals: ${n} passed`); process.exit(bad ? 1 : 0);

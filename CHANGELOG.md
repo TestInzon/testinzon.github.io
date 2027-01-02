@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1176.0] — 2027-01-02 AEDT — A place's sign is one clear line on phones
+
+- **What changed:** The sign under the round map says "Beach road" or "Race day circuit" in one line on every phone, clear of the screen's edge and of the Friends button below. In two lines it lay a little on that button
+
 ## ✨ [2.1175.0] — 2027-01-02 AEDT — One thing to do with a friend, step by step
 - **Why:** the owner: "it should be easier to figure out what are the multiplayer tasks", "even if spoon feed?", "and when they finish one multiplayer game they can be notified of a new one? Good because this isn't a game for people who … have a lot of time to explore and find these multiplayer tasks"
 - **A friend is here:** one card offers one thing: "Ruth is here! Start the mill together?", with how long it takes and what it pays. "Let's go" asks the friend with a card of their own ("I'm in!"); "Something else" opens the list
