@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1110.0] — 2027-01-02 AEDT — A won piece comes on inside the light
+
+- **Why:** since the light no longer hides the body (v2.1105.0) one could see the piece appear half a second too early, before its name
+- **win.js:** the piece is put on where the light is brightest, a moment before the burst
+- **win3d.js:** the rays behind whoever wins fade out softly above the ground, which had cut them in a straight line
+- **Prevention:** tests/check-v2-win.js holds the moment, tests/win.mjs first looks that nothing is worn just before it
+- **Status:** On Test, not on Live. No Firebase change
 ## 💬 [2.1109.0] — 2027-01-02 AEDT — What somebody says is never half behind a button
 
 - **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". The second whole run of pictures through 13 Universe found seven more places where something hid what one came to see
