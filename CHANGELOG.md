@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1144.0] — 2027-01-02 AEDT — People see each other in 13 Universe again
+- **Why:** the owner: "people cannot see each other in the universe!" Two people stood there, and neither saw the other, without a word to either
+- **Cause:** an admin can look in unseen (Ghost Admin, v2.888.0, December 30), and the account notes it, so that a page that wakes up asks before it shows anybody. The same name in the account, `prefs/ghost`, had belonged to racing one's best self since v2.636.0. A race page kept a copy of the admin's "yes" on the device and wrote it back after Ghost Admin was over. From then on that admin was never given a place, whatever their status said, and nobody saw them nor they anybody
+- **Why not before:** it takes an admin who used Ghost Admin and opened a race page both during it and after it. Ordinary players were never touched, and every check had only asked ordinary players, or the admin's page without a race page in between
+- **Now:** Ghost Admin's note has a name of its own, `prefs/unseen`. An account that is stuck is free again by itself, nothing has to be done. The old note means the race alone
+- **Also mended:** whoever took another name while their old seat still stood was refused every seat; the old one is given back first now. Whoever is refused a place is no longer alone for good: the page asks again after twenty seconds
+- **Swept:** all 34 names an account keeps its settings under were looked through. No other name has two meanings
+- **Prevention:** tests/meet.mjs, at every upload: an ordinary player, an admin after Ghost Admin and a race, and a ghost in one village must see each other, or not, as they should, standing and walking. tests/check-v2-pref-names.js lists every name and whose it is
+- **Status:** That this is what the two players met is inferred: their accounts were not looked into. No Firebase change. Tried on the private copy with the rules in force. No real phone
+
 ## 🐛 [2.1143.0] — 2027-01-02 AEDT — Nobody sinks into the ground after a jump any more
 
 - **Why:** the owner's recording from a phone: Paddy sank into the grass after his jumps. Plain landings were clean until v2.1084.0

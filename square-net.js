@@ -47,6 +47,7 @@ function join(o){
   async function sit(){
     var had = (await W.child("mine/" + o.uid).once("value")).val(), all = (await W.child("p").once("value")).val() || {}, L = [], free = function(i){ return !all[i] || now() - (+all[i].t || 0) > STALE; };
     /* the seat of last time may still stand: this page loaded again within a second, or another page of mine. Then I move to a new one, and the other page hears that it is over (on.end "tab") */
+    var note = had != null ? String(had) : "";
     had = had != null && all[had] && all[had].n === o.seat.n ? String(had) : "";
     /* a crowd comes at once and few seats are left: everyone I reached for may be taken in that same moment. Then I look again which are free, instead of walking about alone
        beside an empty seat (1 of 100, 2 Jan 2027). Only a seat that nobody took and that I still may not have is a real no */
@@ -54,7 +55,7 @@ function join(o){
       L = []; var old = []; for (var i = 0; i < SEATS; i++) if (free(i) && String(i) !== had) (all[i] ? old : L).push(String(i)); L.sort(function(){ return Math.random() - .5; });
       if (L.length < 6) L = L.concat(old.sort(function(a, b){ return (+all[a].t || 0) - (+all[b].t || 0); })); if (!L.length) return "full"; L = L.slice(0, 6);      // nobody loses a seat while an empty one is there; then whoever has been silent longest
       for (var k = 0; k < L.length; k++) try { var up = mine(L[k]); if (had){ up["seats/" + had] = up["p/" + had] = up["f/" + had] = up["m/" + had] = up["hide/" + had] = null; } await W.update(up); return L[k]; } catch(e){ if (!live) return ""; }
-      all = (await W.child("p").once("value")).val() || {}; if (!live) return ""; if (L.some(free)) return "refused";
+      all = (await W.child("p").once("value")).val() || {}; if (!live) return ""; if (L.some(free)){ if (note && !had){ had = note; continue; } return "refused"; }      // my seat of last time still stands under the name I had then: it has to be given back first
     }
     return "full";
   }

@@ -11,7 +11,7 @@
        T.wet(x, z)         water falls there, and a dark trail runs to the roots      T.pulse(k)  light runs up from them, the leaves stir
        T.step(dt, { day, cam, at, px })      T.end() */
 import { THREE, TAU, HP, P, merge, slab, ball, rod, soft, tex, rnd, clamp, lerp, ease } from './podium3d-kit.js?v=2';
-import { COVER } from './world-still.js?v=2.1143.0';
+import { COVER } from './world-still.js?v=2.1144.0';
 const N_ = () => window.TPTreeCore, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h);
 /* ── the Mountain's tree ── the same lines as in mountain3d.js, tree() */
 export const KINDS = ['#c5295c', '#77c1df', '#f7d147', '#20237a', '#65af48', '#da6a34', '#3b65a2', '#98c6b6', '#721d81', '#d89735', '#48a0e3', '#429457'];
