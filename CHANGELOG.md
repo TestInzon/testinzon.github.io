@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1140.0] — 2027-01-02 AEDT — Races ask less of slower phones
+
+- **Why:** a race with eight drivers had never been counted. On Low and Medium one picture asked for up to 241,000 triangles, twice what the circuit may ask with a crowd standing there: every driver and vehicle was drawn as finely from a hundred metres as from two, even behind one
+- **Now:** at the busiest moment of a lap 8 to 22 percent fewer, whoever drives (the race of the check: 231,000 to 190,000 on Low). One's own vehicle and the two nearest others are as they were; everybody else wears a shorter list of faces, only from where it changes the picture by less than a dot; whoever is outside the picture isn't drawn. Clothes that bend with somebody stay whole, and a body under them may only get a little slimmer
+- **Open:** still more than standing there may ask (108,000): most of what is left is one's own vehicle, the two nearest and the land itself
+- **How:** thin-work.js (the same corners, fewer triangles between them, reckoned beside the game), thin.js (who wears which list, for the picture alone), circuit-race.js (`thins`). Off in one step: `THIN = false` in circuit-race.js. Graphics High and everything outside races unchanged
+- **Checked by:** tests/race-light.mjs (new: the count of a whole lap with its limit in tests/light.json, and the same moment drawn with and without, dot by dot, in eleven fields of drivers, 34 moments of a lap each; the upload runs six of them), check-v2-thin.js (new)
+- **Status:** On Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🐛 [2.1139.0] — 2027-01-02 AEDT — Leaves no longer cover whoever rides past a tree
 
 - **Mended:** on a vehicle, floating or flying close past a tree its dark inside filled half the picture, and leaves lay over the rider's face. What is nearer to the eye than some four metres melts away now while one rides or flies, and the window on oneself is as wide as a vehicle and stands where the rider is, not where the ground is. On foot, climbing and napping in a tree nothing changes.
@@ -27,7 +36,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **Checks brought up to date:** check-v23160.js knows the new file mime3d.js; nothing was wrong with it
 - **Prevention:** every upload asks these three checks now (tools/hooks/pre-push), two seconds together. A new move had run its own checks, and nobody had asked these
 - **Status:** all 436 quick checks pass. No Firebase change. Not heard on a real phone
-
 ## ⚡ [2.1137.0] — 2027-01-02 AEDT — The race day circuit asks less of a device
 
 - **Why:** the loop, the mud and Lyle made the circuit heavier, and a whole race had never been counted

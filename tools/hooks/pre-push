@@ -69,6 +69,12 @@ while read -r _ sha ref _; do
     [ $ok = 0 ] && [ -z "$part" ] && is_right moves
     git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs, tests/motion.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
   fi
+  # a whole race with eight drivers on a slower phone: what it asks for, and that nobody can see who is drawn with fewer faces (tests/race-light.mjs, under a minute; 2 January 2027)
+  if grep -qE '^(thin|circuit-race|world-race|world-circuit|tests/race-light)' "$D/real"; then
+    git worktree prune; git worktree add -q --detach "$D/raced" "$sha" || exit 1; bad=
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/raced/tests/race-light.mjs" > "$D/raced.txt" 2>&1 || { bad=1; grep -vE '^ok' "$D/raced.txt" | cut -c1-300 | head -30; }
+    git worktree remove --force "$D/raced"; [ -z "$bad" ] || { echo "NOT PUSHED: a race asks too much of a slower phone, or one sees who is drawn with fewer faces, see above (node tests/race-light.mjs)"; exit 1; }
+  fi
   # everybody on every vehicle, as a player sees them from all sides, in everything they wear, alone and two together, in the garage and in a race too (about a minute and a half): nothing is let off there.
   # Wally's back came out behind his car and Sunny sat round the saddle (2 January 2027); both had been measured and let off as unseen, and no upload looked
   if cat "$D/real" | grep -qE '^(characters3d|ride3d|ride-two|ride-pack|ride-core|race3d|vehicles3d|models3d|walk3d|square-move|move-|tests/clip-(seat|kit|allow))' && ! was_right seats; then
