@@ -36,14 +36,17 @@
      brake   m/s2      roll  what slows it when nobody pushes (m/s2)      air   and what grows with speed
      slide   how much of a slope it feels    long, wide  its size on the ground (half)      kind   beside people no faster than this
      wet     crosses water
-     push    how soon the engine and the brakes bite (m/s3): a foot goes down, it doesn't jump      drift   how much it slides out of a bend: metres a second outwards for each m/s2 it is pulled with */
+     push    how soon the engine and the brakes bite (m/s3): a foot goes down, it doesn't jump      drift   how much it slides out of a bend: metres a second outwards for each m/s2 it is pulled with
+     ease    how much slower it goes at full lock (share of its speed)
+   The speeds since 2 Jan 2027 (the owner: "Skateboard feels slow on grass . Or possibly everywhere ? Maybe vehicles need to be faster to compete with flying"): each of them, on grass too, is at the lake, in
+   Harvest Field and at the circuit sooner than a hang glider or a bird, and a road is still the quickest. tests/check-v2-ride-pace.js measures it */
 var KINDS = {
-  car:        { top: 13.0, pick: 6.4, most: 16.5, play: true, round: 3.7, grip: 9.0, quick: 7.0, spin: 0,   brake: 10.0, roll: .80, air: .0020, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12 },
-  motorbike:  { top: 14.5, pick: 7.6, most: 18.0, round: 2.0, grip: 5.6, quick: 4.0, spin: 0,   brake: 6.4,  roll: .70, air: .0036, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2, push: 48, drift: .05 },
-  hoverboard: { top: 7.6,  pick: 3.8, most: 11.5, play: true, round: 1.3, grip: 6.0, quick: 4.6, spin: 2.4, brake: 5.2,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true, push: 32, drift: .17 },
+  car:        { top: 16.0, pick: 9.0, most: 19.5, play: true, round: 3.7, grip: 11.5, quick: 7.0, spin: 0,   brake: 10.2, roll: .80, air: .0014, slide: 1.0, back: 4.0, long: 1.45, wide: .84, kind: 2.0, push: 60, drift: .12, ease: .20 },
+  motorbike:  { top: 17.0, pick: 10.0, most: 20.5, play: true, round: 2.0, grip: 8.0, quick: 4.5, spin: 0,   brake: 8.5,  roll: .70, air: .0022, slide: .90, back: 1.6, long: 1.25, wide: .42, kind: 2.2, push: 48, drift: .05, ease: .20 },
+  hoverboard: { top: 11.8, pick: 6.4, most: 15.5, play: true, round: 1.3, grip: 9.8, quick: 4.1, spin: 2.4, brake: 7.6,  roll: .32, air: .0075, slide: 1.0, back: 2.2, long: .85, wide: .44, kind: 2.8, wet: true, push: 32, drift: .17, ease: .18 },
   /* electric (the owner, 28 Dec 2026: "go as fast as the hoverboard", "it's still fast when it's on ground. And it's a leisurely ride. And you can really feel the wind on your
      skin"): nobody pushes, one leans to go. Long smooth curves: it takes a bend up slowly and holds it, where the hoverboard flicks round. Only where wheels roll */
-  skateboard: { top: 7.6,  pick: 3.0, most: 12.0, play: true, round: 2.0, grip: 5.4, quick: 3.4, spin: 1.3, brake: 4.6,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true, push: 24, drift: .05 },
+  skateboard: { top: 11.8, pick: 5.6, most: 16.5, play: true, round: 2.0, grip: 9.5, quick: 3.9, spin: 1.3, brake: 7.0,  roll: .16, air: .0058, slide: 1.0, back: 1.6, long: .80, wide: .40, kind: 3.0, motor: true, push: 24, drift: .05, ease: .20 },
   /* on foot under the wing; in the air see fly() */
   glider:     { top: 5.4,  pick: 6.0, most: 6.4,  round: .8,  grip: 9.0, quick: 7.0, spin: 3.2, brake: 9.0,  roll: 3.0, air: 0,     slide: .35, back: 1.4, long: .60, wide: .60, kind: 2.4 },
   /* no vehicle at all: a bird's own two wings (WING below). On the ground it is on foot */
@@ -51,7 +54,7 @@ var KINDS = {
   /* on their own two feet where the walk map ends: on a roof, a tree, a wall, or swimming (feet() below) */
   feet:       { top: 4.6, pick: 6.0, most: 9.0,  round: .4,  grip: 9.0, quick: 9.0, spin: 3.2, brake: 9.0,  roll: 3.0, air: 0,     slide: .35, back: 1.4, long: .35, wide: .35, kind: 2.4 }
 };
-/* boost, jump and drift (the owner, 1 Jan 2027: "allow cars and electric skateboards … and hoverboards to have boost (like shift to boost). and allow a jump and drift as well like mario kart"). All of it is
+/* boost, jump and drift, of everything with wheels and the hoverboard (the motorbike too since the owner's yes of 2 Jan 2027; he, 1 Jan 2027: "allow cars and electric skateboards … and hoverboards to have boost (like shift to boost). and allow a jump and drift as well like mario kart"). All of it is
    worked out in steps of 1/120 of a second from what is pressed, so a slow phone and a quick computer get the same out of it, a thumb and a key too: a drift counts its time, not how fast somebody wiggles.
      more, pull   how much faster it goes and how much harder it pulls while it boosts      tank, fill   seconds a full boost lasts, seconds until it is full again      least   so much must be there to start anew      again   and so much to go on by itself
      hop, fall    metres a second off the ground, and back down (m/s2): three quarters of a metre high, two thirds of a second long      from   slower than this nothing slides
@@ -79,12 +82,12 @@ function climbed(earned, y0, y1){ return earned == null ? y1 : Math.min(y1, earn
 var ALL = [1, 1, 1], GROUND = {
   road:  { car: ALL, motorbike: ALL, hoverboard: ALL, skateboard: ALL, glider: ALL },
   wood:  { car: [.92, .95, 1], motorbike: [.92, .90, 1], hoverboard: ALL, skateboard: [1.04, 1, .8], glider: ALL },
-  stone: { car: [.92, .95, 1.2], motorbike: [.92, .92, 1.2], hoverboard: ALL, skateboard: [.86, .95, 1.8], glider: ALL },
-  grass: { car: [.72, .78, 1.7], motorbike: [.76, .72, 1.7], hoverboard: [.92, .95, 1.1], skateboard: [.72, .85, 2.4], glider: [.96, 1, 1] },
-  sand:  { car: [.50, .60, 3.2], motorbike: [.46, .50, 3.6], hoverboard: [.86, .90, 1.3], skateboard: [.62, .80, 4], glider: [.80, .9, 1] },
-  snow:  { car: [.62, .38, 1.6], motorbike: [.55, .32, 1.8], hoverboard: [.94, .80, 1.1], skateboard: [.64, .55, 3], glider: [.84, .8, 1] },
+  stone: { car: [.92, .95, 1.2], motorbike: [.92, .92, 1.2], hoverboard: ALL, skateboard: [.94, .95, 1.4], glider: ALL },
+  grass: { car: [.76, .80, 1.7], motorbike: [.78, .76, 1.7], hoverboard: [.94, .95, 1.1], skateboard: [.86, .88, 1.6], glider: [.96, 1, 1] },
+  sand:  { car: [.56, .62, 3.2], motorbike: [.54, .55, 3.6], hoverboard: [.88, .90, 1.3], skateboard: [.68, .80, 3], glider: [.80, .9, 1] },
+  snow:  { car: [.62, .42, 1.6], motorbike: [.58, .40, 1.8], hoverboard: [.94, .80, 1.1], skateboard: [.72, .60, 2.4], glider: [.84, .8, 1] },
   /* a ford everybody can wade through, and the small river (G.ford); deep water carries only what floats above it (wet) */
-  water: { car: [.40, .70, 4.5], motorbike: [.36, .60, 5], hoverboard: [.96, .72, 1.2], skateboard: [.60, .70, 4], glider: [.60, 1, 1] }
+  water: { car: [.42, .70, 4.5], motorbike: [.40, .60, 5], hoverboard: [.96, .72, 1.2], skateboard: [.60, .70, 4], glider: [.60, 1, 1] }
 };
 var FLIES_ = { glider: 1, wings: 1, feet: 1 };
 /* two on one ride: how much further it reaches. A sidecar stands out to the right, so its middle lies further over: off, to the right of the driver */
@@ -92,7 +95,7 @@ var SIDE = { car: 2.25, motorbike: 2.7 }, SIZE = {}, TWO = {}; for (var j0 in KI
 /* its outline on the ground: { x, z, long, wide }, wherever that lies. o: { kind, with or two } */
 function shape(o, x, z, q){ var S = (o.with || o.two ? TWO : SIZE)[o.kind] || { off: 0, long: KINDS[o.kind].long, wide: KINDS[o.kind].wide }; /* a kind that came later: boats (boat-core.js) */ return S.off ? { x: x - Math.cos(q) * S.off, z: z + Math.sin(q) * S.off, long: S.long, wide: S.wide } : { x: x, z: z, long: S.long, wide: S.wide }; }
 /* with a sidecar a motorcycle no longer leans: it steers like something on three wheels */
-var TRIKE = {}; for (var j1 in KINDS.motorbike) TRIKE[j1] = KINDS.motorbike[j1]; TRIKE.round = 3.4; TRIKE.grip = 7.4; TRIKE.quick = 5; TRIKE.drift = .08; TRIKE.brake = 8;
+var TRIKE = {}; for (var j1 in KINDS.motorbike) TRIKE[j1] = KINDS.motorbike[j1]; TRIKE.round = 3.4; TRIKE.grip = 10; TRIKE.quick = 5; TRIKE.drift = .08; TRIKE.brake = 10;
 function how(s){ return s.with && s.kind === "motorbike" ? TRIKE : KINDS[s.kind]; }
 var FLIES = { glider: AIR, wings: WING }, LETTER = { car: "c", motorbike: "m", hoverboard: "h", skateboard: "s", glider: "g", wings: "w", feet: "f" }, NAME = {}; for (var k in LETTER) NAME[LETTER[k]] = k;
 var H = 1 / 120, G9 = 9.8, TAU = Math.PI * 2, FAR = 900 /* metres from the middle of the village: the whole world */;
@@ -150,7 +153,7 @@ function play(s, I, G, dt){
   var M = s.may || PLAY, j = !!I.jump && M.jump !== false, new_ = j && !s.held, t = clamp(I.turn || 0, -1, 1), P = s.pw, D = s.dr; s.held = j; s.tb = Math.max(0, (s.tb || 0) - dt); if (s.fuel == null) s.fuel = 1;
   if (new_ && !s.hop && !D){ s.hv = PLAY.hop; s.hop = .001; s.hopAt = 0; s.skips = 0; s.news = true; s.said.push({ what: "hop", v: Math.abs(s.v) }); }
   if (s.hop){ s.hopAt += dt; s.hv -= PLAY.fall * dt; s.hop = Math.max(.001, s.hop + s.hv * dt);
-    if (s.hop <= .001 && s.hv < 0){ s.hop = 0; if (hits(s, G, s.x, s.z, s.q) && s.skips < 5){ /* down on a wall's top or a roof too high to roll over: one more skip on from it */ s.skips++; s.hv = PLAY.hop * .8; s.hop = .001; s.hopAt = 0; if (Math.abs(s.v) < 3) s.v = s.v < 0 ? -3 : 3; s.news = true; } else { s.hv = 0; s.news = true; s.said.push({ what: "down", v: Math.abs(s.v) }); } } }
+    if (s.hop <= .001 && s.hv < 0){ s.hop = 0; if (hits(s, G, s.x, s.z, s.q) && s.skips < 5){ /* down on a wall's top or a roof too high to roll over: one more skip on from it */ var at_ = s.skips && Math.hypot(s.x - s.sx, s.z - s.sz) < .8; s.sx = s.x; s.sz = s.z; s.skips++; s.hv = PLAY.hop * .8; s.hop = .001; s.hopAt = 0; if (at_) s.v = s.v < 0 ? 4 : -4; /* a wall ahead: it hopped there on the spot, so back the way it came */ else if (Math.abs(s.v) < 3) s.v = s.v < 0 ? -3 : 3; s.news = true; } else { s.hv = 0; s.news = true; s.said.push({ what: "down", v: Math.abs(s.v) }); } } }
   /* held on, and into the bend: it slides, until it is let go. The longer, the bigger the push out of it */
   if (!D && j && !s.hop && M.drift !== false && s.v > PLAY.from && Math.abs(t) > .25 && !I.brake && (I.go || 0) > -.2){ D = s.dr = t > 0 ? 1 : -1; s.ch = 0; s.news = true; s.said.push({ what: "slide" }); }
   if (D){ s.ch += dt * (.8 + .3 * clamp(t * D, 0, 1)); var n = s.ch >= PLAY.full[1] ? 2 : s.ch >= PLAY.full[0] ? 1 : 0, stop = I.brake || (I.go || 0) < -.3 || s.v < PLAY.from * .7; if (n > (s.lv || 0)){ s.lv = n; s.said.push({ what: "spark", n: n }); }
@@ -165,7 +168,7 @@ function one(s, I, G, near, dt){
   s.gy = G.y(s.x, s.z); if (s.earn == null) s.earn = s.gy; s.ground = G.kind ? G.kind(s.x, s.z) : "road"; s.slope += (slopeAt(s, G) - s.slope) * Math.min(1, dt * 14);
   if (s.kind === "wings"){ if (I.flap && s.puff > .15 && !s.jumped){ lift(s, G); return; } if (!I.flap) s.jumped = false; }
   if (s.kind === "glider"){ if (I.jump && !s.jumped){ s.want = 1.6; } s.jumped = !!I.jump; if (s.want > 0){ s.want -= dt; go = 1; if (s.straight ? s.want < 1.5 : v >= AIR.off && open(s, G)){ s.straight = false; if (lift(s, G)) return; } } }
-  var pw = V.play ? play(s, I, G, dt) : 0; if (pw === 2 && go < 1){ go = 1; I = { go: 1, turn: I.turn, boost: true, jump: I.jump }; } /* whoever holds the boost wants to go, without a second thumb for it */
+  var pw = V.play ? play(s, I, G, dt) : 0; if (s.hop && !s.hopAt && s.skips) v = s.v; /* a skip has its own way, on or back: it was worked out and then not taken (2 Jan 2027) */ if (pw === 2 && go < 1){ go = 1; I = { go: 1, turn: I.turn, boost: true, jump: I.jump }; } /* whoever holds the boost wants to go, without a second thumb for it */
   if (freed(s, I, G, dt)){ s.hop = s.hv = s.dr = 0; return; }
   // wedged nose first in a corner and still pushing: it backs out by itself, turns to where there is most room, and rolls that way for a moment, as anybody would
   if (s.hx == null || go < .3 || I.brake || s.near < 5 || Math.hypot(s.x - s.hx, s.z - s.hz) > .7){ s.hx = s.x; s.hz = s.z; s.ht = s.t; if (go < .3) s.backT = -9; } else if (V.kind !== 9 && s.t - s.ht > (V.spin ? 1.1 : 1.5)){ /* not a boat (boat-core.js): that slides along the shore */ s.backN = s.bx != null && Math.hypot(s.x - s.bx, s.z - s.bz) < 2.5 ? Math.min(4, (s.backN || 0) + 1) : 0; s.bx = s.x; s.bz = s.z; if (s.backN > 1){ s.nook = { x: s.x, z: s.z, t: s.t - NOOK - 1 }; s.backN = 0; s.bx = null; } /* a third time within a few metres: back and forth doesn't help here, freed() brings it out */ var gone = 1.25 + s.backN * .55; s.backT = s.t + gone; s.ht = s.t + gone; s.freeQ = room(s, G); } /* stuck again at the same place: further back this time */ var out1 = s.backT > s.t; if (s.freeQ != null && (out1 || s.backT > s.t - 1.1 && go > 0)){ var dq = turnTo(s.q, s.freeQ), tq = s.q + Math.sign(dq) * Math.min(Math.abs(dq), dt * 1.5); if (!hits(s, G, s.x, s.z, tq)) s.q = tq; I = { go: go, turn: out1 ? 0 : clamp(-dq * 2, -1, 1) }; if (out1) go = -1; }
@@ -173,7 +176,7 @@ function one(s, I, G, near, dt){
   var cap = Math.min(s.kind === "glider" && s.want > 0 ? 99 : s.near = beside(s, near), ahead(s, G, v));
   var bite = V.push ? Math.min(1, .28 + Math.abs(v) / 2.4) : 1;      // the last metre of braking is a gentle one, nobody nods
   if (I.brake){ a = -Math.sign(v) * V.brake * g[1] * bite; if (Math.abs(v) < V.brake * dt * 1.5){ v = 0; a = 0; } }
-  else if (go > .04){ var t = top * go; if (v < 0) a = V.brake * .8 * g[1]; else if (v < t) a = V.pick * (pw ? PLAY.pull : 1) * Math.min(1, .35 + g[0] * .65) * (.35 + .65 * go) * (1 - (v / t) * (v / t)); }
+  else if (go > .04){ var e = V.ease && !s.dr && !s.hop ? V.ease * s.turn * s.turn * clamp((v - 5) / 5, 0, 1) : 0, t = top * go * (1 - e); /* whoever turns hard goes slower through it by itself, so a bend is as easy for a thumb as it was before everything got faster */ if (e && v > t * 1.02) a = -Math.min(4, (v - t) * 1.6); else if (v < 0) a = V.brake * .8 * g[1]; else if (v < t) a = V.pick * (pw ? PLAY.pull : 1) * Math.min(1, .35 + g[0] * .65) * (.35 + .65 * go) * (1 - (v / t) * (v / t)); }
   else if (go < -.04){ if (v > .25) a = -V.brake * .85 * g[1] * bite * Math.min(1, -go * 1.4); else { var r = -V.back * g[0] * -go; if (v > r) a = -V.pick * .5 * (1 - (v / r) * (v / r)) - .2; } }
   if (!I.brake){ var over = go > .04 ? clamp((v / (top * go) - 1) / .05, 0, 1) : go < -.04 && v < 0 ? 0 : 1, drag = (V.roll * g[2] + V.air * v * v * (1 + (g[2] - 1) * .3)) * over; a -= hill; if (Math.abs(v) > .02 || Math.abs(hill) > drag) a -= Math.sign(v || -hill) * drag; else if (go < .04 && go > -.04){ a = 0; v = 0; } if (go > -.04 && go < .04 && Math.abs(v) < .25 && V.slide * Math.abs(s.slope) < .22){ a = 0; v *= Math.max(0, 1 - dt * 8); if (Math.abs(v) < .03) v = 0; } }
   if (V.push){ if (v === 0 && a === 0) s.pull = 0; else { s.pull = (s.pull || 0) + clamp(a - (s.pull || 0), -V.push * dt * 1.4, V.push * dt); a = s.pull; } if (I.brake && Math.abs(v) < .2 && a * v > 0) a = 0; }
@@ -406,7 +409,7 @@ function write(s, t){ var m = s.k === "r" ? s : told(s, t); return "r" + LETTER[
 function read(line){
   if (typeof line !== "string" || line.length > 120) return null; var p = line.split("|"), w2 = /^(r[a-z])\.([A-Za-z0-9_-]{1,32})$/.exec(p[0]); if (w2){ p[0] = w2[1]; w2 = w2[2]; } var kind = p[0].length === 2 && p[0][0] === "r" ? NAME[p[0][1]] : null, t = /^[0-9a-z]{6,9}$/.test(p[1] || "") ? parseInt(p[1], 36) : NaN; if (!kind || !isFinite(t) || (p.length !== 4 && p.length !== 6 && p.length !== 7 && p.length !== 8)) return null;
   var a = p[2].split(","), x = num(a[0]), z = num(a[1]), q = num(p[3]), v = 0, u = 0, w = 0, h = null, to = null, V = KINDS[kind]; if (a.length !== 2 || !(Math.abs(x) <= FAR) || !(Math.abs(z) <= FAR) || !(Math.abs(q) <= 6.4)) return null;
-  if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = Math.max(21.5, V.most) + .1 /* what anything goes at most: in a race all have one speed, and one push (circuit-race-core.js) */; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
+  if (p.length > 4){ var b = p[4].split(","); v = num(b[0]); u = num(b[1]); w = num(p[5], 1000); var lim = Math.max(21.5, V.most * (V.play ? PLAY.most : 1)) + .1 /* what anything goes at most: in a race all have one speed, and one push (circuit-race-core.js) */; if (b.length !== 2 || !(Math.abs(v) <= lim) || !(Math.abs(u) <= lim) || !(Math.abs(w) <= 4)) return null; }
   var tr = null, tt = 0; if (p.length === 8){ tr = /^([osgd])([0-9a-z]{1,3})$/.exec(p[7]); if (!tr || kind !== "wings") return null; tt = parseInt(tr[2], 36) / 1000; tr = tr[1]; }
   var J = null; if (p.length === 7 && !FLIES_[kind]){ J = /^(?:j([0-9a-z]{1,2}))?(d[lr])?(b)?$/.exec(p[6]); if (!J || !p[6] || !V.play) return null; p.length = 6; }
   if (p.length > 6){ var c = p[6].split(","); h = num(c[0], 10); to = num(c[1], 10); if (!FLIES_[kind] || c.length !== 2 || !(h >= -60 && h <= 400) || !(to >= -60 && to <= 400)) return null; }

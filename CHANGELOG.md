@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1129.0] — 2027-01-02 AEDT — Vehicles beat flying, and the motorbike boosts and jumps
+
+- **Faster:** skateboard and hoverboard go half as fast again, and the skateboard keeps most of it on grass; car and motorbike about a fifth. From the square to the lake a board takes 20 seconds (30 before), a car 16 (19 before), a hang glider 27. At the stick's edge they ease off by themselves, so a bend is no wider than it was. Races and their one speed are as they were (circuit-wheel.js has its own numbers now).
+- **New:** Boost, Jump and drift on the motorbike, with the cars' buttons, keys and numbers and its own movement. Whoever sits in the sidecar moves along. Settings, Controls: Space is Jump for every vehicle, English and Korean.
+- **Mended:** riding with a friend in the sidecar stopped the picture where nobody had a car (since 2.1082.0). Landing on something low before a wall no longer hops on the spot. Tyre, exhaust and a foot no longer go into the road in a deep bend, nor Kiki's bill through a turned steering wheel.
+- **Checks:** tests/check-v2-ride-pace.js (new, every push asks it): every vehicle comes sooner than a glider or a bird, on grass too, and a road is the quickest. tests/check-v2-play.js covers the motorbike. tests/clip-seat.mjs and clip-ride.mjs look at boosting, drifting, jumping and landing.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🐛 [2.1128.0] — 2027-01-02 AEDT — A shout in a race no longer lies on the line above it
 
 - **Why:** "Catch up!" lay right on "Lap 2: some words are gone" (seen in our own clip)

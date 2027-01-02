@@ -5,8 +5,8 @@
      C.draw(dt) once a picture (V.also)      C.LONG  how long it takes      C.FALL  when the first water is on the earth      C.end()
    People stand on the ring round the bed (RING metres from the middle); the water falls just inside the kerb and runs to the roots by itself (tree3d.js, wet). */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { MOVES, arm } from './together-moves.js?v=2.1128.0';
-import { spray } from './spray.js?v=2.1128.0';
+import { MOVES, arm } from './together-moves.js?v=2.1129.0';
+import { spray } from './spray.js?v=2.1129.0';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 export const RING = 3.32, LONG = 4300, FALL = 1000, TILT = [520, 900], DRY = [2650, 3000], GONE = 3150;
 const BIG = 1.16, SPEED = 2.25, G_ = 7.5, SHORT = { kiki: .80, koki: .90, maggie: .92 }, ROSE = V3(0, -.075, .455), a_ = V3(), b_ = V3(), c_ = V3(), M4 = new THREE.Matrix4();

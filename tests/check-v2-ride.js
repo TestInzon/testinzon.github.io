@@ -12,7 +12,7 @@ const top = (k, g, d, sec = 13) => run(k, { go: 1 }, flat(g, d), sec).v;
 
 // 1. each in its own way, and the ground under it
 { const V = Object.fromEntries(KS.map(k => [k, top(k)])), sand = Object.fromEntries(KS.map(k => [k, top(k, "sand")]));
-  check("motorbike a bit faster than the car; hoverboard and electric skateboard alike (the owner, 28 Dec 2026)", V.motorbike > V.car && V.motorbike < V.car * 1.2 && V.car > V.hoverboard * 1.5 && Math.abs(V.hoverboard - V.skateboard) < .3, V);
+  check("motorbike a bit faster than the car; hoverboard and electric skateboard alike (the owner, 28 Dec 2026)", V.motorbike > V.car && V.motorbike < V.car * 1.2 && V.car > V.hoverboard * 1.3 && Math.abs(V.hoverboard - V.skateboard) < .3, V);
   check("sand: a car half as fast, a skateboard slower, a hoverboard hardly minds, and nothing on wheels is slower than somebody running", sand.car < V.car * .6 && sand.skateboard < V.skateboard * .7 && sand.hoverboard > V.hoverboard * .8 && Math.min(...["car", "motorbike", "hoverboard", "skateboard"].map(k => sand[k])) > 4.6, sand);
   check("every ground is known for every vehicle", ["road", "wood", "stone", "grass", "sand", "snow", "water", "?"].every(g => KS.every(k => top(k, g, 0, 3) > .5)));
   check("downhill everybody gathers speed, a skateboard most of its own; uphill it costs", KS.filter(k => k !== "glider").every(k => top(k, "road", .2) > V[k] * 1.1 && top(k, "road", -.2) < V[k]) && ["car", "motorbike"].every(k => top("skateboard", "road", .2) / V.skateboard > top(k, "road", .2) / V[k]), KS.map(k => [k, top(k, "road", .2) / V[k]]));

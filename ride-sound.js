@@ -26,6 +26,8 @@ const REC = {
   motorbike: { hz: [19.39, 52.38, 80.53], long: [4.1946, 1.8045, 1.159], fire: [19.4, 128], vol: .36, bright: [1700, 8600] }
 };
 /* the others: how long one round of each file is */
+/* everything got faster on 2 Jan 2027: the same engine, hum and wheels at each one's own new top speed, not shriller */
+const PACE = { car: .81, motorbike: .85, hoverboard: .65, skateboard: .65 };
 const LOOPS = { hoverboard: [3.2617, 2.9007], skateboard: [3.7104, 3.0115], glider: [4.4709], water: [1.9519] };
 const longOf = kind => (REC[kind] || {}).long || LOOPS[kind];
 const VER = new URL(import.meta.url).search;
@@ -62,7 +64,7 @@ class Voice {
   /* water under it, whatever it is */
   wet(h, v, t) { const on = h.ground === 'water' && h.h < 1 && v > .4; if (!this.W) { if (!on || !this.may) return false; const B = tapes(this.c, 'water'); if (!B) return false; const q = this.W = this.src(B[0], this.out); q.s.loopStart = .26; q.s.loopEnd = .26 + LOOPS.water[0]; } const f = clamp(v / 9, 0, 1.2); this.to(this.W.g.gain, on ? .05 + .44 * f : 0, t, on ? .09 : .16); this.to(this.W.s.playbackRate, .82 + .34 * f, t, .1); return true; }
   frame(h, t, loud) {
-    const dt = clamp(t - this.last, .01, .3), v = Math.abs(h.v), th = clamp(h.go || 0, 0, 1), G = ROLL[h.ground] || ROLL.road, mine = h.me; this.last = t; const near = mine ? 1 : Math.max(0, 1 / (1 + (h.far / 7) ** 2) - .025) * .9, passing = this.far == null || mine ? 0 : clamp((h.far - this.far) / dt, -16, 16); this.far = h.far; const dop = 1 - passing / 95; this.to(this.out.gain, near * loud, t, .09);
+    const dt = clamp(t - this.last, .01, .3), v = Math.abs(h.v) * (PACE[this.kind] || 1), th = clamp(h.go || 0, 0, 1), G = ROLL[h.ground] || ROLL.road, mine = h.me; this.last = t; const near = mine ? 1 : Math.max(0, 1 / (1 + (h.far / 7) ** 2) - .025) * .9, passing = this.far == null || mine ? 0 : clamp((h.far - this.far) / dt, -16, 16); this.far = h.far; const dop = 1 - passing / 95; this.to(this.out.gain, near * loud, t, .09);
     if (this.rows) {
       if (this.real && !this.tapes) this.taped(t); const E = ENG[this.kind], g = E.gears, n = g.length; if (this.gear < n - 1 && v > g[this.gear] * .97) { this.gear++; this.rev -= .16; } else if (this.gear > 0 && v < g[this.gear - 1] * .78) this.gear--;
       const lo = this.gear ? .22 : 0, want = lo + (1 - lo) * clamp(v / g[this.gear], 0, 1) * (.74 + .26 * (this.gear + 1) / n) + th * (v < 1 ? .16 : .05) + this.kick; this.kick *= Math.exp(-dt / .16); this.rev += (want - this.rev) * (1 - Math.exp(-dt / (want > this.rev ? .10 : .16))); const r = clamp(this.rev, 0, 1.1), hz = E.fire[0] * Math.pow(E.fire[1] / E.fire[0], r), x = Math.log(hz / E.fire[0] / ROWS[0]) / Math.log(2.28);      // where between the three rows

@@ -88,7 +88,7 @@ window.TPRideUI = function(o){
   /* Fly: a button of its own beside Jump, for the birds' wings and for whoever owns the hang glider (the owner, 29 Dec 2026: "Allow bird characters do the same jumping acrobatics as others on top of their flying button";
      30 Dec: "Separate the fly and special ability button"). Pressed it is off, from the ground or out of any jump or fall. In the air Land stands there, on the way down Fly again. Up there Jump's place is Up for the
      birds, held it rises, and on the glider still Jump: one lets go of it */
-  /* a car, a skateboard or a hoverboard: Jump stands where Brake did (pulling back, or S, slows down anyway), held in a bend it drifts. Nothing of it while a race drives (Z.drive), unless it drives with these very controls (Z.wheel: then every vehicle has them, circuit-wheel.js); Z.may says what else it wants (T.PLAY in ride-core.js) */
+  /* a car, a motorbike, a skateboard or a hoverboard: Jump stands where Brake did (pulling back, or S, slows down anyway), held in a bend it drifts. Nothing of it while a race drives (Z.drive), unless it drives with these very controls (Z.wheel: then every vehicle has them, circuit-wheel.js); Z.may says what else it wants (T.PLAY in ride-core.js) */
   function plays(m){ var V = window.TPRide.KINDS[m.kind]; return m.riding && !m.guest && !m.foot && V && (Z.wheel || V.play && !Z.drive) ? Z.may || window.TPRide.PLAY : null; }
   function fly(){ if (Z.wheel) return null; var m = Z.mine, up_ = m.riding && !m.foot && /^(wings|glider)$/.test(m.kind); if (m.guest || m.wait) return null;
     if (up_ && m.air && !m.down) return { id: "land", icon: "land", word: W.land, down: function(){ Z.land(); } };

@@ -17,7 +17,7 @@ while read -r _ sha ref _; do
   # every new button in 13 Universe has an answer for every situation (world-may.js, check-v2-may: somebody fished inside a house, 2 January 2027), and
   # one family of buttons, signs and colours, what is chosen included (half a second together, so every push is asked): v2.1000.0 went up with check-v22890 red
   # (30 December 2026), because whoever changed the colour had only run the new check for it, not the old one
-  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-may check-v2-steady; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-may check-v2-steady; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
   [ -z "$bad" ] || { echo "NOT PUSHED: something doesn't match the rest of the site:$bad, see above"; exit 1; }
   # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
   # whoever was quicker got in between, again and again (2 January 2027)
