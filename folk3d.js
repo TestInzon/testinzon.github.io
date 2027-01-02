@@ -8,11 +8,11 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { dressed } from './characters3d-wear.js?v=17';
 import { loadFolk, follow } from './characters3d.js';
-import { stride } from './walk3d.js?v=2.1119.0';
+import { stride } from './walk3d.js?v=2.1120.0';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), near = (dt, k) => 1 - Math.exp(-dt * k), V = new THREE.Vector3();
 /* eyes: their height; waddle: how much it rocks from foot to foot, where that is more than the others; frill: how far a frill is open at rest; seat: how high its body is over the bench, and how far back, when it sits */
 const SEAT = [.44, .06], BODY = { possum: { eyes: .985, high: 1.36 }, bilby: { eyes: .985, high: 1.62 }, numbat: { eyes: .985, high: 1.36 }, quoll: { eyes: .985, high: 1.32 }, glider: { eyes: .985, high: 1.36 },
-  pelican: { eyes: 1.062, high: 1.44, waddle: .10, seat: [.44, -.12] }, lizard: { eyes: 1.018, high: 1.36, frill: .80 } };
+  pelican: { eyes: 1.062, high: 1.44, waddle: .10, seat: [.44, -.12] }, lizard: { eyes: 1.018, high: 1.36, frill: .80 }, lyrebird: { eyes: 1.018, high: 1.42, waddle: .08, seat: [.44, -.10] } };
 export async function folk(o) {
   const B = BODY[o.body], size = o.size || 1, seed = String(o.seed || o.body), root = new THREE.Group(), body = new THREE.Group(); root.name = 'folk-' + seed; root.add(body); body.scale.setScalar(size);
   const C = await loadFolk('merchants/' + o.body, { detail: o.light ? 'light' : 'full', seed, calm: o.calm, shadows: o.shadows, fur: o.fur }), W = await dressed(C, '../merchants/' + o.wear + (o.light ? '-lite' : ''));

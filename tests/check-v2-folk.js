@@ -10,7 +10,7 @@ for (const f of files){ const p = f.slice(5, -3); check(p + " stands in PLACES o
 for (const m of (src.match(/var PLACES = \{(.*?)\};/) || ["", ""])[1].matchAll(/([a-z0-9]+): \[\[/g)) check(m[1] + " has its file", files.includes("folk-" + m[1] + ".js"));
 
 /* who they are */
-const PLAY = ["finn", "wommy", "lumi", "sunny", "koda", "paddy", "kiki", "roo", "wally", "maggie", "coach", "hup"]; check("everybody has a name of their own", new Set(ALL.map(w => w.id)).size === ALL.length && new Set(ALL.map(w => w.name[0])).size === ALL.length);
+const PLAY = ["finn", "wommy", "lumi", "sunny", "koda", "paddy", "kiki", "roo", "wally", "maggie", "coach", "hup", "lyle"]; check("everybody has a name of their own", new Set(ALL.map(w => w.id)).size === ALL.length && new Set(ALL.map(w => w.name[0])).size === ALL.length);
 for (const w of ALL){ const at = w.id + ": "; check(at + "an id the short text can hold", /^[a-z]+$/.test(w.id), w.id); check(at + "a name in both languages, none of the ten's", w.name.length === 2 && /[가-힣]/.test(w.name[1]) && !PLAY.includes(w.name[0].toLowerCase()), w.name);
   for (const lite of ["", "-lite"]) { check(at + "the body is there" + lite, fs.existsSync(path.join(root, "characters3d/merchants/" + w.body + lite + ".glb.gz"))); if (w.wear) check(at + "the clothes are there" + lite, fs.existsSync(path.join(root, "characters3d/merchants/" + w.wear + lite + ".w3d.gz"))); }
   check(at + "a story or tips, and something to say afterwards", (w.story && w.story.length > 1 || w.tips && w.tips.length > 1) && w.after && w.after.length > 0); check(at + "a home and three spots at least", w.home && w.into && w.spots.length > 2); }

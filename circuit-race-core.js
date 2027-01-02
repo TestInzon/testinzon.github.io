@@ -4,7 +4,7 @@
    Everything in here comes out the same on every page, from the race's own number (seed): so nobody has to run a race for the others, the bots drive alike everywhere, and whoever opened it may leave.
      many(key)                        into how many pieces a verse is cut for a race, the same in every Bible version; 0: too long to race
      cut(text, n)                     exactly n pieces, where the sentence breathes
-     plan(seed, n)                    → [{ lap, i, lanes, right, by: [j, …] }, …]  every arch of the race, in order
+     plan(seed, n, laps)              → [{ lap, f, i, lanes, right, by: [j, …] }, …]  every arch of the race, in order. laps: 2, 3 or 5 (ROUNDS), three if nothing is said; f: how much of the verse is gone in that lap, 0 (nothing) .. 2 (first letters)
      signs(parts, A, seed)            → what stands on that arch, faded as its lap has it. right words: parts[A.i]
      grid(i) park(i)                  { u, side } where one starts, and where one comes to rest
      start(i) rail(s, turn, dt, T, slide)   one racer; T: { N, bend(u), half, arches: [u, …], ramps: [{ u, side }], gifts: [{ u, sides }] }.   turn -1..1: to which side; slide: the drift button is held
@@ -15,15 +15,15 @@
      bots(seed, levels, seats, T, arches)   → for each { at(ms) → { u, side, v, vs, air 0..1, k, slide }, marks: [{ t, i, ok }], home, sealed }  times in ms after the start; they feel each other, but nobody else
      apart(L, dt, half)               a lane full of vehicles: moves those apart, to the eye, who would stand in each other
      order(list)                      who is where: [{ u, home }] → the list, the first one first
-     write(o) read(line)              what a race says of itself: "1.start.5-9.seed.n.bots"
+     write(o) read(line)              what a race says of itself: "1.start.5-9.seed.n.bots", and ".5" behind it when it isn't three laps
      wait(words)                      how long one reads together before the start, ms
-     call({ k, people, bots })        a race called from outside, by a lobby: one small object for all its pages, or null          called(call)  what is in it: verse, places, bots
+     call({ k, people, bots, laps })  a race called from outside, by a lobby: one small object for all its pages, or null          called(call)  what is in it: verse, places, bots
      line(o) unline(text)             what each racer of such a race says of themselves, all of it in one line, so that a line missed costs nothing. Both: circuit-race.js, "from outside"
    Checked by tests/check-v2-circuit-race.js. */
 (function(root){
 "use strict";
 //__RACE_START__
-var LAPS = 3, SEATS = 8, V0 = 13, LANES = [2, 3, 3], COUNT = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21];
+var LAPS = 3 /* unless somebody chose */, ROUNDS = [2, 3, 5], SEATS = 8, V0 = 13, LANES = [2, 3, 3], COUNT = [20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21];
 /* one figure for each verse of Revelation, from the shortest of the three versions (node tools/race-many.js) */
 var MANY = "87880088888878888860886686068086006808886888668660808060008806887806886088880007888887806006880688688070880867886008888880888850786686860878800888886868886888608806888860800888886808888880608808868088868080608680088888840887088888880688880060006608880886888888687868868888688868888868007888688886808868888888888860080008886888888088660788808860070688880866880880808888787076888887668808608808608688808886";
 function many(k){ var m = /^(\d+):(\d+)$/.exec(k || ""), n = 0; if (!m || +m[1] < 1 || +m[1] > 22 || +m[2] < 1 || +m[2] > COUNT[m[1] - 1]) return 0; for (var c = 1; c < +m[1]; c++) n += COUNT[c - 1]; return +MANY.charAt(n + +m[2] - 1) || 0; }
@@ -41,24 +41,27 @@ function cut(text, n){
   var o = []; for (k = n, i = L; k > 0; k--){ o.unshift(W.slice(i - B[k][i], i).join(" ")); i -= B[k][i]; } return o;
 }
 /* every arch of a race. The right lane is never the same one three times running; beside it stand pieces near by, those still to come before those gone by */
-function plan(seed, n){
-  var r = dice(seed), o = [], last = [-1, -1];
-  for (var lap = 0; lap < LAPS; lap++) for (var i = 0; i < n; i++){
-    var lanes = Math.min(LANES[lap], n), x = Math.floor(r() * lanes); if (x === last[0] && x === last[1]) x = (x + 1 + Math.floor(r() * (lanes - 1))) % lanes; last = [last[1], x];
-    var L = []; for (var j = 0; j < n; j++) if (j !== i) L.push([j, (j > i ? j - i : (i - j) * 1.5 + 2) + (j === i - 1 ? 3 : 0) + r() * 4]); L.sort(function(a, b){ return a[1] - b[1]; }); o.push({ lap: lap, i: i, lanes: lanes, right: x, by: L.map(function(e){ return e[0]; }) });
+function rounds(x){ return ROUNDS.indexOf(+x) < 0 ? LAPS : +x; }
+/* however many laps: the first shows all of it, the last only first letters, and those between lose it in even steps */
+function gone(lap, laps){ return 2 * lap / (laps - 1); }
+function plan(seed, n, laps){
+  var r = dice(seed), o = [], last = [-1, -1]; laps = rounds(laps);
+  for (var lap = 0; lap < laps; lap++) for (var i = 0; i < n; i++){
+    var f = gone(lap, laps), lanes = Math.min(LANES[Math.ceil(f)], n), x = Math.floor(r() * lanes); if (x === last[0] && x === last[1]) x = (x + 1 + Math.floor(r() * (lanes - 1))) % lanes; last = [last[1], x];
+    var L = []; for (var j = 0; j < n; j++) if (j !== i) L.push([j, (j > i ? j - i : (i - j) * 1.5 + 2) + (j === i - 1 ? 3 : 0) + r() * 4]); L.sort(function(a, b){ return a[1] - b[1]; }); o.push({ lap: lap, f: f, i: i, lanes: lanes, right: x, by: L.map(function(e){ return e[0]; }) });
   } return o;
 }
 /* what is left of a piece: lap 1 all of it, lap 2 some of its words, lap 3 the first letter of each. more: so many letters more, when two would look alike */
 var HANGUL = /[가-힣]/;
 function letters(w, k){ var m = /^([^\p{L}\p{N}]*)([\p{L}\p{N}'’\-]+)/u.exec(w); if (!m) return w; var s = Array.from(m[2]); return s.length <= k ? s.join("") : s.slice(0, k).join("") + "_"; }
-function fade(piece, lap, seed, more){
-  var W = words(piece); more = more || 0; if (!lap) return piece; if (lap > 1) return W.map(function(w){ return letters(w, 1 + more); }).join(" ");
-  if (W.length < 2) return letters(W[0], Math.max(1, Math.round(bare(W[0]).length * .4)) + more); var hide = Math.max(1, Math.floor(W.length / 2) - more), r = dice(seed), L = W.map(function(w, i){ return [i, bare(w).length * (LOOSE.test(bare(w)) ? .3 : 1) + r() * 5]; }).sort(function(a, b){ return b[1] - a[1]; }), H = {}; L.slice(0, hide).forEach(function(e){ H[e[0]] = 1; });
-  return W.map(function(w, i){ return H[i] ? "___" : w; }).join(" ").replace(/___(?: ___)+/g, "______");
+function fade(piece, f, seed, more){
+  var W = words(piece); more = more || 0; if (!f) return piece; if (f >= 2) return W.map(function(w){ return letters(w, 1 + more); }).join(" ");
+  if (W.length < 2) return letters(W[0], Math.max(1, Math.round(bare(W[0]).length * (f === 1 ? .4 : .8 - .4 * f))) + more); var r = dice(seed), hide = f < 1 ? Math.floor(W.length * f / 2 + r() * .99) /* five laps: some pieces still whole in the second */ : Math.max(1, Math.floor(W.length / 2) - more), L = W.map(function(w, i){ return [i, bare(w).length * (LOOSE.test(bare(w)) ? .3 : 1) + r() * 5]; }).sort(function(a, b){ return b[1] - a[1]; }), H = {}; L.slice(0, hide).forEach(function(e){ H[e[0]] = 1; });
+  return W.map(function(w, i){ return H[i] ? "___" : f > 1 ? letters(w, Math.ceil(bare(w).length * .6) + more) /* and in the fourth what stands is cut short too */ : w; }).join(" ").replace(/___(?: ___)+/g, "______");
 }
 function signs(parts, A, seed){
   var me = bare(parts[A.i]), seen = {}, P = [A.i]; seen[me] = 1; A.by.forEach(function(j){ var b = bare(parts[j]); if (P.length < A.lanes && !seen[b]){ seen[b] = 1; P.push(j); } });
-  for (var more = 0; more < 5; more++){ var T = P.map(function(j){ return fade(parts[j], A.lap, (seed ^ (A.lap * 97 + j * 31)) >>> 0, more); }), S = {}; T.forEach(function(t){ S[t.toLowerCase()] = 1; }); if (Object.keys(S).length === T.length) break; }
+  for (var more = 0; more < 5; more++){ var T = P.map(function(j){ return fade(parts[j], A.f == null ? A.lap : A.f, (seed ^ (A.lap * 97 + j * 31)) >>> 0, more); }), S = {}; T.forEach(function(t){ S[t.toLowerCase()] = 1; }); if (Object.keys(S).length === T.length) break; }
   if (more === 5) T = P.map(function(j){ return parts[j]; }); while (T.length < A.lanes) T.push("");      // a verse that says the same all through: an empty arch is never the right one
   var o = T.slice(1); o.splice(A.right, 0, T[0]); return o;
 }
@@ -85,8 +88,8 @@ function course(S, T){
   var used = {}; P.forEach(function(p){ used[p[2]] = 1; }); G.forEach(function(g, i){ if (used[i] || g.b - g.a < 11 + QUIET + 12) return; F.push(g.a + 11); }); while (F.length > 3) F.splice(1, 1);
   P.sort(function(a, b){ return a[0] - b[0]; }); return { ramps: P.map(function(p, i){ return { u: p[0], side: [-2.7, 2.7, 0][i % 3] }; }), gifts: F.map(function(u){ return { u: u, sides: [-3.4, 0, 3.4] }; }) };
 }
-/* a race's arches, ramps and gifts, all three laps, as rail wants them */
-function track(T, S){ var c = course(S, T), o = { N: T.N, half: T.half, end: T.end, bend: T.bend, arches: [], ramps: [], gifts: [] }; for (var l = 0; l < LAPS; l++){ S.forEach(function(a){ o.arches.push(a + l * T.N); }); c.ramps.forEach(function(x){ var u = x.u + l * T.N; if (u < T.end - 30) o.ramps.push({ u: u, side: x.side, n: o.ramps.length }); }); c.gifts.forEach(function(x){ var u = x.u + l * T.N; if (u < T.end - 30) o.gifts.push({ u: u, sides: x.sides }); }); } var by = function(a, b){ return a.u - b.u; }; o.ramps.sort(by); o.gifts.sort(by); return o; }
+/* a race's arches, ramps and gifts, all its laps, as rail wants them */
+function track(T, S, laps){ var c = course(S, T), L = rounds(laps), end = T.N * L, o = { N: T.N, half: T.half, end: end, bend: T.bend, arches: [], ramps: [], gifts: [] }; for (var l = 0; l < L; l++){ S.forEach(function(a){ o.arches.push(a + l * T.N); }); c.ramps.forEach(function(x){ var u = x.u + l * T.N; if (u < end - 30) o.ramps.push({ u: u, side: x.side, n: o.ramps.length }); }); c.gifts.forEach(function(x){ var u = x.u + l * T.N; if (u < end - 30) o.gifts.push({ u: u, sides: x.sides }); }); } var by = function(a, b){ return a.u - b.u; }; o.ramps.sort(by); o.gifts.sort(by); return o; }
 /* what is in a gift. Whoever is behind finds more in it; the first one finds the next words, or something for the friend behind */
 function present(seed, j, seat, place){ var x = dice((seed ^ Math.imul(j + 3, 0x85EBCA6B) ^ Math.imul(seat + 1, 0xC2B2AE35)) >>> 0)(); return place > .55 ? x < .8 ? "far" : x < .9 ? "gift" : "peek" : place > .25 ? x < .5 ? "gift" : x < .8 ? "peek" : "kind" : x < .5 ? "peek" : x < .85 ? "kind" : "gift"; }
 /* T.end: metres to the last line; behind it everybody rolls to a place of their own */
@@ -117,13 +120,14 @@ function to(s, side){ return Math.max(-1, Math.min(1, (side - s.side - s.vs * .1
 /* ── the bots ── how sure they are in each lap, and how long they think. They drive as everybody does: only what they know makes them fast */
 var KNOWS = { e: [.80, .58, .44], m: [.93, .80, .66], h: [.99, .95, .88] }, THINK = { e: [1.0, 1.9], m: [.7, 1.4], h: [.4, .9] }, SEAL = { e: [26, 52], m: [17, 34], h: [9, 20] };
 var PLAY = { e: [.35, .4, .6, .85], m: [.5, .55, .7, .85], h: [.7, .75, .8, .85] } /* how gladly: a perfect start, a slide in a bend, a ramp, a gift */;
+function sure(K, f){ var i = Math.min(1, Math.floor(f)); return K[i] + (K[i + 1] - K[i]) * (f - i); }
 function bots(seed, levels, seats, T, arches){
   var B = seats.map(function(i, k){ return driver(seed, i, levels.charAt ? levels.charAt(k) : levels[k], T, arches); }), n = 0, L = B.map(function(b){ return b.s; });
-  for (; n < 13000; n++){ if (n % 6 === 0) L.forEach(function(s, i){ s.draw = s.u < T.end ? pulls(s, L.filter(function(o){ return o !== s && o.u < T.end; })) : 0; void i; }); var open = 0; B.forEach(function(b){ if (b.step(n, L)) open++; }); if (!open) break; } return B.map(function(b){ return b.end(); });
+  for (; n < Math.max(13000, 4400 * T.end / T.N); n++){ if (n % 6 === 0) L.forEach(function(s, i){ s.draw = s.u < T.end ? pulls(s, L.filter(function(o){ return o !== s && o.u < T.end; })) : 0; void i; }); var open = 0; B.forEach(function(b){ if (b.step(n, L)) open++; }); if (!open) break; } return B.map(function(b){ return b.end(); });
 }
 function driver(seed, i, level, T, arches){
   var r = dice((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0), s = start(i), P = [], marks = [], a = 0, home = 0, K = KNOWS[level] || KNOWS.m, W = THINK[level] || THINK.m, G = PLAY[level] || PLAY.m, Q = SEAL[level] || SEAL.m, think = 1.2 + r(), pick = null, aim = s.side, me = r() * 1.5 - .75, late = r() * .16, peek = false, bend = 0, hold = 0, toy = null, over = false, t = 0, wants = {};
-  function choose(){ var A = arches[a]; pick = null; if (!A) return; var ok = r() < (peek ? .99 : K[A.lap]); peek = false; pick = ok ? A.right : (A.right + 1 + Math.floor(r() * (A.lanes - 1))) % A.lanes; }
+  function choose(){ var A = arches[a]; pick = null; if (!A) return; var ok = r() < (peek ? .99 : sure(K, A.f == null ? A.lap : A.f)); peek = false; pick = ok ? A.right : (A.right + 1 + Math.floor(r() * (A.lanes - 1))) % A.lanes; }
   function play(){ /* what lies on the way to the next arch: a ramp, a gift */ var A = arches[a], x = null, near = A ? A.u - s.u : 0; [[T.ramps, s.nr, 2], [T.gifts, s.ng, 3]].forEach(function(q){ var o = q[0] && q[0][q[1]]; if (!o || o.u - s.u > 34 || o.u > (A ? A.u : T.end)) return; var key = q[2] + "." + q[1]; if (wants[key] == null) wants[key] = r() < G[q[2]] ? 1 : 0; if (wants[key]) x = o.sides ? o.sides.reduce(function(m, y){ return Math.abs(y - s.side) < Math.abs(m - s.side) ? y : m; }) : o.side; }); void near; return x; }
   choose(); s.t = -late; if (r() < G[0]) boost(s, "start", 1);
   return { s: s, got: function(what){ if (what === "peek") peek = true; }, step: function(n, L){
@@ -157,33 +161,34 @@ function pair(a, c, j){
 function order(L){ return L.slice().sort(function(a, b){ return a.home && b.home ? a.home - b.home : a.home ? -1 : b.home ? 1 : b.u - a.u; }); }
 function wait(n){ return Math.round(Math.max(15, Math.min(30, 9 + n * .55))) * 1000; }
 /* ── what a race says of itself ── and what a racer does */
-function write(o){ return "1." + Math.round(o.t).toString(36) + "." + o.k.replace(":", "-") + "." + o.seed.toString(36) + "." + o.n + "." + (o.bots || ""); }
-function read(l){ var m = /^1\.([0-9a-z]{7,10})\.(\d{1,2})-(\d{1,2})\.([0-9a-z]{1,7})\.([4-8])\.([emh]{0,7})$/.exec(l || ""); if (!m) return null; var k = m[2] + ":" + m[3]; return many(k) && many(k) === +m[5] ? { t: parseInt(m[1], 36), k: k, seed: parseInt(m[4], 36) >>> 0, n: +m[5], bots: m[6] } : null; }
+function write(o){ return "1." + Math.round(o.t).toString(36) + "." + o.k.replace(":", "-") + "." + o.seed.toString(36) + "." + o.n + "." + (o.bots || "") + (rounds(o.laps) === LAPS ? "" : "." + o.laps); }
+function read(l){ var m = /^1\.([0-9a-z]{7,10})\.(\d{1,2})-(\d{1,2})\.([0-9a-z]{1,7})\.([4-8])\.([emh]{0,7})(?:\.([25]))?$/.exec(l || ""); if (!m) return null; var k = m[2] + ":" + m[3]; return many(k) && many(k) === +m[5] ? { t: parseInt(m[1], 36), k: k, seed: parseInt(m[4], 36) >>> 0, n: +m[5], bots: m[6], laps: rounds(m[7]) } : null; }
 /* p3 a push for whoever sits in place 3 · a7.1 arch 7, right · f1k2.19 home after so many ms (base 36), so many right · s sealed · r ready · x gone */
 function told(x){ var m = /^a(\d{1,2})\.([01])$/.exec(x); if (m) return { what: "arch", i: +m[1], ok: m[2] === "1" }; m = /^f([0-9a-z]{1,6})\.(\d{1,2})$/.exec(x); if (m) return { what: "home", ms: parseInt(m[1], 36), right: +m[2] }; m = /^p([0-7])$/.exec(x); if (m) return { what: "push", seat: +m[1] }; return { r: { what: "ready" }, s: { what: "sealed" }, x: { what: "gone" } }[x] || null; }
-/* a race called from outside (circuit-race.js, together): who is in it, on which place, and the bots with the names and faces they had in the lobby. Eight in all; people take the places the bots leave free */
+/* a race called from outside (circuit-race.js, together): who is in it, on which place, and the bots with the names and faces they had in the lobby. Eight in all; people take the places the bots leave free.
+   v: 1 as ever; 2 when it isn't three laps, so that a page from before laps could be chosen stays out of it instead of driving three alone */
 var PLACES = [0, 4, 5, 6, 7, 3, 2, 1];
 function call(o){
   var P = o && o.people || [], B = o && o.bots || []; if (!o || !many(o.k) || !P.length || P.length + B.length > SEATS) return null; function s(x){ return x == null ? "" : String(x); } function look(x){ return x ? typeof x === "string" ? x : JSON.stringify(x) : ""; }
-  return { v: 1, k: o.k, seed: 1 + Math.floor(Math.random() * 2147483000), p: P.map(function(x){ return { i: s(x.id), n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }), b: B.map(function(x){ var l = s(x.level).charAt(0).toLowerCase(); return { i: s(x.id), h: /[emh]/.test(l) ? l : "m", n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }) };
+  var laps = rounds(o.laps); return Object.assign(laps === LAPS ? { v: 1 } : { v: 2, r: laps }, { k: o.k, seed: 1 + Math.floor(Math.random() * 2147483000), p: P.map(function(x){ return { i: s(x.id), n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }), b: B.map(function(x){ var l = s(x.level).charAt(0).toLowerCase(); return { i: s(x.id), h: /[emh]/.test(l) ? l : "m", n: s(x.name).slice(0, 40), a: s(x.avatarId), l: look(x.look) }; }) });
 }
 function called(c){
   function list(x){ return x ? Object.keys(x).map(function(k){ return x[k]; }) : []; } function who(x){ var l = {}; try { l = JSON.parse(x.l || "{}") || {}; } catch(e){} return { id: String(x.i || ""), name: String(x.n || ""), avatarId: String(x.a || ""), look: l }; }
-  var P = list(c && c.p), B = list(c && c.b), n = c ? many(c.k) : 0; if (!n || c.v !== 1 || !(c.seed > 0) || !P.length || P.length + B.length > SEATS) return null;
-  return { k: c.k, seed: c.seed >>> 0, n: n, bots: B.map(function(b){ return /^[emh]$/.test(b.h) ? b.h : "m"; }).join(""), cast: B.map(who), people: P.map(function(x, i){ return Object.assign(who(x), { seat: PLACES[i] }); }) };
+  var P = list(c && c.p), B = list(c && c.b), n = c ? many(c.k) : 0; if (!n || c.v !== 1 && c.v !== 2 || !(c.seed > 0) || !P.length || P.length + B.length > SEATS) return null;
+  return { k: c.k, seed: c.seed >>> 0, n: n, laps: rounds(c.v === 2 ? c.r : LAPS), bots: B.map(function(b){ return /^[emh]$/.test(b.h) ? b.h : "m"; }).join(""), cast: B.map(who), people: P.map(function(x, i){ return Object.assign(who(x), { seat: PLACES[i] }); }) };
 }
 /* one racer's line: race; when said; seat in 13 Overworld; the start they know of; ready; arches so far, 1 right 0 not; where: u, side, speed, ms after the start; home: ms.right; sealed; push: place.how many; left */
 function line(o){ var z = function(x){ return Math.max(0, Math.round(x || 0)).toString(36); }, d = o.drive; return [z(o.seed), z(o.at), o.world || "", o.t ? z(o.t) : "", o.ready ? 1 : "", o.marks || "", d ? [d.u * 10, d.side * 10, d.v * 10, d.t].map(Math.round).join(",") : "", o.home ? z(o.home) + "." + (o.right || 0) : "", o.sealed ? 1 : "", o.push || "", o.left ? 1 : ""].join(";"); }
 function unline(x){
   var a = String(x || "").split(";"), n = function(s){ return /^[0-9a-z]{1,11}$/.test(s) ? parseInt(s, 36) : 0; }; if (a.length !== 11 || !n(a[0]) || !n(a[1])) return null; var d = /^(-?\d{1,6}),(-?\d{1,4}),(-?\d{1,4}),(-?\d{1,8})$/.exec(a[6]), h = /^([0-9a-z]{1,6})\.(\d{1,2})$/.exec(a[7]), p = /^([0-7])\.(\d{1,4})$/.exec(a[9]);
-  return { seed: n(a[0]), at: n(a[1]), world: /^\w{1,12}$/.test(a[2]) ? a[2] : "", t: n(a[3]), ready: a[4] === "1", marks: /^[01]{0,24}$/.test(a[5]) ? a[5] : "", drive: d ? { u: d[1] / 10, side: d[2] / 10, v: d[3] / 10, t: +d[4] } : null, home: h ? parseInt(h[1], 36) : 0, right: h ? +h[2] : 0, sealed: a[8] === "1", push: p ? { seat: +p[1], n: +p[2] } : null, left: a[10] === "1" };
+  return { seed: n(a[0]), at: n(a[1]), world: /^\w{1,12}$/.test(a[2]) ? a[2] : "", t: n(a[3]), ready: a[4] === "1", marks: /^[01]{0,40}$/.test(a[5]) ? a[5] : "", drive: d ? { u: d[1] / 10, side: d[2] / 10, v: d[3] / 10, t: +d[4] } : null, home: h ? parseInt(h[1], 36) : 0, right: h ? +h[2] : 0, sealed: a[8] === "1", push: p ? { seat: +p[1], n: +p[2] } : null, left: a[10] === "1" };
 }
 /* where somebody is of whom one only hears a word a second: on from the last word, and softly over from where they were drawn until then. d: the last word, was: where they were drawn as it came */
 function guess(d, was, ms, seat){
   var g = grid(seat), side, u, vs = 0; if (!d) return { u: g.u, side: g.side, v: 0, vs: 0 }; u = d.u + d.v * Math.max(0, Math.min(2.5, (ms - d.t) / 1000)); side = d.side;
   if (was){ var q = Math.max(0, Math.min(1, (ms - was.t) / 700)), k = q * q * (3 - 2 * q); u = (was.u + was.v * q * .7) * (1 - k) + u * k; side = was.side + (side - was.side) * k; vs = (d.side - was.side) * 6 * q * (1 - q) / .7; } return { u: u, side: side, v: d.v, vs: vs };
 }
-var CORE = { LAPS: LAPS, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told, PLACES: PLACES, call: call, called: called, line: line, unline: unline, guess: guess };
+var CORE = { LAPS: LAPS, ROUNDS: ROUNDS, rounds: rounds, gone: gone, SEATS: SEATS, V0: V0, COUNT: COUNT, many: many, measure: measure, dice: dice, words: words, bare: bare, cut: cut, plan: plan, fade: fade, signs: signs, grid: grid, park: park, start: start, rail: rail, push: push, boost: boost, green: green, course: course, track: track, present: present, pulls: pulls, hop: hop, lift: lift, PUSH: PUSH, QUIET: QUIET, AIR: AIR, SLIDE: SLIDE, lane: lane, middle: middle, to: to, bot: bot, bots: bots, KNOWS: KNOWS, PLAY: PLAY, apart: apart, BODY: BODY, order: order, wait: wait, write: write, read: read, told: told, PLACES: PLACES, call: call, called: called, line: line, unline: unline, guess: guess };
 //__RACE_END__
 root.TPCircuitRaceCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);

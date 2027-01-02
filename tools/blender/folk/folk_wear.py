@@ -74,7 +74,24 @@ def guard(K):
     a_,B=K.band; at=lambda x:B[np.abs((a_-x+180)%360-180).argmin()]; [K.tube(np.array([at(x),f.on(x*.5-3,.018,.130),m[:3,3]+[0,.014,.0]]),.0060,'cord',5) for x in (16,-16)]
     g=trunk(K.b).ray_cast(Vector((0,.42,-2)),Vector((0,0,1)))[0]; L=len(K.parts); q=T(0,.42,g.z-.052)@R('x',27); n=K.n(40,24); a=np.arange(n)*2*np.pi/n; P=ap(q,np.c_[np.cos(a)*.140,np.sin(a)*.140,0*a]); K.tube(P,.044,'red',K.n(12,7),closed=True,stripe=lambda x:'wh' if int(x*8)%2 else 'red'); part(K,L,'pack')
     P=laid(K,[f.on(x,.012,y) for x,y in ((160,-.06),(125,-.075),(90,-.060),(60,.0),(36,.07),(8,.135),(-24,.180),(-58,.212),(-95,.215),(-130,.180),(-160,.110))],.010,60); K.tube(P,.017,'cord',K.n(8,5),flat=.38,up=nrm(P-[0,.45,0]))
-ALL=dict(farmer=(farmer,1,'possum'),mechanic=(mechanic,1,'quoll'),guard=(guard,1,'bilby'),possum=(possum,0),pelican=(pelican,0),bilby=(bilby,0),numbat=(numbat,1),quoll=(quoll,0),glider=(glider,1),lizard=(lizard,0))
+def lyrebird(K):
+    """Lyle at the start line: a green cap with the race's own seal, 13 on it, and a chequered scarf"""
+    K.ink('cap','#2b7a5a','cloth'); K.ink('band','#f7ecd4','cloth'); K.ink('peak','#1d5842','plastic'); K.ink('red','#c5392c','cloth'); K.ink('w','#fff6e2','cloth'); gold(K)
+    f=hat(K,'cap',.160,((0,1.),(.24,1.03),(.42,1.15),(.64,1.20),(.84,1.06),(1,.74)),band='band',bh=(-.004,.040),hem='band',y0=.030,out=.006); L=len(K.parts); n=K.n(20,12); a=np.linspace(-62,62,n+1); w=.100*np.cos(a*D*1.42).clip(0,1)**.6
+    Q=[f.on(a,.016,.050+0*a),f.on(a,.018+w*.6,.046-.006*np.cos(a*D)),f.on(a,.020+w*1.2,.026-.018*np.cos(a*D)),f.on(a,.020+w*1.18,.013-.018*np.cos(a*D)),f.on(a,.012,.030+0*a)]; K.add(np.concatenate(Q),grid(5,n+1),'peak',60)
+    t=f.p(0,0,.206); K.ball(T(*t)@S(1,.6,1),.022,'band',10)
+    r1=float(f.r(0,.030))+.006; m=T(*f.p(0,r1*1.19+.008,.116))@R('x',-4); k=K.n(40,20); q_=np.arange(k)*2*np.pi/k; r_=.050*(1+.085*np.cos(q_*10)) if K.n(2,1)==2 else .050+0*q_; V=np.concatenate([ap(m,np.c_[np.cos(q_)*r_*c_,np.sin(q_)*r_*c_,0*q_+z_]) for c_,z_ in((1.,-.006),(1.,.006),(.84,.012))]+[ap(m,np.array([[0,0,.012]]))]); i=np.arange(k); K.add(V,np.r_[grid(3,k,True),np.c_[i+2*k,np.roll(i,-1)+2*k,0*i+3*k,0*i+3*k]],'gold',40)
+    K.add(np.concatenate([ap(m,np.c_[np.cos(q_)*.036,np.sin(q_)*.036,0*q_+.0145]),ap(m,np.array([[0,0,.0150]]))]),np.c_[i,np.roll(i,-1),0*i+k,0*i+k],'red',40)
+    z=.0165; K.tube(ap(m,np.array([[-.0195,.008,z],[-.0125,.0145,z],[-.0125,-.0145,z]])),.0034,'w',5); K.tube(ap(m,np.array([[.000,.0120,z],[.008,.0150,z],[.0140,.0080,z],[.0065,.0010,z],[.0145,-.0075,z],[.008,-.0150,z],[.000,-.0115,z]])),.0034,'w',5); part(K,L)
+    chequered(K)
+def chequered(K):
+    """a soft scarf in the squares of the finish line, tied in front, two ends of it on the chest"""
+    K.ink('k1','#fbf4e4','knit'); K.ink('k2','#2a2d36','knit'); p0=len(K.parts); round_neck(K,['k1'],.046,-.010,n=18,dip=.030,flat=.78,fold=.06); k=K.n(12,7); q=K.parts[p0]; q['V']=q['V']*[.935,1,.985]; n=len(q['F']); i=np.arange(n); q['ink']=np.array(['k1','k2'],object)[((i//k)//K.n(3,2)+(i%k)//K.n(3,2))%2] if 'ink' in q else q.get('ink')
+    f=Bo(K); m=f.M(4,.118,.040)
+    K.ball(m@S(1.15,.9,.8),.036,'k2',12)
+    for a0,s,l in((-2,-1,.150),(9,1,.185)):
+        W=3 if K.n(2,1)==2 else 2; h=K.n(7,4); P=[[f.on(a0+s*i/h*8+(j/W*2-1)*(4.6+5.4*i/h),.030+.008*math.cos(j/W*3),(.118-l*i/h)) for j in range(W+1)] for i in range(h+1)]; V=np.array(P).reshape(-1,3); g=grid(h+1,W+1); e=np.arange(len(g)); ik=np.array(['k1','k2'],object)[(e//W+e%W+(s>0))%2]; K.add(V,g,ik,70,flip=True); K.add(V-(V-[0,.45,0])*[.05,0,.05],g[:,::-1],ik,70,flip=True)
+ALL=dict(farmer=(farmer,1,'possum'),mechanic=(mechanic,1,'quoll'),guard=(guard,1,'bilby'),possum=(possum,0),pelican=(pelican,0),bilby=(bilby,0),numbat=(numbat,1),quoll=(quoll,0),glider=(glider,1),lizard=(lizard,0),lyrebird=(lyrebird,0))
 if __name__=='__main__':
     from out import write; import traceback
     for n in sys.argv[2:] or ALL:

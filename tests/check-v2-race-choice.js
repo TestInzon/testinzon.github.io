@@ -30,7 +30,7 @@ const wait = () => new Promise(r => setTimeout(r, 10));
   { const none = []; for (const v of ["niv2011", "korean"]) for (let c = 1; c <= 22; c++) for (const x of verses(v, c)) { const g = T.verse(make(2, 0, { passage: { ver: v, chapter: c, from: x[0], to: x[0] } })); if (!g || !core.many(g.k)) none.push(v + " " + c + ":" + x[0]); } check("whatever verse a lobby chooses, there is one to race, in both languages", !none.length, none.slice(0, 5)); }
 
   /* how it hangs together */
-  check("off in one step", /var ON = true;/.test(F) && /if \(!ON\) return false/.test(F));
+  check("off in one step", /var ON = true\b/.test(F) && /if \(!ON\) return false/.test(F));
   check("what the vehicles say is lifted out before anything else looks at the room", H.indexOf("TPOverRace.take(room)") > 0 && H.indexOf("TPOverRace.take(room)") < H.indexOf("TPLive.take(room)")); check("the start asks here before Classic draws a track", H.indexOf("TPOverRace.start(mpState.room)") > 0 && H.indexOf("TPOverRace.start(mpState.room)") < H.indexOf('status: "starting", startAt: startAt'));
   check("the circuit's page knows what it is before it connects, and takes no place", read("square.html").indexOf('src="over-race.js') < read("square.html").indexOf('src="conn.js') && /function plainPage\(\)\{ return !!window\.TPLobbyRace/.test(read("conn.js")));
   check("on every other page over-race.js does nothing", /if \(!L\) return;/.test(O) && O.indexOf("if (!L) return;") < O.indexOf("root.TPLobbyRace =")); check("nobody of 13 Universe is met on the way, and nobody's spot there is changed", /if \(LR \|\| S\.net/.test(S) && /function put_away\(into\)\{ if \(LR\) return;/.test(S) && /kept_ \|\| RACED/.test(S));

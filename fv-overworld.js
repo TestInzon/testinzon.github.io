@@ -7,19 +7,24 @@
    How the whole lobby gets there and back: this page stays open all the time, with its seat, its chat and its one connection. The circuit opens over it, a page of our own in a frame (square.html?race=lobby,
    over-race.js), and closes again. So nobody can lose the lobby on the way, a guest races like anybody else, and whoever opens the page anew is back in their seat and on the road.
 
+   Lined up (the owner, 2 Jan 2027: "another character who can allow to start an actual driving racing match", "how many laps and bots and settings like this"): LINED = false below, and laps are three again and
+   nobody opens this lobby from 13 Universe. Lyle at the start line there (lyle.js) leaves a note in this tab, "tp_race" { k: "1:3", laps, bots, level, ts }; the page makes a lobby as it does for friends who come
+   from a garage, and noted() sets it up: this race, that verse, those laps and bots. From there on it is a lobby like any other.
+
    In the room (no new Firebase rule: whoever sits in a room may write in it):
      raceKind    "overworld", or nothing for Classic          raceVerse  a verse somebody asked for ("Another verse")          raceNo  how many races there were: another verse each time
+     raceLaps    2 or 5; nothing for three
      ow          the race: { id, k: "1:3", ver, made, t: when it starts at the latest, call: who drives, people and bots (TPCircuitRaceCore.call), at: { who: "back" }, m: { who: a line } }
                  m is what everybody says of themselves, about once a second (circuit-race.js, "FROM OUTSIDE"): take() lifts it out before anything else on the page looks at the room
      players/ID/flat   this device can't show the circuit
    The room stays a lobby the whole time, so joining, chat, hosts and the sweep work as ever. Nothing is stored with an account. */
 window.TPOverRace = (function(){
   "use strict";
-  var ON = true;
+  var ON = true, LINED = true;
   var MOST = 8;   // as many as the grid of the circuit has places (circuit-race-core.js, SEATS); the handbook reads it here
   var WAIT = 40000 /* so long the race itself waits for whoever loads slowly */, LONGEST = 10 * 60000, LATE = 120000 /* whoever is home and still seals keeps the others waiting no longer than this */;
   var VER = (function(){ try { return (/\?v=[\d.]+/.exec(document.currentScript.src) || [""])[0]; } catch(e){ return ""; } })();
-  var page = null, K = null, coreIs = null, open_ = null, said = "", solo = { kind: "", no: 0, verse: "" }, gone = {}, flatTold = "", heard = { id: "", m: {} };
+  var page = null, K = null, coreIs = null, open_ = null, said = "", solo = { kind: "", no: 0, verse: "", laps: 3 }, gone = {}, flatTold = "", heard = { id: "", m: {} };
   function $(id){ return document.getElementById(id); }
   function t(k, p){ return RRG.t("ow." + k, p); }
   function esc(s){ return escapeHTML(String(s == null ? "" : s)); }
@@ -73,15 +78,18 @@ window.TPOverRace = (function(){
   var CARDS = [["classic", ""], ["over", "overworld"]];
   function card(c, on, most){ return '<button type="button" class="ow-card' + (on ? " mine" : "") + '" data-ow="' + (c[1] || "classic") + '" aria-pressed="' + on + '"><img src="assets/tracks/kind-' + c[0] + (RRG.langPref() === "ko" ? "-ko" : "") + ".webp" + VER + '" width="960" height="540" alt=""><span><b>' + esc(t(c[0])) + '</b><small>' + esc(t(c[0] + "P")) + (most ? " <i>" + esc(t("most", { n: most })) + "</i>" : "") + "</small></span></button>"; }
   function put(e, h){ if (e._h === h) return; var f = document.activeElement, k = f && e.contains(f) && f.dataset.ow; e._h = h; e.innerHTML = h; if (k){ var b = e.querySelector('[data-ow="' + k + '"]'); if (b) b.focus({ preventScroll: true }); } }
-  function build(id){ var e = $(id); if (!e) return null; if (!e._ow){ e._ow = true; e.innerHTML = '<h3 class="ow-ask"></h3><div class="ow-cards" role="group"></div><p class="ow-note" role="status"></p><p class="ow-verse"></p><p class="ow-out" role="status"></p>'; e.addEventListener("click", pressed); } e.hidden = !ON; return e; }
+  function build(id){ var e = $(id); if (!e) return null; if (!e._ow){ e._ow = true; e.innerHTML = '<h3 class="ow-ask"></h3><div class="ow-cards" role="group"></div><p class="ow-note" role="status"></p><p class="ow-verse"></p><div class="ow-laps" hidden></div><p class="ow-out" role="status"></p>'; e.addEventListener("click", pressed); } e.hidden = !ON; return e; }
   function faces(L, P){ return '<span class="ow-faces">' + L.slice(0, 8).map(function(id){ return avatarHTML(P[id]); }).join("") + "</span>"; }
   function line(v, may, chance){ return !v ? "" : "<span>" + esc(chance ? t("chance") : t(v.near ? "near" : "verse", { v: ref_(v.k) })) + "</span>" + (may && !chance && v.L.length > 1 ? '<button type="button" class="ow-other" data-ow="other"><span class="tp-ic tp-ic-repeat" aria-hidden="true"></span>' + esc(t("other")) + "</button>" : ""); }
+  /* two, three or five laps: whoever manages the lobby picks, the others read it */
+  function laps(room){ var n = room ? room.raceLaps : solo.laps; return LINED && (n === 2 || n === 5) ? n : 3; }
+  function lapsRow(e, room, on, may){ var w = e.querySelector(".ow-laps"), n = laps(room); w.hidden = !on || !LINED; if (w.hidden) return; put(w, '<span id="' + e.id + 'Laps">' + esc(t("laps")) + "</span>" + (may ? '<div class="tp-seg lv3-seg" role="group" aria-labelledby="' + e.id + 'Laps">' + [2, 3, 5].map(function(x){ return '<button type="button" data-ow="laps' + x + '" class="' + (x === n ? "active" : "") + '" aria-pressed="' + (x === n) + '">' + x + "</button>"; }).join("") + "</div>" : "<b>" + n + "</b>")); }
   function paint(room){
     if (!page) return; if (!room) return paintSolo(); var e = build("lobbyKind"); if (!e) return; if (!ON || room.status !== "lobby"){ e.hidden = true; $("lobbyPanel").classList.remove("is-over"); return; }
     var kind = room.raceKind === "overworld", no = kind ? why(room) : "", on = kind && !no, may = page.manage(), L = out(room), P = room.players || {}, b = bots(room).length - Math.max(0, MOST - humans(room).length);
     e.querySelector(".ow-ask").textContent = t(may ? "ask" : "asked"); put(e.querySelector(".ow-cards"), CARDS.map(function(c){ return card(c, c[1] ? on : !on, c[1] ? MOST : page.most); }).join("")); e.classList.toggle("is-set", !may);
     var n = e.querySelector(".ow-note"), w = no || on && b > 0 && t("bots", { n: b }) || (!kind && humans(room).length > MOST && said === "many" ? why(room) : ""); n.hidden = !w; if (n.textContent !== w) n.textContent = w;
-    var v = e.querySelector(".ow-verse"); v.hidden = !on; if (on){ if (!K) core().then(function(){ if (page.room()) paint(page.room()); }, function(){}); else put(v, line(verse(room), may, room.passageSource === "random")); ahead(); }
+    var v = e.querySelector(".ow-verse"); v.hidden = !on; if (on){ if (!K) core().then(function(){ if (page.room()) paint(page.room()); }, function(){}); else put(v, line(verse(room), may, room.passageSource === "random")); ahead(); } lapsRow(e, room, on, may);
     var o = e.querySelector(".ow-out"), ow = room.ow; o.hidden = true; if (L.length){ o.hidden = false; put(o, faces(L, P) + "<span>" + esc(t("on", { v: ref_(ow.k) })) + "</span>"); } else if (ow && ow.call && page.now() < ow.t + 30 * 60000){ var h = result(ow, P); if (h){ o.hidden = false; put(o, h); } }
     $("lobbyPanel").classList.toggle("is-over", on);
   }
@@ -93,11 +101,12 @@ window.TPOverRace = (function(){
   function paintSolo(){
     var e = build("soloKind"); if (!e || !ON) return; var on = solo.kind === "overworld", no = on && flat() ? t("flatMe") : ""; if (no) on = false; var L = window.TPAlone ? TPAlone.bots().length - (MOST - 1) : 0;
     e.querySelector(".ow-ask").textContent = t("ask"); put(e.querySelector(".ow-cards"), CARDS.map(function(c){ return card(c, c[1] ? on : !on, 0); }).join("")); var w = no || on && L > 0 && t("bots", { n: L }) || "", n = e.querySelector(".ow-note"); n.hidden = !w; if (n.textContent !== w) n.textContent = w;
-    var v = e.querySelector(".ow-verse"); v.hidden = !on; if (on){ if (!K) core().then(paintSolo, function(){}); else put(v, line(verse(null), true, page.random())); ahead(); } e.querySelector(".ow-out").hidden = true; $("setupPanel").classList.toggle("is-over", on);
+    var v = e.querySelector(".ow-verse"); v.hidden = !on; if (on){ if (!K) core().then(paintSolo, function(){}); else put(v, line(verse(null), true, page.random())); ahead(); } lapsRow(e, null, on, true); e.querySelector(".ow-out").hidden = true; $("setupPanel").classList.toggle("is-over", on);
   }
   function pressed(e){
     var b = e.target.closest("[data-ow]"), k = b && b.getAttribute("data-ow"), room = page.room(); if (!b) return; if (room && !page.manage()){ page.say(t("host")); return; } if (window.TPSfx) TPSfx.play("tap");
     if (k === "other"){ var v = verse(room); if (!v) return; var next = v.L[(v.L.indexOf(v.k) + 1) % v.L.length]; if (room) page.ref().child("raceVerse").set(next).catch(function(){}); else { solo.verse = next; paintSolo(); } return; }
+    var lp = /^laps([235])$/.exec(k); if (lp){ var n = +lp[1]; if (room) page.ref().child("raceLaps").set(n === 3 ? null : n).catch(function(){}); else { solo.laps = n; paintSolo(); } return; }
     var kind = k === "overworld" ? k : ""; if (!room){ solo.kind = kind; paintSolo(); return; } if (kind === (room.raceKind || "")){ if (kind && why(room)) page.say(why(room)); return; } page.ref().child("raceKind").set(kind || null).catch(function(){});
   }
   /* once Overworld is picked, what the circuit needs is fetched ahead, a few files at a time, so that everybody lines up sooner */
@@ -109,32 +118,39 @@ window.TPOverRace = (function(){
   var MORE = ["world-beyond.js", "world-circuit.js", "world-race.js", "circuit-core.js", "circuit.js", "circuit-race-core.js", "circuit-race.js", "count-in.js", "review.js", "goals.js", "verse-source.js", "square-ride.js"];
 
   /* ── off to the circuit ── */
-  function made(P, H, B, v){      // people first, then bots; in no fixed order: nobody has the front row for being the host
+  function made(P, H, B, v, laps){      // people first, then bots; in no fixed order: nobody has the front row for being the host
     if (!v) return null; var L = H.slice(0, MOST), now = page.now(); for (var i = L.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; } function who(id){ var p = P[id]; return { id: id, name: p.name || "", avatarId: p.avatarId || "koala", look: p.look || null, level: p.difficulty || "medium" }; }
-    var c = K.call({ k: v.k, people: L.map(who), bots: B.slice(0, MOST - L.length).map(who) }); return c && { id: c.seed.toString(36) + Math.floor(now / 1000).toString(36), t: now + WAIT, k: v.k, ver: v.ver, made: now, call: c };
+    var c = K.call({ k: v.k, people: L.map(who), bots: B.slice(0, MOST - L.length).map(who), laps: laps }); return c && { id: c.seed.toString(36) + Math.floor(now / 1000).toString(36), t: now + WAIT, k: v.k, ver: v.ver, made: now, call: c };
   }
   /* the page's own start asks here first. True: it is taken care of */
   function start(room){
     var L = out(room), P = room.players || {}; if (!ON) return false;
     if (L.length){ page.say(t("wait", { names: L.map(function(id){ return P[id].name; }).join(", ") })); return true; } if (room.raceKind !== "overworld") return false; if (why(room)) return false;      // everybody has read why: this one is Classic
     core().then(function(){
-      room = page.room(); if (!room || !over(room) || out(room).length) return; var H = humans(room).filter(function(id){ return P[id] && P[id].online !== false; }).sort(by(room)), ow = made(P, H, bots(room).sort(by(room)), verse(room)); if (!ow) return page.say(RRG.t("sd.startFailed"));
+      room = page.room(); if (!room || !over(room) || out(room).length) return; var H = humans(room).filter(function(id){ return P[id] && P[id].online !== false; }).sort(by(room)), ow = made(P, H, bots(room).sort(by(room)), verse(room), laps(room)); if (!ow) return page.say(RRG.t("sd.startFailed"));
       return page.ref().child("ow").transaction(function(was){ return was && was.made && ow.made - was.made < 4000 ? undefined : ow; }).then(function(r){ if (r && r.committed === false) return; page.ref().update({ raceNo: (room.raceNo || 0) + 1, raceVerse: null }).catch(function(){}); page.chat("ow.chat", { v: ow.k }); });
     }).catch(function(){ page.say(RRG.t("sd.startFailed")); }); return true;
   }
   /* alone, with the bots of the set-up */
   function startSolo(){
     if (!ON || solo.kind !== "overworld" || flat()) return false; if (open_) return true;
-    core().then(function(){ var B = window.TPAlone ? TPAlone.bots() : [], room = { players: { me: page.solo() } }; B.forEach(function(b){ room.players[b.id] = b.p; }); var v = verse(null); if (!v) return; var ow = made(room.players, ["me"], B.map(function(b){ return b.id; }), v); if (!ow) return; solo.room = { players: room.players, ow: ow }; go(ow, true); }).catch(function(){ page.say(RRG.t("sd.startFailed")); }); return true;
+    core().then(function(){ var B = window.TPAlone ? TPAlone.bots() : [], room = { players: { me: page.solo() } }; B.forEach(function(b){ room.players[b.id] = b.p; }); var v = verse(null); if (!v) return; var ow = made(room.players, ["me"], B.map(function(b){ return b.id; }), v, laps(null)); if (!ow) return; solo.room = { players: room.players, ow: ow }; go(ow, true); }).catch(function(){ page.say(RRG.t("sd.startFailed")); }); return true;
   }
 
   /* ── the room, before anything else on the page looks at it ── lifts out what the vehicles say, so that live.js finds nothing new in it and nothing is drawn */
   function take(room){
     if (!ON || !room || !room.ow) return; heard = { id: room.ow.id, m: room.ow.m || {} }; delete room.ow.m; if (open_ && !open_.solo && open_.ow.id === room.ow.id) open_.hear(room);
   }
+  /* ── lined up in 13 Universe ── what Lyle's card said (lyle.js), once, as this lobby begins and only by whoever made it */
+  function noted(room){
+    var n = null; if (!LINED || !page.bot || room.status !== "lobby" || room.hostId !== page.me()) return; try { n = JSON.parse(sessionStorage.getItem("tp_race") || "null"); if (n) sessionStorage.removeItem("tp_race"); } catch(e){} if (!n || !(Date.now() - n.ts < 180000) || room.raceKind) return;
+    var m = /^(\d{1,2}):(\d{1,2})$/.exec(n.k || ""), p = page.passage() || {}, up = { raceKind: "overworld" }, lv = { e: "easy", m: "medium", h: "hard" }, i = 0, most = Math.max(0, Math.min(7, Math.floor(+n.bots) || 0)); if (n.laps === 2 || n.laps === 5) up.raceLaps = n.laps;
+    if (m && page.verses(p.ver, +m[1]).some(function(v){ return v[0] === +m[2]; })){ up.raceVerse = n.k; up.passageSource = "chosen"; up.passageRange = null; up.passage = { ver: p.ver, chapter: +m[1], endChapter: +m[1], from: +m[2], to: +m[2], label: "Revelation " + n.k }; }
+    page.ref().update(up).then(function(){ return (function next(){ if (i++ >= most || !page.room()) return; var l = lv[n.level] || lv["emh".charAt(Math.floor(Math.random() * 3))]; return Promise.resolve(page.bot(l)).then(next); })(); }).catch(function(){});
+  }
   /* every change of the room: is there a race I am in and not at? */
   function room_(room){
-    if (!page || !ON) return; var me = page.me(), P = (room.players || {})[me], ow = room.ow;
+    if (!page || !ON) return; noted(room); var me = page.me(), P = (room.players || {})[me], ow = room.ow;
     if (P && !!P.flat !== flat() && flatTold !== me + flat()){ flatTold = me + flat(); page.ref().child("players/" + me + "/flat").set(flat() ? true : null).catch(function(){}); }
     if (open_ && !open_.solo && (!ow || ow.id !== open_.ow.id || room.status !== "lobby")) shut();
     if (open_ && !open_.solo) open_.room(room);
@@ -181,6 +197,6 @@ window.TPOverRace = (function(){
     try { if (O.focus && O.focus.isConnected) O.focus.focus({ preventScroll: true }); } catch(e){}
   }
 
-  return { get ON(){ return ON; }, MOST: MOST, attach: function(p){ page = p; if (ON) paintSolo(); document.addEventListener("tp-lang-change", function(){ ["lobbyKind", "soloKind"].forEach(function(i){ var e = $(i); if (e) e.querySelectorAll("*").forEach(function(x){ x._h = null; }); }); if (page.room()) paint(page.room()); else paintSolo(); }); setInterval(function(){ var r = page.room(); if (r && ON && r.status === "lobby" && r.ow && !open_) paint(r); }, 3000); },
+  return { get ON(){ return ON; }, get LINED(){ return ON && LINED; }, MOST: MOST, laps: laps, attach: function(p){ page = p; if (ON) paintSolo(); document.addEventListener("tp-lang-change", function(){ ["lobbyKind", "soloKind"].forEach(function(i){ var e = $(i); if (e) e.querySelectorAll("*").forEach(function(x){ x._h = null; }); }); if (page.room()) paint(page.room()); else paintSolo(); }); setInterval(function(){ var r = page.room(); if (r && ON && r.status === "lobby" && r.ow && !open_) paint(r); }, 3000); },
     take: take, room: room_, start: start, solo: startSolo, over: over, why: why, verse: verse, out: out, paint: paint, paintSolo: paintSolo, gone: function(){ if (open_ && !open_.solo) shut(); flatTold = ""; }, get at(){ return !!open_; }, get _o(){ return open_; }, child: function(w){ if (!open_ || open_.e.firstChild.contentWindow !== w) return null; open_.ear = null; open_.hello = 1; return open_.link; } };
 })();

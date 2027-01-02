@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1120.0] — 2027-01-02 AEDT — Lyle lines up a race at the circuit, with 2, 3 or 5 laps
+
+- **Why:** the owner asked for a character at the race track who can start a real race, with laps, bots and friends, as an alternate version of Fast & Victorious that seals the Word
+- **Lyle** (라일), a lyrebird with a chequered flag, stands beside the start line of the Race day circuit. He opens the lobby of Fast & Victorious, already set to the race in 13 Universe: verse, laps, bots and who may come in are picked, so one press is enough. A lobby that stands open is offered at his side, so whoever is near can join. He lifts the flag with the lights and brings it down at Go
+- **Laps:** the host picks 2, 3 or 5, in the lobby too. The verse fades to fit: in two laps faster, in five slower. Three laps are exactly as before (3,240 signs and the bots of 60 races compared, no difference)
+- **How:** lyle.js (talk and card), lyle3d.js (body, flag, poses), tools/blender/folk (Lyre), circuit-race-core.js (rounds, fade), fv-overworld.js (raceLaps, the note "tp_race"). In the account: one first hello, worldLyleMet; the fresh start clears it
+- **Off in one step:** S.LYLE = false in square.js (nobody stands there), LINED = false in fv-overworld.js (three laps for all)
+- **Prevention:** tests/check-v2-lyle.js; check-v2-circuit-race.js reads the fading for every number of laps. Found while playing the whole way: the talk closed while the verses were still loading (float.js ends a talk without a next word), now it waits
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Real phones and two real accounts are still unchecked
+
 ## 🐛 [2.1119.0] — 2027-01-02 AEDT — The bench by the sea on Race day island stands dry again
 
 - **Race day island**: the softer shore had put one bench into shallow water. It stands on the sand now.
@@ -33,7 +43,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - How somebody likes to race (`tp_circuit_race`) stays. Without a fresh start nothing changes: the better lap counts, as before.
 - 🧪 `tests/check-v22000.js`: every name inside an account's `stats` has to be sorted now, and the circuit's own lines are run through a fresh start. It fails on the code before this.
 - ⚠️ No Firebase change. Not tried on real phones.
-
 ## 💬 [2.1116.0] — 2027-01-02 AEDT — Newcomers arrive all round the fountain
 
 - **Why:** since v2.1049.0 the first look at 13 Universe had to be a free one, and only five spots by the fountain were left for everybody who comes. On Sunday at noon many come at once; our own stress test found it
@@ -89,7 +98,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - A high five's hand no longer goes through the back; over a roof's edge and close along a wall nobody is held back and let go.
 - Hands take hold softly (gripArm in characters3d.js goes on from the picture before): a bird's wings no longer flap about on a glider's bar.
 - tests/check-v2-steady.js (every upload), tests/steady.mjs, and tests/motion.mjs with uneven pictures.
-
 ## 🐛 [2.1107.0] — 2027-01-02 AEDT — In the beach huts all four doorways are open again
 
 - **Why:** found by the check of every model during the stress test. Inside the beach huts boards of the wrong colours lay over three of the four doorways, one on top of the other, and some hung a hand's breadth into the room. One could walk out there all the same, straight through the boards

@@ -64,7 +64,7 @@ var BAG = { moves: "", says: "", camera: "camera", tele: "scope", rides: "", boo
 /* the things of near.js by their names there. A name fits one line only ("seatshot", the photo on a bench, once counted as a seat, and the button was gone) */
 var IDS = [
   [/^door:(recite|hall)$|^hall-in$/, "hallDoor"], [/^hall-out$/, "hallOut"], [/^gold(-read)?:/, "gold"], [/^(door:(?!recite$|hall$)|shop:)/, "door"], [/^room\d+(read|look|play)$/, "indoors"], [/^(bench|seat(?!shot)|room\d+s\d)/, "seat"], [/^(rise|seatshot)$/, "rise"], [/^rest:/, "rest"],
-  [/^(guide|coach|postie|m-.+|folk-.+)$/, "talk"], [/^board$/, "board"], [/^job:/, "job"], [/^knock$/, "knock"], [/^bell$/, "bell"], [/^tree$/, "tree"], [/^(field|sand)$/, "verse"], [/^(race|racego|racejoin)$/, "race"], [/^(raceflag$|win:)/, "cheer"],
+  [/^(guide|coach|postie|lyle|m-.+|folk-.+)$/, "talk"], [/^board$/, "board"], [/^job:/, "job"], [/^knock$/, "knock"], [/^bell$/, "bell"], [/^tree$/, "tree"], [/^(field|sand)$/, "verse"], [/^(race|racego|racejoin|lyleJoin)$/, "race"], [/^(raceflag$|win:)/, "cheer"],
   [/^fish$/, "fish"], [/^skip:now$/, "skip"], [/^skip:/, "skip"], [/^spring$/, "drink"], [/^dive(pier)?$/, "reef"], [/^under$/, "under"], [/^bottle:/, "bottle"], [/^boat$/, "boat"], [/^ride2?$/, "ride"], [/^shell:on$/, "shellOn"], [/^shell:(off|down)$/, "shellOff"],
   [/^two$/, "two"], [/^met$/, "wave"], [/^energy:thanks$/, "thanks"], [/^bread$/, "bread"], [/^bread:read$/, "breadRead"]
 ];
