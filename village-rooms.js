@@ -7,8 +7,8 @@
    How it stays light: a room comes when somebody is near its house (tests/light.json: places3d/room-*.gz) and is drawn only while its door is open or I am in it, one room at a time: two drawings.
    The picture of a room and of its door: tools/painted/rooms.py. Checked by tests/check-v2-rooms.js and tests/rooms.mjs */
 import { THREE } from './impostor-3d/stage.js';
-import { open, shape } from './painted3d.js?v=2.1146.0';
-import { roomGround } from './room-core.js?v=2.1146.0';
+import { open, shape } from './painted3d.js?v=2.1147.0';
+import { roomGround } from './room-core.js?v=2.1147.0';
 const BASE = new URL('./places3d/', import.meta.url).href, VER = '?v=1' /* tools/files.js */, soft = (k, a, b, dt) => k + Math.sign(b - k) * Math.min(Math.abs(b - k), dt / a);
 export function rooms(o) {
   const { S, H, map, light, eye } = o, G = roomGround(H.all), made = [], files = new Map(), group = new THREE.Group(), E = new THREE.Vector3(); group.name = 'rooms'; G.dress(map);

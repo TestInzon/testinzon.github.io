@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1147.0] — 2027-01-02 AEDT — Races ask with whole words, never first letters
+- **Why:** the owner, after racing with friends: "don't do the first letter thing, just missing words"
+- **Before:** on the last lap the answers read "t_ c_", "h_ w_", "s_ t_", on the second they had holes, and the question stood in a few small words at the top
+- **Now:** whole words in every answer and on every arch, on every lap, English and Korean. Harder from lap to lap by three answers instead of two, and on the last lap by fewer words to go by in the strip. Words just said are no longer offered
+- **Same as before:** speed, pushes, bots, which lane is right
+- **Prevention:** tests/check-v2-circuit-race.js reads every verse that can be raced, in three translations: no hole, no first letter, no question that fits two places of the verse, and time to read and steer (238 words a minute), also with a push. Until now only the distance between the arches was measured, never the words
+- **Open:** a real race with this version on real phones
+
 ## 🐛 [2.1146.0] — 2027-01-02 AEDT — Everybody is seen as the character they chose
 - **Why:** the owner: a friend who plays Finn "is showing up as Koda", right after the last version let that friend into 13 Universe
 - **Cause:** an account made between December 17 and 21 may still hold one of the first five animals, which left the site on December 21 (v2.27.0). Every page showed Finn in its place, but never changed the account, so whatever the page sent out still named the old animal. Firebase's list for 13 Universe knows only today's ten and refused the whole place. Since v2.1145.0 the place is given, with a stand-in, and that was Koda
