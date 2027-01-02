@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🔊 [2.1138.0] — 2027-01-02 AEDT — Paddy's comic sounds keep to the cheerful scale
+- **Why:** three of the site's own checks had been red since v2.1127.0, when Paddy learned to copy a friend's move. His quacks, creaks and wobbles fell between the notes of the music, and a line in Korean had a gap before "님"
+- **Now:** each of his comic sounds begins and ends on the nearest note of the scale all the other sounds keep to (`near`, `wee` in sfx.js). They still slide, wobble and quack. "{n}님" stands right behind the name
+- **Checks brought up to date:** check-v23160.js knows the new file mime3d.js; nothing was wrong with it
+- **Prevention:** every upload asks these three checks now (tools/hooks/pre-push), two seconds together. A new move had run its own checks, and nobody had asked these
+- **Status:** all 436 quick checks pass. No Firebase change. Not heard on a real phone
+
 ## ⚡ [2.1137.0] — 2027-01-02 AEDT — The race day circuit asks less of a device
 
 - **Why:** the loop, the mud and Lyle made the circuit heavier, and a whole race had never been counted

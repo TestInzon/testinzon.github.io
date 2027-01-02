@@ -118,8 +118,11 @@
     } else g.connect(master);
     o.start(start); o.stop(start + dur + 0.02);
   }
+  /* a comic sound begins and ends on the nearest note of the scale all the others keep to (C D E G A), so a wobble, a creak or a quack never sounds sour over the music: check-v2500 */
+  function near(f){ var n = Math.round(12 * Math.log(f / 261.63) / Math.LN2), o = [0, 1, -1, 2, -2].map(function(d){ return n + d; }).filter(function(k){ return [0, 2, 4, 7, 9].indexOf((k % 12 + 12) % 12) >= 0; }).map(function(k){ return 261.63 * Math.pow(2, k / 12); }); return o.sort(function(a, b){ return Math.abs(Math.log(a / f)) - Math.abs(Math.log(b / f)); })[0]; }
+  function wee(f, t, d, o){ o = Object.assign({}, o); if (o.to) o.to = near(o.to); tone(near(f), t, d, o); }
   /* a quack: a reed that drops, with the mouth round it */
-  function quack(t, f, d){ d = d || .17; tone(f * 1.12, t, d, { to: f * .84, gain: 0.10, type: "sawtooth", attack: .012, filter: 1900 }); tone(f * 3.1, t, d * .8, { to: f * 2.4, gain: 0.05, type: "square", attack: .012, filter: 2400 }); noise(t, d * .6, { freq: 1150, q: 3, gain: 0.07, attack: .01 }); }
+  function quack(t, f, d){ d = d || .17; wee(f * 1.12, t, d, { to: f * .84, gain: 0.10, type: "sawtooth", attack: .012, filter: 1900 }); wee(f * 3.1, t, d * .8, { to: f * 2.4, gain: 0.05, type: "square", attack: .012, filter: 2400 }); noise(t, d * .6, { freq: 1150, q: 3, gain: 0.07, attack: .01 }); }
   /* A short burst of filtered noise: stamps, flicks, whooshes. */
   var noiseBuf = null;
   function noise(start, dur, opts){
@@ -256,26 +259,26 @@
     shutter:  [300, null],
     /* Paddy's copies (mime3d.js): copied; leaves beating like mad for as long as he flaps; down he comes on a slide whistle; and sits, boing */
     copyGot: [600, function(t){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, t + i * .07, 0.20, { gain: 0.10 }); tone(f * 2, t + i * .07, 0.09, { gain: 0.03 }); }); }],
-    mimeFlap: [500, function(t){ for (var i = 0; i < 8; i++){ noise(t + i * .109, 0.085, { freq: 900 + i * 90, to: 2200, q: .9, gain: 0.11, attack: .012 }); tone(260 + i * 26, t + i * .109, 0.075, { to: 420 + i * 30, gain: 0.05, type: "triangle" }); } }],
-    mimeFall: [400, function(t){ tone(1180, t, 0.42, { to: 392, gain: 0.10, type: "triangle", attack: .02 }); }],
-    mimeSit:  [400, function(t){ tone(130, t, 0.16, { to: 70, gain: 0.22 }); [0, .10, .19, .27].forEach(function(d, i){ tone(300 - i * 20, t + .03 + d, 0.10, { to: 520 - i * 50, gain: 0.09 - i * .018, type: "triangle" }); }); [783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, t + .36 + i * .11, 0.16, { gain: 0.035 }); }); }],
+    mimeFlap: [500, function(t){ for (var i = 0; i < 8; i++){ noise(t + i * .109, 0.085, { freq: 900 + i * 90, to: 2200, q: .9, gain: 0.11, attack: .012 }); wee(260 + i * 26, t + i * .109, 0.075, { to: 420 + i * 30, gain: 0.05, type: "triangle" }); } }],
+    mimeFall: [400, function(t){ wee(1180, t, 0.42, { to: 392, gain: 0.10, type: "triangle", attack: .02 }); }],
+    mimeSit:  [400, function(t){ wee(130, t, 0.16, { to: 70, gain: 0.22 }); [0, .10, .19, .27].forEach(function(d, i){ wee(300 - i * 20, t + .03 + d, 0.10, { to: 520 - i * 50, gain: 0.09 - i * .018, type: "triangle" }); }); [783.99, 1046.5, 1318.5].forEach(function(f, i){ wee(f, t + .36 + i * .11, 0.16, { gain: 0.035 }); }); }],
     /*   can copy again; not yet; upside down, huh?; quack, and a last big one; a spring pressed, let go, and wobbling on; round and round; a thin stem bends; out of the hole; a ring blown up, sat on, and let go; a pot set down, and rattling */
     copyReady:[520, function(t){ [659.25, 880, 1318.5].forEach(function(f, i){ tone(f, t + i * .08, 0.20, { gain: 0.08 }); tone(f * 2, t + i * .08, 0.10, { gain: 0.02 }); }); }],
     copyWait: [260, function(t){ [523.25, 659.25].forEach(function(f, i){ tone(f, t + i * .09, 0.11, { gain: 0.07, type: "triangle" }); }); }],
-    mimeHuh:  [420, function(t){ tone(392, t, 0.12, { gain: 0.09, type: "triangle" }); tone(440, t + .15, 0.24, { to: 784, gain: 0.10, type: "triangle" }); }],
+    mimeHuh:  [420, function(t){ wee(392, t, 0.12, { gain: 0.09, type: "triangle" }); wee(440, t + .15, 0.24, { to: 784, gain: 0.10, type: "triangle" }); }],
     mimeQuack:  [260, function(t){ quack(t, 262); }], mimeQuack2: [260, function(t){ quack(t, 330); }], mimeQuack3: [260, function(t){ quack(t, 392); }],
     mimeHonk: [620, function(t){ quack(t, 196, .30); quack(t + .30, 262, .16); }],
-    mimeCreak:[560, function(t){ for (var i = 0; i < 7; i++) tone(150 + i * 34, t + i * .060, 0.05, { to: 190 + i * 40, gain: 0.05, type: "square" }); }],
-    mimeSpring: [760, function(t){ for (var i = 0; i < 9; i++) tone(210 + (i % 2 ? 190 : 0) + i * 26, t + i * .068, 0.10, { to: 420 - (i % 2 ? 120 : 0) + i * 26, gain: 0.13 * (1 - i * .085), type: "triangle" }); }],
-    mimeTwang:[520, function(t){ for (var i = 0; i < 6; i++) tone(300 + (i % 2 ? 120 : 0), t + i * .072, 0.09, { to: 380 - (i % 2 ? 60 : 0), gain: 0.07 * (1 - i * .13), type: "triangle" }); }],
-    mimeWhirl:[900, function(t){ for (var i = 0; i < 5; i++) tone(880 - i * 90, t + i * .17, 0.16, { to: 620 - i * 60, gain: 0.07, type: "triangle", attack: .03 }); }],
-    mimeBend: [900, function(t){ tone(720, t, 0.82, { to: 240, gain: 0.08, type: "triangle", attack: .05 }); for (var i = 0; i < 6; i++) noise(t + i * .12, 0.03, { freq: 1500 - i * 130, q: 3, gain: 0.07 }); }],
-    mimePop:  [300, function(t){ tone(180, t, 0.12, { to: 880, gain: 0.17 }); noise(t, 0.05, { freq: 1600, q: 1, gain: 0.08 }); }],
-    mimePuff: [420, function(t){ [0, .15].forEach(function(d, i){ noise(t + d, 0.11, { freq: 700 + i * 200, to: 1900, q: .8, gain: 0.10, attack: .03 }); tone(330 + i * 110, t + d, 0.11, { to: 440 + i * 130, gain: 0.04, type: "triangle" }); }); }],
-    mimeFlop: [420, function(t){ tone(170, t, 0.16, { to: 75, gain: 0.22 }); [0, .09, .17].forEach(function(d, i){ tone(420 - i * 50, t + .05 + d, 0.08, { to: 640 - i * 90, gain: 0.08 - i * .02, type: "triangle" }); }); }],
-    mimeHiss: [760, function(t){ noise(t, 0.66, { freq: 2600, to: 900, q: 1.1, gain: 0.09, attack: .02 }); for (var i = 0; i < 7; i++) tone(520 - i * 34, t + i * .088, 0.07, { to: 430 - i * 28, gain: 0.055, type: "sawtooth" }); }],
-    mimeClang:[420, function(t){ [523.25, 1318.5, 1567.98, 2637].forEach(function(f, i){ tone(f, t, 0.34 - i * .06, { gain: 0.07 - i * .013 }); }); noise(t, 0.03, { freq: 3000, q: 1, gain: 0.09 }); }],
-    mimeRattle:[820, function(t){ for (var i = 0; i < 7; i++){ tone(1046.5 + (i % 2) * 272, t + i * .105, 0.07, { gain: 0.05 * (1 - i * .08) }); noise(t + i * .105, 0.03, { freq: 2200, q: 2, gain: 0.04 }); } }],
+    mimeCreak:[560, function(t){ for (var i = 0; i < 7; i++) wee(150 + i * 34, t + i * .060, 0.05, { to: 190 + i * 40, gain: 0.05, type: "square" }); }],
+    mimeSpring: [760, function(t){ for (var i = 0; i < 9; i++) wee(210 + (i % 2 ? 190 : 0) + i * 26, t + i * .068, 0.10, { to: 420 - (i % 2 ? 120 : 0) + i * 26, gain: 0.13 * (1 - i * .085), type: "triangle" }); }],
+    mimeTwang:[520, function(t){ for (var i = 0; i < 6; i++) wee(300 + (i % 2 ? 120 : 0), t + i * .072, 0.09, { to: 380 - (i % 2 ? 60 : 0), gain: 0.07 * (1 - i * .13), type: "triangle" }); }],
+    mimeWhirl:[900, function(t){ for (var i = 0; i < 5; i++) wee(880 - i * 90, t + i * .17, 0.16, { to: 620 - i * 60, gain: 0.07, type: "triangle", attack: .03 }); }],
+    mimeBend: [900, function(t){ wee(720, t, 0.82, { to: 240, gain: 0.08, type: "triangle", attack: .05 }); for (var i = 0; i < 6; i++) noise(t + i * .12, 0.03, { freq: 1500 - i * 130, q: 3, gain: 0.07 }); }],
+    mimePop:  [300, function(t){ wee(180, t, 0.12, { to: 880, gain: 0.17 }); noise(t, 0.05, { freq: 1600, q: 1, gain: 0.08 }); }],
+    mimePuff: [420, function(t){ [0, .15].forEach(function(d, i){ noise(t + d, 0.11, { freq: 700 + i * 200, to: 1900, q: .8, gain: 0.10, attack: .03 }); wee(330 + i * 110, t + d, 0.11, { to: 440 + i * 130, gain: 0.04, type: "triangle" }); }); }],
+    mimeFlop: [420, function(t){ wee(170, t, 0.16, { to: 75, gain: 0.22 }); [0, .09, .17].forEach(function(d, i){ wee(420 - i * 50, t + .05 + d, 0.08, { to: 640 - i * 90, gain: 0.08 - i * .02, type: "triangle" }); }); }],
+    mimeHiss: [760, function(t){ noise(t, 0.66, { freq: 2600, to: 900, q: 1.1, gain: 0.09, attack: .02 }); for (var i = 0; i < 7; i++) wee(520 - i * 34, t + i * .088, 0.07, { to: 430 - i * 28, gain: 0.055, type: "sawtooth" }); }],
+    mimeClang:[420, function(t){ [523.25, 1318.5, 1567.98, 2637].forEach(function(f, i){ wee(f, t, 0.34 - i * .06, { gain: 0.07 - i * .013 }); }); noise(t, 0.03, { freq: 3000, q: 1, gain: 0.09 }); }],
+    mimeRattle:[820, function(t){ for (var i = 0; i < 7; i++){ wee(1046.5 + (i % 2) * 272, t + i * .105, 0.07, { gain: 0.05 * (1 - i * .08) }); noise(t + i * .105, 0.03, { freq: 2200, q: 2, gain: 0.04 }); } }],
     /* and something hidden: three notes that twinkle upwards */ senseHid: [520, function(t){ [783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, t + i * .085, 0.26, { gain: 0.09 }); tone(f * 2, t + i * .085, 0.12, { gain: 0.03 }); }); }],
     /* Paddy's Sense: the wave goes out, and up the scale for each thing it finds (sense3d.js) */
     senseGo:  [420, function(t, j){ tone(196, t, 0.34, { gain: 0.10, to: 392 }); tone(294, t + 0.05, 0.30, { gain: 0.05, to: 587 }); }],
