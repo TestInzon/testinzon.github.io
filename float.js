@@ -128,9 +128,12 @@ function Talk(o, from_, going){
     if (!L.low || o.view || o.tall || o.aside || o.stage || o.cam === false || !A || !A.foot || L.seen < L.H - 120) return down = 0; var e = L.free.y + L.free.h - A.foot; if (Math.abs(e) > 3) down = clamp(down + e * (calm() ? .5 : 1 - Math.exp(-dt * 3)), -L.H * .12, L.H * .42); return down;
   }
   /* the glass is shifted instead of the head being turned: walls stay upright, and a tap still finds what lies under it */
+  /* does it still have our shift? After a race the race's own camera wiped it with every picture, and it was given back only once it had moved by half a dot: as the window came to rest, the whole world jumped aside and
+     back, picture by picture (the owner, 2 Jan 2027: "on this page there is flickering in the beginning", "world behind it"; tests/window-calm.mjs). So it is looked at each time */
+  function holds(C){ var q = C.view; return q === undefined /* under water there is no such glass (reef.js) */ || !!q && q.enabled && Math.abs(q.offsetX - cam.sx) < .5 && Math.abs(q.offsetY - cam.sy) < .5; }
   function shift(dt){
     var W = host.clientWidth, H = host.clientHeight, F = L && open ? L.free : null, x = F ? W / 2 - (F.x + F.w / 2) : 0, y = F ? H / 2 - (F.y + F.h / 2) - lower(dt) : 0, h = calm() ? 1 : 1 - Math.exp(-dt * (open ? 4.2 : 5.5)); cam.sx += (x - cam.sx) * h; cam.sy += (y - cam.sy) * h;
-    if (Math.abs(x - cam.sx) < .3) cam.sx = x; if (Math.abs(y - cam.sy) < .3) cam.sy = y; var w = Math.round(cam.sx * 2) / 2 + "," + Math.round(cam.sy * 2) / 2 + "," + W + "," + H; if (w === cam.w) return; cam.w = w;
+    if (Math.abs(x - cam.sx) < .3) cam.sx = x; if (Math.abs(y - cam.sy) < .3) cam.sy = y; var w = Math.round(cam.sx * 2) / 2 + "," + Math.round(cam.sy * 2) / 2 + "," + W + "," + H; if (w === cam.w && (!cam.sx && !cam.sy || [V.cam, V.ground.flat].every(holds))) return; cam.w = w;
     [V.cam, V.ground.flat].forEach(function(C){ if (!cam.sx && !cam.sy) C.clearViewOffset(); else C.setViewOffset(W, H, cam.sx, cam.sy, W, H); });
   }
   if (o.cam !== false) K.view = view; if (from_){ cam.sx = from_[0]; cam.sy = from_[1]; }

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1159.0] — 2027-01-02 AEDT — The world stands still behind "Seal it" after a race
+
+- **Why:** at "Seal it" after a race the whole world behind "Do you still know it?" jumped aside and back, many times in half a second (the owner: "on this page there is flickering in the beginning", "world behind it"). The race's camera took back the window's sideways shift of the picture with every frame, and the window gave it back only once it had moved by half a dot.
+- **float.js:** the window looks at each picture whether its shift is still held, and holds it
+- **square-walk.js:** whoever takes the camera (a window, fishing, a boat) begins the glide at what one looked at. Opened while the picture still moved or while one looked up, the world leapt once
+- **The long shed (race.py, circuit.gz, circuit-s.gz, world-circuit.js):** its walls were painted on the outside only: one saw the sky through them, and the edges of their boards as blue dots in it. They have an inside up to the top now, and the floor lies 12 cm higher, grass came through it. `pack.py DIR only circuit pits` makes one model anew, all others stay byte for byte
+- **Beach kiosk, lifeguard's tower, striped stall (beach.py, race.py, beach.gz, beach-s.gz):** they have a ceiling; from below their roofs were open sky. **tests/things.mjs** had named all four, but the far places were left out of it: now it fails for any wall or roof there that one looks through for a metre or more
+- The one leap at the very press of "Seal it" went with v2.1150.0 (circuit-race.js)
+- **Checked:** filmed picture by picture before and now; **tests/window-calm.mjs**, new, in run-all: the first seconds of five such windows at two sizes, sixty pictures a second. No check saw it before, because they look at a window once it stands still, and clips are taken with such movements switched off. Not on a real phone or Mac
+
 ## 🐛 [2.1158.0] — 2027-01-02 AEDT — Every press in the Musical Conch counts again
 
 - **world-screen.js:** a button that isn't there came as "false" on foot and as "null" before: taken for a change, the whole screen was drawn anew in every picture, for everybody who walks (since v2.1060.0, Boost for birds). X.paints counts how often it is drawn

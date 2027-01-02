@@ -24,7 +24,8 @@ def gantry(H=4.75,X=6.75):
     return k
 def pits(seed=3,W=16.4,D=5.6):
     k=Kit(); H=3.1; X=W/2; Z=D/2; k.add(box(W+.5,.66,D+.6,.04),STONE,'#c9c0b2',M((0,-.23,0)),var=.04); wm=walls(X,Z)
-    weather(k,wm[2],W,.10,H+.75,BLUE,seed); [weather(k,wm[f],D,.10,H+.25,BLUE,seed+f*7) for f in (1,3)]; k.add(box(W-.2,H,.05,.01),PLAIN,'#e9dcc3',M((0,H/2+.1,-Z+.10)),var=.03)
+    weather(k,wm[2],W,.10,H+.75,BLUE,seed); [weather(k,wm[f],D,.10,H+.25,BLUE,seed+f*7) for f in (1,3)]; k.add(box(W-.2,H+.63,.05,.01),PLAIN,'#e9dcc3',M((0,(H+.63)/2+.1,-Z+.10)),var=.03)
+    for f in (1,3): k.add(box(D-.2,H+.13,.05,.01),PLAIN,'#e9dcc3',wm[f]@M((0,(H+.13)/2+.1,-.10)),var=.03) # boards are painted on the outside only: without a lining up to their top one saw the sky through the walls, and their edges as blue dots in it (2 Jan 2027)
     for x in np.linspace(-X+.1,X-.1,4): k.add(box(.30,H+.2,.30,.045),WOOD,CREAM,M((x,H/2+.1,Z-.05)),var=.03); k.add(box(.40,.36,.40,.05),STONE,'#c5b9a8',M((x,.2,Z-.05)),var=.04)
     for x in np.linspace(-X+.1,X-.1,4)[1:3]: k.add(box(.12,H,D-.5,.02),WOOD,'#e2d3b6',M((x,H/2+.1,-.2)),var=.05)
     k.add(box(W+.5,.62,.22,.045),WOOD,RED,M((0,H+.42,Z+.10)),var=.03); [k.add(box(W+.56,.10,.30,.03),WOOD,CREAM,M((0,H+.42+e*.33,Z+.12)),var=.03) for e in (1,-1)]
@@ -117,7 +118,7 @@ def tent(seed=1): # a striped stall: a counter all round, a pointed roof
         a=(i+.5)*TAU/n; c,s=math.cos(a),math.sin(a); k.add(box(.09,h,.09,.02),WOOD,CREAM,M((c*r,h/2,s*r)),var=0); b=i*TAU/n+TAU/n; m=M((math.cos(b)*r*.94,0,math.sin(b)*r*.94),(0,HP-b,0)); w=2*r*math.sin(PI/n)-.05
         if i!=3: k.add(box(w,.92,.07,.015),WOOD,RED if i%2 else CREAM,m@M((0,.48,0)),var=.03); k.add(box(w+.10,.07,.42,.02),WOOD,WOODC,m@M((0,.97,.02)),var=.04)
         R0=r+.42; P=[(math.cos(i*TAU/n+PI/n+t*TAU/n)*q,y,math.sin(i*TAU/n+PI/n+t*TAU/n)*q) for q,y,t in ((R0,h-.02,1),(R0,h-.02,0),(R0*.5,h+.62,0),(R0*.5,h+.62,1))]; T=(0,h+1.75,0); col=RED if i%2 else '#fbf1dc'
-        k.add(hard([(P,0),([P[3],P[2],T],0),([P[1],P[0],P[3],P[2]],0)]),TILE,col,var=0); mid=[(P[0][q]+P[1][q])/2 for q in range(3)]; k.add(hard([([P[1],P[0],(P[0][0],h-.26,P[0][2]),(mid[0],h-.40,mid[2]),(P[1][0],h-.26,P[1][2])],0),([(P[1][0],h-.26,P[1][2]),(mid[0],h-.40,mid[2]),(P[0][0],h-.26,P[0][2]),P[0],P[1]],0)]),TILE,'#fbf1dc' if i%2 else RED,var=0)
+        k.add(hard([(P,0),([P[3],P[2],T],0),([P[1],P[0],P[3],P[2]],0),([P[2],P[3],T],0)]),TILE,col,var=0); mid=[(P[0][q]+P[1][q])/2 for q in range(3)]; k.add(hard([([P[1],P[0],(P[0][0],h-.26,P[0][2]),(mid[0],h-.40,mid[2]),(P[1][0],h-.26,P[1][2])],0),([(P[1][0],h-.26,P[1][2]),(mid[0],h-.40,mid[2]),(P[0][0],h-.26,P[0][2]),P[0],P[1]],0)]),TILE,'#fbf1dc' if i%2 else RED,var=0)
     k.add(ball(.13,9),TILE,GOLD,M((0,h+1.82,0)),var=0); k.add(tube([(0,.1,0),(0,h+1.7,0)],.06,6),WOOD,CREAM,var=0)
     for i in range(fine(9,6,0)): # cakes with coconut, jugs
         a=.9+i*.62; q=M((math.cos(a)*r*.93,1.01,math.sin(a)*r*.93),(0,-a,0)); k.add(box(.17,.13,.17,.03),PLAIN,'#7a4a30' if i%3 else '#f3c04a',q@M((0,.07,0)),var=.05); k.add(box(.16,.03,.16,.01),PLAIN,'#fbf6ea',q@M((0,.145,0)),var=0)

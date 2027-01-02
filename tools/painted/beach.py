@@ -88,6 +88,7 @@ def kiosk(seed=8):
     n=fine(12,8,6); w=(2*X+.5)/n
     for i in range(n): x=-X-.25+w*i; c=[RED,WHITE][i%2]; a,b=(Y+.06,Z+.05),(Y-.42,Z+1.25); k.add(hard([([(x,b[0],b[1]),(x+w,b[0],b[1]),(x+w,a[0],a[1]),(x,a[0],a[1])],0),([(x+w,b[0]-.03,b[1]),(x,b[0]-.03,b[1]),(x,a[0]-.03,a[1]),(x+w,a[0]-.03,a[1])],0),([(x+w/2,b[0]-.24,b[1]+.01),(x+w,b[0]-.13,b[1]+.01),(x+w,b[0],b[1]),(x,b[0],b[1]),(x,b[0]-.13,b[1]+.01)],0),([(x,b[0]-.13,b[1]),(x,b[0],b[1]),(x+w,b[0],b[1]),(x+w,b[0]-.13,b[1]),(x+w/2,b[0]-.24,b[1])],0)]),PLAIN,c,var=0)
     [k.add(tube([(s*(X+.18),Y-.42,Z+1.20),(s*(X-.02),Y-1.15,Z+.04)],.03,fine(6,4,3)),PLAIN,IRON,var=0) for s in (1,-1)]
+    k.add(box(2*X+.66,.05,2*Z+.56,.01),WOOD,'#e4d3b3',M((0,Y+.045,0)),var=0) # a ceiling: looked at from below, a roof painted on its outside only was open sky (2 Jan 2027)
     k.add(lathe([((X+.42)*1.18,Y+.02),((X+.42)*1.18,Y+.13),(.55,Y+.80),(.55,Y+.86),(0,Y+.88)],4,(0,),PI/4,PI/4+TAU),TILE,TEAL,M(s=(1.18,1,.94)),var=.03)
     m=M((0,Y+.80,0),(0,0,-.10)); k.add(lathe([(.05,0),(.36,.86),(.38,.88),(.38,.96),(0,.96)],fine(16,10,7),(1,2)),TILE,'#e0a860',m,var=0) # a great cone on the roof
     if K.LOD<2: [k.add(sweep([(math.cos(a+s*t*.9)*(.055+.31*t),.02+.84*t,math.sin(a+s*t*.9)*(.055+.31*t)) for t in np.linspace(0,1,6)],.028,.028,.005,up=(0,1,0)),PLAIN,'#bd8440',m,var=0) for a in np.linspace(0,TAU,7)[:-1] for s in (1,-1)]
@@ -103,6 +104,7 @@ def tower(): # the lifeguard's: a small house on four legs, stairs behind it, it
     for f in range(4): w=2*(X-.05 if f%2==0 else Z-.10); lamella(q,wm[f],w,F0,F0+.92,0,fine(8,5,4),[RED] if f%2 else [RED]); q.add(box(w,.30,.09,.02),WOOD,RED,wm[f]@M((0,Y-.15,0)),var=0); q.add(box(w+.06,.10,.16,.025),WOOD,WHITE,wm[f]@M((0,F0+.96,.01)),var=0)
     for f in (0,1,3): w=2*(X-.05 if f%2==0 else Z-.10); q.add(box(w-.1,.72,.04,.01),GLASS,'#a9d6e2',wm[f]@M((0,F0+1.33,-.02)),var=0); q.add(box(.06,.72,.07,.012),WOOD,WHITE,wm[f]@M((0,F0+1.33,.01)),var=0)
     [q.add(box(.14,H,.14,.03),WOOD,WHITE,M((sx*(X-.05),F0+H/2,sz*(Z-.10))),var=0) for sx in (1,-1) for sz in (1,-1)]; q.add(box(2*X-.3,.68,.05,.01),PLAIN,'#4f6a70',wm[2]@M((0,F0+1.33,-.05)),var=0); k.put(q)
+    k.add(box(2*X+.84,.05,2*X+.72,.01),WOOD,'#e4d3b3',M((0,Y+.03,0)),var=0) # its ceiling
     k.add(lathe([((X+.45)*1.41,Y),((X+.45)*1.41,Y+.10),(.12,Y+.82),(0,Y+.84)],4,(0,),PI/4,PI/4+TAU),TILE,GOLD,M(s=(1,1,.94)),var=.03); [k.add(box(2*X+.98,.16,.07,.02),WOOD,WHITE,M((0,Y+.02,0),(0,f*HP,0))@M((0,0,(X if f%2==0 else X)+(.40 if f%2 else .32))),var=0) for f in range(4)] if K.LOD<2 else None
     k.add(tube([(0,Y+.7,0),(0,Y+2.2,0)],.04,fine(7,5,4)),WOOD,WHITE,var=0); k.add(ball(.08,8,5),TILE,RED,M((0,Y+2.24,0)),var=0)
     # a rail on three sides, and the stairs to the back

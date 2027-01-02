@@ -61,6 +61,17 @@ elif __name__=='__main__' and sys.argv[2:3]==['halls']: # the activities' own ho
     print({n:[made[n,l][0]['t'] for l in LODS] for n in names}); L=[l for l in LODS if l]; L and save_(sys.argv[1]+'/halls.gz',L,made,names); 0 in LODS and [save_(f'{sys.argv[1]}/hall-{n}.gz',(0,),made,[n]) for n in names]
 elif __name__=='__main__' and sys.argv[2:]==['race']: # the race day circuit
     import race as X; globals().update({n:getattr(X,n) for n in X.NAMES}); names=X.NAMES; SOLID=X.SOLID; made={(n,l):one(n,l) for n in names for l in (0,1,2)}; print({n:[made[n,l][0]['t'] for l in (0,1,2)] for n in names}); save_(sys.argv[1]+'/circuit.gz',(0,1,2),made,names); save_(sys.argv[1]+'/circuit-s.gz',(1,2),made,names)
+elif __name__=='__main__' and sys.argv[2:3]==['only']: # only the models named: pack.py DIR only circuit pits puts them into the files circuit.gz and circuit-s.gz that lie in DIR, all others stay byte for byte (far.py's tyres too). tent at the beach: the circuit's own
+    import race as R_,beach as B_; X=B_ if sys.argv[3]=='beach' else R_; of=lambda n:n if hasattr(X,n) and n in X.NAMES else 0; globals().update({n:getattr(X if of(n) else R_,n) for n in sys.argv[4:]}); SOLID=X.SOLID+['tent']; new={(n,l):one(n,l) for n in sys.argv[4:] for l in (0,1,2)}
+    for f,ls in ((sys.argv[3],(0,1,2)),(sys.argv[3]+'-s',(1,2))):
+        raw=gzip.open(f'{sys.argv[1]}/{f}.gz').read(); n=struct.unpack('<I',raw[4:8])[0]; head=json.loads(raw[8:8+n]); body=raw[8+n:]; ats=sorted([q['at'] for m in head['models'].values() for q in m['lods']]+[m['walls']['at'] for m in head['models'].values() if 'walls' in m]+[len(body)]); cut=lambda at:body[at:ats[ats.index(at)+1]]; made={}; bare=lambda q:{k:v for k,v in q.items() if k!='at'}
+        for nm,m in head['models'].items():
+            W=(bare(m['walls']),np.frombuffer(cut(m['walls']['at'])[:2*m['walls']['nx']*m['walls']['nz']],np.uint8)) if 'walls' in m else None
+            for l,q in zip(ls,m['lods']): made[nm,l]=(bare(q),cut(q['at']),W)
+        for nm in sys.argv[4:]:
+            for l in ls: made[nm,l]=new[nm,l][:2]+(new[nm,0][2],)
+            print(nm,[made[nm,l][0]['t'] for l in ls])
+        save_(f'{sys.argv[1]}/{f}.gz',ls,made,list(head['models']))
 elif __name__=='__main__' and sys.argv[2:3]==['beach']: # the beach road (beach.py), and the bathing boxes that stand beside the harbour too (homes.py). pack.py OUT beach NAME …: only those anew
     import beach as X, homes as H, pickle; from concurrent.futures import ProcessPoolExecutor as E_; SOLID=X.SOLID+['huts']; names=X.NAMES+['huts']; keep='/tmp/beach-made'; os.makedirs(keep,exist_ok=True)
     def job(a):
