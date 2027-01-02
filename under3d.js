@@ -7,7 +7,7 @@
      U.step(dt, { eye: [x, y, z], cam, at: [x, y, z] or null: me while I dive, day })       U.blow(x, y, z, size, how many)       U.on   is the eye below        U.end()
    Nothing of it is drawn while the eye is over the water. What grows stands where the ground says so: the same on every page. */
 import { THREE } from './impostor-3d/stage.js';
-import { fetched } from './fish3d.js?v=2.1133.0';
+import { fetched } from './fish3d.js?v=2.1134.0';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), FAR = 58;
 const WATER = `uniform float uDay; vec3 water(vec3 d, float deep){ float u = d.y, k = clamp(deep / 14., 0., 1.); vec3 mid = mix(vec3(.030, .400, .560), vec3(.010, .150, .330), k), up = mix(vec3(.16, .68, .82), vec3(.03, .34, .56), k), low = mix(vec3(.016, .260, .400), vec3(.006, .070, .190), k); vec3 c = u > 0. ? mix(mid, up, smoothstep(0., .95, u)) : mix(mid, low, smoothstep(0., .8, -u)); return mix(c * vec3(.16, .26, .52) + vec3(.004, .010, .035), c, uDay); }`;
 const NET = `float net(vec2 p, float t){ vec2 q = p + .55 * vec2(sin(p.y * 1.7 + t), cos(p.x * 1.5 - t * .8)); float a = sin(q.x * 1.9 + sin(q.y * 1.3 + t * .7)) + sin(q.y * 2.1 + sin(q.x * 1.2 - t * .6)); q = p * 1.37 + 3.1 + .5 * vec2(cos(p.y * 1.3 - t * .9), sin(p.x * 1.9 + t * .7)); float b = sin(q.x * 1.7 + cos(q.y * 1.5 - t * .5)) + sin(q.y * 1.8 + cos(q.x * 1.4 + t * .8)); float k = 1. - min(abs(a), abs(b)) * .62; return pow(clamp(k, 0., 1.), 5.); }`;

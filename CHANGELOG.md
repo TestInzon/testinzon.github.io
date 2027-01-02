@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1134.0] — 2027-01-02 AEDT — The hoverboard spins, floats and throws up a rainbow
+
+- **New, spin:** Jump once more in the air turns the board and whoever stands on it once round, arms out, in a ring of sparks. Coming down clean after the whole turn gives a small push, the size of a drift's smaller one.
+- **New, float:** Jump held on a straight way lifts the board 1.3 metres for two seconds, over fences, hedges and stones. If something stands right under it then, it goes on until it is past it, so it never comes down inside anything.
+- **New, over water:** Boost throws up spray on both sides, with a small rainbow in it.
+- **How:** the Jump and Boost there are, no new button. Hints and Settings, Controls say it in English and Korean. Friends see all three from the same one line a ride has always sent, a few letters longer. Races don't know them.
+- **With a friend on board:** both keep their arms nearer, so nobody's wing goes through the other one.
+- **Switch:** TRICKS.on in ride-core.js, false takes the spin and the float away.
+- **Checks:** tests/check-v2-tricks.js (new, every push asks it); tests/clip-ride.mjs and clip-seat.mjs look at the turn and the floating, all ten, alone and with each friend; tests/stuck.mjs presses Jump and Boost at random all over the world.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🐛 [2.1133.0] — 2027-01-02 AEDT — A villager's head no longer jumps as she sits down, and Impostor alone finds today's files after a refresh
 - **Why:** found by the upload's own check, at some hours of the village's day: Nana Plum walked to her bench, and her head jumped by eight degrees as she sat down. And v2.1130.0 went up with a placeholder instead of a number in one address
 - **Cause:** a small step just before had been eased, and the picture after an eased step is asked less. So the change to sitting was taken for a movement, went on once more and overshot
