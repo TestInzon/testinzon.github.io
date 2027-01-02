@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1111.0] — 2027-01-02 AEDT — The little number posts in the wheat lean aside
+
+- **Why:** found by the check that everything one sees is also there for feet and wheels. Since Harvest Field is full of wheat, people walk through the beds, and the small posts with the verses' numbers stood in the middle of them
+- **Now:** a post leans aside from its foot for whoever comes, as the stalks round it do, and stands up again behind them. Nobody is stopped by one
+- **Prevention:** tests/felt.mjs knows the posts and the soft soil of the beds, so anything new that one walks through stands out again
+- **Status:** On Test, not on Live. No Firebase change. ⚠️ Seen on the private copy; a real phone is still unchecked
 ## 🐛 [2.1110.0] — 2027-01-02 AEDT — A won piece comes on inside the light
 
 - **Why:** since the light no longer hides the body (v2.1105.0) one could see the piece appear half a second too early, before its name

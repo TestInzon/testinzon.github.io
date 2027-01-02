@@ -18,7 +18,7 @@ const MAY = [
   { of: /^bare/, who: 'wheels', at: [1.6, -38.3, .8], gap: .55, why: 'the outer hand of the stone at the end of a small bridge, narrower than the half metres the ground is kept in' },
   { of: /^pbay/, who: 'wheels', gap: .45, why: 'where the pier comes out of the sand its boards are no higher than a kerb' },
   { of: /^chapel-bell/, why: 'the rope one rings it with' }, { of: /-own/, why: 'a character, who stops people by sums of their own' },
-  { of: /^(doves|hens)/, why: 'they hop and fly aside' }, { of: /^gondolas/, why: 'they come past from above, slowly, and stop nobody' }, { of: /^(sunflower|wheat|crop|seed|sheaf)/, why: 'stalks bend aside' }
+  { of: /^(doves|hens)/, why: 'they hop and fly aside' }, { of: /^numbers/, why: 'the small posts in the wheat: they lean aside as the stalks do' }, { of: /^earth/, who: 'wheels', gap: .4, why: 'the soil heaped up in a bed of Harvest Field, soft: wheels go through it' }, { of: /^gondolas/, why: 'they come past from above, slowly, and stop nobody' }, { of: /^(sunflower|wheat|crop|seed|sheaf)/, why: 'stalks bend aside' }
 ];
 const look = async gfx => { const p = await K.open([640, 360, 1], "en", { gfx, blind: true, tree: { n: 4000, g: 0, c: 0 } }); await K.hand(p);
 const r = await p.evaluate(async () => {
