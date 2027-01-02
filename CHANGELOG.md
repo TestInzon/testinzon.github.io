@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1113.0] — 2027-01-02 AEDT — The well's camera check no longer counts a fall from its roof
+
+- tests/fount.mjs: for half a second after the walker was up on the roof the eye's height isn't judged.
+
 ## 🐛 [2.1112.0] — 2027-01-02 AEDT — Verses keep still on slow phones too
 
 - **Verses in 13 Universe**: letters that arrive late, or a phone that is busy, no longer leave the next box out of sight or the seal on the last line.
