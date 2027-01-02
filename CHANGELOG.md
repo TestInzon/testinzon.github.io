@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1108.0] — 2027-01-02 AEDT — Running and riding glide evenly on every screen
+
+- On foot, on vehicles and in boats a picture shows the way between two steps of the sums (`shown` in move-core.js and ride-core.js). Until now a runner stood still in one picture and went at double speed in the next, on every screen.
+- A high five's hand no longer goes through the back; over a roof's edge and close along a wall nobody is held back and let go.
+- Hands take hold softly (gripArm in characters3d.js goes on from the picture before): a bird's wings no longer flap about on a glider's bar.
+- tests/check-v2-steady.js (every upload), tests/steady.mjs, and tests/motion.mjs with uneven pictures.
+
 ## 🐛 [2.1107.0] — 2027-01-02 AEDT — In the beach huts all four doorways are open again
 
 - **Why:** found by the check of every model during the stress test. Inside the beach huts boards of the wrong colours lay over three of the four doorways, one on top of the other, and some hung a hand's breadth into the room. One could walk out there all the same, straight through the boards

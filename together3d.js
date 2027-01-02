@@ -26,9 +26,9 @@
    A foot never slides: the steps are walk3d.js's. Nobody walks through anybody. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { loadCharacter, prefetch, AVATAR_TO_CHARACTER } from './characters3d.js';
-import { stride, ways, pace, EYES } from './walk3d.js?v=2.1107.0';
-import './house-show3d.js?v=2.1107.0';
-import { MOVES, span } from './together-moves.js?v=2.1107.0';
+import { stride, ways, pace, EYES } from './walk3d.js?v=2.1108.0';
+import './house-show3d.js?v=2.1108.0';
+import { MOVES, span } from './together-moves.js?v=2.1108.0';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 export const SIZE = 1.02, ROOMY = 1.22;      // how large they are, and how much room each keeps round itself
@@ -74,7 +74,7 @@ export function company(o) {
       const mv = o.mover ? o.mover.step(this, dt, t, this === me ? stick : null, look.yaw, me) : null; if (mv && mv.rest && this === me) { stick = null; mx = mz = 0; } this.dt = dt; const a = mv || (this === me && stick && !o.mover ? pushed(dt, t) : this.aim(t)), far = Math.hypot(a.x - this.x, a.z - this.z), x0 = this.x, z0 = this.z, k = this === me || mv || this.helper /* led by its own brain, softly already */ ? 1 : far > 2.6 ? 1 : 1 - Math.exp(-real * 13);
       this.x += (a.x - this.x) * k; this.z += (a.z - this.z) * k; const y = mv ? mv.y : M.y(this.x, this.z) + (this.lift || 0) /* on a crate, two3d.js */; this.y += (y - this.y) * (mv ? k : 1 - Math.exp(-dt * 12));
       const jump = far > 2.6 && this !== me, vx = jump ? 0 : mv ? mv.mv.vx : (this.x - x0) / Math.max(dt, .004), vz = jump ? 0 : mv ? mv.mv.vz : (this.z - z0) / Math.max(dt, .004), g = 1 - Math.exp(-dt * 16); this.vx += (vx - this.vx) * g; this.vz += (vz - this.vz) * g; const v = Math.hypot(this.vx, this.vz); this.going = v > .22;
-      const to = this.act && this.act.face ? open(this.act.face(this)) : this.felt && this.felt.q != null && !this.act && !mv ? this.felt.q : null, q = to != null ? to : mv ? mv.q : this.going ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (mv ? 22 : this.going ? 9 : 7)));
+      const to = this.act && this.act.face ? open(this.act.face(this)) : this.felt && this.felt.q != null && !this.act && !mv ? this.felt.q : null, q = to != null ? to : mv ? mv.q : this.going && !this.helper /* it knows itself which way it turns (helper-core.js) */ ? Math.atan2(this.vx, this.vz) : open(a.q); if (q != null) this.q += turnTo(this.q, q) * (1 - Math.exp(-real * (mv ? 22 : this.helper ? 18 : this.going ? 9 : 7)));
       if (o.soft) this.apart(dt); if (mv) o.mover.shape(this, mv.mv); if (!(mv && mv.air)) this.body.step(dt, this.x + this.ax, this.z + this.az, this.q, this.vx, this.vz, 0); this.in = Math.min(1, this.in + dt / .45); const s = SIZE * (this.in < 1 ? 1 - Math.pow(1 - this.in, 3) * .35 : 1); this.w.root.scale.setScalar(s); this.set();
       if (this.photo && t > this.photo.at - 1300 && !this.going) { const f = this.photo; this.photo = null; this.do('pose', f.at, { k: f.k, n: f.n }); } if (this.later && !this.going) this.do(...this.later); if (this.act && (t > this.act.end || this.going && this.act.still)) this.stop(); if (o.rest && this !== me && o.rest(this)) return; this.eyes(); this.w.update(dt, t / 1000);
     }

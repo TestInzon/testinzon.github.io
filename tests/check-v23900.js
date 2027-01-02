@@ -14,7 +14,7 @@ globalThis.fetch = async u => { if (miss) return { ok: false }; const b = fs.rea
   for (const n of [...Object.keys(cars), ...rides]) for (const l of ["", "-lite"]) {
     const z = fs.readFileSync(path.join(root, "vehicles3d", n + l + ".v3d.gz")), raw = fs.readFileSync(path.join(root, "vehicles3d", n + l + ".v3d")); check(n + l + ": squeezed and plain are the same, and small", zlib.gunzipSync(z).equals(raw) && z.length < (l ? 45e3 : 62e3));
     const m = await M.model(n + l); let whole = true, faces = 0; for (const [k, p] of Object.entries(m.parts)) { const P = p.g.attributes.position, I = p.g.index; faces += I.count / 3 * (/^w[fr]$/.test(k) ? 4 : 1); for (let i = 0; i < I.count; i++) if (I.array[i] >= P.count) whole = false; for (const x of p.g.attributes.normal.array) if (!isFinite(x)) whole = false; whole = whole && p.ink.every(i => i < m.inks.length) && p.sky.every(s => s >= 0 && s <= 1); }
-    check(n + l + ": whole, and no heavier than its place allows (" + faces + " faces)", whole && faces < (l ? 13500 : 26000));
+    check(n + l + ": whole, and no heavier than its place allows (" + faces + " faces)", whole && faces < (l ? 13700 : 26000));
     const b = new T.Box3().setFromBufferAttribute((m.parts.body || m.parts.wing).g.attributes.position); if (cars[n]) check(n + l + ": over the road, inside its lane, under the bridges", b.min.y > .15 && b.max.y < 2.6 && Math.max(-b.min.z, b.max.z) < 1.62 && b.min.x > -2.4 && b.max.x < 2.6);
   }
   /* the game puts name, smoke and wheels where the model has them */

@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=35';
+import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=36';
 import { Coat, HAIR } from './characters3d-fur.js?v=10';
 
 export const CHARACTER_IDS = ['finn', 'wommy', 'lumi', 'koki', 'koda', 'paddy', 'kiki', 'roo', 'wally', 'maggie'];
@@ -538,7 +538,7 @@ class Character {
     for (const n in b) if (Array.isArray(b[n])) for (let i = 0; i < 3; i++) b[n][i] += (t[n][i] - b[n][i]) * kb; else b[n] += (t[n] - b[n]) * kb;
     this.talking += (this.talkTo - this.talking) * k;
     if (this.anim) { if (this.animOld !== this.anim) { this.animOld = this.anim; this.animW = 0; } this.animW += (1 - this.animW) * kb; } else this.animW *= 1 - kb;
-    this.free_(); this.pose_(now, dt); if (this.song || this.swayed > 0 || this.sways > .01 || this.sung) this.song_(now, dt); this.soft_(dt); this.face_(now);
+    this.free_(); if (this.gripT < 9) this.gripT += dt; this.pose_(now, dt); if (this.song || this.swayed > 0 || this.sways > .01 || this.sung) this.song_(now, dt); this.soft_(dt); this.face_(now);
     if (this.coat && this.coat.stale) this.coat.fit();
     return this;
   }
@@ -547,11 +547,11 @@ class Character {
      it goes on from where it was, and the rest of the way is given to it softly, within a quarter of a second. What moves evenly, however fast, is never touched.
      For whoever lives in 13 Universe (gentle: together3d.js, loadFolk below); a game's own scenes put every picture together themselves, to the centimetre */
   soft_(dt) {
-    if (!(dt > 0) || !this.gentle) return; const M = this.soft || (this.soft = SOFT.filter(n => this.bones[n]).map(n => ({ b: this.bones[n], root: /^(root|leg2?[LR]|foot[LR])$/.test(n), q: new THREE.Quaternion(), d: new THREE.Quaternion(), out: new THREE.Quaternion(), off: new THREE.Quaternion(), t: 9, p: V(0, 0, 0), v: V(0, 0, 0), po: V(0, 0, 0), pf: V(0, 0, 0), s: V(1, 1, 1), so: V(1, 1, 1), sf: V(0, 0, 0), mid: /^(root|hips|chest)$/.test(n), on: false, just: 0 })));
-    const fresh = dt > .1 || !this.softly, far = Math.min(.5, .10 + 150 * dt * dt), close = Math.min(.3, .04 + 80 * dt * dt) /* the trunk carries all the rest */, wide = .03 + 25 * dt * dt; this.softly = true;
+    if (!this.gentle) return; if (!(dt > .002)) { /* the same moment drawn once more, for a photo: as it was */ if (this.soft) for (const m of this.soft) if (m.t < .5) { const b = m.b, e = (1 + 16 * m.t) * Math.exp(-16 * m.t); m.on = true; m.q.copy(b.quaternion); b.quaternion.premultiply(qa.identity().slerp(m.off, e)); if (m.root) { m.p.copy(b.position); m.s.copy(b.scale); b.position.addScaledVector(m.pf, e); b.scale.addScaledVector(m.sf, e); } } return; } const M = this.soft || (this.soft = SOFT.filter(n => this.bones[n]).map(n => ({ b: this.bones[n], root: /^(root|(leg2?|foot|arm|fore|hand)[LR])$/.test(n), q: new THREE.Quaternion(), d: new THREE.Quaternion(), out: new THREE.Quaternion(), off: new THREE.Quaternion(), t: 9, p: V(0, 0, 0), v: V(0, 0, 0), po: V(0, 0, 0), pf: V(0, 0, 0), s: V(1, 1, 1), so: V(1, 1, 1), sf: V(0, 0, 0), mid: /^(root|hips|chest)$/.test(n), on: false, just: 0 })));
+    const r = Math.min(3, dt / (this.softDt || dt)) /* pictures are never evenly spaced: where a joint is heading is counted in time */, fresh = dt > .1 || !this.softly, far = Math.min(.5, .10 + 150 * dt * dt), close = Math.min(.3, .04 + 80 * dt * dt) /* the trunk carries all the rest */, wide = .03 + 25 * dt * dt; this.softly = true; this.softDt = dt;
     for (const m of M) { const b = m.b, q = b.quaternion; m.on = false;
       if (fresh) { m.q.copy(q); m.d.identity(); m.t = 9; m.out.copy(q); if (m.root) { m.p.copy(b.position); m.po.copy(b.position); m.v.set(0, 0, 0); m.s.copy(b.scale); m.so.copy(b.scale); } continue; }
-      _sq.copy(m.d).multiply(m.q); /* the picture after a step says how fast it goes from there on, and is asked less: whatever sets off at full speed would be held back for ever */ let step = m.just < 4 && _sq.angleTo(q) > (m.just ? .3 : m.mid ? close : far); if (m.root && m.just < 4) step = step || va.copy(m.p).add(m.v).distanceTo(b.position) > (m.just ? .15 : wide) || vb.copy(m.s).sub(b.scale).length() > (m.just ? .1 : .05);
+      if (r !== 1) { qb.identity().slerp(m.d, r); m.d.copy(qb); m.v.multiplyScalar(r); } _sq.copy(m.d).multiply(m.q); /* the picture after a step says how fast it goes from there on, and is asked less: whatever sets off at full speed would be held back for ever */ let step = m.just < 4 && _sq.angleTo(q) > (m.just ? .3 : m.mid ? close : far); if (m.root && m.just < 4) step = step || va.copy(m.p).add(m.v).distanceTo(b.position) > (m.just ? .15 : wide) || vb.copy(m.s).sub(b.scale).length() > (m.just ? .1 : .05);
       if (step) { m.off.copy(m.d).multiply(m.out).multiply(qa.copy(q).invert()); if (m.off.w < 0) m.off.set(-m.off.x, -m.off.y, -m.off.z, -m.off.w); m.t = 0; m.d.identity(); if (m.root) { m.pf.copy(m.po).add(m.v).sub(b.position); m.sf.copy(m.so).sub(b.scale); m.v.set(0, 0, 0); } m.just++; }
       else { m.just = 0; m.d.copy(q).multiply(qa.copy(m.q).invert()); if (m.root) m.v.copy(b.position).sub(m.p); }
       m.q.copy(q); if (m.root) { m.p.copy(b.position); m.s.copy(b.scale); }
@@ -561,14 +561,14 @@ class Character {
   /* and nobody is elsewhere, or turned another way, because they stand on something else now: a vehicle, a seat, the ground again. Where they were seen last goes over into where they are. Whoever
      has just put everybody in their place asks for it, right before the picture (square-walk.js) */
   goesOver() {
-    const r = this.soft && this.soft[0], R = this.root; if (!r || !R.parent) return; const W = this.world || (this.world = { m: new THREE.Matrix4(), on: null, q: new THREE.Quaternion(), p: V(0, 0, 0), s: 1, t: 9, now: -1, at: V(0, 0, 0), v: V(0, 0, 0) }), dt = this.now - W.now; if (dt === 0) return; W.now = this.now; W.t += dt;
-    const N = r.b.parent; R.updateWorldMatrix(true, false); for (let o = N, L = []; ; o = o.parent) { if (o === R || !o) { while (L.length) { const x = L.pop(); x.updateMatrix(); x.matrixWorld.multiplyMatrices(x.parent.matrixWorld, x.matrix); } break; } L.push(o); }
-    /* and so are a step up onto a kerb, a nudge out of a wall, a friend's place set right by the next message: whoever walks ends up half a metre on in one picture, and is seen to get there */ const X = N.matrixWorld.elements; va.set(X[12], X[13], X[14]); const off = vb.copy(W.at).add(W.v).distanceTo(va), moved = W.on === R.parent && !(W.just > 3) && off > .12 + 40 * dt * dt && off < 1.2; W.just = moved ? (W.just || 0) + 1 : 0; if (moved) W.v.set(0, 0, 0); else W.v.copy(va).sub(W.at); if (W.on !== R.parent) W.v.set(0, 0, 0); W.at.copy(va);
-    if (!(dt > 0 && dt < .1)) { W.t = 9; W.v.set(0, 0, 0); } else if (W.on && (W.on !== R.parent || moved)) { _m.copy(N.matrixWorld).invert().multiply(W.m).decompose(W.p, W.q, va); W.s = va.x; W.t = W.p.length() > 2.5 || !(va.x > .4 && va.x < 2.5) ? 9 : 0; } W.on = R.parent; W.m.copy(N.matrixWorld);
+    const r = this.soft && this.soft[0], R = this.root; if (!r || !R.parent) return; const W = this.world || (this.world = { m: new THREE.Matrix4(), on: null, q: new THREE.Quaternion(), p: V(0, 0, 0), s: 1, t: 9, now: -1, at: V(0, 0, 0), v: V(0, 0, 0) }), dt = this.now - W.now; const again = dt >= 0 && dt < .002; if (again && !this.loose) return; this.loose = false; if (!again) { W.now = this.now; W.t += dt; if (W.dt) W.v.multiplyScalar(Math.min(3, dt / W.dt)); W.dt = dt; }
+    const N = r.b.parent; R.updateWorldMatrix(true, false); for (let e = N, L = []; ; e = e.parent) { if (e === R || !e) { while (L.length) { const x = L.pop(); x.updateMatrix(); x.matrixWorld.multiplyMatrices(x.parent.matrixWorld, x.matrix); } break; } L.push(e); }
+    /* and so are a step up onto a kerb, a nudge out of a wall, a friend's place set right by the next message: whoever walks ends up half a metre on in one picture, and is seen to get there */ if (!again) { const X = N.matrixWorld.elements; va.set(X[12], X[13], X[14]); const off = vb.copy(W.at).add(W.v).distanceTo(va), moved = W.on === R.parent && !(W.just > 3) && off > (W.just ? .32 /* the picture after a step tells how fast it goes now: hands pulled over a roof's edge were held back picture after picture, and then let go */ : .12) + 40 * dt * dt && off < 1.2; W.just = moved ? (W.just || 0) + 1 : 0; if (moved) { const M = W.m.elements; M[12] += W.v.x; M[13] += W.v.y; M[14] += W.v.z; /* on they go meanwhile, as fast as before: they stood still for one picture */ } else W.v.copy(va).sub(W.at); if (W.on !== R.parent) W.v.set(0, 0, 0); W.at.copy(va);
+    if (!(dt > 0 && dt < .1)) { W.t = 9; W.v.set(0, 0, 0); } else if (W.on && (W.on !== R.parent || moved)) { _m.copy(N.matrixWorld).invert().multiply(W.m).decompose(W.p, W.q, va); W.s = va.x; W.t = W.p.length() > 2.5 || !(va.x > .4 && va.x < 2.5) ? 9 : 0; } W.on = R.parent; } W.m.copy(N.matrixWorld);
     if (W.t < .7) { const e = (1 + 13 * W.t) * Math.exp(-13 * W.t), b = r.b, k = mix(1, W.s, e); r.on = true; qa.identity().slerp(W.q, e); b.position.multiplyScalar(k).applyQuaternion(qa).addScaledVector(W.p, e); b.quaternion.premultiply(qa); b.scale.multiplyScalar(k); W.m.multiply(_m.compose(va.copy(W.p).multiplyScalar(e), qa, vb.setScalar(k))); }
   }
   /* before the next picture everything is again as the poses left it: some of them only add to what is there */
-  free_() { if (this.soft) for (const m of this.soft) if (m.on) { m.on = false; m.b.quaternion.copy(m.q); if (m.root) { m.b.position.copy(m.p); m.b.scale.copy(m.s); } } }
+  free_() { this.loose = true; if (this.soft) for (const m of this.soft) if (m.on) { m.on = false; m.b.quaternion.copy(m.q); if (m.root) { m.b.position.copy(m.p); m.b.scale.copy(m.s); } } }
   /* one page further, the same moment: how it stands and looks just now, and an own copy of them that goes on from there */
   goesOn() { return JSON.parse(JSON.stringify({ face: this.face, body: this.body, look: this.look, anim: this.animOld, w: this.animW })); }
   goOn(s) { for (const n in s.face) if (n in this.face) this.face[n] = s.face[n]; for (const n in s.body) if (n in this.body) this.body[n] = s.body[n]; this.look = { k: 0, ...s.look }; this.anim = ''; this.animOld = s.anim; this.animW = s.w; }
@@ -657,7 +657,7 @@ class Character {
   home() { for (const n in this.bones) { const b = this.bones[n], r = b.isBone && b.userData.rest; if (r && r.isVector3) b.position.copy(r); } this.bones.head.scale.setScalar(1); return this; }
   /* long feathers on the head laid lower for a while (under a glider's wing); hold() stands them up again */
   plumed(k) { const c = this.bones.crest; if (c && !this.plume) { this.plume = c.scale.x; c.scale.multiplyScalar(k); } return this; }
-  hold(g) { if (this.plume) { this.bones.crest.scale.setScalar(this.plume); this.plume = 0; } this.grips = g; this.aside = this.astride = null; hang(this, false); for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
+  hold(g) { if (this.plume) { this.bones.crest.scale.setScalar(this.plume); this.plume = 0; } if (g && !this.grips) this.gripT = 0; this.grips = g; this.aside = this.astride = null; hang(this, false); for (const m of this.straps || []) { m.removeFromParent(); m.geometry.dispose(); const i = this.coat ? this.coat.on.indexOf(m) : -1; if (i >= 0) { this.coat.on.splice(i, 1); this.coat.stale = true; } } this.straps = []; return this; }
   /* the body's girth for clothes: read along every edge of the skin, not only at its corners (a light figure has few), and
      wide enough for the places between front and side that stand out of an oval */
   bulk() {
@@ -697,17 +697,22 @@ class Character {
   /* one arm, from the shoulder to the bar: the elbow out and down, a little give in both halves when it is just too far.
      Out of reach (a driver turned to the screen) the hand lets go softly */
   gripArm(s, g, bar) {
-    const B = this.bones, A = B['arm' + s], F = B['fore' + s], H = B['hand' + s], C = B.chest, p = this.palm(s), t = this.gripAt || (this.gripAt = { b: V(0, 0, 0), y: V(0, 0, 0), n: V(0, 0, 0), f: V(0, 0, 0), w: V(0, 0, 0), e: V(0, 0, 0), h: V(0, 0, 0), a: V(0, 0, 0) });
+    const B = this.bones, A = B['arm' + s], F = B['fore' + s], H = B['hand' + s], C = B.chest, p = this.palm(s), t = this.gripAt || (this.gripAt = { b: V(0, 0, 0), y: V(0, 0, 0), n: V(0, 0, 0), f: V(0, 0, 0), w: V(0, 0, 0), e: V(0, 0, 0), h: V(0, 0, 0), a: V(0, 0, 0), was: V(0, 0, 0) });
     if (s === 'L' || !this.grips.L) C.updateWorldMatrix(true, false); bar.updateWorldMatrix(true, false);
     C.worldToLocal(t.b.setFromMatrixPosition(bar.matrixWorld)); C.worldToLocal(t.y.set(0, 1, 0).applyMatrix4(bar.matrixWorld)).sub(t.b); const k1 = t.y.length(), r = (bar.userData.r || .03) * k1; t.y.divideScalar(k1);
     const l1 = F.userData.rest.length(), l2 = H.userData.rest.length(), S0 = A.userData.rest || (A.userData.rest = A.position.clone());
     t.f.copy(t.b).sub(S0); const far = t.f.length(), over = clamp(far - (l1 + l2) - p.at * .8, 0, SHRUG); A.position.copy(S0).addScaledVector(t.f.divideScalar(far), over); let k = 1, a = l1;   // the shoulder comes forward first, as ours do
-    for (let i = 0; i < 4; i++) {
+    /* which way the forearm points and which way the palm lies hang on each other, so it is found by trying. Each picture began anew, and where there are two answers, near one's own shoulder most of all, a hand went to and fro between them:
+       in 13 Universe it goes on from the picture before, a fifth of a step at a time */
+    const K = this.gentle ? this.gripOn || (this.gripOn = { L: V(0, 0, 0), R: V(0, 0, 0) }) : null, was = K && this.held && this.held[s] && K[s].lengthSq() > .5; if (was) t.f.copy(K[s]);
+    for (let i = 0, N = !K ? 4 : was ? 8 : 40; i < N; i++) {
+      if (K) t.was.copy(t.f);
       t.n.copy(t.y).negate().addScaledVector(t.f, t.y.dot(t.f)).normalize(); t.w.copy(t.b).addScaledVector(t.n, -(p.skin + r)).addScaledVector(t.f, -p.at).sub(A.position);
       const d = t.w.length(); k = Math.max(1, d / ((l1 + l2) * .985)); const c = Math.min(k, GIVE), m1_ = l1 * c, m2_ = l2 * c, D = Math.min(d, (m1_ + m2_) * .999); a = m1_; const x = clamp((D * D + m1_ * m1_ - m2_ * m2_) / (2 * D), -m1_, m1_), h = Math.sqrt(Math.max(0, m1_ * m1_ - x * x));
-      t.a.copy(t.w).divideScalar(d); t.h.set(g * .8, -.6, -.15); t.h.addScaledVector(t.a, -t.h.dot(t.a)).normalize(); t.e.copy(t.a).multiplyScalar(x).addScaledVector(t.h, h); t.f.copy(t.a).multiplyScalar(D).sub(t.e).normalize();
+      t.a.copy(t.w).divideScalar(d); t.h.set(g * .8, -.6, -.15); t.h.addScaledVector(t.a, -t.h.dot(t.a)).normalize(); t.e.copy(t.a).multiplyScalar(x).addScaledVector(t.h, h); t.f.copy(t.a).multiplyScalar(D).sub(t.e).normalize(); if (K && i < N - 1) { t.f.multiplyScalar(.2).addScaledVector(t.was, .8); if (t.f.lengthSq() < .01) t.f.copy(t.was); t.f.normalize(); }
     }
-    const w = 1 - clamp((k - 1.36) / .3, 0, 1), c = Math.min(k, GIVE); if (w <= 0) return this.letGo(s);
+    if (K) K[s].copy(t.f);
+    let w = 1 - clamp((k - 1.36) / .3, 0, 1); const c = Math.min(k, GIVE); if (w <= 0) return this.letGo(s); if (K) { const u = clamp((this.gripT ?? 9) / .32, 0, 1); w *= Math.max(.001, u * u * (3 - 2 * u)); } /* a hand takes a third of a second to take hold: one hops on meanwhile, and the bar goes by from above the head to the chest */
     const R = this.armRest[s]; dirTo(R.a, t.e, qa); m1.makeBasis(R.f, p.n, vc.crossVectors(R.f, p.n)); m2.makeBasis(t.f, t.n, vd.crossVectors(t.f, t.n)); m2.multiply(m1.transpose()); qb.setFromRotationMatrix(m2); qb.premultiply(qc.copy(qa).invert());
     A.quaternion.slerp(qa, w); F.quaternion.slerp(qb, w); H.quaternion.slerp(qc.identity(), w); (this.held || (this.held = {}))[s] = true;
     F.position.copy(F.userData.rest).multiplyScalar(1 + (c - 1) * w); H.position.copy(H.userData.rest).multiplyScalar(1 + (c - 1) * w);

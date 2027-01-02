@@ -92,6 +92,7 @@ wait
 wait
 # and how all ten move in 13 Universe, between the pictures: every limb, through everything they can do there
 ( one node tests/motion.mjs all ) &
+( one node tests/steady.mjs ) &
 wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)
