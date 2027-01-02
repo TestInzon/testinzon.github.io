@@ -71,7 +71,7 @@ root.TPJobsWeekCore = CORE; if (typeof module !== "undefined") module.exports = 
 
 var W = {
   week: ["This week with friends", "이번 주, 친구와 함께"], help: ["I’ll help", "같이 할게요"], take: ["I’ll do it", "할게요"], ask: ["Ask friends", "친구 부르기"], asked: ["Asked", "불렀어요"], in_: ["Helping", "함께하는 중"], asks: ["{name} asks for your help", "{name}님이 같이 하자고 해요"], who: ["Who shall help?", "누구와 함께할까요?"], three: ["Up to three friends. They can join any day this week.", "친구 세 명까지, 이번 주 언제든 함께할 수 있어요."],
-  none: ["No friends yet. Add one with their code, then you can ask them here.", "아직 친구가 없어요. 친구 코드로 추가하면 여기서 부를 수 있어요."], guest: ["With an account you can ask friends to help.", "계정이 있으면 친구를 부를 수 있어요."], split: ["{n} shells, shared out the same for everybody.", "조가비 {n}개를 모두 똑같이 나눠 가져요."], each: ["{n} shells for each of you.", "한 사람에 조가비 {n}개씩."], alone: ["By yourself, {n} are enough.", "혼자라면 {n}마리면 돼요."], alone7: ["By yourself, {n} verses are enough.", "혼자라면 {n}구절이면 돼요."], alone2: ["By yourself, two stretches are enough.", "혼자라면 두 구간이면 돼요."], least: ["Bring at least {n} fish to share in it.", "{n}마리 이상 보태면 함께 나눠요."],
+  none: ["No friends yet. Add one with their code, then you can ask them here.", "아직 친구가 없어요. 친구 코드로 추가하면 여기서 부를 수 있어요."], guest: ["With an account you can ask friends to help.", "계정이 있으면 친구를 부를 수 있어요."], shared: ["{n} shells, shared by everybody who helps", "조가비 {n}개를 돕는 모두가 똑같이 나눠요"], split: ["{n} shells, shared out the same for everybody.", "조가비 {n}개를 모두 똑같이 나눠 가져요."], each: ["{n} shells for each of you.", "한 사람에 조가비 {n}개씩."], alone: ["By yourself, {n} are enough.", "혼자라면 {n}마리면 돼요."], alone7: ["By yourself, {n} verses are enough.", "혼자라면 {n}구절이면 돼요."], alone2: ["By yourself, two stretches are enough.", "혼자라면 두 구간이면 돼요."], least: ["Bring at least {n} fish to share in it.", "{n}마리 이상 보태면 함께 나눠요."],
   of: ["{n} of {t}", "{t} 중 {n}"], ofFish: ["{n} of {t} fish", "{t}마리 중 {n}마리"], ofVerse: ["{n} of {t} verses", "{t}구절 중 {n}구절"], ofLeg: ["{n} of {t} stretches", "{t}구간 중 {n}구간"], way: ["Show me the way", "길 안내 받기"], off: ["Stop showing the way", "길 안내 끄기"], put: ["Put it back", "돌려놓기"], done: ["Done", "완료"], old: ["From last week", "지난주부터"],
   crate: ["New fish go into the crate", "새 물고기를 상자에 넣기"], add: ["Put my {n} fish in the crate", "내 물고기 {n}마리 상자에 넣기"], hand: ["Give the crate", "상자 건네기"], read: ["Read it out", "함께 읽기"], say: ["Say a verse of it", "한 구절 외우기"], carry: ["Take the letter", "편지 들고 가기"], pass: ["Pass it on", "편지 넘겨주기"], turn: ["Your stretch is done. Now it’s a friend’s turn.", "내 구간은 끝났어요. 이제 친구 차례예요."], bring: ["Carry the letter to: {x}", "편지 전하러 갈 곳: {x}"], fetch: ["The letter waits here: {x}", "편지가 기다리는 곳: {x}"],
   added: ["{name} added {n} fish. {h} of {t}!", "{name}님이 {n}마리를 보탰어요. {t}마리 중 {h}마리!"], added1: ["{name} added a fish. {h} of {t}!", "{name}님이 한 마리를 보탰어요. {t}마리 중 {h}마리!"], saidOne: ["{name} said a verse. {h} of {t}!", "{name}님이 한 구절을 외웠어요. {t}구절 중 {h}구절!"], went: ["{name} carried the letter on.", "{name}님이 편지를 다음 곳까지 가져갔어요."], joined: ["{name} is helping!", "{name}님이 함께해요!"], some: ["A friend", "친구"],
@@ -104,14 +104,17 @@ root.TPJobsWeek = function(o, H){
   function count(j, v){ return t(JOB[j].count, { n: v.have, t: v.need }); }
   function what(j, w, alone){ return l(JOB[j].what, { t: alone ? P().orderAlone : P().orderAll, c: t("rev", { n: chapter(w) }) }); }
   function gets(j, v){ return j !== "fish" ? P().week : v.alone ? P().order * P().orderAlone : Math.round(P().order * P().orderAll / v.shares); }
+  /* the fish order's shells are for all who help together: that number never stands alone as if one got all of it (2 Jan 2027). fee: what one gets oneself, 0 when it is shared; pot: the words for what is shared */
+  function fee(j){ return j === "fish" ? 0 : most(j); } function pot(j){ return j === "fish" ? t("shared", { n: most(j) }) : ""; }
+  function lot(j){ return j === "fish" ? '<span class="wk-pot" role="img" aria-label="' + esc(pot(j)) + '">' + H.svg(IC.people) + H.shell(most(j)) + "</span>" : H.shell(most(j)); }
   function most(j){ return j === "fish" ? P().order * P().orderAll : P().week; }
 
   /* ── on the board ── */
   function row(cls, k, img, words, small, bar, side, tag){ return '<button type="button" class="jb-c g wk ' + cls + '" data-wk="open" data-k="' + esc(k) + '">' + img + "<p>" + esc(words) + "<small>" + esc(small) + "</small>" + bar + "</p>" + side + (tag ? '<em class="jb-new' + (tag[1] ? " old" : "") + '">' + esc(tag[0]) + "</em>" : "") + "</button>"; }
   function rows(){
-    var K = wk(), w = week(), j = jobOf(w), A = asking(), out = "", v = K && see(K); Object.keys(A).slice(0, 3).forEach(function(u){ if (!free(v, K, w)) return; var q = theirs(u); out += row("ask", u, '<span class="wk-face">' + face(u) + "</span>", t("asks", { name: name(u) }), l(JOB[j].name) + " · " + count(j, q), H.bar(q.have, q.need), H.shell(most(j)), [H.t("fresh")]); });
+    var K = wk(), w = week(), j = jobOf(w), A = asking(), out = "", v = K && see(K); Object.keys(A).slice(0, 3).forEach(function(u){ if (!free(v, K, w)) return; var q = theirs(u); out += row("ask", u, '<span class="wk-face">' + face(u) + "</span>", t("asks", { name: name(u) }), l(JOB[j].name) + " · " + count(j, q), H.bar(q.have, q.need), lot(j), [H.t("fresh")]); });
     if (K){ var paid = !!K.paid; out += row(paid ? "done" : "on", "", H.face(JOB[K.j]), l(JOB[K.j].name), paid || v.done ? paid ? what(K.j, K.k, v.alone) : l(JOB[K.j].next) || count(K.j, v) : count(K.j, v), paid ? "" : H.bar(v.have, v.need), paid ? stamp() : v.who.length > 1 ? faces(v, true) : H.shell(gets(K.j, v)), !paid && K.k < w ? [t("old"), 1] : null); }
-    else out += row("", "", H.face(JOB[j]), l(JOB[j].name), what(j, w, false), "", H.shell(most(j)), null);
+    else out += row("", "", H.face(JOB[j]), l(JOB[j].name), what(j, w, false), "", lot(j), null);
     return "<h3>" + esc(t("week")) + "</h3>" + out;
   }
   function stamp(){ return '<i class="jb-stamp">' + H.svg(H.IC.tick) + "<b>" + esc(t("done")) + "</b></i>"; }
@@ -123,7 +126,7 @@ root.TPJobsWeek = function(o, H){
   function detail(u){
     var K = wk(), w = week(), v, h, foot = "", j; at = u || ""; if (at && (!asking()[at] || !free(K && see(K), K, w))) at = ""; H.view("week:" + at);
     if (at){ v = theirs(at); j = jobOf(w); h = say(j) + '<div class="wk-sum">' + faces(v) + "<p>" + esc(count(j, v)) + H.bar(v.have, v.need) + "</p></div>" + small(j, w, false); return win(l(JOB[j].name), true, h, big("help", "<span>" + esc(t("help")) + "</span>", true)); }
-    j = K ? K.j : jobOf(w); if (!K){ h = say(j) + '<p class="jb-n">' + esc(what(j, w, false)) + "</p>" + small(j, w, true); return win(l(JOB[j].name), true, h, big("take", "<span>" + esc(t("take")) + "</span>" + H.shell(most(j)), true)); }
+    j = K ? K.j : jobOf(w); if (!K){ h = say(j) + '<p class="jb-n">' + esc(what(j, w, false)) + "</p>" + small(j, w, true); return win(l(JOB[j].name), true, h, big("take", "<span>" + esc(t("take")) + "</span>" + (fee(j) ? H.shell(fee(j)) : ""), true)); }
     v = see(K); h = K.paid || v.done ? say(j) : ""; var lead = H.leads("week"), way = function(main){ return targets().length ? lead ? big("off", esc(t("off"))) : big("lead", esc(t("way")), main) : ""; }, bag = TPShells.bag().n;
     if (K.paid) return win(l(JOB[j].name), true, h + '<div class="jb-c done"><p>' + esc(what(j, K.k, v.alone)) + "</p>" + stamp() + "</div>" + (v.who.length > 1 ? faces(v) : ""), "");
     h += '<div class="wk-sum">' + faces(v) + "<p>" + esc(count(j, v)) + H.bar(v.have, v.need) + "</p></div>";
@@ -148,6 +151,10 @@ root.TPJobsWeek = function(o, H){
     if (a === "friend"){ v = see(K); var n = Object.keys(v.note && v.note.to || {}).length; if (n >= FRIENDS || asked[k] || (v.note && v.note.to || {})[k]) return; asked[k] = 1; var up = {}; up["to/" + k] = now(); tell(); return RRG.weekNote(K.k, up).then(function(ok){ delete asked[k]; if (!ok) near.say(t("again"), { rank: 1, ms: 4000 }); if (H.open() && H.view() === "week:who") whom(); }), whom(); }
     if (a === "crate") return TPShells.week("off", { k: K.k, off: !K.off }).then(redraw), redraw(); if (a === "add"){ v = see(K); return TPShells.week("crate", { k: K.k, n: v.need - v.have }).then(redraw), redraw(); } if (a === "end") return pay("");
   }
+  /* whoever asks for this week's job offers it where they stand, and a friend's call for help first (jobs.js, asked). { by, u: the friend who asks, name, what, why, pay } */
+  function offer(){ var K = wk(), w = week(), j = jobOf(w), A = Object.keys(asking()); if (A.length && free(K && see(K), K, w)) return { by: JOB[j].by, week: true, u: A[0], name: l(JOB[j].name), what: count(j, theirs(A[0])), why: t("asks", { name: name(A[0]) }) + "!", pay: fee(j), more: pot(j) }; return K ? null : { by: JOB[j].by, week: true, u: "", name: l(JOB[j].name), what: what(j, w, false), why: l(JOB[j].why), pay: fee(j), more: pot(j) }; }
+  function calling(u, i){ return W.asks[i].replace("{name}", name(u)) + "!"; }
+  function begin(n, u){ return take(u || "").then(function(){ if (dead) return; H.lead("week"); if (!H.open()) H.talk(n); detail(""); }); }
   function redraw(){ if (!dead && H.open() && H.view() === "week:" + at) detail(at); H.sync(); }
   function take(u){ var w = week(), K = wk(), p = TPShells.week("take", { k: w, j: jobOf(w), of: u }); if (K && u && K.k === w) { var up = {}; Object.keys((RRG.profile.jobs || {})["w" + w] || {}).forEach(function(x){ if (/^(to|all|end|till)$/.test(x)) up[x] = null; }); RRG.weekNote(w, up); } seenP = null; return Promise.race([p, new Promise(function(ok){ setTimeout(ok, 1500); })]).then(function(){ tell(); H.sync(); }); }
 
@@ -192,7 +199,7 @@ root.TPJobsWeek = function(o, H){
   function places(){ var K = wk(), v = K && !K.paid && see(K); if (!v) return []; if (v.done) return JOB[K.j].home ? [{ n: JOB[K.j].home, word: W[K.j === "fish" ? "hand" : "read"], icon: K.j === "fish" ? IC.crate : "chat" }] : []; if (K.j !== "letter" || !mayCarry(v, me(), now())) return []; var c = carrying(); return [{ n: STOPS[v.have + (c ? 1 : 0)], word: W[c ? "pass" : "carry"], icon: H.IC.letter }]; }
   function calls(){ var A = asking(), K = wk(), s = H.state().called || ""; if (!free(K && see(K), K, week())) return false; return Object.keys(A).some(function(u){ return s.indexOf(u + A[u].at) < 0; }); }
   function seen(){ var A = asking(), L = Object.keys(A).map(function(u){ return u + A[u].at; }).join(); if (L && L !== H.state().called) H.change(function(s){ s.called = L; }); }
-  return { core: CORE, rows: rows, pressed: pressed, detail: function(){ detail(at); }, whom: whom, places: places, act: act, targets: targets, step: step, calls: calls, seen: seen, said: saidSome, carrying: carrying, tell: tell, watch: watch, get mine(){ return wk(); }, get seeing(){ var K = wk(); return K ? see(K) : null; }, asks: asking, take: take, pay: pay, on: function(){ var K = wk(); return !!K && !K.paid; }, end: function(){ dead = true; if (gold) gold.end(); } };
+  return { core: CORE, offer: offer, begin: begin, calling: calling, rows: rows, pressed: pressed, detail: function(){ detail(at); }, whom: whom, places: places, act: act, targets: targets, step: step, calls: calls, seen: seen, said: saidSome, carrying: carrying, tell: tell, watch: watch, get mine(){ return wk(); }, get seeing(){ var K = wk(); return K ? see(K) : null; }, asks: asking, take: take, pay: pay, on: function(){ var K = wk(); return !!K && !K.paid; }, end: function(){ dead = true; if (gold) gold.end(); } };
 };
-root.TPJobsWeek.W = W; root.TPJobsWeek.JOB = JOB;
+root.TPJobsWeek.IC = IC; root.TPJobsWeek.W = W; root.TPJobsWeek.JOB = JOB;
 })(typeof window !== "undefined" ? window : globalThis);

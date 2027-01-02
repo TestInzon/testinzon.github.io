@@ -18,7 +18,7 @@
 "use strict";
 var AT = [4.7, -9.3, .16], REACH = 2.7, MET = "worldGuideMet";      // beside the village tree (0, -11.4), clear of its bed and of the river to come (tree/RIVER.md), turned to the fountain, and with no post right before its feet: at 3.5 one stood in the picture of every talk (30 Dec 2026)
 var W = {
-  hey: ["Talk to me!", "말 걸어 주세요!"], hello: ["Say hello", "인사하기"], name: ["The verse guide", "말씀 길잡이"],
+  hey: ["Talk to me!", "말 걸어 주세요!"], hello: ["Say hello", "인사하기"], job: ["Help out", "도와주기"], verses: ["Choose my verses", "말씀 고르기"], name: ["The verse guide", "말씀 길잡이"],
   /* what this changes comes first (the owner, 30 Dec 2026: "Make this clearer that this selection changes the verses tested in the overworld"). where: only what really asks through this setting */
   ask: ["Which verses should 13 Universe ask you?", "13 유니버스 어디서나 어떤 말씀을 물어볼까요?"], where: ["When you fish, sow, dive, race, turn the mill or water the tree.", "낚시, 농장, 잠수, 경주, 물레방아, 마을 나무에서 모두 이 말씀이 나와요."],
   plan: ["My study plan", "내 공부 계획"], planNo: ["Make a plan", "계획 만들기"], pick: ["I’ll choose", "내가 고르기"], all: ["All of Revelation", "요한계시록 전체"], planNoP: ["Then its verses are asked", "그러면 그 구절이 나와요"], pickP: ["Any chapters or verses", "원하는 장이나 절"], allP: ["All 22 chapters", "22장 모두"],
@@ -39,12 +39,13 @@ root.TPGuide = function(o){
   var step = function(dt){ if (!M) return; t += dt; var m = V.G.me, d = m ? Math.hypot(m.x - AT[0], m.z - AT[1]) : 99, p = null; M.root.visible = d < (V.spying ? 240 : 80) /* farther off the round ground hides it, and a phone needn't draw it */; if (d < 24 && !called && root.TPWorldVoice){ if (called !== 0){ called = 0; TPWorldVoice.ready("quokka"); } if (d < 6 && sign && sign.classList.contains("on") && !f){ called = 1; TPWorldVoice.say("quokka", "hello"); } }   /* the words over its head, once a visit, out loud */
     if (d < 7){ p = step.p = step.p || M.root.position.clone(); V.ground.show(m.x, m.y + 1.2, m.z, p); } if (d > 45 && t < .1) return; M.look(p); M.update(t); t = 0; };
   V.also.push(step);
-  o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", word: W.hello, who: W.name, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
+  o.near.add({ id: "guide", at: [AT[0], AT[1]], r: REACH, icon: "chat", get word(){ return met() && job() ? W.job : W.hello; }, who: W.name, can: function(){ return !(o.riding && o.riding()); }, go: function(){ talk(); } });
   /* what it says stands in the world (float.js), which moves the picture too. stage: "ask", "pick" or "bye" */
   var f = null, stage = "", said = "", bye = 0;
+  function job(){ return o.job && o.job("guide") || null; }
   function talk(){
-    if (f) return; if (!met()) rrgPrefSet(MET, true); marked(); picking = null; f = TPFloat({ V: V, host: o.host, at: [AT[0], AT[1]], high: .92, angle: function(a){ return a > AT[2] + .3 ? -1.1 : 1.1; } /* from the side: from behind, one's own head hides it */, calm: o.calm, play: o.play, label: l(W.name), who: l(W.name), back: function(){ if (stage !== "pick") return false; ask(); return true; }, done: over });
-    TPVerses.fresh(900).then(redraw); ask(); if (M){ M.talk(true); M.hello(); } o.play("open");
+    if (f) return; var old = met(); if (!old) rrgPrefSet(MET, true); marked(); picking = null; f = TPFloat({ V: V, host: o.host, at: [AT[0], AT[1]], high: .92, angle: function(a){ return a > AT[2] + .3 ? -1.1 : 1.1; } /* from the side: from behind, one's own head hides it */, calm: o.calm, play: o.play, label: l(W.name), who: l(W.name), back: function(){ if (stage !== "pick") return false; ask(); return true; }, done: over });
+    TPVerses.fresh(900).then(redraw); var J = old && job(); if (J && J.say(f, function(){ return [{ word: l(W.verses), go: ask }]; })) stage = "job"; /* a job first, for whoever knows the guide already */ else ask(); if (M){ M.talk(true); M.hello(); } o.play("open");
   }
   /* what each answer brings: the plan's chapters, what was picked by hand before, all of it */
   function has(){ var g = TPVerses.plan(), p = held(); return { plan: g ? TPVerses.name({ m: "plan", goal: g }) : l(W.planNoP), pick: p ? TPVerses.name({ m: "pick", r: p }) : l(W.pickP), all: l(W.allP) }; }

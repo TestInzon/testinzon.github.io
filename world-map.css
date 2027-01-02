@@ -62,3 +62,5 @@
 .ws-disc .ww-swift.on{ opacity:1; transform:none; } .ws-disc .ww-swift svg{ width:20px; height:20px; fill:#2B8FE8; stroke:none; }
 .ws-disc .ww-swift.on.low{ animation:ww-low 1s ease-in-out infinite; } @keyframes ww-low{ 50%{ opacity:.45; } }
 @media (prefers-reduced-motion:reduce){ .ws-disc .ww-swift{ transition:none; } .ws-disc .ww-swift.on.low{ animation:none; } }
+/* somebody has something for me: the golden sign they carry over their heads (jobs3d.js) */
+.gm-pin.still.calls > :is(img, i)::after, .gm-still.calls::after{ content:"!"; display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:#ffbf2e; color:#5B3A00; font:800 12.5px/1 Lexend, system-ui, sans-serif; font-style:normal; } .gm-pin.still.calls > :is(img, i)::after{ right:-2px; top:-2px; } .gm-still.calls{ width:17px; height:17px; }

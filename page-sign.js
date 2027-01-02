@@ -26,35 +26,25 @@ root.TPPageSignCore = { W: W, words: words, call: call, NEAR: NEAR, GONE: GONE }
 function ko(){ return (document.documentElement.getAttribute("lang") || "").indexOf("ko") === 0; }
 
 root.TPPageSign = function(o){
-  var V = o.V, D = null, going = false, dead = false, t = 9, key = "", said = {}, now = null, tag = null, T = 0, a = null, b = null, wave = 0;
+  var V = o.V, D = null, going = false, dead = false, t = 9, key = "", said = {}, C = root.TPCallOut({ V: V, host: o.host }) /* one voice at a time (call-out.js) */, wave = 0;
   function world(){ return root.TPWorld; }
   function full(){ return world().pages().length >= root.TPWorldCore.ROAD.length; }
   function list(){ var S = o.spots() || {}, R = root.TPWorldCore.ROAD; return R.filter(function(p){ return !!S[p]; }).map(function(p){ return { place: p, at: S[p], no: R.indexOf(p) + 1, mine: world().has(p) }; }); }
   function look(){ if (!D || !world() || !root.TPShells || !TPShells.known()) return; var L = list(), k = JSON.stringify(L); if (k === key) return; key = k; D.set(L); }
   function get(){ going = true; import("./page-sign3d.js" + o.ver).then(function(m){ if (dead) return; D = m.signs({ V: V, light: V.light, calm: o.calm }); D.lit(function(p, d){ if (d < NEAR + 2) o.play("good", { soft: true }); }); look(); }).catch(function(e){ console.warn("page sign", e); setTimeout(function(){ going = false; }, 15000); }); }
   function busy(){ return !!(root.TPFloat && TPFloat.now) || (o.busy && o.busy()); }
-  function hush(){ if (now){ now = null; if (tag) tag.hidden = true; } }
+  function mine(){ return C.now && C.now.by === "page" ? C.now : null; }
   function step(dt){
-    if (dead) return; if (!D){ if (!going && V.beyond && V.beyond.ready) get(); return; } T += dt; D.step(dt); if ((t += dt) > .5){ t = 0; look(); near(); }
-    if (now) draw();
+    if (dead) return; if (!D){ if (!going && V.beyond && V.beyond.ready) get(); return; } D.step(dt); if ((t += dt) > .5){ t = 0; look(); near(); }
   }
   /* who is close: they look up and wave, and say it once */
   function near(){
     var m = V.G.me, best = null; if (!m) return; D.all.forEach(function(e, p){ var d = Math.hypot(m.x - e.at[0], m.z - e.at[1]); if (d > GONE) delete said[p]; if (!e.mine && d < NEAR && (!best || d < best.d)) best = { p: p, d: d, e: e }; });
-    if (now && (!best || best.p !== now.p || T > now.till || busy())) hush(); if (!best || busy()) return; var M = o.at(best.p), K = M && M.made(); if (!K || !K.root.visible) return;
-    if (!said[best.p] && Math.abs((m.y === undefined ? 0 : m.y) - V.map.height(best.e.at[0], best.e.at[1])) < 6){ said[best.p] = 1; now = { p: best.p, K: K, at: best.e.at, till: T + LONG, w: call(best.p, full()) }; K.hello(); wave = T; } else if (T - wave > 7 && best.d > 3){ wave = T; K.hello(); }
-  }
-  function draw(){
-    var h = o.host, w = h.clientWidth, H = h.clientHeight, s = now.w[ko() ? 1 : 0], K = now.K, y0 = V.map.height(now.at[0], now.at[1]); if (!tag){ var box = h.querySelector(".vl-tags") || h; tag = document.createElement("div"); tag.className = "vl-tag speaks pg-tag"; tag.innerHTML = '<div class="vl-says"></div>'; box.appendChild(tag); }
-    if (tag._s !== s){ tag._s = s; tag.firstChild.textContent = s; tag.firstChild._tail = null; tag._k = ""; } a = a || K.root.position.clone(); b = b || a.clone();
-    /* beside the head and not over it: the halo and the page hang there */
-    V.ground.show(now.at[0], y0 + K.height * .80, now.at[1], a).project(V.cam); var x = (a.x + 1) / 2 * w, y = (1 - a.y) / 2 * H, see = a.z < 1 && x > 0 && x < w && y > 0 && y < H && V.time !== undefined; if (tag.hidden !== !see) tag.hidden = !see; if (!see) return;
-    V.ground.show(now.at[0], y0 + K.height * 1.8, now.at[1], b).project(V.cam); var tall = Math.abs((1 - b.y) / 2 * H - y), side = x < w / 2 ? 1 : -1, gap = Math.max(24, Math.min(70, tall * .36)), room = (side > 0 ? w - x : x) - gap - 10, most = Math.round(Math.max(118, Math.min(250, room)) / 6) * 6;
-    if (tag._k !== s + w + most){ tag._k = s + w + most; tag.firstChild.style.maxWidth = most + "px"; tag._w = tag.offsetWidth; tag._h = tag.offsetHeight; } var hw = tag._w / 2, X = Math.max(hw + 8, Math.min(w - hw - 8, x + side * (hw + gap))), Y = Math.max(70 + tag._h, y - tall * .10 + tag._h * .2);
-    var q = "translate(" + X.toFixed(1) + "px," + Y.toFixed(1) + "px) translate(-50%,-100%)"; if (tag._at !== q) tag.style.transform = tag._at = q; if (root.TPTail) TPTail.head(tag.firstChild, [X, Y], [[x, y, tall * .12]], w);
+    var now = mine(), T = C.T; if (now && (!best || best.p !== now.p || T > now.till || busy())) C.hush("page"); if (!best || busy()) return; var M = o.at(best.p), K = M && M.made(); if (!K || !K.root.visible) return;
+    if (!said[best.p] && Math.abs((m.y === undefined ? 0 : m.y) - V.map.height(best.e.at[0], best.e.at[1])) < 6){ said[best.p] = 1; C.say({ by: "page", p: best.p, K: K, at: best.e.at, till: T + LONG, w: call(best.p, full()) }); K.hello(); wave = T; } else if (T - wave > 7 && best.d > 3){ wave = T; K.hello(); }
   }
   V.also.push(step); function changed(){ t = 9; } if (root.TPShells && TPShells.onChange) TPShells.onChange(changed);
-  return { look: changed, hide: function(p, yes){ if (D) D.hide(p, yes); }, spot: function(p){ return D && D.spot(p); }, get signs(){ return D; }, get says(){ return now; }, end: function(){ dead = true; var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); if (D) D.end(); if (tag) tag.remove(); } };
+  return { look: changed, hide: function(p, yes){ if (D) D.hide(p, yes); }, spot: function(p){ return D && D.spot(p); }, get signs(){ return D; }, get says(){ return mine(); }, end: function(){ dead = true; var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); if (D) D.end(); C.end(); } };
 };
 root.TPPageSign.words = words;
 })(typeof window !== "undefined" ? window : globalThis);

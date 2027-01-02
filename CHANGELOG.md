@@ -14,6 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1174.0] — 2027-01-02 AEDT — Every merchant hands out a job where they stand
+
+- **Asked by friends playing in Harvest Field:** "what are the tasks in harvest? who do we talk to?" The owner: "Yes, all merchants"; "make these merchants obviously have a task"
+- **Whoever asks for a job on today's noticeboard, or for the week's job with friends, offers it themselves:** the merchants, the verse guide and the postie, beside the shop. One press and it is taken, with the way shown, as from the board. It is the same job: the same pay, never twice, and nobody offers it any more once it is taken or done. Whoever has more than one has "What else?"
+- **A golden "!" bobs over them,** seen from far across a field: the farther one stands, the larger and higher it is. The nearest five at most, and none while one talks. The round map, the big map and its list of places carry the same sign. A place's card on the big map says so beside Go there.
+- **They call out once as one comes near,** one voice at a time. A merchant with one of the 13 pages speaks of that first, and in Village Square nobody calls before one has met the postie.
+- **The week's fish order never looks as if one got all 270 shells:** it says that everybody who helps shares them, at the merchant, on the board and on its card.
+- A friend's call for help is said by whoever asks for that week's job, too.
+- **Also set right:** a job's card on the board said "Show me the way" while the way was shown already, when there was more than one place to go. Three answers in a talk are all in sight on the smallest phones.
+- **How:** jobs.js (offers, sayJob, call), jobs-week.js (offer), jobs3d.js (marks), call-out.js (the bubble, taken out of page-sign.js so that both use one), merchant.js, guide.js, square.js (hand, pins), world-map.js.
+- **Checks:** tests/askers.mjs (every asker's talk on four days, signs, calls, old accounts, a friend's call, five sizes, EN + KO), tests/check-v2-jobs.js.
+- **Status:** On the branch live for only13. No Firebase change, no new saved names, and what one can earn in a day stays as it was. Not on a real phone.
+
 ## 🐛 [2.1173.0] — 2027-01-02 AEDT — Getting on ends in the seat, not beside it
 
 - **Mended:** whoever hopped onto a motorbike or into a car was still a hand's breadth over the seat, or before it, for a moment when the hop had ended. They sit down on the way now and arrive seated, on a slow device too.

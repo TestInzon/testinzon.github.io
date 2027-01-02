@@ -28,7 +28,7 @@ root.TPBeyondShops = function(o){
     if (dead || (t += dt) < .5) return; t = 0; var g = V.G.me; if (!g || !V.beyond || !V.beyond.ready) return;
     var n = Object.keys(V.beyond.lands || {}).length; if (!land) hall(); if (!land || n !== lands){ lands = n; land = spots(V.beyond); if (o.opened) o.opened(Object.keys(land.merchants || {})); }      // the later lands come one by one
     var P = plan(land.merchants, all, g.x, g.z); P.go.forEach(function(p){ all[p].end(); delete all[p]; });
-    P.come.forEach(function(p){ all[p] = TPMerchant.stand({ V: V, v: o.ver, near: o.near, host: o.host, place: p, at: land.merchants[p], calm: o.calm, riding: o.riding, win: o.win, signs: function(){ return signs; } }); }); if (P.come.length && o.on) o.on();
+    P.come.forEach(function(p){ all[p] = TPMerchant.stand({ V: V, v: o.ver, near: o.near, host: o.host, place: p, at: land.merchants[p], calm: o.calm, riding: o.riding, win: o.win, job: o.job, signs: function(){ return signs; } }); }); if (P.come.length && o.on) o.on();
   }
   /* whoever wears the seat on the throne sits down on it after standing a while, for everybody who sees them (throne3d.js, fetched only then) */
   var seat = null;
@@ -44,7 +44,7 @@ root.TPBeyondShops = function(o){
   }
   V.also.push(step, thrones);
   /* whoever gives a page is seen from afar: a column of light, a halo, and what they say (page-sign.js) */
-  files(["page-sign.js"]).then(function(){ if (!dead) signs = root.TPPageSign({ V: V, host: o.host, ver: o.ver, calm: o.calm, busy: o.busy, play: function(k, x){ try { if (root.TPSfx) TPSfx.play(k, x); } catch(e){} }, spots: function(){ return land && land.merchants; }, at: function(p){ return all[p]; } }); }, function(){});
+  files(["call-out.js", "page-sign.js"]).then(function(){ if (!dead) signs = root.TPPageSign({ V: V, host: o.host, ver: o.ver, calm: o.calm, busy: o.busy, play: function(k, x){ try { if (root.TPSfx) TPSfx.play(k, x); } catch(e){} }, spots: function(){ return land && land.merchants; }, at: function(p){ return all[p]; } }); }, function(){});
   return { all: all, /* where they stand, whoever is there just now or not: { place: [x, z, turned] } (jobs.js) */ spots: function(){ return land && land.merchants || {}; }, talk: function(id){ for (var p in all) if (all[p].id === id){ if (o.near.has(id)) all[p].talk(); else all[p].walk(); return true; } return false; },
     end: function(){ dead = true; [step, thrones].forEach(function(f){ var i = V.also.indexOf(f); if (i >= 0) V.also.splice(i, 1); }); for (var p in all) all[p].end(); all = {}; if (door && door.end) door.end(); if (signs) signs.end(); }, get signs(){ return signs; }, get door(){ return door; }, told: function(id, what, x){ return !!(door && door.told && door.told(id, what, x)); } };
 };

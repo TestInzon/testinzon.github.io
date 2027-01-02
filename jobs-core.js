@@ -164,6 +164,8 @@ function ahead(L, most){
   var gone = 0, at = L[0], a0 = null; for (var i = 1; i < L.length; i++){ var d = dist(L[i - 1], L[i]); if (d < .01) continue; var a = Math.atan2(L[i][0] - L[0][0], L[i][1] - L[0][1]); if (gone > 26 && a0 !== null && Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) > .45) return at; if (gone + d >= most){ var k = (most - gone) / d; return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * k, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * k]; } gone += d; at = L[i]; if (gone > 9) a0 = Math.atan2(at[0] - L[0][0], at[1] - L[0][1]); }
   return at;
 }
-var CORE = { JOBS: J, LISTS: LISTS, KINDS: KINDS, ROAD: ROAD, FIRST: FIRST, today: today, doors: doors, key: key, of: of, step: step, left: left, did: did, fresh: fresh, VILLAGE: VILLAGE, net: net, way: way, long: long, ahead: ahead };
+/* who offers what: every open job of that day stands with whoever asks for it, in the day's order: { trader: [key …], … }. on: what I have taken, paid: what has paid (house/jobs/p). The same key as on the board, so it is the same job */
+function offers(day, on, paid){ var o = {}; today(day).forEach(function(id){ var k = key(day, id); if ((on || {})[k] || ((paid || {})[day] || {})[id]) return; (o[J[id].by] = o[J[id].by] || []).push(k); }); return o; }
+var CORE = { offers: offers, JOBS: J, LISTS: LISTS, KINDS: KINDS, ROAD: ROAD, FIRST: FIRST, today: today, doors: doors, key: key, of: of, step: step, left: left, did: did, fresh: fresh, VILLAGE: VILLAGE, net: net, way: way, long: long, ahead: ahead };
 root.TPJobsCore = CORE; if (typeof module !== "undefined") module.exports = CORE;
 })(typeof window !== "undefined" ? window : globalThis);
