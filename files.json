@@ -1,4 +1,4 @@
-{"v":"2.1149.0","f":{
+{"v":"2.1151.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -4356,8 +4356,8 @@
 "cheer.js":"mB1TElvDdhy",
 "circuit-core.js":"6aL9cOkd8jj",
 "circuit-race-core.js":"Mpb2HBaOu01",
-"circuit-race.css":"rio_TmHCilh",
-"circuit-race.js":"3V1r54ed29q0",
+"circuit-race.css":"M81OuedQkfg",
+"circuit-race.js":"Ps_JlMQC2c4f",
 "circuit-wheel.js":"ZigSh2D16jx",
 "circuit.css":"8itj7vv83dd",
 "circuit.js":"MxZiW65Kkkx",
@@ -5374,6 +5374,7 @@
 "world-map.css":"yuqV-GVcexp",
 "world-map.js":"1O0dNX3Wznm",
 "world-may.js":"Ar9uPkkG4zl",
+"world-may.js":"fKow2GAK5ao",
 "world-model.js":"IJvq7X_A718",
 "world-names.js":"V7uyAzD151s",
 "world-race.js":"-VKEwWlgks5",
