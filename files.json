@@ -1,4 +1,4 @@
-{"v":"2.1164.0","f":{
+{"v":"2.1165.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -10,7 +10,7 @@
 "app-common.js":"VjDsaUUCf06v",
 "app.css":"4P2D4SGS4ny3",
 "arrange.js":"vAOFb9v37xi",
-"arrange3d.js":"7ORkzxzuadf",
+"arrange3d.js":"ScAne73Ja96",
 "arrive.js":"IEyRufng72c",
 "assets/announcer/en-1.mp3":"mZ_ZF1kxabh",
 "assets/announcer/en-2.mp3":"Wk9tDYaJ8pf",
@@ -4667,7 +4667,7 @@
 "furnish/weights.thing":"1bSmstPG422",
 "furnish/weights.thing.gz":"nJO7wRam1o1",
 "furnish/weights.webp":"TyqPQfk-32c",
-"furnish3d.js":"BdbgcSAip2s",
+"furnish3d.js":"nCS3mA2spve",
 "fv-cine.css":"gAfxsCZjdpn",
 "fv-cine.js":"a6Z91224j2c",
 "fv-overworld.css":"fOn3FlT64zd",
@@ -4804,7 +4804,7 @@
 "house.css":"I86bVv3Gft8",
 "house.html":"FcokYLdHf2l",
 "house.js":"Ebj2uyaE1mxo",
-"house3d.js":"S09TVMWO16b8",
+"house3d.js":"kAUnEUC_16hp",
 "icons.css":"pJw6ATJnroy",
 "icons.js":"ucSmA_W24zv",
 "impostor-3d.css":"Ht8enUV39j9",

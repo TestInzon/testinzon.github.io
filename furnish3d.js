@@ -58,6 +58,9 @@ export function thing(name) {
 }
 let shade = null;   // the soft shade under what stands on the floor
 const shadeTex = () => { if (shade) return shade; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(40,24,12,.55)'); g.addColorStop(.55, 'rgba(40,24,12,.36)'); g.addColorStop(1, 'rgba(40,24,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return shade = new THREE.CanvasTexture(c); };
+/* the line round a piece in the hand (arrange3d.js). It stands here because it is made ready with the other drawings soon after the garage is open: built at the first
+   piece picked up, it held the page (v2.1165.0) */
+export const outline = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, uniforms: { c: { value: new THREE.Color('#ffffff') }, w: { value: .02 } }, vertexShader: 'attribute vec3 beside; uniform float w; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + beside * w, 1.); }', fragmentShader: 'uniform vec3 c; void main() { gl_FragColor = vec4(c, 1.); }' });
 /* depth: a soft dark spot where something touches the ground, or hangs before a wall */
 export const spotOf = (w, d, k = 1) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-HP), new THREE.MeshBasicMaterial({ map: shadeTex(), transparent: true, opacity: k, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); return q; };
 /* the plate of a keepsake: the place it is from, in the player's language, written on when it is there and again when the language changes */
@@ -91,10 +94,11 @@ export function furnish(scene, room, o = {}) {
   const root = new THREE.Group(), here = {}, spots = place => ({ ...SPOTS[place], ...((room.spots || HOMES[o.id] || {})[place]) }); let seq = 0, dead = false, plan = null; scene.add(root); root.renderOrder = 1;
   const of = place => Object.values(here).find(t => t.place === place), rules = () => { while (!plan) measure(); return plan; };
   /* the room measured, once: bit by bit beforehand (soon), a few thousandths of a second at a time, so that no press ever waits for all of it */
-  let work = null, going = null, extra = null; const measure = () => { work = work || making(room, o.id); const r = work.next(); if (r.done) plan = r.value; }, soon = () => going = going || (async () => { const breathe = window.TPGL.breather(6); while (!plan && !dead) { measure(); const w = breathe(); if (w) await w; }
-    /* and the shaders that the room hasn't, a piece seen from its front alone, a glow, a glass, a thread, a name on a plate: put together by the chip in the same quiet time, and
-       kept, so the first piece has nothing to wait for. (Drawn from both sides like the room, a piece would need none, but dark dots came through its seams.) */
-    if (o.ready && !dead) { const g = extra = new THREE.Group(); g.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shaded(new THREE.MeshBasicMaterial({ map: shadeTex() }))), beam(), bowl(), thread(.1), spotOf(1, 1)); await o.ready(g, () => dead); } })();
+  let work = null, going = null, extra = null; const measure = () => { work = work || making(room, o.id); const r = work.next(); if (r.done) plan = r.value; }, measured = () => going = going || (async () => { const breathe = window.TPGL.breather(6); while (!plan && !dead) { measure(); const w = breathe(); if (w) await w; } })();
+  /* and the shaders that the room hasn't, a piece seen from its front alone, a glow, a glass, a thread, a name on a plate: put together by the chip in the same quiet time, and
+       kept, so the first piece has nothing to wait for. (Drawn from both sides like the room, a piece would need none, but dark dots came through its seams.)
+     Asked for by the page, once the character stands there: a garage that opens furnished is measured before that, and got none of them until v2.1165.0 */
+  const soon = async () => { await measured(); if (extra || !o.ready || dead) return; const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shaded(new THREE.MeshBasicMaterial({ map: shadeTex() }))), beam(), bowl(), thread(.1), spotOf(1, 1), new THREE.Mesh(new THREE.PlaneGeometry(1, 1), outline())); const w = o.ready(g, () => dead); if (w) { extra = g; await w; } };
   const sizeOf = name => { const s = spots(THINGS[name].at), k = s.s * (THINGS[name].size || 1); return { k, wide: THINGS[name].w ? s.wide / THINGS[name].w : 1 }; };
   /* a piece as room-map.js measures it, in its own metres, once: what turns there by itself counts all the way round, and a seat has room for whoever sits down */
   function solid(name, m) {
@@ -132,7 +136,7 @@ export function furnish(scene, room, o = {}) {
     /* those from the homes come in all sizes: each is asked whether it fits at the usual place of its kind, or where it does. After the others, so that nothing makes way for a new one */
     const asks = k => !!THINGS[k].size && THINGS[k].at !== 'rug' && !!room.group, last = e => THINGS[e[0]].at === 'rug' ? 0 : e.length < 2 && asks(e[0]) ? 2 : 1;
     const n = ++seq, L = (Array.isArray(want) ? want : Object.values(want).map(k => [k])).filter((e, i, all) => THINGS[e[0]] && all.findIndex(x => x[0] === e[0]) === i).sort((a, b) => last(a) - last(b)), M = await Promise.all(L.map(e => thing(e[0]).catch(() => null))); if (dead || n !== seq) return;
-    const free = L.some((e, i) => e.length > 1 || asks(e[0]) || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; if (free) { await soon(); if (dead || n !== seq) return; }
+    const free = L.some((e, i) => e.length > 1 || asks(e[0]) || L.some((x, j) => j < i && THINGS[x[0]].at === THINGS[e[0]].at)), done = []; if (free) { await measured(); if (dead || n !== seq) return; }
     const made = {}, over = () => dead || n !== seq; L.forEach((e, i) => { if (M[i] && !here[e[0]]) made[e[0]] = make(e[0], M[i]); });
     if (o.ready && Object.keys(made).length) { const g = new THREE.Group(); for (const k in made) g.add(made[k].g); await o.ready(g, over); if (over()) { for (const k in made) drop(made[k]); return; } }
     const keep = new Set(L.filter((e, i) => M[i]).map(e => e[0])); for (const k in here) if (!keep.has(k)) { drop(here[k]); delete here[k]; }

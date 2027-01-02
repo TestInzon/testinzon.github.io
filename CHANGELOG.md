@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1165.0] — 2027-01-02 AEDT — The first piece picked up in the garage no longer holds the page
+- **Why:** measured once more after v2.1161.0: picking up the first piece stopped a processor slowed four times for 0.3 to 1.5 seconds
+- **Cause:** the white line round a piece was put together by the graphics chip only at that moment. And a garage that opens furnished, the usual case, got none of the drawings that are made ready beforehand: its room was measured before the character stood there, and both hung together
+- **Mended:** the two are apart. The room is measured first, the drawings follow as soon as the character stands there, the line among them
+- **Prevention:** tests/garage-press.mjs opens a furnished garage and fails when the first piece picked up asks the chip for anything new
+
 ## 🎨 [2.1164.0] — 2027-01-02 AEDT — The Friends button makes room for a place's name at once
 
 - **What changed:** Under the round map the Friends button goes down in the same moment as a place's sign comes, and up again once it has gone. Until now it lay on the sign for up to two seconds whenever one came to another place

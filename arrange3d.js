@@ -7,6 +7,7 @@
    the piece glows red, and let go there it goes back. room-map.js knows where there is room, and draws the piece in to the nearest place close by. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { WALLS } from './room-map.js';
+import { outline } from './furnish3d.js';
 const GOOD = new THREE.Color('#ffffff'), BAD = new THREE.Color('#ff5a4a'), WAS = new THREE.Color(1, 1, 1);
 let halo = null; const haloTex = () => { if (halo) return halo; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.62, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return halo = new THREE.CanvasTexture(c); };
 /* a line round the piece: its own shape, a little larger, drawn wherever the piece itself was not (the stencil knows) */
@@ -18,8 +19,9 @@ function rim(t, mat) {
   t.inner.add(g); return g;
 }
 export function arranger(F, view) {
-  const line = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, uniforms: { c: { value: GOOD.clone() }, w: { value: .02 } }, vertexShader: 'attribute vec3 beside; uniform float w; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + beside * w, 1.); }', fragmentShader: 'uniform vec3 c; void main() { gl_FragColor = vec4(c, 1.); }' });
+  const line = outline();
   const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: haloTex(), transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4 })); spot.renderOrder = 2; view.S.add(spot);
+  const soon = new THREE.Group(); soon.add(new THREE.Mesh(spot.geometry, line), new THREE.Mesh(spot.geometry, spot.material));      // what the first piece picked up is drawn with besides itself: made ready before anything can be picked up (v2.1165.0)
   let over = null, wait_ = 0, t = null, B = null, others = [], edge = null, held = null, ok = true, shake = 0, back = null, lift = 0, tint = 0; const P = new THREE.Plane(), hit = new THREE.Vector3(), v = new THREE.Vector3(), eye = new THREE.Vector3(), flat = () => t.kind === 'wall' || t.kind === 'garland';
   const nowAt = x => x.at ? F.from(x.name, x.at) : x.kind === 'wall' || x.kind === 'garland' ? { w: x.pos.q > .1 ? 0 : x.pos.q < -.1 ? 2 : 1, a: Math.abs(x.pos.q) > .1 ? x.pos.z : x.pos.x, y: x.pos.y } : { x: x.pos.x, z: x.pos.z, q: x.pos.q, y: x.kind === 'lamp' || x.kind === 'rug' ? x.pos.y : 0 };
   function off() { if (!t) return; if (edge) { for (const e of edge.userData.more || []) e.removeFromParent(); edge.removeFromParent(); edge = null; } t.mat.color.copy(WAS); t.mat.stencilWrite = false; t = null; B = null; }
@@ -71,7 +73,7 @@ export function arranger(F, view) {
   }
   const where = () => { if (!t) return null; const b = t.box, W = view.W(), H = view.H(), L = [], C = view.C; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { v.set(x, y, z).project(C); L.push([(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]); } const X = L.map(p => p[0]), Y = L.map(p => p[1]); return { l: Math.min(...X), r: Math.max(...X), t: Math.min(...Y), b: Math.max(...Y), ok, busy: !!(held && held.on) }; };
   const list = () => Object.values(F.here).map(x => x.at ? [x.name, ...x.at] : [x.name]);
-  return { pick, down, move, up, nudge, turn, step, where, list, held: () => !!held, name: () => t ? t.name : '', left: () => F.left, eye: () => t && (held || back) ? t.box.getCenter(new THREE.Vector3()) : null,
+  return { soon, pick, down, move, up, nudge, turn, step, where, list, held: () => !!held, name: () => t ? t.name : '', left: () => F.left, eye: () => t && (held || back) ? t.box.getCenter(new THREE.Vector3()) : null,
     /* the list was changed from outside (undo): what is held stays held */
     again() { const n = t && t.name; off(); if (n && F.here[n]) pick(n); else view.told('pick', ''); }, end() { settle(); off(); spot.removeFromParent(); spot.geometry.dispose(); spot.material.dispose(); line.dispose(); view.canvas.style.cursor = ''; view.told('end', ''); } };
 }
