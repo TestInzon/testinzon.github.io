@@ -11,8 +11,8 @@
        f.fold()                    the friend's place folds away again and is gone (ride.two = null)                    f.end()   at once */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { P, merge, rod, ball } from './podium3d-kit.js?v=2';
-import { coated } from './models3d.js?v=2.1167.0';
-import { BAR } from './vehicles3d.js?v=2.1167.0';
+import { coated } from './models3d.js?v=2.1168.0';
+import { BAR } from './vehicles3d.js?v=2.1168.0';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), HP = Math.PI / 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, u) => a + (b - a) * u, near = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k)), _a = V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const tube = (L, p, r, col, n = 26) => P(L, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => V3(...q))), n, r, 7), col);
 const smooth = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, bounce = u => u >= 1 ? 1 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);      // a little further than it needs, and back
@@ -33,7 +33,7 @@ function pod(c, lite) {
 /* everything that belongs to the board moves outward from its middle, the deck between is drawn longer: set(0) as it was, set(1) d longer at each end */
 function stretch(r, d) {
   const inv = new THREE.Matrix4(), m = new THREE.Matrix4(), mi = new THREE.Matrix4(), v = V3(), was = [], R = r.M.root, mv = x => x + d * clamp(x / .34, -1, 1); R.updateMatrixWorld(true); inv.copy(R.matrixWorld).invert(); const W = new Set(r.M.wheels || []), all = [];
-  for (const w of W) { const x = w.position.x; was.push(k => { w.position.x = x + d * Math.sign(x) * k; }); }
+  for (const w of W) { const x = w.position.x; was.push(k => { w.position.x = x + d * Math.sign(x) * Math.max(0, k) /* -1 puts everything back: the wheels went as far inward as they had been out, and stood in the middle under the board from the first friend on who got off (2 Jan 2027) */; }); }
   R.traverse(q => { if (!q.isMesh || q.isInstancedMesh || !q.geometry.attributes.position || q.material.type === 'ShaderMaterial') return; for (let p = q; p && p !== R; p = p.parent) if (W.has(p) || p.isSkinnedMesh || p === r.g) return; all.push(q); });
   for (const q of all) { m.multiplyMatrices(inv, q.matrixWorld); mi.copy(m).invert(); const g0 = q.geometry, g = g0.clone(), p0 = g0.attributes.position, p = p0.clone(), n = p.count, A = new Float32Array(n * 3), B = new Float32Array(n * 3); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p0, i); A.set([v.x, v.y, v.z], i * 3); v.applyMatrix4(m); v.x = mv(v.x); v.applyMatrix4(mi); B.set([v.x, v.y, v.z], i * 3); } g.setAttribute('position', p); q.geometry = g;
     was.push(k => { if (k < 0) { q.geometry = g0; g.dispose(); return; } for (let i = 0; i < n; i++) p.setXYZ(i, mix(A[i * 3], B[i * 3], k), mix(A[i * 3 + 1], B[i * 3 + 1], k), mix(A[i * 3 + 2], B[i * 3 + 2], k)); p.needsUpdate = true; g.boundingSphere = null; g.boundingBox = null; }); }

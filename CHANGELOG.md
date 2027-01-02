@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1168.0] — 2027-01-02 AEDT — Riding along keeps its seat, and boards keep their wheels
+
+- **The seat is kept:** whoever rides along stays on through knocks, jumps and slides, and also while somebody's line is gone for some seconds. Until now a blink of either line took the seat away, and "Ride along" stayed hidden until the driver had got off and on again. The blink was there since friends can ride along (v2.731.0), the hiding since v2.791.0. Now a seat ends only with a wish: one gets off, or the driver sets one down or gets off. After more than fifteen seconds without a line it is asked for again by itself.
+- **"Ride along" stands still:** it shows from nearly five metres off the vehicle, from every side, also while the friend rolls slowly, comes before other buttons, and goes only when one is clearly away. It had one sharp limit, 3.6 metres and a walking pace, and went on and off at it. Where somebody sits already it says "Seat taken" 자리가 찼어요. New clothes put on during a ride are seen as soon as the two are down, they threw both off.
+- **The skateboard keeps its wheels:** once a friend got off, every wheel went as far inward as it had been outward and stood in the middle under the board, since v2.731.0. Nobody had looked at a board after the second rider had left it.
+- **Tried:** a hundred random rides with two real pages, 25 each on motorbike, car, skateboard and hoverboard, with knocks, jumps, slides and lines that break: nobody thrown off, always straight back on. tests/along.mjs, and tests/check-v2-blink.js at every upload; both fail on the version before.
+- **Status:** On only13 once it is put there, not on Test. No change in Firebase.
+
 ## ⚡ [2.1167.0] — 2027-01-02 AEDT — A new visitor's first page no longer stands still
 - **Why:** the owner, 2 January: "avoid freezing at all costs". Found while v2.1166.0 was looked at before it went to only13
 - **Cause:** since v2.1166.0 a new device is asked once for its graphics chip's name, and the place on the chip that was opened for it was given back at once. Giving a place back makes the whole page wait, the same fault as in Impostor's lobby on 26 December (v2.424.0). On a computer slowed four times the first page stood still for 0.1 to 1.6 seconds
