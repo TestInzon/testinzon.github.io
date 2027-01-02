@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1183.0] — 2027-01-03 AEDT — God, Jesus and every name keep their capital letter, and two verses are whole again
+
+- **impostor-bank.js:** the clues of Impostor's bots had been typed in small letters from end to end, so they wrote "god gave it", "jesus wept over it", "belongs to the lamb". 89 clues and the short words behind them have their capitals now: God, Jesus, the Father, the Spirit, the Lamb, people, places and feasts. Clues still begin small, the way people type. Every bot takes its clues from this one list, impostor or not, so nothing can be told from the letters. What players type stays as they typed it
+- **translations-niv2011.js, origin.html, translations.json:** the names written in Revelation 17:5 and 19:16 stand in capitals, as the NIV prints them
+- **translations-niv1984.js, origin.html, translations.json:** in NIV 1984 those two verses ended before the name ("he has this name written:"). The names are there now. Three slips of the keys mended: "theshore" (13:1), "doubleedged" (2:12), the closing marks of 18:20
+- **impostor.html:** bots compare clues and short words without looking at large and small, so they choose exactly as before
+- **circuit-race-core.js, where-points.js:** how many words those verses have, for races and for the time to read
+- **tests:** check-v2-capitals.js (new): every word of Impostor, every line of its bots, every English line of the site and all 404 verses in both NIVs, in the games and in Origin
+- **Status:** For only13. No Firebase change
+
 ## 💬 [2.1182.0] — 2027-01-03 AEDT — Buttons in small windows are whole again
 - 🐛 In 13 Universe on a computer "Settings" no longer runs down the edge letter by letter when the window is small: there the cog stands alone.
 - 🐛 On the narrowest phones Coach Hup's three buttons are whole words again, all ten faces are in sight at once, and "Change in My house" stays inside his card.

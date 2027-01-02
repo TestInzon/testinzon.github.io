@@ -57,6 +57,9 @@
 //           read out what a bot is about to say.
 //           24 to 40 letters in English, 12 to 20 in Korean: two lines on
 //           the smallest phone, so every card on the table looks alike.
+//   Names — clues and tags begin small, the way people type, but God, Jesus,
+//           the Lamb, the Spirit, people, places and feasts keep their capital
+//           letter (tests/check-v2-capitals.js reads every word).
 //   also  — forms that give the word away and that the validator can't
 //           work out ("양떼" for 양, "wolves" for Wolf).
 //
@@ -91,7 +94,7 @@ window.IMPOSTOR_BANK = {
           hint: "Isaac's father, called to leave home", hintKo: "부르심에 길을 나선 이삭의 아버지",
           clues: [
             { t: "walked by faith", k: "믿음으로 살았다", s: 1 }, { t: "left his homeland", k: "고향을 떠났다", s: 2 }, { t: "father of many nations", k: "열국의 아비", s: 3 },
-            { t: "as many as the stars", k: "하늘의 별처럼 많은 자손", s: 3 }, { t: "a son at a hundred", k: "백 세에 얻은 아들", s: 3 }, { t: "called god's friend", k: "하나님의 벗이라 불렸다", s: 3 }
+            { t: "as many as the stars", k: "하늘의 별처럼 많은 자손", s: 3 }, { t: "a son at a hundred", k: "백 세에 얻은 아들", s: 3 }, { t: "called God's friend", k: "하나님의 벗이라 불렸다", s: 3 }
           ] },
         { w: "Moses", ko: "모세", at: "Ex 3:11", tier: 1, tags: ["law", "sea", "staff", "leader", "mountain"],
           tagsKo: ["율법", "바다", "지팡이", "인도자", "산"],
@@ -100,7 +103,7 @@ window.IMPOSTOR_BANK = {
             { t: "humble", k: "온유했다", s: 1 }, { t: "led the people out", k: "백성을 이끌어 냈다", s: 2 }, { t: "a bush on fire", k: "불붙은 떨기나무", s: 3 },
             { t: "the sea was divided", k: "바다가 갈라졌다", s: 3 }, { t: "baby in a basket", k: "갈상자 속 아기", s: 3 }, { t: "brought down the law", k: "율법을 받아 내려왔다", s: 3 }
           ] },
-        { w: "David", ko: "다윗", at: "1 Sam 16:13", tier: 1, tags: ["shepherd", "giant", "king", "harp", "psalms"],
+        { w: "David", ko: "다윗", at: "1 Sam 16:13", tier: 1, tags: ["shepherd", "giant", "king", "harp", "Psalms"],
           tagsKo: ["목자", "거인", "왕", "수금", "시편"],
           hint: "The shepherd boy who defeated Goliath", hintKo: "골리앗을 쓰러뜨린 목동",
           clues: [
@@ -114,7 +117,7 @@ window.IMPOSTOR_BANK = {
             { t: "had a husband", k: "남편이 있었다", s: 1 }, { t: "lived in a garden", k: "동산에 살았다", s: 2 }, { t: "mother of all living", k: "모든 산 자의 어미", s: 3 },
             { t: "made from a rib", k: "갈빗대로 지어졌다", s: 3 }, { t: "ate the fruit first", k: "실과를 먼저 먹었다", s: 3 }, { t: "listened to a lie", k: "거짓말을 들었다", s: 2 }
           ] },
-        { w: "Solomon", ko: "솔로몬", at: "1 Kings 3:10", tier: 2, tags: ["wisdom", "king", "temple", "riches", "proverbs"],
+        { w: "Solomon", ko: "솔로몬", at: "1 Kings 3:10", tier: 2, tags: ["wisdom", "king", "temple", "riches", "Proverbs"],
           tagsKo: ["지혜", "왕", "성전", "부귀", "잠언"],
           hint: "David's son, known for his great wisdom", hintKo: "지혜로 이름난, 다윗의 아들",
           clues: [
@@ -125,10 +128,10 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["강", "들", "소리", "선지자", "준비"],
           hint: "Jesus' relative, who came before him", hintKo: "예수님보다 조금 먼저 온 친척",
           clues: [
-            { t: "god sent him", k: "하나님이 보내셨다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "clothed in camel's hair", k: "약대 털옷을 입었다", s: 3 },
+            { t: "God sent him", k: "하나님이 보내셨다", s: 1 }, { t: "a prophet", k: "선지자", s: 2 }, { t: "clothed in camel's hair", k: "약대 털옷을 입었다", s: 3 },
             { t: "a voice crying out", k: "외치는 자의 소리", s: 3 }, { t: "preparing the way", k: "길을 예비한다", s: 3 }, { t: "stood at the river", k: "강가에 서 있었다", s: 2 }
           ] },
-        { w: "Paul", ko: "바울", at: "Acts 13:9", tier: 2, tags: ["letters", "journeys", "light", "prison", "gentiles"],
+        { w: "Paul", ko: "바울", at: "Acts 13:9", tier: 2, tags: ["letters", "journeys", "light", "prison", "Gentiles"],
           tagsKo: ["편지", "여행", "빛", "옥", "이방인"],
           hint: "An apostle who met Jesus on the road", hintKo: "길에서 예수님을 만나 사도가 된 사람",
           clues: [
@@ -146,14 +149,14 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["물고기", "바다", "폭풍", "선지자", "도망"],
           hint: "God sent him to warn Nineveh", hintKo: "니느웨에 경고하라고 보냄받은 사람",
           clues: [
-            { t: "angry", k: "성을 냈다", s: 1 }, { t: "went by ship", k: "배를 탔다", s: 2 }, { t: "ran away from god", k: "하나님을 피해 달아났다", s: 3 },
+            { t: "angry", k: "성을 냈다", s: 1 }, { t: "went by ship", k: "배를 탔다", s: 2 }, { t: "ran away from God", k: "하나님을 피해 달아났다", s: 3 },
             { t: "inside a huge fish", k: "큰 물고기 배 속", s: 3 }, { t: "thrown into the sea", k: "바다에 던져졌다", s: 3 }, { t: "three days and nights", k: "삼 일 삼 야", s: 3 }
           ] },
         { w: "Judas Iscariot", ko: "가룟 유다", at: "Mt 10:4", tier: 3, tags: ["betrayal", "silver", "kiss", "disciple", "money"],
           tagsKo: ["배반", "은", "입맞춤", "제자", "돈"],
           hint: "The disciple who handed Jesus over", hintKo: "예수님을 남의 손에 넘겨준 제자",
           clues: [
-            { t: "followed jesus", k: "예수님을 따랐다", s: 1 }, { t: "one of the twelve", k: "열둘 중 하나", s: 2 }, { t: "thirty pieces of silver", k: "은 삼십", s: 3 },
+            { t: "followed Jesus", k: "예수님을 따랐다", s: 1 }, { t: "one of the twelve", k: "열둘 중 하나", s: 2 }, { t: "thirty pieces of silver", k: "은 삼십", s: 3 },
             { t: "betrayed with a kiss", k: "입맞춤으로 배반했다", s: 3 }, { t: "kept the money bag", k: "돈궤를 맡았다", s: 3 }, { t: "went out at night", k: "밤에 나갔다", s: 2 }
           ] }
       ]
@@ -162,11 +165,11 @@ window.IMPOSTOR_BANK = {
       id: "animals",
       name: "Animals in the Bible", nameKo: "성경 속 동물",
       words: [
-        { w: "Lamb", ko: "어린 양", at: "Jn 1:29", tier: 1, tags: ["young", "passover", "gentle", "wool", "spotless"],
+        { w: "Lamb", ko: "어린 양", at: "Jn 1:29", tier: 1, tags: ["young", "Passover", "gentle", "wool", "spotless"],
           tagsKo: ["새끼", "유월절", "온순", "털", "흠 없음"],
           hint: "A young animal, often an offering", hintKo: "제물로 자주 드리던 새끼 짐승",
           clues: [
-            { t: "gentle", k: "순하다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "eaten at passover", k: "유월절에 먹는다", s: 3 },
+            { t: "gentle", k: "순하다", s: 1 }, { t: "woolly", k: "털이 복슬복슬하다", s: 2 }, { t: "eaten at Passover", k: "유월절에 먹는다", s: 3 },
             { t: "one year old", k: "일 년 된 것", s: 3 }, { t: "without any defect", k: "흠이 없는 것", s: 3 }, { t: "its blood on the doorposts", k: "문설주에 바른 피", s: 3 }
           ] },
         { w: "Lion", ko: "사자", at: "Rv 5:5", tier: 1, tags: ["strong", "roar", "den", "mane", "wild"],
@@ -174,14 +177,14 @@ window.IMPOSTOR_BANK = {
           hint: "A wild beast, and a name for Jesus", hintKo: "들짐승이자, 예수님의 한 이름",
           clues: [
             { t: "strong", k: "힘이 세다", s: 1 }, { t: "sharp teeth", k: "이빨이 날카롭다", s: 2 }, { t: "roars loudly", k: "크게 울부짖는다", s: 3 },
-            { t: "the mightiest beast", k: "짐승 중에 가장 강하다", s: 3 }, { t: "daniel met some", k: "다니엘이 만났다", s: 3 }, { t: "samson killed one", k: "삼손이 맨손으로 죽였다", s: 3 }
+            { t: "the mightiest beast", k: "짐승 중에 가장 강하다", s: 3 }, { t: "Daniel met some", k: "다니엘이 만났다", s: 3 }, { t: "Samson killed one", k: "삼손이 맨손으로 죽였다", s: 3 }
           ] },
-        { w: "Dove", ko: "비둘기", at: "Mt 3:16", tier: 1, tags: ["bird", "spirit", "leaf", "gentle", "wings"],
+        { w: "Dove", ko: "비둘기", at: "Mt 3:16", tier: 1, tags: ["bird", "Spirit", "leaf", "gentle", "wings"],
           tagsKo: ["새", "성령", "잎사귀", "온순", "날개"], also: ["pigeon"],
           hint: "The bird Noah sent out to look for land", hintKo: "노아가 땅을 살피려고 내보낸 새",
           clues: [
             { t: "gentle", k: "순하다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "brought back an olive leaf", k: "감람 잎사귀를 물고 왔다", s: 3 },
-            { t: "like the spirit descending", k: "성령이 이같이 내려오셨다", s: 3 }, { t: "sold in the temple", k: "성전에서 팔았다", s: 3 }, { t: "innocent", k: "순결하다", s: 3 }
+            { t: "like the Spirit descending", k: "성령이 이같이 내려오셨다", s: 3 }, { t: "sold in the temple", k: "성전에서 팔았다", s: 3 }, { t: "innocent", k: "순결하다", s: 3 }
           ] },
         { w: "Sheep", ko: "양", at: "Jn 10:11", tier: 1, tags: ["flock", "shepherd", "wool", "lost", "pasture"],
           tagsKo: ["떼", "목자", "털", "잃음", "초장"], also: ["양들", "양떼", "양털", "양우리"],
@@ -222,14 +225,14 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["타는 것", "겸손", "짐", "말함", "길"],
           hint: "The work animal in the story of Balaam", hintKo: "발람 이야기에 나오는, 일하는 짐승",
           clues: [
-            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "carries a load", k: "짐을 나른다", s: 2 }, { t: "jesus rode on it", k: "예수님이 타셨다", s: 3 },
+            { t: "four legs", k: "다리가 넷이다", s: 1 }, { t: "carries a load", k: "짐을 나른다", s: 2 }, { t: "Jesus rode on it", k: "예수님이 타셨다", s: 3 },
             { t: "it once talked back", k: "사람처럼 말한 적 있다", s: 3 }, { t: "saw the angel first", k: "천사를 먼저 보았다", s: 3 }, { t: "cloaks laid over it", k: "겉옷을 위에 얹었다", s: 3 }
           ] },
         { w: "Raven", ko: "까마귀", at: "Lk 12:24", tier: 3, tags: ["bird", "black", "prophet", "food", "wings"],
           tagsKo: ["새", "검정", "선지자", "음식", "날개"],
           hint: "The bird that fed Elijah by the brook", hintKo: "시냇가에서 엘리야를 먹인 새",
           clues: [
-            { t: "god feeds it", k: "하나님이 기르신다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "black", k: "검다", s: 3 },
+            { t: "God feeds it", k: "하나님이 기르신다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "black", k: "검다", s: 3 },
             { t: "brought bread and meat", k: "떡과 고기를 가져왔다", s: 3 }, { t: "has no storeroom", k: "골방도 창고도 없다", s: 3 }, { t: "first to leave the boat", k: "방주에서 먼저 나갔다", s: 3 }
           ] },
         { w: "Sparrow", ko: "참새", at: "Mt 10:29", tier: 3, tags: ["bird", "small", "cheap", "pennies", "wings"],
@@ -239,12 +242,12 @@ window.IMPOSTOR_BANK = {
             { t: "very small", k: "아주 작다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "two for a penny", k: "한 앗사리온에 두 마리", s: 3 },
             { t: "sold very cheaply", k: "아주 싸게 팔린다", s: 3 }, { t: "not one is forgotten", k: "하나도 잊지 않으신다", s: 3 }, { t: "you are worth more", k: "너희가 더 귀하다", s: 3 }
           ] },
-        { w: "Fox", ko: "여우", at: "Lk 13:32", tier: 3, tags: ["sly", "holes", "tail", "vineyard", "herod"],
+        { w: "Fox", ko: "여우", at: "Lk 13:32", tier: 3, tags: ["sly", "holes", "tail", "vineyard", "Herod"],
           tagsKo: ["꾀", "굴", "꼬리", "포도원", "헤롯"], also: ["foxes"],
           hint: "Samson caught three hundred of these", hintKo: "삼손이 삼백 마리나 붙든 짐승",
           clues: [
             { t: "lives in the wild", k: "들에 산다", s: 1 }, { t: "very sly", k: "꾀가 많다", s: 2 }, { t: "has a hole to sleep", k: "쉴 굴이 있다", s: 3 },
-            { t: "spoils the vineyards", k: "포도원을 허문다", s: 3 }, { t: "jesus called herod this", k: "헤롯을 이렇게 부르셨다", s: 3 }, { t: "torches on their tails", k: "꼬리에 단 횃불", s: 3 }
+            { t: "spoils the vineyards", k: "포도원을 허문다", s: 3 }, { t: "Jesus called Herod this", k: "헤롯을 이렇게 부르셨다", s: 3 }, { t: "torches on their tails", k: "꼬리에 단 횃불", s: 3 }
           ] }
       ]
     },
@@ -256,14 +259,14 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["양식", "하늘", "아침", "단맛", "들"],
           hint: "What Israel ate in the wilderness", hintKo: "광야에서 이스라엘이 먹은 양식",
           clues: [
-            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "gathered every morning", k: "아침마다 거두었다", s: 3 },
+            { t: "God gave it", k: "하나님이 주셨다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "gathered every morning", k: "아침마다 거두었다", s: 3 },
             { t: "came with the dew", k: "이슬과 함께 왔다", s: 3 }, { t: "forty years of it", k: "사십 년 동안 먹었다", s: 3 }, { t: "thin flakes like frost", k: "서리같이 세미하다", s: 3 }
           ] },
-        { w: "Bread of Life", ko: "생명의 떡", at: "Jn 6:35", tier: 1, tags: ["jesus", "hunger", "heaven", "forever", "world"],
+        { w: "Bread of Life", ko: "생명의 떡", at: "Jn 6:35", tier: 1, tags: ["Jesus", "hunger", "heaven", "forever", "world"],
           tagsKo: ["예수님", "주림", "하늘", "영생", "세상"],
           hint: "What Jesus says he is to the hungry", hintKo: "주린 이에게 예수님이 자신을 빗댄 말",
           clues: [
-            { t: "the true one", k: "참된 것", s: 1 }, { t: "from heaven", k: "하늘에서 내려왔다", s: 2 }, { t: "jesus himself", k: "예수님 자신", s: 3 },
+            { t: "the true one", k: "참된 것", s: 1 }, { t: "from heaven", k: "하늘에서 내려왔다", s: 2 }, { t: "Jesus himself", k: "예수님 자신", s: 3 },
             { t: "never go hungry", k: "결코 주리지 않는다", s: 3 }, { t: "for the whole world", k: "온 세상을 위한 것", s: 3 }, { t: "eat it, never die", k: "먹으면 죽지 않는다", s: 3 }
           ] },
         { w: "Honey", ko: "꿀", at: "Ex 3:8", tier: 1, tags: ["sweet", "bees", "land", "comb", "golden"],
@@ -271,7 +274,7 @@ window.IMPOSTOR_BANK = {
           hint: "A treat John the Baptist ate", hintKo: "세례 요한이 들에서 먹은 별미",
           clues: [
             { t: "golden", k: "금빛이다", s: 1 }, { t: "sweet", k: "달다", s: 2 }, { t: "bees make it", k: "벌이 만든다", s: 3 },
-            { t: "the promised land flows", k: "약속의 땅에 흐른다", s: 3 }, { t: "samson found some", k: "삼손이 찾아냈다", s: 3 }, { t: "sticky", k: "끈적끈적하다", s: 3 }
+            { t: "the promised land flows", k: "약속의 땅에 흐른다", s: 3 }, { t: "Samson found some", k: "삼손이 찾아냈다", s: 3 }, { t: "sticky", k: "끈적끈적하다", s: 3 }
           ] },
         { w: "Grapes", ko: "포도", at: "Num 13:23", tier: 1, tags: ["fruit", "vine", "cluster", "harvest", "press"],
           tagsKo: ["열매", "가지", "송이", "수확", "틀"], also: ["grapevine"],
@@ -285,14 +288,14 @@ window.IMPOSTOR_BANK = {
           hint: "Sweet fruit, common in Israel", hintKo: "이스라엘에 흔한 나무의 단 열매",
           clues: [
             { t: "soft", k: "말랑하다", s: 1 }, { t: "a fruit", k: "열매", s: 2 }, { t: "leaves sewn for clothes", k: "잎을 엮어 옷을 만들었다", s: 3 },
-            { t: "not from thistles", k: "엉겅퀴에서는 못 딴다", s: 3 }, { t: "its leaves say summer", k: "잎이 나면 여름이 가깝다", s: 3 }, { t: "jesus found only leaves", k: "예수님이 잎사귀만 보셨다", s: 3 }
+            { t: "not from thistles", k: "엉겅퀴에서는 못 딴다", s: 3 }, { t: "its leaves say summer", k: "잎이 나면 여름이 가깝다", s: 3 }, { t: "Jesus found only leaves", k: "예수님이 잎사귀만 보셨다", s: 3 }
           ] },
         { w: "Living Water", ko: "생수", at: "Jn 4:10", tier: 2, tags: ["thirst", "well", "woman", "spring", "gift"],
           tagsKo: ["목마름", "우물", "여자", "샘", "선물"],
           hint: "What Jesus offers a woman at a well", hintKo: "예수님이 우물가 여인에게 권하신 것",
           clues: [
-            { t: "god's gift", k: "하나님의 선물", s: 1 }, { t: "something to drink", k: "마시는 것", s: 2 }, { t: "never thirst again", k: "영원히 목마르지 않는다", s: 3 },
-            { t: "a talk at the well", k: "우물가의 대화", s: 3 }, { t: "a samaritan woman asked", k: "사마리아 여자가 구했다", s: 3 }, { t: "a spring inside you", k: "속에서 솟아나는 샘", s: 3 }
+            { t: "God's gift", k: "하나님의 선물", s: 1 }, { t: "something to drink", k: "마시는 것", s: 2 }, { t: "never thirst again", k: "영원히 목마르지 않는다", s: 3 },
+            { t: "a talk at the well", k: "우물가의 대화", s: 3 }, { t: "a Samaritan woman asked", k: "사마리아 여자가 구했다", s: 3 }, { t: "a spring inside you", k: "속에서 솟아나는 샘", s: 3 }
           ] },
         { w: "Milk", ko: "젖", at: "1 Pt 2:2", tier: 2, tags: ["white", "babies", "pure", "growth", "drink"],
           tagsKo: ["흰색", "아기", "순전", "자람", "음료"], also: ["우유", "젖먹이", "젖소"],
@@ -313,28 +316,28 @@ window.IMPOSTOR_BANK = {
           hint: "Hungry insects that ate up Egypt's crops", hintKo: "애굽의 밭을 먹어 치운 벌레",
           clues: [
             { t: "lives in the fields", k: "들에 산다", s: 1 }, { t: "has wings", k: "날개가 있다", s: 2 }, { t: "an insect", k: "곤충", s: 3 },
-            { t: "jumps high", k: "높이 뛴다", s: 3 }, { t: "one of the plagues", k: "재앙 중 하나", s: 3 }, { t: "the baptizer ate them", k: "세례 주던 이가 먹었다", s: 3 }
+            { t: "jumps high", k: "높이 뛴다", s: 3 }, { t: "one of the plagues", k: "재앙 중 하나", s: 3 }, { t: "the Baptizer ate them", k: "세례 주던 이가 먹었다", s: 3 }
           ] },
         { w: "Lentil Stew", ko: "팥죽", at: "Gen 25:34", tier: 3, tags: ["red", "birthright", "brothers", "hunger", "bowl"],
           tagsKo: ["붉은색", "장자", "형제", "배고픔", "그릇"],
           hint: "The meal Esau traded his future for", hintKo: "에서가 앞날과 맞바꾼 음식",
           clues: [
             { t: "warm", k: "따뜻하다", s: 1 }, { t: "eaten from a bowl", k: "그릇에 담아 먹는다", s: 2 }, { t: "red", k: "붉다", s: 3 },
-            { t: "a birthright was sold", k: "장자의 명분을 팔았다", s: 3 }, { t: "jacob cooked it", k: "야곱이 쑤었다", s: 3 }, { t: "esau was so hungry", k: "배고픈 형이 먹었다", s: 3 }
+            { t: "a birthright was sold", k: "장자의 명분을 팔았다", s: 3 }, { t: "Jacob cooked it", k: "야곱이 쑤었다", s: 3 }, { t: "Esau was so hungry", k: "배고픈 형이 먹었다", s: 3 }
           ] },
         { w: "Quail", ko: "메추라기", at: "Ex 16:13", tier: 3, tags: ["bird", "meat", "evening", "wind", "camp"],
           tagsKo: ["새", "고기", "저녁", "바람", "진"],
           hint: "What God sent when Israel asked for meat", hintKo: "고기를 찾는 이스라엘에게 보내신 것",
           clues: [
-            { t: "god gave it", k: "하나님이 주셨다", s: 1 }, { t: "meat", k: "고기", s: 2 }, { t: "a small bird", k: "작은 새", s: 3 },
+            { t: "God gave it", k: "하나님이 주셨다", s: 1 }, { t: "meat", k: "고기", s: 2 }, { t: "a small bird", k: "작은 새", s: 3 },
             { t: "came in the evening", k: "저녁에 왔다", s: 3 }, { t: "covered the camp", k: "진을 덮었다", s: 3 }, { t: "the wind blew them in", k: "바람이 몰아왔다", s: 3 }
           ] },
-        { w: "Bitter Herbs", ko: "쓴 나물", at: "Ex 12:8", tier: 3, tags: ["passover", "night", "green", "roast", "haste"],
+        { w: "Bitter Herbs", ko: "쓴 나물", at: "Ex 12:8", tier: 3, tags: ["Passover", "night", "green", "roast", "haste"],
           tagsKo: ["유월절", "밤", "푸름", "구운 고기", "급함"],
           hint: "On the table the night Israel left Egypt", hintKo: "애굽을 떠나던 밤 상에 오른 것",
           clues: [
             { t: "grows in the ground", k: "땅에서 난다", s: 1 }, { t: "green", k: "푸르다", s: 2 }, { t: "not sweet at all", k: "전혀 달지 않다", s: 2 },
-            { t: "eaten at passover", k: "유월절에 먹는다", s: 3 }, { t: "goes with roasted meat", k: "구운 고기와 함께 먹는다", s: 3 }, { t: "eaten in haste", k: "급히 먹는다", s: 3 }
+            { t: "eaten at Passover", k: "유월절에 먹는다", s: 3 }, { t: "goes with roasted meat", k: "구운 고기와 함께 먹는다", s: 3 }, { t: "eaten in haste", k: "급히 먹는다", s: 3 }
           ] }
       ]
     },
@@ -347,27 +350,27 @@ window.IMPOSTOR_BANK = {
           hint: "The home God gave Adam and Eve", hintKo: "하나님이 아담과 하와에게 주신 살 곳",
           clues: [
             { t: "beautiful", k: "아름답다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "where people first lived", k: "사람이 처음 산 곳", s: 3 },
-            { t: "one river became four", k: "강 하나가 넷으로 갈라졌다", s: 3 }, { t: "they were driven out", k: "쫓겨난 곳", s: 3 }, { t: "god walked there", k: "하나님이 거니신 곳", s: 3 }
+            { t: "one river became four", k: "강 하나가 넷으로 갈라졌다", s: 3 }, { t: "they were driven out", k: "쫓겨난 곳", s: 3 }, { t: "God walked there", k: "하나님이 거니신 곳", s: 3 }
           ] },
-        { w: "Egypt", ko: "애굽", at: "Mt 2:14", tier: 1, tags: ["pharaoh", "slavery", "plagues", "foreign", "escape"],
+        { w: "Egypt", ko: "애굽", at: "Mt 2:14", tier: 1, tags: ["Pharaoh", "slavery", "plagues", "foreign", "escape"],
           tagsKo: ["바로", "종살이", "재앙", "이방", "피난"], also: ["이집트"],
           hint: "The land where Israel lived as slaves", hintKo: "이스라엘이 종으로 살던 나라",
           clues: [
-            { t: "a powerful nation", k: "강한 나라", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "pharaoh ruled there", k: "바로가 다스렸다", s: 3 },
-            { t: "slaves made bricks", k: "종들이 벽돌을 만들었다", s: 3 }, { t: "ten plagues struck it", k: "열 가지 재앙이 내렸다", s: 3 }, { t: "baby jesus was hidden there", k: "아기 예수님이 피하신 곳", s: 3 }
+            { t: "a powerful nation", k: "강한 나라", s: 1 }, { t: "a foreign land", k: "이방 땅", s: 2 }, { t: "Pharaoh ruled there", k: "바로가 다스렸다", s: 3 },
+            { t: "slaves made bricks", k: "종들이 벽돌을 만들었다", s: 3 }, { t: "ten plagues struck it", k: "열 가지 재앙이 내렸다", s: 3 }, { t: "baby Jesus was hidden there", k: "아기 예수님이 피하신 곳", s: 3 }
           ] },
         { w: "Jerusalem", ko: "예루살렘", at: "Ps 122:6", tier: 1, tags: ["city", "temple", "peace", "walls", "feasts"],
           tagsKo: ["성", "성전", "평안", "성벽", "절기"],
           hint: "The holy city, the heart of Israel", hintKo: "이스라엘의 중심이던 성",
           clues: [
             { t: "holy", k: "거룩하다", s: 1 }, { t: "people went up for feasts", k: "절기마다 올라갔다", s: 2 }, { t: "pray for its peace", k: "평안을 구하라", s: 3 },
-            { t: "the temple stood there", k: "성전이 있던 곳", s: 3 }, { t: "jesus wept over it", k: "예수님이 보고 우셨다", s: 3 }, { t: "its walls were rebuilt", k: "성벽을 다시 쌓았다", s: 3 }
+            { t: "the temple stood there", k: "성전이 있던 곳", s: 3 }, { t: "Jesus wept over it", k: "예수님이 보고 우셨다", s: 3 }, { t: "its walls were rebuilt", k: "성벽을 다시 쌓았다", s: 3 }
           ] },
         { w: "Bethlehem", ko: "베들레헴", at: "Mt 2:1", tier: 1, tags: ["birth", "star", "manger", "shepherds", "small"],
           tagsKo: ["나심", "별", "구유", "목자", "작음"],
           hint: "The home town of David's family", hintKo: "다윗 집안이 대대로 살던 고을",
           clues: [
-            { t: "a small town", k: "작은 고을", s: 2 }, { t: "in judea", k: "유대 땅", s: 1 }, { t: "jesus was born there", k: "예수님이 나신 곳", s: 3 },
+            { t: "a small town", k: "작은 고을", s: 2 }, { t: "in Judea", k: "유대 땅", s: 1 }, { t: "Jesus was born there", k: "예수님이 나신 곳", s: 3 },
             { t: "the star stopped above", k: "별이 머물러 섰다", s: 3 }, { t: "a baby in the manger", k: "구유에 누인 아기", s: 3 }, { t: "no room at the inn", k: "사관에 있을 곳이 없었다", s: 3 }
           ] },
         { w: "Babylon", ko: "바벨론", at: "Rv 14:8", tier: 1, tags: ["fallen", "captives", "king", "mighty", "foreign"],
@@ -381,71 +384,71 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["동네", "집", "목수", "자람", "천사"],
           hint: "Mary and Joseph's town in Galilee", hintKo: "마리아와 요셉이 살던 갈릴리 동네",
           clues: [
-            { t: "a town", k: "동네", s: 1 }, { t: "built on a hill", k: "산 위에 세워졌다", s: 2 }, { t: "jesus grew up there", k: "예수님이 자라신 곳", s: 3 },
-            { t: "the carpenter's home town", k: "목수의 고향 동네", s: 3 }, { t: "an angel visited mary", k: "천사가 마리아를 찾아왔다", s: 3 }, { t: "can anything good come", k: "선한 것이 날 수 있느냐", s: 3 }
+            { t: "a town", k: "동네", s: 1 }, { t: "built on a hill", k: "산 위에 세워졌다", s: 2 }, { t: "Jesus grew up there", k: "예수님이 자라신 곳", s: 3 },
+            { t: "the carpenter's home town", k: "목수의 고향 동네", s: 3 }, { t: "an angel visited Mary", k: "천사가 마리아를 찾아왔다", s: 3 }, { t: "can anything good come", k: "선한 것이 날 수 있느냐", s: 3 }
           ] },
         { w: "Jordan River", ko: "요단강", at: "Mt 3:13", tier: 2, tags: ["water", "crossing", "baptism", "washing", "stones"],
           tagsKo: ["물", "건넘", "세례", "씻음", "돌"],
           hint: "The last border before the promised land", hintKo: "약속의 땅에 들어가기 전 마지막 경계",
           clues: [
-            { t: "it flows", k: "흐른다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "jesus was baptized there", k: "예수님이 세례받으신 곳", s: 3 },
-            { t: "naaman washed seven times", k: "나아만이 일곱 번 씻었다", s: 3 }, { t: "israel walked across dry", k: "마른 땅으로 건넜다", s: 3 }, { t: "twelve stones taken from it", k: "돌 열둘을 가져왔다", s: 3 }
+            { t: "it flows", k: "흐른다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "Jesus was baptized there", k: "예수님이 세례받으신 곳", s: 3 },
+            { t: "Naaman washed seven times", k: "나아만이 일곱 번 씻었다", s: 3 }, { t: "Israel walked across dry", k: "마른 땅으로 건넜다", s: 3 }, { t: "twelve stones taken from it", k: "돌 열둘을 가져왔다", s: 3 }
           ] },
         { w: "Sea of Galilee", ko: "갈릴리 바다", at: "Jn 6:1", tier: 2, tags: ["water", "fishermen", "storm", "boat", "nets"],
           tagsKo: ["물", "어부", "풍랑", "배", "그물"],
           hint: "The big northern lake where Peter worked", hintKo: "베드로가 일하던, 북쪽의 큰 호수",
           clues: [
             { t: "wide", k: "넓다", s: 1 }, { t: "boats go across", k: "배로 건넌다", s: 2 }, { t: "fishermen were called there", k: "어부들을 부르신 곳", s: 3 },
-            { t: "jesus walked on it", k: "예수님이 위로 걸으셨다", s: 3 }, { t: "the storm went calm", k: "풍랑이 잔잔해졌다", s: 3 }, { t: "nets full of fish", k: "그물에 고기가 가득했다", s: 3 }
+            { t: "Jesus walked on it", k: "예수님이 위로 걸으셨다", s: 3 }, { t: "the storm went calm", k: "풍랑이 잔잔해졌다", s: 3 }, { t: "nets full of fish", k: "그물에 고기가 가득했다", s: 3 }
           ] },
         { w: "Wilderness", ko: "광야", at: "Mt 4:1", tier: 2, tags: ["dry", "forty", "tempted", "empty", "hungry"],
           tagsKo: ["메마름", "사십", "시험", "빈 들", "주림"],
           hint: "Rough land where almost nobody lives", hintKo: "사람이 거의 살지 않는 거친 땅",
           clues: [
             { t: "lonely", k: "외롭다", s: 1 }, { t: "dry and empty", k: "메마르고 비었다", s: 2 }, { t: "forty years of wandering", k: "사십 년을 다닌 곳", s: 3 },
-            { t: "jesus was tempted there", k: "예수님이 시험받으신 곳", s: 3 }, { t: "bread rained from heaven", k: "하늘에서 양식이 내렸다", s: 3 }, { t: "a voice called out there", k: "외치는 소리가 난 곳", s: 3 }
+            { t: "Jesus was tempted there", k: "예수님이 시험받으신 곳", s: 3 }, { t: "bread rained from heaven", k: "하늘에서 양식이 내렸다", s: 3 }, { t: "a voice called out there", k: "외치는 소리가 난 곳", s: 3 }
           ] },
         { w: "Gethsemane", ko: "겟세마네", at: "Mt 26:36", tier: 3, tags: ["prayer", "night", "garden", "arrest", "asleep"],
           tagsKo: ["기도", "밤", "동산", "잡히심", "졸음"],
           hint: "Where Jesus prayed on his last night", hintKo: "마지막 밤에 예수님이 기도하신 곳",
           clues: [
             { t: "quiet", k: "조용하다", s: 1 }, { t: "a garden", k: "동산", s: 2 }, { t: "take this cup away", k: "이 잔을 지나가게 하소서", s: 3 },
-            { t: "the disciples fell asleep", k: "제자들이 잠들었다", s: 3 }, { t: "sweat like blood", k: "땀이 피같이 되었다", s: 3 }, { t: "jesus was arrested there", k: "예수님이 잡히신 곳", s: 3 }
+            { t: "the disciples fell asleep", k: "제자들이 잠들었다", s: 3 }, { t: "sweat like blood", k: "땀이 피같이 되었다", s: 3 }, { t: "Jesus was arrested there", k: "예수님이 잡히신 곳", s: 3 }
           ] },
         { w: "Mount of Olives", ko: "감람산", at: "Mt 24:3", tier: 3, tags: ["hill", "trees", "ascension", "teaching", "view"],
           tagsKo: ["언덕", "나무", "승천", "가르침", "맞은편"],
           hint: "The hill just east of Jerusalem", hintKo: "예루살렘 바로 동쪽에 있는 언덕",
           clues: [
-            { t: "high up", k: "높다", s: 1 }, { t: "facing the temple", k: "성전 맞은편", s: 2 }, { t: "jesus was taken up", k: "예수님이 올려지신 곳", s: 3 },
-            { t: "asked about the end", k: "세상 끝을 물은 곳", s: 3 }, { t: "he spent nights there", k: "밤마다 쉬신 곳", s: 3 }, { t: "beside bethany", k: "베다니 근처", s: 3 }
+            { t: "high up", k: "높다", s: 1 }, { t: "facing the temple", k: "성전 맞은편", s: 2 }, { t: "Jesus was taken up", k: "예수님이 올려지신 곳", s: 3 },
+            { t: "asked about the end", k: "세상 끝을 물은 곳", s: 3 }, { t: "he spent nights there", k: "밤마다 쉬신 곳", s: 3 }, { t: "beside Bethany", k: "베다니 근처", s: 3 }
           ] },
         { w: "Nineveh", ko: "니느웨", at: "Jon 1:2", tier: 3, tags: ["city", "repentance", "sackcloth", "warning", "foreign"],
           tagsKo: ["성읍", "회개", "베옷", "경고", "이방"],
           hint: "The great city Jonah was sent to", hintKo: "요나가 보냄받은 큰 도시",
           clues: [
             { t: "a mighty city", k: "큰 성읍", s: 1 }, { t: "wicked at first", k: "처음에는 악했다", s: 2 }, { t: "three days to cross", k: "사흘 길이나 되었다", s: 3 },
-            { t: "everyone wore sackcloth", k: "모두 베옷을 입었다", s: 3 }, { t: "forty days left", k: "사십 일이 지나면", s: 3 }, { t: "god spared it", k: "하나님이 아끼셨다", s: 3 }
+            { t: "everyone wore sackcloth", k: "모두 베옷을 입었다", s: 3 }, { t: "forty days left", k: "사십 일이 지나면", s: 3 }, { t: "God spared it", k: "하나님이 아끼셨다", s: 3 }
           ] },
         { w: "Jericho", ko: "여리고", at: "Jos 6:20", tier: 1, tags: ["walls", "trumpets", "seven", "spies", "fallen"],
           tagsKo: ["성벽", "나팔", "일곱", "정탐", "무너짐"],
           hint: "First city Israel took past the Jordan", hintKo: "이스라엘이 요단 건너 처음 얻은 성",
           clues: [
             { t: "a strong city", k: "견고한 성", s: 1 }, { t: "shut up tight", k: "굳게 닫혔다", s: 2 }, { t: "people marched around it", k: "사람들이 둘레를 돌았다", s: 3 },
-            { t: "its walls came down", k: "성벽이 무너졌다", s: 3 }, { t: "seven priests blew horns", k: "일곱 제사장이 나팔을 불었다", s: 3 }, { t: "zacchaeus climbed a tree", k: "삭개오가 나무에 올랐다", s: 3 }
+            { t: "its walls came down", k: "성벽이 무너졌다", s: 3 }, { t: "seven priests blew horns", k: "일곱 제사장이 나팔을 불었다", s: 3 }, { t: "Zacchaeus climbed a tree", k: "삭개오가 나무에 올랐다", s: 3 }
           ] },
         { w: "Red Sea", ko: "홍해", at: "Ex 15:4", tier: 1, tags: ["water", "crossing", "chariots", "escape", "staff"],
           tagsKo: ["물", "건넘", "병거", "피난", "지팡이"],
           hint: "God opened a way through it for Israel", hintKo: "하나님이 이스라엘에게 길을 내신 물",
           clues: [
             { t: "deep", k: "깊다", s: 1 }, { t: "they crossed it", k: "건너간 곳", s: 2 }, { t: "water stood like walls", k: "물이 벽이 되었다", s: 3 },
-            { t: "moses held out his hand", k: "모세가 손을 내밀었다", s: 3 }, { t: "pharaoh's army drowned", k: "바로의 군대가 잠겼다", s: 3 }, { t: "a strong east wind", k: "큰 동풍이 불었다", s: 3 }
+            { t: "Moses held out his hand", k: "모세가 손을 내밀었다", s: 3 }, { t: "Pharaoh's army drowned", k: "바로의 군대가 잠겼다", s: 3 }, { t: "a strong east wind", k: "큰 동풍이 불었다", s: 3 }
           ] },
-        { w: "Mount Sinai", ko: "시내산", at: "Ex 19:20", tier: 1, tags: ["mountain", "commandments", "smoke", "moses", "fire"],
+        { w: "Mount Sinai", ko: "시내산", at: "Ex 19:20", tier: 1, tags: ["mountain", "commandments", "smoke", "Moses", "fire"],
           tagsKo: ["산", "십계명", "연기", "모세", "불"],
           hint: "Where God gave Israel his law", hintKo: "하나님이 이스라엘에게 율법을 주신 곳",
           clues: [
-            { t: "high up", k: "높다", s: 1 }, { t: "moses went up", k: "모세가 올라갔다", s: 2 }, { t: "covered with smoke", k: "연기가 자욱했다", s: 3 },
-            { t: "the ten commandments", k: "십계명을 받은 곳", s: 3 }, { t: "lightning and a loud trumpet", k: "번개와 큰 나팔 소리", s: 3 }, { t: "nobody could touch it", k: "아무도 손댈 수 없었다", s: 3 }
+            { t: "high up", k: "높다", s: 1 }, { t: "Moses went up", k: "모세가 올라갔다", s: 2 }, { t: "covered with smoke", k: "연기가 자욱했다", s: 3 },
+            { t: "the Ten Commandments", k: "십계명을 받은 곳", s: 3 }, { t: "lightning and a loud trumpet", k: "번개와 큰 나팔 소리", s: 3 }, { t: "nobody could touch it", k: "아무도 손댈 수 없었다", s: 3 }
           ] },
         { w: "Rome", ko: "로마", at: "Acts 28:16", tier: 1, tags: ["city", "emperor", "prison", "letter", "soldiers"],
           tagsKo: ["성읍", "가이사", "갇힘", "편지", "군병"],
@@ -454,12 +457,12 @@ window.IMPOSTOR_BANK = {
             { t: "far away", k: "멀리 있다", s: 1 }, { t: "got a letter", k: "편지를 받았다", s: 2 }, { t: "the emperor lived there", k: "가이사가 살던 곳", s: 3 },
             { t: "an apostle in chains", k: "사도가 쇠사슬에 매였다", s: 3 }, { t: "preaching in a rented house", k: "셋집에서 전파했다", s: 3 }, { t: "the ship there was wrecked", k: "가던 배가 깨어졌다", s: 3 }
           ] },
-        { w: "Patmos", ko: "밧모", at: "Rv 1:9", tier: 2, tags: ["island", "vision", "john", "voice", "writing"],
+        { w: "Patmos", ko: "밧모", at: "Rv 1:9", tier: 2, tags: ["island", "vision", "John", "voice", "writing"],
           tagsKo: ["섬", "계시", "요한", "음성", "기록"],
           hint: "Where John saw the visions of Revelation", hintKo: "요한이 계시의 환상을 본 곳",
           clues: [
             { t: "lonely", k: "외롭다", s: 1 }, { t: "boats go there", k: "배로 간다", s: 2 }, { t: "an island", k: "섬이다", s: 3 },
-            { t: "john was there", k: "요한이 있던 곳", s: 3 }, { t: "seven letters begin there", k: "일곱 편지가 시작된 곳", s: 3 }, { t: "a voice like a trumpet", k: "나팔 같은 음성", s: 3 }
+            { t: "John was there", k: "요한이 있던 곳", s: 3 }, { t: "seven letters begin there", k: "일곱 편지가 시작된 곳", s: 3 }, { t: "a voice like a trumpet", k: "나팔 같은 음성", s: 3 }
           ] },
         { w: "Euphrates", ko: "유브라데", at: "Rv 9:14", tier: 3, tags: ["river", "water", "angels", "dried", "east"],
           tagsKo: ["강", "물", "천사", "마름", "동방"],
@@ -472,7 +475,7 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["사랑", "수고", "인내", "사도", "회개"],
           hint: "A church told to love as at first", hintKo: "처음처럼 사랑하라는 말을 들은 교회",
           clues: [
-            { t: "far away", k: "멀리 있다", s: 1 }, { t: "in asia", k: "아시아에 있다", s: 2 }, { t: "left its first love", k: "처음 사랑을 버렸다", s: 3 },
+            { t: "far away", k: "멀리 있다", s: 1 }, { t: "in Asia", k: "아시아에 있다", s: 2 }, { t: "left its first love", k: "처음 사랑을 버렸다", s: 3 },
             { t: "worked hard and endured", k: "수고하고 참았다", s: 3 }, { t: "magic books were burned", k: "마술 책을 불살랐다", s: 3 }, { t: "remember where you fell", k: "어디서 떨어졌는지 생각하라", s: 3 }
           ] },
         { w: "Philadelphia", ko: "빌라델비아", at: "Rv 3:7", tier: 1, tags: ["door", "key", "strength", "kept", "loved"],
@@ -503,19 +506,19 @@ window.IMPOSTOR_BANK = {
             { t: "far away", k: "멀리 있다", s: 1 }, { t: "told to repent", k: "회개하라 하셨다", s: 2 }, { t: "alive only in name", k: "이름만 살았다", s: 3 },
             { t: "wake up", k: "깨어나라", s: 3 }, { t: "like a thief", k: "도적같이 이르신다", s: 3 }, { t: "a few unsoiled clothes", k: "옷을 더럽히지 않은 몇 명", s: 3 }
           ] },
-        { w: "Pergamum", ko: "버가모", at: "Rv 2:12", tier: 3, tags: ["satan", "throne", "antipas", "sword", "name"],
+        { w: "Pergamum", ko: "버가모", at: "Rv 2:12", tier: 3, tags: ["Satan", "throne", "Antipas", "sword", "name"],
           tagsKo: ["사단", "위", "안디바", "검", "이름"],
           hint: "A church true to Jesus in a hard place", hintKo: "힘든 곳에서 믿음을 지킨 교회",
           clues: [
-            { t: "a city", k: "성읍", s: 1 }, { t: "got a letter", k: "편지를 받았다", s: 2 }, { t: "where satan lives", k: "사단이 거하는 곳", s: 3 },
-            { t: "antipas died there", k: "안디바가 죽임당한 곳", s: 3 }, { t: "followed balaam's teaching", k: "발람의 교훈을 지켰다", s: 3 }, { t: "a sharp two-edged sword", k: "좌우에 날 선 검", s: 3 }
+            { t: "a city", k: "성읍", s: 1 }, { t: "got a letter", k: "편지를 받았다", s: 2 }, { t: "where Satan lives", k: "사단이 거하는 곳", s: 3 },
+            { t: "Antipas died there", k: "안디바가 죽임당한 곳", s: 3 }, { t: "followed Balaam's teaching", k: "발람의 교훈을 지켰다", s: 3 }, { t: "a sharp two-edged sword", k: "좌우에 날 선 검", s: 3 }
           ] },
-        { w: "Thyatira", ko: "두아디라", at: "Rv 2:18", tier: 3, tags: ["jezebel", "service", "growing", "eyes", "faith"],
+        { w: "Thyatira", ko: "두아디라", at: "Rv 2:18", tier: 3, tags: ["Jezebel", "service", "growing", "eyes", "faith"],
           tagsKo: ["이세벨", "섬김", "나아짐", "눈", "믿음"],
           hint: "A church warned of a false teacher", hintKo: "거짓 선생을 조심하라고 들은 교회",
           clues: [
-            { t: "a city", k: "성읍", s: 1 }, { t: "in asia", k: "아시아에 있다", s: 2 }, { t: "put up with jezebel", k: "이세벨을 용납했다", s: 3 },
-            { t: "doing more than before", k: "나중 행위가 더 많다", s: 3 }, { t: "eyes like blazing fire", k: "불꽃 같은 눈", s: 3 }, { t: "hometown of lydia", k: "자주 장사 루디아의 고향", s: 3 }
+            { t: "a city", k: "성읍", s: 1 }, { t: "in Asia", k: "아시아에 있다", s: 2 }, { t: "put up with Jezebel", k: "이세벨을 용납했다", s: 3 },
+            { t: "doing more than before", k: "나중 행위가 더 많다", s: 3 }, { t: "eyes like blazing fire", k: "불꽃 같은 눈", s: 3 }, { t: "hometown of Lydia", k: "자주 장사 루디아의 고향", s: 3 }
           ] }
       ]
     },
@@ -530,14 +533,14 @@ window.IMPOSTOR_BANK = {
             { t: "shines", k: "빛난다", s: 1 }, { t: "bright", k: "밝은 빛", s: 2 }, { t: "first light of day", k: "하루의 첫 빛", s: 2 },
             { t: "seen before sunrise", k: "해 뜨기 전에 보인다", s: 3 }, { t: "heralds the dawn", k: "동틀 때를 알린다", s: 3 }, { t: "in the sky", k: "하늘에 있다", s: 1 }
           ] },
-        { w: "Alpha and Omega", ko: "알파와 오메가", tier: 1, tags: ["beginning", "end", "letters", "greek", "eternity"],
+        { w: "Alpha and Omega", ko: "알파와 오메가", tier: 1, tags: ["beginning", "end", "letters", "Greek", "eternity"],
           tagsKo: ["시작", "끝", "글자", "헬라어", "영원"],
           hint: "The A and Z of Greek, a name for Jesus", hintKo: "헬라어 첫 글자와 끝 글자인 이름",
           clues: [
-            { t: "eternal", k: "영원하신 분", s: 1 }, { t: "first and last", k: "처음과 나중", s: 2 }, { t: "starts and finishes", k: "시작하고 마치신다", s: 2 },
-            { t: "two greek letters", k: "헬라어 두 글자", s: 3 }, { t: "from start to finish", k: "처음부터 끝까지", s: 3 }, { t: "no one before him", k: "그보다 앞선 이가 없다", s: 2 }
+            { t: "eternal", k: "영원하신 분", s: 1 }, { t: "First and Last", k: "처음과 나중", s: 2 }, { t: "starts and finishes", k: "시작하고 마치신다", s: 2 },
+            { t: "two Greek letters", k: "헬라어 두 글자", s: 3 }, { t: "from start to finish", k: "처음부터 끝까지", s: 3 }, { t: "no one before him", k: "그보다 앞선 이가 없다", s: 2 }
           ] },
-        { w: "Lamb of God", ko: "하나님의 어린 양", tier: 1, tags: ["sacrifice", "animal", "passover", "gentle", "sin"],
+        { w: "Lamb of God", ko: "하나님의 어린 양", tier: 1, tags: ["sacrifice", "animal", "Passover", "gentle", "sin"],
           tagsKo: ["희생", "동물", "유월절", "온유", "죄"],
           hint: "What John the Baptist called Jesus", hintKo: "세례 요한이 예수님을 부른 이름",
           clues: [
@@ -565,7 +568,7 @@ window.IMPOSTOR_BANK = {
             { t: "celebration", k: "축하", s: 1 }, { t: "wedding", k: "혼인", s: 2 }, { t: "feast", k: "잔치", s: 2 },
             { t: "comes for his beloved", k: "사랑하는 이를 데리러 온다", s: 3 }, { t: "she waits for him", k: "그녀가 기다린다", s: 3 }, { t: "oil lamps ready", k: "등과 기름을 준비한다", s: 3 }
           ] },
-        { w: "Root of David", ko: "다윗의 뿌리", tier: 3, tags: ["david", "root", "lineage", "plant", "king"],
+        { w: "Root of David", ko: "다윗의 뿌리", tier: 3, tags: ["David", "root", "lineage", "plant", "king"],
           tagsKo: ["다윗", "뿌리", "혈통", "식물", "왕"],
           hint: "It ties Jesus to Israel's great king", hintKo: "예수님을 이스라엘의 큰 왕과 잇는 말",
           clues: [
@@ -579,19 +582,19 @@ window.IMPOSTOR_BANK = {
             { t: "truthful", k: "진실하다", s: 1 }, { t: "agreement", k: "동의", s: 2 }, { t: "said at the end", k: "끝에 하는 말", s: 3 },
             { t: "so be it", k: "그렇게 되기를", s: 3 }, { t: "seals the prayer", k: "기도를 맺는다", s: 3 }, { t: "faithful witness", k: "충성된 증인", s: 2 }
           ] },
-        { w: "Son of God", ko: "하나님의 아들", tier: 1, tags: ["son", "father", "heaven", "beloved", "divine"],
+        { w: "Son of God", ko: "하나님의 아들", tier: 1, tags: ["Son", "Father", "heaven", "beloved", "divine"],
           tagsKo: ["아들", "아버지", "하늘", "사랑", "신성"],
           hint: "What Peter said about who Jesus is", hintKo: "베드로가 예수님은 누구신지 고백한 말",
           clues: [
             { t: "heaven", k: "하늘", s: 1 }, { t: "beloved", k: "사랑받는 분", s: 2 }, { t: "divine", k: "신성", s: 2 },
-            { t: "the father's own", k: "아버지께 속한 분", s: 2 }, { t: "only begotten", k: "독생자", s: 3 }, { t: "voice from heaven", k: "하늘에서 난 소리", s: 3 }
+            { t: "the Father's own", k: "아버지께 속한 분", s: 2 }, { t: "only begotten", k: "독생자", s: 3 }, { t: "voice from heaven", k: "하늘에서 난 소리", s: 3 }
           ] },
-        { w: "Immanuel", ko: "임마누엘", tier: 2, tags: ["name", "birth", "presence", "prophecy", "hebrew"],
+        { w: "Immanuel", ko: "임마누엘", tier: 2, tags: ["name", "birth", "presence", "prophecy", "Hebrew"],
           tagsKo: ["이름", "탄생", "함께하심", "예언", "히브리어"],
           hint: "The name Isaiah gave for a child to come", hintKo: "이사야가 전한, 태어날 아기의 이름",
           clues: [
-            { t: "present", k: "함께 계신다", s: 1 }, { t: "hebrew", k: "히브리어", s: 2 }, { t: "name from prophecy", k: "예언에 나온 이름", s: 2 },
-            { t: "god with us", k: "하나님이 우리와 함께", s: 3 }, { t: "born of a virgin", k: "처녀에게서 나셨다", s: 3 }, { t: "a sign to ahaz", k: "아하스에게 준 징조", s: 3 }
+            { t: "present", k: "함께 계신다", s: 1 }, { t: "Hebrew", k: "히브리어", s: 2 }, { t: "name from prophecy", k: "예언에 나온 이름", s: 2 },
+            { t: "God with us", k: "하나님이 우리와 함께", s: 3 }, { t: "born of a virgin", k: "처녀에게서 나셨다", s: 3 }, { t: "a sign to Ahaz", k: "아하스에게 준 징조", s: 3 }
           ] },
         { w: "True Witness", ko: "참된 증인", tier: 3, tags: ["witness", "truth", "testimony", "faithful", "court"],
           tagsKo: ["증인", "진실", "증거", "충성", "법정"],
@@ -634,26 +637,26 @@ window.IMPOSTOR_BANK = {
             { t: "golden", k: "금으로 입혔다", s: 1 }, { t: "fragrance", k: "향기", s: 2 }, { t: "smoke", k: "연기", s: 2 },
             { t: "prayers rising", k: "기도가 올라간다", s: 2 }, { t: "burned morning and evening", k: "아침저녁으로 태운다", s: 3 }, { t: "before the veil", k: "휘장 앞", s: 3 }
           ] },
-        { w: "Consecrated Bread", ko: "진설병", tier: 3, tags: ["bread", "table", "twelve", "priests", "sabbath"],
+        { w: "Consecrated Bread", ko: "진설병", tier: 3, tags: ["bread", "table", "twelve", "priests", "Sabbath"],
           tagsKo: ["떡", "상", "열둘", "제사장", "안식일"],
           hint: "It lay before God in the tent all week", hintKo: "성막에서 한 주 내내 차려 둔 음식",
           clues: [
             { t: "holy", k: "거룩하다", s: 1 }, { t: "on a golden table", k: "금으로 싼 상 위에", s: 2 }, { t: "set in two rows", k: "두 줄로 놓는다", s: 2 },
-            { t: "twelve loaves", k: "열두 덩이", s: 3 }, { t: "eaten by priests", k: "제사장이 먹는다", s: 3 }, { t: "fresh every sabbath", k: "안식일마다 새것으로", s: 3 }
+            { t: "twelve loaves", k: "열두 덩이", s: 3 }, { t: "eaten by priests", k: "제사장이 먹는다", s: 3 }, { t: "fresh every Sabbath", k: "안식일마다 새것으로", s: 3 }
           ] },
-        { w: "Aaron’s Staff", ko: "아론의 지팡이", tier: 3, tags: ["rod", "almond", "budded", "aaron", "sign"],
+        { w: "Aaron’s Staff", ko: "아론의 지팡이", tier: 3, tags: ["rod", "almond", "budded", "Aaron", "sign"],
           tagsKo: ["막대기", "살구", "싹", "아론", "표징"],
           hint: "It bloomed to show God's chosen priest", hintKo: "택하신 제사장을 보이려 꽃핀 것",
           clues: [
             { t: "rod", k: "막대기", s: 2 }, { t: "wooden", k: "나무로 되었다", s: 1 }, { t: "budded overnight", k: "하룻밤에 싹이 났다", s: 3 },
             { t: "almonds", k: "살구 열매", s: 3 }, { t: "a sign to rebels", k: "패역한 자에 대한 표징", s: 3 }, { t: "kept as a reminder", k: "간직하여 기억하게 한다", s: 2 }
           ] },
-        { w: "Two Tablet Stones", ko: "두 돌판", tier: 1, tags: ["law", "moses", "covenant", "stone", "commands"],
+        { w: "Two Tablet Stones", ko: "두 돌판", tier: 1, tags: ["law", "Moses", "covenant", "stone", "commands"],
           tagsKo: ["율법", "모세", "언약", "돌", "명령"],
           hint: "What God wrote the commandments on", hintKo: "하나님이 십계명을 새기신 것",
           clues: [
             { t: "commands to keep", k: "지켜야 할 명령", s: 1 }, { t: "law", k: "율법", s: 2 }, { t: "written on both sides", k: "양면에 글자가 있다", s: 2 },
-            { t: "given to moses", k: "모세가 받았다", s: 3 }, { t: "finger of god", k: "하나님이 친히 쓰셨다", s: 3 }, { t: "kept in the ark", k: "궤 안에 있다", s: 3 }
+            { t: "given to Moses", k: "모세가 받았다", s: 3 }, { t: "finger of God", k: "하나님이 친히 쓰셨다", s: 3 }, { t: "kept in the ark", k: "궤 안에 있다", s: 3 }
           ] },
         { w: "Cherubim", ko: "그룹", tier: 2, tags: ["angels", "wings", "gold", "guardians", "ark"],
           tagsKo: ["천사", "날개", "금", "지킴", "궤"],
@@ -673,8 +676,8 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["빛", "금", "교회", "일곱", "기름"],
           hint: "Jesus stands among them in a vision", hintKo: "환상에서 예수님이 그 사이에 서신 것",
           clues: [
-            { t: "light", k: "빛", s: 1 }, { t: "in the holy place", k: "성소에 있다", s: 2 }, { t: "can be removed", k: "옮겨질 수 있다", s: 2 },
-            { t: "the churches", k: "교회들", s: 3 }, { t: "he walks among them", k: "그 사이로 다니신다", s: 3 }, { t: "john turned and saw", k: "요한이 돌이켜 보았다", s: 3 }
+            { t: "light", k: "빛", s: 1 }, { t: "in the Holy Place", k: "성소에 있다", s: 2 }, { t: "can be removed", k: "옮겨질 수 있다", s: 2 },
+            { t: "the churches", k: "교회들", s: 3 }, { t: "he walks among them", k: "그 사이로 다니신다", s: 3 }, { t: "John turned and saw", k: "요한이 돌이켜 보았다", s: 3 }
           ] },
         { w: "Holy Place", ko: "성소", tier: 2, tags: ["room", "priest", "bread", "light", "sacred"],
           tagsKo: ["방", "제사장", "떡", "빛", "거룩"],
@@ -697,11 +700,11 @@ window.IMPOSTOR_BANK = {
             { t: "precious", k: "귀하다", s: 1 }, { t: "a reminder", k: "기억하게 한다", s: 2 }, { t: "kept for generations", k: "대대로 간수한다", s: 2 },
             { t: "bread from heaven", k: "하늘에서 내린 양식", s: 3 }, { t: "holds one omer", k: "한 오멜을 채웠다", s: 3 }, { t: "inside the ark", k: "궤 속에 있다", s: 3 }
           ] },
-        { w: "God", ko: "하나님", tier: 1, tags: ["creator", "holy", "glory", "presence", "father"],
+        { w: "God", ko: "하나님", tier: 1, tags: ["Creator", "holy", "glory", "presence", "Father"],
           tagsKo: ["창조주", "거룩", "영광", "임재", "아버지"],
           hint: "He told Moses to build the tabernacle", hintKo: "모세에게 성막을 지으라고 하신 분",
           clues: [
-            { t: "holy", k: "거룩하시다", s: 1 }, { t: "father", k: "아버지", s: 2 }, { t: "creator", k: "창조하신 분", s: 2 },
+            { t: "holy", k: "거룩하시다", s: 1 }, { t: "Father", k: "아버지", s: 2 }, { t: "Creator", k: "창조하신 분", s: 2 },
             { t: "dwells among his people", k: "백성 가운데 거하신다", s: 3 }, { t: "his glory filled it", k: "영광이 가득했다", s: 3 }, { t: "spoke from above the ark", k: "궤 위에서 말하신다", s: 3 }
           ] }
       ]
@@ -714,15 +717,15 @@ window.IMPOSTOR_BANK = {
           tagsKo: ["성", "하늘", "신부", "내려옴", "영광"],
           hint: "Where God will live with his people", hintKo: "하나님이 백성과 함께 사실 곳",
           clues: [
-            { t: "glorious", k: "영광스럽다", s: 1 }, { t: "god dwells there", k: "하나님이 거기 거하신다", s: 2 }, { t: "no more tears", k: "눈물이 없는 곳", s: 2 },
+            { t: "glorious", k: "영광스럽다", s: 1 }, { t: "God dwells there", k: "하나님이 거기 거하신다", s: 2 }, { t: "no more tears", k: "눈물이 없는 곳", s: 2 },
             { t: "comes down from heaven", k: "하늘에서 내려온다", s: 3 }, { t: "prepared as a bride", k: "신부처럼 단장했다", s: 3 }, { t: "laid out square", k: "네모가 반듯하다", s: 3 }
           ] },
-        { w: "Mount Zion", ko: "시온 산", tier: 2, tags: ["mountain", "city", "god", "gathering", "height"],
+        { w: "Mount Zion", ko: "시온 산", tier: 2, tags: ["mountain", "city", "God", "gathering", "height"],
           tagsKo: ["산", "성", "하나님", "모임", "높음"],
           hint: "Where the Lamb stands in John's vision", hintKo: "요한의 환상에서 어린 양이 서신 곳",
           clues: [
             { t: "promised", k: "약속된 곳", s: 1 }, { t: "holy hill", k: "거룩한 언덕", s: 2 }, { t: "heights", k: "높은 곳", s: 2 },
-            { t: "where god gathers his own", k: "하나님이 백성을 모으시는 곳", s: 2 }, { t: "city on a hill", k: "언덕 위의 성", s: 2 }, { t: "the lamb stands there", k: "어린 양이 서 계신다", s: 3 }
+            { t: "where God gathers his own", k: "하나님이 백성을 모으시는 곳", s: 2 }, { t: "city on a hill", k: "언덕 위의 성", s: 2 }, { t: "the Lamb stands there", k: "어린 양이 서 계신다", s: 3 }
           ] },
         { w: "Tree of Life", ko: "생명나무", tier: 1, tags: ["tree", "fruit", "leaves", "healing", "river"],
           tagsKo: ["나무", "열매", "잎사귀", "치료", "강"],
@@ -752,19 +755,19 @@ window.IMPOSTOR_BANK = {
             { t: "each a pearl", k: "하나하나가 진주다", s: 3 }, { t: "named for the tribes", k: "지파들의 이름이 있다", s: 3 }, { t: "angels at each", k: "천사가 하나씩 있다", s: 3 },
             { t: "never shut", k: "닫히지 않는다", s: 3 }, { t: "three on each side", k: "사방에 셋씩 있다", s: 3 }, { t: "names written on them", k: "이름이 쓰여 있다", s: 2 }
           ] },
-        { w: "Throne of God", ko: "하나님의 보좌", tier: 1, tags: ["throne", "god", "worship", "centre", "glory"],
+        { w: "Throne of God", ko: "하나님의 보좌", tier: 1, tags: ["throne", "God", "worship", "centre", "glory"],
           tagsKo: ["보좌", "하나님", "경배", "중심", "영광"],
           hint: "The seat of the one who rules heaven", hintKo: "하늘에서 다스리시는 분의 자리",
           clues: [
             { t: "glory", k: "영광", s: 1 }, { t: "worship", k: "경배", s: 2 }, { t: "seat", k: "앉는 자리", s: 2 },
-            { t: "centre of the city", k: "성의 중심", s: 2 }, { t: "the lamb is there", k: "어린 양이 계신다", s: 3 }, { t: "a rainbow around it", k: "무지개가 둘렀다", s: 3 }
+            { t: "centre of the city", k: "성의 중심", s: 2 }, { t: "the Lamb is there", k: "어린 양이 계신다", s: 3 }, { t: "a rainbow around it", k: "무지개가 둘렀다", s: 3 }
           ] },
         { w: "Temple of God", ko: "하나님의 성전", tier: 2, tags: ["temple", "worship", "presence", "city", "dwelling"],
           tagsKo: ["성전", "경배", "임재", "성", "거처"],
           hint: "Where people went to worship", hintKo: "사람들이 예배하러 가던 곳",
           clues: [
             { t: "dwelling", k: "거처", s: 2 }, { t: "worship", k: "경배", s: 2 }, { t: "his presence fills it", k: "임재가 가득하다", s: 2 },
-            { t: "no building needed", k: "건물이 필요 없다", s: 3 }, { t: "not seen in the city", k: "성안에 보이지 않는다", s: 2 }, { t: "the lamb is it", k: "어린 양이 바로 이것", s: 3 }
+            { t: "no building needed", k: "건물이 필요 없다", s: 3 }, { t: "not seen in the city", k: "성안에 보이지 않는다", s: 2 }, { t: "the Lamb is it", k: "어린 양이 바로 이것", s: 3 }
           ] },
         { w: "Twelve Foundations", ko: "열두 기초석", tier: 3, tags: ["foundations", "twelve", "apostles", "stones", "wall"],
           tagsKo: ["기초", "열둘", "사도", "보석", "성벽"],
@@ -773,18 +776,18 @@ window.IMPOSTOR_BANK = {
             { t: "jewels", k: "보석", s: 2 }, { t: "under the wall", k: "성벽 아래", s: 2 }, { t: "precious stones", k: "귀한 돌들", s: 2 },
             { t: "names of the apostles", k: "사도들의 이름", s: 3 }, { t: "the city's base", k: "성을 받친다", s: 2 }, { t: "every kind of gem", k: "각색 보석", s: 3 }
           ] },
-        { w: "The Bride", ko: "신부", tier: 2, tags: ["bride", "wife", "lamb", "prepared", "city"],
+        { w: "The Bride", ko: "신부", tier: 2, tags: ["bride", "wife", "Lamb", "prepared", "city"],
           tagsKo: ["신부", "아내", "어린 양", "단장", "성"],
           hint: "God's people, as a woman being married", hintKo: "결혼하는 여자에 빗댄 하나님의 백성",
           clues: [
             { t: "beloved", k: "사랑받는 이", s: 1 }, { t: "prepared", k: "단장했다", s: 2 }, { t: "wedding", k: "혼인", s: 2 },
-            { t: "wife of the lamb", k: "어린 양의 아내", s: 3 }, { t: "dressed in fine linen", k: "세마포를 입었다", s: 3 }, { t: "righteous acts", k: "옳은 행실", s: 3 }
+            { t: "wife of the Lamb", k: "어린 양의 아내", s: 3 }, { t: "dressed in fine linen", k: "세마포를 입었다", s: 3 }, { t: "righteous acts", k: "옳은 행실", s: 3 }
           ] },
         { w: "New Heaven New Earth", ko: "새 하늘 새 땅", tier: 2, tags: ["creation", "promise", "sea", "righteousness", "vision"],
           tagsKo: ["창조", "약속", "바다", "의", "환상"],
           hint: "What God makes at the end of Revelation", hintKo: "마지막에 하나님이 지으시는 세상",
           clues: [
-            { t: "promised", k: "약속된 것", s: 1 }, { t: "john saw it", k: "요한이 보았다", s: 2 }, { t: "no more death", k: "다시 사망이 없다", s: 2 },
+            { t: "promised", k: "약속된 것", s: 1 }, { t: "John saw it", k: "요한이 보았다", s: 2 }, { t: "no more death", k: "다시 사망이 없다", s: 2 },
             { t: "no more sea", k: "바다가 다시 없다", s: 3 }, { t: "the first passed away", k: "처음 것은 없어졌다", s: 3 }, { t: "righteousness dwells there", k: "의가 거하는 곳", s: 3 }
           ] },
         { w: "Barn", ko: "곳간", tier: 3, tags: ["harvest", "wheat", "storage", "parable", "gathering"],
@@ -800,12 +803,12 @@ window.IMPOSTOR_BANK = {
       id: "signs",
       name: "Mysteries, Plagues & Blessings", nameKo: "비밀과 재앙과 복",
       words: [
-        { w: "Seven Seals", ko: "일곱 인", tier: 2, tags: ["seals", "scroll", "lamb", "opened", "seven"],
+        { w: "Seven Seals", ko: "일곱 인", tier: 2, tags: ["seals", "scroll", "Lamb", "opened", "seven"],
           tagsKo: ["인", "책", "어린 양", "떼심", "일곱"],
           hint: "What keeps the scroll in heaven shut", hintKo: "하늘의 책을 열지 못하게 하는 것",
           clues: [
             { t: "broken", k: "떼어진다", s: 2 }, { t: "on the scroll", k: "책에 있다", s: 2 }, { t: "opened one by one", k: "하나씩 열린다", s: 3 },
-            { t: "only the lamb could", k: "어린 양만 하실 수 있다", s: 3 }, { t: "each brings an event", k: "하나마다 일이 일어난다", s: 2 }, { t: "in the right hand", k: "오른손에 있다", s: 3 }
+            { t: "only the Lamb could", k: "어린 양만 하실 수 있다", s: 3 }, { t: "each brings an event", k: "하나마다 일이 일어난다", s: 2 }, { t: "in the right hand", k: "오른손에 있다", s: 3 }
           ] },
         { w: "Seven Trumpets", ko: "일곱 나팔", tier: 2, tags: ["trumpets", "angels", "sound", "judgements", "heaven"],
           tagsKo: ["나팔", "천사", "소리", "심판", "하늘"],
@@ -821,19 +824,19 @@ window.IMPOSTOR_BANK = {
             { t: "golden", k: "금으로 되었다", s: 1 }, { t: "wrath", k: "진노", s: 2 }, { t: "poured out on the earth", k: "땅에 쏟는다", s: 3 },
             { t: "full of plagues", k: "재앙이 가득하다", s: 3 }, { t: "emptied one by one", k: "하나씩 비운다", s: 2 }, { t: "it is done", k: "다 되었다", s: 3 }
           ] },
-        { w: "Right to eat from Tree of Life", ko: "생명나무의 과실을 먹을 권세", tier: 2, tags: ["fruit", "paradise", "reward", "ephesus", "promise"],
+        { w: "Right to eat from Tree of Life", ko: "생명나무의 과실을 먹을 권세", tier: 2, tags: ["fruit", "paradise", "reward", "Ephesus", "promise"],
           tagsKo: ["열매", "낙원", "상급", "에베소", "약속"],
           hint: "A promise to Ephesus about a garden", hintKo: "에베소가 받은, 동산에 대한 약속",
           clues: [
             { t: "reward", k: "상급", s: 1 }, { t: "fruit", k: "열매", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "in the paradise of god", k: "하나님의 낙원에 있다", s: 3 }, { t: "the church in ephesus", k: "에베소 교회", s: 3 }, { t: "for those with washed robes", k: "두루마기를 빤 자들", s: 3 }
+            { t: "in the paradise of God", k: "하나님의 낙원에 있다", s: 3 }, { t: "the church in Ephesus", k: "에베소 교회", s: 3 }, { t: "for those with washed robes", k: "두루마기를 빤 자들", s: 3 }
           ] },
-        { w: "Crown of Life", ko: "생명의 면류관", tier: 1, tags: ["head", "faithful", "reward", "smyrna", "promise"],
+        { w: "Crown of Life", ko: "생명의 면류관", tier: 1, tags: ["head", "faithful", "reward", "Smyrna", "promise"],
           tagsKo: ["머리", "충성", "상급", "서머나", "약속"],
           hint: "The prize promised to faithful Smyrna", hintKo: "충성하는 서머나에 약속된 상",
           clues: [
             { t: "honour", k: "영예", s: 1 }, { t: "worn on the head", k: "머리에 쓴다", s: 2 }, { t: "for the faithful", k: "충성한 자를 위한 것", s: 2 },
-            { t: "faithful until death", k: "죽도록 충성한 자에게", s: 3 }, { t: "the church in smyrna", k: "서머나 교회", s: 3 }, { t: "after the trial", k: "시험을 견딘 뒤에", s: 3 }
+            { t: "faithful until death", k: "죽도록 충성한 자에게", s: 3 }, { t: "the church in Smyrna", k: "서머나 교회", s: 3 }, { t: "after the trial", k: "시험을 견딘 뒤에", s: 3 }
           ] },
         { w: "Hidden Manna", ko: "감추었던 만나", tier: 2, tags: ["manna", "hidden", "food", "reward", "heaven"],
           tagsKo: ["만나", "감춤", "양식", "상급", "하늘"],
@@ -842,11 +845,11 @@ window.IMPOSTOR_BANK = {
             { t: "bread", k: "떡", s: 2 }, { t: "sweet", k: "달다", s: 2 }, { t: "food from heaven", k: "하늘에서 온 양식", s: 2 },
             { t: "kept in secret", k: "비밀히 간직되었다", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 3 }, { t: "a golden jar held it", k: "금 항아리에 담겼다", s: 3 }
           ] },
-        { w: "Not be hurt at all by the Second Death", ko: "둘째 사망의 해를 받지 아니함", tier: 3, tags: ["safety", "fire", "resurrection", "smyrna", "promise"],
+        { w: "Not be hurt at all by the Second Death", ko: "둘째 사망의 해를 받지 아니함", tier: 3, tags: ["safety", "fire", "resurrection", "Smyrna", "promise"],
           tagsKo: ["안전", "불", "부활", "서머나", "약속"],
           hint: "Smyrna's promise about the last judgment", hintKo: "서머나가 받은, 심판에 대한 약속",
           clues: [
-            { t: "safe", k: "안전하다", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in smyrna", k: "서머나 교회", s: 2 },
+            { t: "safe", k: "안전하다", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in Smyrna", k: "서머나 교회", s: 2 },
             { t: "lake of fire", k: "불못", s: 3 }, { t: "first resurrection", k: "첫째 부활", s: 3 }, { t: "no power over them", k: "그들을 다스리지 못한다", s: 3 }
           ] },
         { w: "White Stone", ko: "흰 돌", tier: 2, tags: ["stone", "white", "name", "reward", "hidden"],
@@ -856,67 +859,67 @@ window.IMPOSTOR_BANK = {
             { t: "small", k: "작다", s: 1 }, { t: "reward", k: "상급", s: 2 }, { t: "given to the overcomer", k: "이기는 자에게 준다", s: 3 },
             { t: "a new name on it", k: "새 이름이 쓰여 있다", s: 3 }, { t: "only the receiver knows", k: "받는 자만 안다", s: 3 }, { t: "with the hidden manna", k: "감추었던 만나와 함께", s: 2 }
           ] },
-        { w: "Iron Scepter", ko: "철장", tier: 2, tags: ["authority", "nations", "rule", "thyatira", "promise"],
+        { w: "Iron Scepter", ko: "철장", tier: 2, tags: ["authority", "nations", "rule", "Thyatira", "promise"],
           tagsKo: ["권세", "만국", "다스림", "두아디라", "약속"],
           hint: "A king's rod, promised to Thyatira", hintKo: "두아디라에 약속된, 왕의 지팡이",
           clues: [
             { t: "strong", k: "강하다", s: 1 }, { t: "authority", k: "권세", s: 2 }, { t: "held in the hand", k: "손에 잡는다", s: 2 },
-            { t: "rules the nations", k: "만국을 다스린다", s: 3 }, { t: "breaks pottery", k: "질그릇을 깨뜨린다", s: 3 }, { t: "the church in thyatira", k: "두아디라 교회", s: 3 }
+            { t: "rules the nations", k: "만국을 다스린다", s: 3 }, { t: "breaks pottery", k: "질그릇을 깨뜨린다", s: 3 }, { t: "the church in Thyatira", k: "두아디라 교회", s: 3 }
           ] },
-        { w: "Morning Star", ko: "새벽 별", tier: 2, tags: ["light", "sky", "reward", "thyatira", "promise"],
+        { w: "Morning Star", ko: "새벽 별", tier: 2, tags: ["light", "sky", "reward", "Thyatira", "promise"],
           tagsKo: ["빛", "하늘", "상급", "두아디라", "약속"],
           hint: "A light promised to Thyatira's victors", hintKo: "두아디라의 이기는 이가 받을 빛",
           clues: [
             { t: "shines", k: "빛난다", s: 1 }, { t: "in the sky", k: "하늘에 있다", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "seen before sunrise", k: "해 뜨기 전에 보인다", s: 3 }, { t: "the church in thyatira", k: "두아디라 교회", s: 3 }, { t: "with authority over nations", k: "만국을 다스리는 권세와 함께", s: 3 }
+            { t: "seen before sunrise", k: "해 뜨기 전에 보인다", s: 3 }, { t: "the church in Thyatira", k: "두아디라 교회", s: 3 }, { t: "with authority over nations", k: "만국을 다스리는 권세와 함께", s: 3 }
           ] },
-        { w: "Dressed in White", ko: "흰 옷을 입음", tier: 2, tags: ["clothing", "clean", "worthy", "sardis", "promise"],
+        { w: "Dressed in White", ko: "흰 옷을 입음", tier: 2, tags: ["clothing", "clean", "worthy", "Sardis", "promise"],
           tagsKo: ["의복", "깨끗함", "합당함", "사데", "약속"],
           hint: "How faithful Sardis walks with Jesus", hintKo: "사데의 신실한 이들이 다니는 모습",
           clues: [
             { t: "clean", k: "깨끗하다", s: 1 }, { t: "robe", k: "두루마기", s: 2 }, { t: "walk with him", k: "그와 함께 다닌다", s: 2 },
-            { t: "never soiled", k: "더럽히지 않았다", s: 3 }, { t: "washed in the blood", k: "피에 씻었다", s: 3 }, { t: "the church in sardis", k: "사데 교회", s: 3 }
+            { t: "never soiled", k: "더럽히지 않았다", s: 3 }, { t: "washed in the blood", k: "피에 씻었다", s: 3 }, { t: "the church in Sardis", k: "사데 교회", s: 3 }
           ] },
-        { w: "Name written in the Book of Life", ko: "생명책에 기록된 이름", tier: 1, tags: ["record", "lamb", "judgement", "sardis", "promise"],
+        { w: "Name written in the Book of Life", ko: "생명책에 기록된 이름", tier: 1, tags: ["record", "Lamb", "judgement", "Sardis", "promise"],
           tagsKo: ["명단", "어린 양", "심판", "사데", "약속"],
           hint: "What Jesus' own people have in heaven", hintKo: "예수님께 속한 사람이 하늘에 가진 것",
           clues: [
-            { t: "known in heaven", k: "하늘에서 안다", s: 1 }, { t: "belongs to the lamb", k: "어린 양에게 속한다", s: 2 }, { t: "the church in sardis", k: "사데 교회", s: 2 },
+            { t: "known in heaven", k: "하늘에서 안다", s: 1 }, { t: "belongs to the Lamb", k: "어린 양에게 속한다", s: 2 }, { t: "the church in Sardis", k: "사데 교회", s: 2 },
             { t: "never blotted out", k: "지워지지 않는다", s: 3 }, { t: "may enter the city", k: "성에 들어간다", s: 3 }, { t: "searched at the judgement", k: "심판 때 찾아본다", s: 3 }
           ] },
-        { w: "Pillar in the Temple of God", ko: "하나님 성전의 기둥", tier: 2, tags: ["building", "strength", "overcomer", "philadelphia", "promise"],
+        { w: "Pillar in the Temple of God", ko: "하나님 성전의 기둥", tier: 2, tags: ["building", "strength", "overcomer", "Philadelphia", "promise"],
           tagsKo: ["건물", "든든함", "이기는 자", "빌라델비아", "약속"],
           hint: "Philadelphia's promise: a lasting place", hintKo: "빌라델비아가 받을, 떠나지 않는 자리",
           clues: [
             { t: "firm", k: "든든하다", s: 1 }, { t: "holds up a building", k: "건물을 받친다", s: 2 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 },
-            { t: "never goes out again", k: "다시 나가지 않는다", s: 3 }, { t: "the church in philadelphia", k: "빌라델비아 교회", s: 3 }, { t: "three names on it", k: "세 가지가 쓰인다", s: 3 }
+            { t: "never goes out again", k: "다시 나가지 않는다", s: 3 }, { t: "the church in Philadelphia", k: "빌라델비아 교회", s: 3 }, { t: "three names on it", k: "세 가지가 쓰인다", s: 3 }
           ] },
-        { w: "Name of God, New Jerusalem, and Jesus’ new name written on him", ko: "하나님의 이름과 새 예루살렘의 이름과 예수님의 새 이름이 기록됨", tier: 3, tags: ["identity", "three", "city", "philadelphia", "promise"],
+        { w: "Name of God, New Jerusalem, and Jesus’ new name written on him", ko: "하나님의 이름과 새 예루살렘의 이름과 예수님의 새 이름이 기록됨", tier: 3, tags: ["identity", "three", "city", "Philadelphia", "promise"],
           tagsKo: ["신분", "셋", "성", "빌라델비아", "약속"],
           hint: "A sign of belonging, for Philadelphia", hintKo: "빌라델비아가 받을, 주께 속한 표시",
           clues: [
-            { t: "identity", k: "신분", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in philadelphia", k: "빌라델비아 교회", s: 2 },
+            { t: "identity", k: "신분", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "the church in Philadelphia", k: "빌라델비아 교회", s: 2 },
             { t: "three of them together", k: "셋이 함께 있다", s: 3 }, { t: "given to the pillar", k: "기둥이 받는다", s: 3 }, { t: "a city coming down", k: "내려오는 성", s: 3 }
           ] },
-        { w: "Right to sit on Jesus’ throne", ko: "예수님의 보좌에 함께 앉을 권세", tier: 2, tags: ["reigning", "father", "overcomer", "laodicea", "promise"],
+        { w: "Right to sit on Jesus’ throne", ko: "예수님의 보좌에 함께 앉을 권세", tier: 2, tags: ["reigning", "Father", "overcomer", "Laodicea", "promise"],
           tagsKo: ["왕노릇", "아버지", "이기는 자", "라오디게아", "약속"],
           hint: "The last promise to the seven churches", hintKo: "일곱 교회가 받은 마지막 약속",
           clues: [
             { t: "honour", k: "영예", s: 1 }, { t: "for the overcomer", k: "이기는 자를 위한 것", s: 2 }, { t: "reign with him", k: "그와 더불어 왕노릇", s: 2 },
-            { t: "the church in laodicea", k: "라오디게아 교회", s: 3 }, { t: "just as he overcame", k: "그가 이기신 것같이", s: 3 }, { t: "as with his father", k: "아버지와 하신 것같이", s: 3 }
+            { t: "the church in Laodicea", k: "라오디게아 교회", s: 3 }, { t: "just as he overcame", k: "그가 이기신 것같이", s: 3 }, { t: "as with his Father", k: "아버지와 하신 것같이", s: 3 }
           ] },
-        { w: "Mystery of the 7 Stars 7 Golden Lampstands", ko: "일곱 별과 일곱 금 촛대의 비밀", tier: 3, tags: ["churches", "angels", "hand", "patmos", "vision"],
+        { w: "Mystery of the 7 Stars 7 Golden Lampstands", ko: "일곱 별과 일곱 금 촛대의 비밀", tier: 3, tags: ["churches", "angels", "hand", "Patmos", "vision"],
           tagsKo: ["교회", "사자", "손", "밧모", "환상"],
           hint: "Jesus explains John's first vision", hintKo: "요한의 첫 환상을 예수님이 푸신 것",
           clues: [
-            { t: "explained", k: "풀어 주셨다", s: 1 }, { t: "john saw it", k: "요한이 보았다", s: 2 }, { t: "he walks among them", k: "그 사이로 다니신다", s: 2 },
-            { t: "in his right hand", k: "오른손에 있다", s: 3 }, { t: "angels and churches", k: "사자와 교회", s: 3 }, { t: "seen on patmos", k: "밧모 섬에서 보았다", s: 3 }
+            { t: "explained", k: "풀어 주셨다", s: 1 }, { t: "John saw it", k: "요한이 보았다", s: 2 }, { t: "he walks among them", k: "그 사이로 다니신다", s: 2 },
+            { t: "in his right hand", k: "오른손에 있다", s: 3 }, { t: "angels and churches", k: "사자와 교회", s: 3 }, { t: "seen on Patmos", k: "밧모 섬에서 보았다", s: 3 }
           ] },
         { w: "Mystery of the Beast with 7 Heads and 10 Horns", ko: "일곱 머리와 열 뿔 가진 짐승의 비밀", tier: 3, tags: ["scarlet", "woman", "kings", "abyss", "war"],
           tagsKo: ["붉은 빛", "여자", "왕", "무저갱", "싸움"],
           hint: "An angel explains the enemy to John", hintKo: "천사가 요한에게 설명한 원수",
           clues: [
-            { t: "astonishing", k: "기이하다", s: 1 }, { t: "scarlet", k: "붉은 빛", s: 2 }, { t: "wars against the lamb", k: "어린 양과 싸운다", s: 2 },
+            { t: "astonishing", k: "기이하다", s: 1 }, { t: "scarlet", k: "붉은 빛", s: 2 }, { t: "wars against the Lamb", k: "어린 양과 싸운다", s: 2 },
             { t: "a woman rides it", k: "여자가 탔다", s: 3 }, { t: "mountains and kings", k: "산과 왕", s: 3 }, { t: "out of the abyss", k: "무저갱에서 올라온다", s: 3 }
           ] },
         { w: "Mystery of the Last 7th Trumpet", ko: "마지막 일곱째 나팔의 비밀", tier: 3, tags: ["sound", "angel", "heaven", "kingdom", "prophets"],
@@ -924,7 +927,7 @@ window.IMPOSTOR_BANK = {
           hint: "God's plan, completed at the last signal", hintKo: "마지막 신호에 이루어지는 하나님의 뜻",
           clues: [
             { t: "sound", k: "소리", s: 1 }, { t: "an angel sounds it", k: "천사가 분다", s: 2 }, { t: "it will be accomplished", k: "이루어진다", s: 2 },
-            { t: "told to the prophets", k: "선지자들에게 전하셨다", s: 3 }, { t: "loud voices in heaven", k: "하늘에 큰 음성들", s: 3 }, { t: "kingdom of our lord", k: "우리 주의 나라", s: 3 }
+            { t: "told to the prophets", k: "선지자들에게 전하셨다", s: 3 }, { t: "loud voices in heaven", k: "하늘에 큰 음성들", s: 3 }, { t: "kingdom of our Lord", k: "우리 주의 나라", s: 3 }
           ] }
       ]
     }
@@ -938,21 +941,21 @@ window.IMPOSTOR_BANK = {
     { w: "Mercy Seat", ko: "속죄소", tier: 2, tags: ["gold", "lid", "atonement", "cherubim", "blood"], tagsKo: ["금", "덮개", "속죄", "그룹", "피"] },
     { w: "Holy of Holies", ko: "지성소", tier: 2, tags: ["room", "innermost", "priest", "once", "sacred"], tagsKo: ["방", "가장 안쪽", "제사장", "한 번", "거룩"] },
     { w: "Bronze Altar", ko: "놋제단", tier: 2, tags: ["altar", "bronze", "sacrifice", "fire", "courtyard"], tagsKo: ["제단", "놋", "제사", "불", "뜰"] },
-    { w: "Table of Showbread", ko: "진설병 상", tier: 3, tags: ["table", "bread", "twelve", "priests", "sabbath"], tagsKo: ["식탁", "떡", "열둘", "제사장", "안식일"] },
+    { w: "Table of Showbread", ko: "진설병 상", tier: 3, tags: ["table", "bread", "twelve", "priests", "Sabbath"], tagsKo: ["식탁", "떡", "열둘", "제사장", "안식일"] },
     { w: "Laver", ko: "물두멍", tier: 3, tags: ["bronze", "water", "washing", "priests", "basin"], tagsKo: ["놋", "물", "씻음", "제사장", "대야"] },
-    { w: "Aaron's Rod", ko: "아론의 지팡이", tier: 3, tags: ["rod", "almond", "budded", "aaron", "sign"], tagsKo: ["막대기", "살구", "싹", "아론", "표징"] },
-    { w: "Ten Commandments", ko: "십계명", tier: 1, tags: ["stone", "law", "moses", "tablets", "commands"], tagsKo: ["돌", "율법", "모세", "돌판", "명령"] },
+    { w: "Aaron's Rod", ko: "아론의 지팡이", tier: 3, tags: ["rod", "almond", "budded", "Aaron", "sign"], tagsKo: ["막대기", "살구", "싹", "아론", "표징"] },
+    { w: "Ten Commandments", ko: "십계명", tier: 1, tags: ["stone", "law", "Moses", "tablets", "commands"], tagsKo: ["돌", "율법", "모세", "돌판", "명령"] },
     { w: "Breastplate", ko: "흉패", tier: 3, tags: ["priest", "stones", "twelve", "chest", "gold"], tagsKo: ["제사장", "보석", "열둘", "가슴", "금"] },
     { w: "New Jerusalem", ko: "새 예루살렘", tier: 1, tags: ["city", "heaven", "bride", "descending", "holy"], tagsKo: ["성", "하늘", "신부", "내려옴", "거룩"] },
     { w: "River of Life", ko: "생명수 강", tier: 2, tags: ["river", "water", "throne", "clear", "life"], tagsKo: ["강", "물", "보좌", "맑음", "생명"] },
     { w: "Jasper Wall", ko: "벽옥 성곽", tier: 3, tags: ["wall", "jasper", "stone", "city", "great"], tagsKo: ["성벽", "벽옥", "보석", "성", "크고 높음"] },
     { w: "Golden Street", ko: "황금 길", tier: 3, tags: ["street", "gold", "transparent", "city", "walking"], tagsKo: ["길", "금", "투명", "성", "걸음"] },
-    { w: "Two Witnesses", ko: "두 증인", tier: 2, tags: ["witnesses", "two", "prophecy", "sackcloth", "jerusalem"], tagsKo: ["증인", "둘", "예언", "베옷", "예루살렘"] },
+    { w: "Two Witnesses", ko: "두 증인", tier: 2, tags: ["witnesses", "two", "prophecy", "sackcloth", "Jerusalem"], tagsKo: ["증인", "둘", "예언", "베옷", "예루살렘"] },
     { w: "New Name", ko: "새 이름", tier: 3, tags: ["name", "new", "written", "forehead", "identity"], tagsKo: ["이름", "새것", "기록", "이마", "신분"] },
-    { w: "Book of Life", ko: "생명책", tier: 1, tags: ["book", "life", "names", "lamb", "judgement"], tagsKo: ["책", "생명", "이름", "어린 양", "심판"] },
-    { w: "Seal of God", ko: "하나님의 인", tier: 2, tags: ["seal", "forehead", "servants", "protection", "god"], tagsKo: ["인", "이마", "종", "보호", "하나님"] },
+    { w: "Book of Life", ko: "생명책", tier: 1, tags: ["book", "life", "names", "Lamb", "judgement"], tagsKo: ["책", "생명", "이름", "어린 양", "심판"] },
+    { w: "Seal of God", ko: "하나님의 인", tier: 2, tags: ["seal", "forehead", "servants", "protection", "God"], tagsKo: ["인", "이마", "종", "보호", "하나님"] },
     { w: "The Harvest", ko: "추수", tier: 2, tags: ["harvest", "earth", "ripe", "angels", "sickle"], tagsKo: ["추수", "땅", "익음", "천사", "낫"] },
-    { w: "Firstfruits", ko: "처음 익은 열매", tier: 3, tags: ["firstfruits", "lamb", "redeemed", "multitude", "offering"], tagsKo: ["첫 소산", "어린 양", "구속", "무리", "제물"] },
+    { w: "Firstfruits", ko: "처음 익은 열매", tier: 3, tags: ["firstfruits", "Lamb", "redeemed", "multitude", "offering"], tagsKo: ["첫 소산", "어린 양", "구속", "무리", "제물"] },
     { w: "144,000", ko: "십사만 사천", tier: 2, tags: ["number", "sealed", "tribes", "multitude", "standing"], tagsKo: ["수", "인맞음", "지파", "무리", "서 있음"] }
   ]
 };

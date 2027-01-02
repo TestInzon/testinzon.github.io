@@ -8,7 +8,7 @@
    4. The sound of the place: surf at the sea, small waves at the lake, falls and wind on the Mountain, the brook in the village; the loudest wins, and only one is ever heard.
    Everything here is this device's own: nothing of it goes over the wire. Three draws at most, and none while nothing of it is in reach. */
 import { THREE } from './impostor-3d/stage.js';
-import { drinks } from './world-well.js?v=2.1182.0';
+import { drinks } from './world-well.js?v=2.1183.0';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, rnd = i => { const s = Math.sin(i * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 /* ── numbers without a picture (tests/check-v2-finds.js) ── */
 export const SKIP = { most: 13, first: 7, beat: .17, hop: k => 4.2 * .86 ** k, high: k => .72 * .84 ** k, long: k => .46 * .94 ** k };
