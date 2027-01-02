@@ -2010,7 +2010,7 @@ html[data-theme="dark"] .recap-row:not(.is-me).bdg-on{ --glint:rgba(255,226,138,
   50%{ opacity:1; transform:scale(1.25); } }
 #stageRoot[data-stage="round"] #stageMain > .panel,
 #stageRoot[data-stage="recite"] #stageMain > .panel{
-  animation:sdLiveGlow 2.8s ease-in-out infinite; }
+  animation:sdLiveGlow 2.8s steps(7, jump-none) infinite; }   /* in small steps (v2.1170.0): a shadow that changes with every picture has the whole panel painted anew sixty times a second, beside the 3D scenes. Nobody sees the steps, five a second are enough */
 @keyframes sdLiveGlow{
   0%, 100%{ box-shadow:var(--shadow), 0 0 0 0 rgba(0,100,209,0), 0 0 0 0 rgba(0,100,209,0); }
   50%{ box-shadow:var(--shadow), 0 0 0 3px var(--live-glow), 0 0 22px 2px var(--live-glow-soft); } }

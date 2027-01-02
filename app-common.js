@@ -230,21 +230,25 @@ window.TPGL = (function(){
     // breathe(): has this piece of work held the page long enough? Then its turn, else straight on. A page out of sight has all the time.
     breather: function(ms){ let t0 = performance.now(); return function(){ if (performance.now() - t0 < (ms || 6)) return null; return new Promise(function(go){ const c = new MessageChannel(); c.port1.onmessage = function(){ c.port1.close(); t0 = performance.now(); go(); }; if (document.hidden) c.port2.postMessage(0); else setTimeout(function(){ c.port2.postMessage(0); }, 1); }); }; },
     // all that is known about the shaders so far, asked a few at a time: true once every one has been asked
-    asked: function(r, ms){ const t0 = performance.now(), l = r.info.programs || []; for (const p of l){ if (p.__asked) continue; if (!p.isReady()) return false; p.getUniforms(); p.getAttributes(); p.__asked = true; if (performance.now() - t0 > (ms || 5)) return false; } return true; },
+    asked: function(r, ms){ const t0 = performance.now(), l = r.info.programs || []; /* none while another is still being put together: the question waits behind it (v2.1170.0) */ if (!l.every(function(p){ return p.__asked || p.isReady(); })) return false; for (const p of l){ if (p.__asked) continue; p.getUniforms(); p.getAttributes(); p.__asked = true; if (performance.now() - t0 > (ms || 5)) return false; } return true; },
     // Shapes and pictures reach the chip with the first picture they are in: hundreds at once, and the page waits. So each part is drawn once ahead by itself,
     // into a few dots nobody sees (T: a render target with the screen's own colours), also what only shows later. The scene is left as it was.
     handOver: async function(r, scene, cam, T, gone){
-      const all = [], breathe = TPGL.breather(5), eye = cam.clone(), ON = 31; eye.layers.set(ON);
+      const all = [], breathe = TPGL.breather(5), eye = cam.clone(), ON = 31, sun = r.shadowMap.autoUpdate; eye.layers.set(ON);
       await Promise.race([Promise.all(unpack(mapsOf(scene))), new Promise(function(go){ setTimeout(go, 3000); })]); if (gone && gone()) return;
       scene.updateMatrixWorld(true); scene.traverse(function(o){ if (o.isLight) o.layers.enable(ON); else if (o.isMesh || o.isPoints || o.isLine || o.isSprite) all.push(o); });
+      r.shadowMap.needsUpdate = true;      // the shadows once, with the first part: with every part, the chip drew everybody's shadow some hundred times (v2.1170.0)
       for (const o of all){
-        if (gone && gone()) break; const up = []; for (let p = o; p; p = p.parent) if (!p.visible){ up.push(p); p.visible = true; }
+        if (gone && gone()) break; r.shadowMap.autoUpdate = false; const up = []; for (let p = o; p; p = p.parent) if (!p.visible){ up.push(p); p.visible = true; }
         const cut = o.frustumCulled, was = r.getRenderTarget(), auto = scene.matrixWorldAutoUpdate; o.frustumCulled = false; o.layers.enable(ON); scene.matrixWorldAutoUpdate = false;
         try { r.setRenderTarget(T); r.render(scene, eye); } finally { r.setRenderTarget(was); scene.matrixWorldAutoUpdate = auto; o.layers.disable(ON); o.frustumCulled = cut; up.forEach(function(p){ p.visible = false; }); }
         const w = breathe(); if (w) await w;
       }
-      scene.traverse(function(o){ if (o.isLight) o.layers.disable(ON); });
+      r.shadowMap.autoUpdate = sun; scene.traverse(function(o){ if (o.isLight) o.layers.disable(ON); });
     },
+    // A scene that runs gives up its shadows (v2.1170.0): the sun's shadow camera looks elsewhere from now on, in the same direction, so nothing casts one and nothing has to
+    // look one up. Switching shadows off instead has every surface's shader put together anew, in the middle of a picture: a second of nothing on a slow laptop.
+    unshade: function(sun){ if (sun.__away) return; sun.__away = true; sun.position.y -= 9e3; sun.target.position.y -= 9e3; sun.shadow.needsUpdate = true; },
     // A window over the page draws a scene of its own (the ring of characters, avatar3d.js): whatever stands behind it
     // waits, so that the one looked at has the chip to itself. only(null): everybody again.
     only: function(r){ front = r || null; },

@@ -14,6 +14,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1170.0] — 2027-01-02 AEDT — Impostor's ending always plays, on slow laptops too
+
+- **The owner, after a real round on a friend's laptop with a graphics chip inside its processor:** "good thing her impostor played 3D animations the whole way ! until the ending celebration page either stuck or not playing but I do see Roo up in the sky", and: "for slower devices this game MUST be optimised", "avoid freezing at all costs"
+- **What it was:** three things on top of each other, found by playing whole rounds on a slowed down computer
+  - once the scenes before it came late, the ending was a single still picture, for good (v2.521.0), taken in the middle of everybody's jump
+  - or it ran, and when its pictures came late it skipped to the last one and showed about two a second from then on. What it did to become lighter, switching its shadows off, held the picture up for a whole second by itself
+  - the soft glow round the panel of a round (since v2.26.0) had the whole panel painted anew sixty times a second, beside the 3D, and took the chip from it
+- **Now:**
+  - the ending always moves. Before its first picture it measures what this device can do, and leaves out the blur, the shadows, the crowd or some sharpness right away, and nothing of that makes it stand still any more
+  - where 3D is too slow all the same, hangs or is taken away by the computer, a drawn ending takes its place within a few seconds: the place as a picture, the side that won hopping, the others beside it, paper from above. Ultra low and devices without 3D have it too; they had no celebration there before
+  - a picture that is meant to stand still (less movement) has everybody's feet on the ground
+  - it is made in small pieces, and no other scene is made beside it
+  - the glow goes in small steps nobody sees, in all four games
+  - the winners' podium of the other games, the race and Stamp's film give up their shadows without a stop too
+- **Prevention:** tests/ending-goes.mjs plays the ending on a pretend graphics chip (tests/slow-chip.mjs): slow, slower in the middle, hanging, taken away, none, and on four sizes without 3D in both languages. No running scene may switch its shadows off for every surface. tests/still-round.mjs lets a drawn ending take its place once, as every other ending does; My house may weigh 2 KB more
+- **Status:** For only13. The laptop itself and real phones untried. No Firebase change
+
 ## ⚡ [2.1169.0] — 2027-01-02 AEDT — The games' lobbies and rounds no longer stand still
 - **Why:** the owner, 2 January: "avoid freezing at all costs". After 13 Universe the games were next, on a computer slowed down four times and without a graphics chip
 - **The notice that offers Ultra low** looked for a free place on the whole screen in one go, every 0.4 seconds, and did so only on devices that were slow already: up to 0.46 seconds each time. It looks at a few places a picture now and goes on where it was

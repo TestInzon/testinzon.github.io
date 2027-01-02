@@ -22,6 +22,7 @@ var CROWD = 700, ONE = 5800, PHOTO = 7200;   // the same marks as in podium3d-sc
 /* Impostor: when each shot of its ending begins, in ms (podium3d-side.js). Two bars to four in its music, 144 beats a minute:
    every cut falls on a bar (tools/win-music.py). first: they are there; the last picture is held as long as anybody looks. */
 var BAR = 5000 / 3;
+var WAIT = 10000, LATE = 2200;      // Impostor's ending: how long it may be made behind the curtain, and how long the picture may stand still, before the drawn one takes over
 function beats(win){
   var T = { open: 0, walk: 2600, wait: 5200, first: 7200 }, at = function(n){ return Math.round(T.first + n * BAR); };
   T.behind = at(2); T.faces = at(3); if (win === "wolf"){ T.bow = at(5); T.party = at(6); T.one = at(8); T.photo = at(9); } else { T.party = at(5); T.one = at(7); T.photo = at(8); }
@@ -101,8 +102,8 @@ function names(o, ids){ var a = ids.map(function(id){ return label(o, id); }); r
 function open(host, o){
   if (now && now.key === o.key && now.host === host) return now;
   close();
-  if (!ok() || !host) return null;
-  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm() || !!o.still, first: o.at[1], one: o.side ? o.side.beats.one : o.at[1] + ONE, photo: o.side ? o.side.beats.photo : o.at[1] + PHOTO, frames: 0, slow: 0 };
+  if (!host || !ok() && !o.side) return null;      // Impostor: without 3D its ending is drawn
+  var S = now = { key: o.key, host: host, o: o, shift: 0, dead: false, heard: {}, calm: calm(), first: o.at[1], one: o.side ? o.side.beats.one : o.at[1] + ONE, photo: o.side ? o.side.beats.photo : o.at[1] + PHOTO, gaps: [], from: 0 };
   var n = o.order.length;
   host.classList.add("p3-on");
   var box = S.box = el("p3" + (S.calm ? " p3-calm" : ""), host); box.setAttribute("data-place", o.place);
@@ -115,27 +116,32 @@ function open(host, o){
   if (!S.calm){ S.skip = el("p3-skip", box, t("skip"), "button"); S.skip.type = "button"; S.skip.addEventListener("click", function(){ skip(); }); }
   S.lang = lang(); S.label();
   /* one device's own clock (Impostor, whose film ends at its own moment on each): it starts with the first picture */
-  if (o.local){ S.t0 = 0; o.clock = function(){ return S.t0 ? performance.now() - S.t0 : 0; }; S.wait = performance.now() + 20000; }
+  if (!ok()){ drawn(S, "no 3D"); return S; }
+  if (o.local){ S.t0 = 0; o.clock = function(){ return S.t0 ? performance.now() - S.t0 : 0; }; S.wait = performance.now() + (o.weary ? .6 : 1) * Podium3D.wait; }      // weary: the scenes before it came down to one picture a shot. It used to be a single still picture then, for good, somebody in mid air (v2.1170.0); the lightest scene is tried, and measured
+ 
   var born = o.clock(), slim = lite();
   // too late for the winner's own moment: the flat podium takes over
   S.until = S.calm ? 1e12 : Math.max(S.first - 900, born + 1600);
   var make = o.side ? side : steps;
   make(S, slim, n).then(function(scene){
     if (!scene) return;
-    if (S.dead){ scene.dispose(); return; }
+    if (S.dead || S.drawn){ scene.dispose(); return; }
     // The chip gets its instructions ready by itself; the page stays alive meanwhile, behind the curtain (v2.424.0)
-    S.near = true; scene.compile(); var end = performance.now() + 8000;
-    return new Promise(function(go){ (function look(){ if (S.dead || scene.compiled() || performance.now() > end) go(); else setTimeout(look, 30); })(); }).then(function(){
-      if (S.dead){ scene.dispose(); return; }
-      if (!scene.compiled()){ scene.dispose(); flat(S); return; }
-      return Promise.resolve(scene.ahead && !S.calm ? scene.ahead(S.view.clientWidth, S.view.clientHeight, o.side ? null : function(){ return o.clock() < S.until - 900; }) : 0).then(function(){
-        if (S.dead){ scene.dispose(); return; }
+    if (!o.side) S.near = true; scene.compile(); var end = performance.now() + Podium3D.wait;
+    return new Promise(function(go){ (function look(){ if (S.dead || S.drawn || scene.compiled() || performance.now() > end) go(); else setTimeout(look, 30); })(); }).then(function(){
+      if (S.dead || S.drawn){ scene.dispose(); return; }
+      if (!scene.compiled()){ scene.dispose(); S.why = "the chip isn't ready"; flat(S); return; }
+      return Promise.resolve(scene.ahead && !S.calm ? scene.ahead(S.view.clientWidth, S.view.clientHeight, o.side ? null : function(){ return o.clock() < S.until - 900; }, Podium3D.keep) : 0).then(function(well){
+        S.took = scene.took;
+        if (S.dead || S.drawn){ scene.dispose(); return; }
+        if (o.side && well === false){ scene.dispose(); S.why = "too slow"; flat(S); return; }
         S.scene = scene; S.view.appendChild(scene.canvas); size(S);
         if (!S.raf) loop(S);
       });
     });
   }).catch(function(e){ if (window.console && console.warn) console.warn("podium3d", e); flat(S); });
   if (window.ResizeObserver){ S.ro = new ResizeObserver(function(){ size(S); }); S.ro.observe(S.view); }
+  watch(S);
   loop(S);
   return S;
 }
@@ -169,15 +175,15 @@ function side(S, slim, n){
   var o = S.o, d = o.side, rect = S.view.getBoundingClientRect(), get = function(f, k){ return import(f + V).catch(function(e){ if (k > 2 || S.dead) throw e; return new Promise(function(go){ setTimeout(go, 700 * (k + 1)); }).then(function(){ return get(f, k + 1); }); }); };
   return Promise.all([get("./podium3d-side.js", 0), get("./podium3d-impostor.js", 0), get("./characters3d.js", 0)]).then(function(m){
     return m[1].ready(d.place).then(function(here){
-      if (S.dead) return null;
+      if (S.dead || S.drawn) return null;
       if (!here){ S.why = "no place"; throw new Error("the place " + d.place + " is not here"); }
       // the film's last pictures first: it stands still while this is being made. A slow chip gets a second chance, with the simple scene
-      return TPGL.quiet(6000).then(function(free){ if (free || S.dead) return free; slim = true; return TPGL.quiet(9000); });
+      return TPGL.quiet(6000).then(function(free){ if (free || S.dead || S.drawn) return free; slim = true; return TPGL.quiet(9000); });
     }).then(function(free){
-      if (S.dead || free === null) return null;
+      if (S.dead || S.drawn || free === null) return null;
       if (!free){ S.why = "the chip hangs"; flat(S); return null; }
       S.box.setAttribute("data-place", d.place);
-      return m[0].make({ win: d.win, won: d.won, lost: d.lost, beats: d.beats, order: o.order, people: o.people, place: m[1].room(d.place), dress: function(c){ m[1].dress(c, d.place, slim); }, gone: function(){ return S.dead; },
+      return m[0].make({ win: d.win, won: d.won, lost: d.lost, beats: d.beats, order: o.order, people: o.people, place: m[1].room(d.place), dress: function(c){ m[1].dress(c, d.place, slim); }, gone: function(){ return S.dead || S.drawn; },
         character: function(id, c){ if (slim || n > 6 && c.detail !== "full" || window.innerWidth < 700 && n > 4) c.detail = "light"; return m[2].loadCharacter(id, c); }, lite: slim, calm: S.calm, narrow: rect.width < rect.height * 1.05 });
     });
   });
@@ -195,12 +201,13 @@ function loop(S){
   var at = performance.now();
   try { frame(S, at); } catch(e){ if (window.console && console.warn) console.warn("podium3d", e); flat(S); return; }
   if (S.dead) return;
-  if (S.calm || S.weak) S.timer = setTimeout(function(){ loop(S); }, S.calm ? 250 : 400);
+  if (S.calm || S.drawn) S.timer = setTimeout(function(){ loop(S); }, 250);
   else S.raf = requestAnimationFrame(function(){ loop(S); });
 }
 function frame(S, at){
   var e = time(S), o = S.o;
   if (S.lang !== lang()){ S.lang = lang(); S.label(); S.capKey = ""; S.curtain.firstChild.textContent = t(o.side ? "dark" : "soon"); if (S.skip) S.skip.textContent = t("skip"); }
+  if (S.drawn){ if (S.host.offsetParent === null){ S.gone = S.gone || at; if (at - S.gone > 2500) close(); } else S.gone = 0; sideWords(S, e); fits(S); return; }
   if (!S.scene){ if (!S.near && (o.local ? at > S.wait : e > S.until) && !S.skipped && !Podium3D.keep) flat(S); else words(S, e); return; }
   if (o.local && !S.t0) S.t0 = at;
   if (!S.shown){ S.shown = true; S.box.classList.add("p3-ready"); S.lastAt = 0; }
@@ -208,8 +215,8 @@ function frame(S, at){
   if (S.host.offsetParent === null) { S.lastAt = 0; S.gone = S.gone || at; if (at - S.gone > 2500) close(); return; }
   S.gone = 0;
   if (S.calm){ var still = e >= S.one ? "one" : "podium"; if (S.still !== still){ S.still = still; S.scene.draw(e); } }
-  else S.scene.draw(e);
-  words(S, e); if (!S.calm) sounds(S, e); pace(S, at);
+  else if (S.scene.draw(e) !== false) pace(S, at);
+  words(S, e); if (!S.calm) sounds(S, e);
 }
 /* the names, in the page's own letters: crisp on every screen, right in both languages */
 function words(S, e){
@@ -247,7 +254,7 @@ function words(S, e){
 /* Impostor: which side won, when it is there and once more under the last picture, with how it happened. Everybody's name
    stands over their head in that picture, and nowhere before it: nobody is picked out. */
 function sideWords(S, e){
-  var d = S.o.side, key = S.calm ? (e >= S.one ? "end" : "won") : e >= S.photo - 250 ? "end" : e >= S.first + 260 && e < d.beats.behind - 150 ? "won" : "", id = key + S.lang;
+  var d = S.o.side, key = S.drawn ? "end" : S.calm ? (e >= S.one ? "end" : "won") : e >= S.photo - 250 ? "end" : e >= S.first + 260 && e < d.beats.behind - 150 ? "won" : "", id = key + S.lang;
   if (S.wordKey !== id){
     S.wordKey = id; S.box.setAttribute("data-win", d.win); S.one.textContent = ""; S.one.classList.toggle("on", !!key);
     if (key){ el("p3-head", S.one, t(d.head)); if (key === "end") el("p3-how", S.one, t(d.how)); }
@@ -275,22 +282,58 @@ function sounds(S, e){
   cue("party", f + 3900, function(){ clip("cheer", .5 * v); clip("boom", .4 * v); });
   cue("photo", f + PHOTO, function(){ clip("i3-win-end", .7 * v); clip("cheer", .45 * v); var T = sfx(); if (T && T.play) try { T.play("tick"); } catch(x){} });
 }
-/* too slow to enjoy: first a lighter picture, then a slow slide show, or the
-   flat podium if the winner hasn't been shown yet */
+/* Too slow to enjoy: one thing less at a time (lighter() in the scenes), by the gap between two pictures that were really drawn. The middle one counts, so
+   one stop says nothing. When nothing is left to take away and it is a slide show all the same, the drawn ending takes over, at once. It used to jump to the last
+   picture and go on at two and a half a second, for good (the owner, 2 January 2027, on a friend's laptop: "the ending celebration page either stuck or not
+   playing but I do see Roo up in the sky", v2.1170.0). */
 function pace(S, at){
-  if (S.calm || S.weak) return;
-  if (S.lastAt){ var d = at - S.lastAt; if (d < 2000){ S.frames++; S.slow += d; } }
-  S.lastAt = at;
-  if (S.frames < 14) return;
-  var avg = S.slow / S.frames; S.frames = 0; S.slow = 0; S.fps = Math.round(1000 / avg);
-  if (Podium3D.keep) return;
-  var held = window.TPGL && TPGL.held && TPGL.held(); if (held && avg > 170) S.lighter = 2;      // what was picked in Settings is kept, but nobody waits for a slide show
-  if (avg > 48 && !S.lighter && !held){ S.lighter = 1; S.scene.lighter(); }
-  else if (avg > 60 && S.lighter === 1 && !held){ S.lighter = 2; S.scene.lighter(); }
-  else if (avg > 170 && S.lighter){ if (S.o.side) { S.weak = true; skip(); } else if (time(S) < S.first - 300) flat(S); else S.weak = true; }   // Impostor: straight to everybody together
+  var last = S.drewAt; S.drewAt = at; if (S.calm || Podium3D.keep || !last) return;
+  S.gaps.push(Math.min(1000, at - last)); var n = S.gaps.length; if (n < 9 && (n < 3 || S.gaps.reduce(function(a, b){ return a + b; }) < 1200)) return;
+  var mid = S.gaps.slice().sort(function(a, b){ return a - b; })[n >> 1], held = window.TPGL && TPGL.held && TPGL.held(); S.gaps = []; S.fps = Math.round(1000 / mid);
+  if (mid <= (held ? 90 : 48)){ S.tries = 0; return; }      // what was picked in Settings is kept, as long as it moves
+  if (mid > 500){ S.why = "too slow"; flat(S); return; }      // one or two pictures a second: nothing that could be left out makes up for that
+  var less = S.scene.lighter() !== false; while (less && mid > 170 && S.scene.lighter() !== false);      // a slide show already: all of it at once
+  if (less){ S.lighter = (S.lighter || 0) + 1; S.drewAt = 0; S.tries = 0; return; }
+  if (mid > 170 && (S.tries = (S.tries || 0) + 1) > 1){ S.why = "too slow"; flat(S); }
+}
+/* Whatever stops the picture (a chip that doesn't answer any more, or is taken away by the computer), nobody is left with somebody in mid air. */
+function watch(S){
+  var n = 0;
+  S.eye = setInterval(function(){
+    if (S.dead || S.drawn || S.calm || !S.shown){ n = 0; return; }
+    if (document.hidden || S.host.offsetParent === null || Podium3D.keep){ n = 0; S.drewAt = 0; S.gaps = []; return; }      // nobody looks: nothing is drawn
+    if (S.scene && S.scene.lost && S.scene.lost()){ S.why = "the chip was taken away"; flat(S); return; }
+    if (S.seen !== S.drewAt){ S.seen = S.drewAt; n = 0; return; }
+    if (++n * 250 >= LATE){ S.why = "the picture stands still"; flat(S); }
+  }, 250);
+}
+/* as large as everybody fits in with their names, over the words: on a phone held either way, with two or with ten */
+function fits(S){
+  var hall = S.hall, w = S.view.clientWidth - 20, h = S.view.clientHeight - S.one.offsetHeight - 34, key = w + "x" + h, d = S.o.side; if (!hall || S.fitted === key || w < 60) return; S.fitted = key;
+  var won = d.won.length, lost = d.lost.length, town = d.win === "town", size = 190, small = 0;
+  function rows(list){ var out = [], at = 0, high = 0; list.forEach(function(x){ var wide = Math.max(x[0], 64) + 10; if (at && at + wide > w + 10){ out.push(high); at = high = 0; } at += wide; high = Math.max(high, x[1]); }); if (at) out.push(high); return out; }
+  function many(n, one, high){ var l = []; while (n--) l.push([one, high]); return l; }
+  for (; size > 34; size -= 3){ small = Math.max(32, Math.round(size * (town ? .74 : .6))); var a = many(won, size, size * 1.25 + 24), b = many(lost, small, small + 26), all = town ? rows(a.concat(b)) : rows(a).concat(rows(b)); if (all.reduce(function(x, y){ return x + y + 6; }, 0) <= h) break; }
+  hall.style.setProperty("--d", size + "px"); hall.style.setProperty("--l", small + "px"); hall.style.bottom = S.one.offsetHeight + 22 + "px";
+}
+/* Impostor's ending without 3D: the place as a picture, the side that won on its stage, the others beside it, paper from above. Only the style sheet moves it, so it runs
+   on anything, and a page that stops for a moment never leaves anybody in the air for good. */
+function drawn(S, why){
+  if (S.dead || S.drawn) return;
+  var o = S.o, d = o.side, town = d.win === "town"; S.drawn = true; S.why = why || S.why || ""; clearInterval(S.eye);
+  if (S.scene) try { S.scene.dispose(); } catch(e){} S.scene = null; S.view.textContent = "";
+  if (window.console && console.info) console.info("podium3d: the ending is drawn, " + S.why);
+  var face = function(id, i, side){ var p = o.people[id], q = el("p3-doll" + (p.me ? " me" : ""), side); q.style.setProperty("--i", i); q.innerHTML = "<span class=\"p3-hop\">" + avatarHTML(p) + "</span><small class=\"p3-tag on" + (p.me ? " me" : "") + "\">" + label(o, id) + "</small>"; };
+  var room = el("p3-room", S.view); room.style.backgroundImage = "url(\"assets/places/" + d.place + (town ? "-day" : "-night") + (S.view.clientHeight > S.view.clientWidth ? "-tall" : "") + ".webp" + V + "\")";
+  var hall = S.hall = el("p3-hall", S.view), won = el("p3-won", hall), lost = d.lost.length ? el("p3-lost", hall) : null;
+  d.won.forEach(function(id, i){ face(id, i, won); }); if (lost) d.lost.forEach(function(id, i){ face(id, i, lost); });
+  var paper = el("p3-paper", S.view); for (var i = 0; i < 26; i++) el("", paper, "", "i").style.cssText = "left:" + (i * 37 % 100) + "%;--c:" + ["#ffd24a", "#fff6da", town ? "#58b4ff" : "#ff4d6d", town ? "#7de0b1" : "#9a5cff", "#ff8f6b"][i % 5] + ";animation-delay:-" + (i * 7 % 50) / 10 + "s;animation-duration:" + (4 + i * 13 % 25 / 10) + "s";
+  S.box.classList.add("p3-ready", "p3-drawn"); S.shown = true; S.tags.hidden = true; if (S.skip) S.skip.classList.add("off");
+  if (!S.calm){ if (!S.heard.win) clip(town ? "i3-win-town" : "i3-win-wolf", .9); S.heard.wait = S.heard.win = true; }
+  clearTimeout(S.timer); if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; loop(S);
 }
 function skip(){
-  var S = now; if (!S || S.dead || S.skipped) return;
+  var S = now; if (!S || S.dead || S.skipped || S.drawn) return;
   S.skipped = true; S.shift = Math.max(0, S.photo + 60 - S.o.clock());
   var T = sfx(); if (T && T.stopClip) try { T.stopClip("roll"); if (S.o.side) ["i3-win-wait", "i3-win-town", "i3-win-wolf"].forEach(function(n){ T.stopClip(n); }); } catch(e){}
   if (S.o.side) clip("i3-win-end", .9);   // the last chord alone
@@ -300,17 +343,18 @@ function skip(){
 }
 function flat(S){
   if (S.dead) return;
+  if (S.o.side){ drawn(S, S.why); return; }
   var o = S.o; if (now === S) close(); if (o.onFlat) try { o.onFlat(); } catch(e){}
 }
 function close(){
   var S = now; if (!S) return;
   now = null; S.dead = true;
-  if (S.raf) cancelAnimationFrame(S.raf); clearTimeout(S.timer);
+  if (S.raf) cancelAnimationFrame(S.raf); clearTimeout(S.timer); clearInterval(S.eye);
   if (S.ro) S.ro.disconnect();
   if (S.scene) try { S.scene.dispose(); } catch(e){}
   if (S.box && S.box.parentNode) S.box.parentNode.removeChild(S.box);
   S.host.classList.remove("p3-on");
-  if (S.scene) unkeep();
+  if (S.scene || S.drawn) unkeep();
 }
 /* Fast & Victorious and Stamp the Word keep the same record of a finished
    match (groups of rows with a place, and when each place is shown). */
@@ -333,11 +377,11 @@ function round(host, x){
   var people = {}, T = beats(x.win); x.rows.forEach(function(r){ people[r.id] = { name: r.name, avatarId: r.avatarId, look: r.look || null, me: r.me }; });
   return open(host, { key: x.key, groups: [{ place: 1, ids: ids(won) }], others: ids(lost), order: ids(x.rows), people: people, at: { 1: T.first }, clock: function(){ return 0; }, local: true, place: x.place,
     side: { win: x.win, how: x.how, head: x.win === "town" ? "town" : won.length > 1 ? "wolves" : "wolf", won: ids(won), lost: ids(lost), beats: T, place: x.place },
-    still: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, onFlat: x.onEnd, onSkip: function(){} });
+    weary: !!(window.Imp3D && Imp3D.level === 0) && !Podium3D.keep, sounds: true, onFlat: x.onEnd, onSkip: function(){} });
 }
 /* how long it takes until everybody stands together, for what has to wait for that (achievements) */
 function lasts(win){ return beats(win).photo + 2600; }
 setInterval(warmRoom, 1500);
 /* keep: for tests on a computer without a graphics chip (?3d=always, as in race3d.js) */
-var Podium3D = window.Podium3D = { recap: recap, ok: ok, warm: warm, round: round, lasts: lasts, beats: beats, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
+var Podium3D = window.Podium3D = { wait: WAIT, recap: recap, ok: ok, warm: warm, round: round, lasts: lasts, beats: beats, open: open, close: close, skip: skip, active: function(){ return !!now; }, building: function(){ return !!now && !now.shown; }, state: function(){ return now; }, keep: /[?&]3d=always/.test(location.search), text: TX };
 })();

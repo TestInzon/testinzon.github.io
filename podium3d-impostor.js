@@ -44,9 +44,10 @@ function arms() { // the arms are parts 2 and 3 of the file; they turn about the
   m.customProgramCacheKey = () => 'cheering'; m.dispose = () => {}; return m;
 }
 let cloth = null;
-async function cheering(spots, small) {
+async function cheering(spots, small, rest) {
   const F = await world('folk'), g = new THREE.Group(), o = new THREE.Object3D(), sets = []; cloth = cloth || arms();
   for (let k = 0; k < 12; k++) { const mine = spots.map((p, i) => [p, i]).filter(([, i]) => i % 12 === k); if (!mine.length) continue;
+    if (rest && await rest()) return null;
     const src = shape(F, KINDS[k % 6], [COAT[(k * 3) % 8], SCARF[k % 4]], small), geo = src.clone(); geo.setAttribute('bone', new THREE.BufferAttribute(Float32Array.from(src.userData.bone), 1));
     const im = new THREE.InstancedMesh(geo, cloth, mine.length); im.frustumCulled = false; g.add(im); sets.push([im, mine]); }
   g.tick = (t, joy) => { cloth.userData.u.t.value = t; cloth.userData.u.joy.value = joy; for (const [im, mine] of sets) { mine.forEach(([p, i], n) => {
@@ -57,7 +58,7 @@ async function cheering(spots, small) {
 export function room(id) {
   return async function (o) {
     setQuality(o.lite ? 0.55 : 0.85);
-    const Y = VIEW[id] || { open: 'sky', party: 'bird', sky: [0, 14, -30, 36], size: 1 }, kit = { mat: toon({ rim: 1 }), set: toon({}), ink: null, glow: glowMat(), win: glowMat(), light: !!o.lite }, p = PLACES[id](kit), L = p.light, N = p.day || L, g = new THREE.Group(), all = new THREE.Group(); g.add(all);
+    const Y = VIEW[id] || { open: 'sky', party: 'bird', sky: [0, 14, -30, 36], size: 1 }, kit = { mat: toon({ rim: 1 }), set: toon({}), ink: null, glow: glowMat(), win: glowMat(), light: !!o.lite }, p = PLACES[id](kit); if (o.rest && await o.rest()) return null; const L = p.light, N = p.day || L, g = new THREE.Group(), all = new THREE.Group(); g.add(all);
     const K = Y.inside ? 1.55 : 1.3, Z0 = Y.inside ? -1.2 : -2.4, Y0 = -p.floor * K - 0.02, put = v => [v[0] * K, v[1] * K + Y0, v[2] * K + Z0];
     p.group.scale.setScalar(K); p.group.position.set(0, Y0, Z0); all.add(p.group);
     const paving = p.apron ? p.apron() : null; if (paving) p.group.add(paving); // ground right up to the camera, where a place has an edge
@@ -69,16 +70,16 @@ export function room(id) {
     for (let i = 0; i < n; i++) { const r = i % 2, k = Math.floor(i / 2) - (n / 2 - 1) / 2, x = k * 1.3 + r * 0.6 + (rnd(i) - 0.5) * 0.3; back.push([x, r * 0.3, o.back - 1.1 - r * 1.2 - rnd(i + 5) * 0.4 + Math.abs(x) * 0.07, -x * 0.06]); }
     for (const s of [1, -1]) for (let i = 0; i < (o.lite ? 2 : 4); i++) back.push([s * (w + 3.4 + (i % 2) * 1.1 + rnd(i) * 0.3), 0, -0.8 - Math.floor(i / 2) * 1.5, -s * 0.75]);
     for (const s of [1, -1]) for (let r = 0; r < deep; r++) for (let i = 0; i < (o.lite ? 3 : 4); i++) front.push([s * (o.aisle + i * 1.15 + (r % 2) * 0.45 + (rnd(i + r * 7 + (s + 1) * 9) - 0.5) * 0.3), 0, o.front + 2.5 + (o.lead || 0) + r * 1.35 + rnd(i * 3 + r) * 0.3, Math.PI - s * (0.1 + i * 0.05)]);
-    const A = await cheering(back, o.lite), B = await cheering(front, o.lite); g.add(A, B);
+    const A = await cheering(back, o.lite, o.rest), B = A && await cheering(front, o.lite, o.rest); if (!B) return null; g.add(A, B); let few = false;
     let was = -1; const mix = (a, b, k, c) => c.set(a).lerp(C2.set(b), k), C2 = new THREE.Color(), shot = name => { const b = Array.isArray(name) ? { ...view(5, ...name.slice(0, 6)), fog: name[6] } : p.broll[name]; return b && { fog: b.fog || [60, 400], d: b.d, away: Array.isArray(name), at: k => { const [a, q, f] = b.at(k); return { p: put(a), q: put(q), f }; } }; };
     return { group: g, clip: true, inside: !!Y.inside, far: (p.far || 160) * K, open: shot(Y.open), party: shot(Y.party), sky: { at: put(Y.sky), wide: Y.sky[3] * K, size: Y.size * K },
       /* how it is looked at: 1 from the front, 2 from behind the stage, 0 from outside; near: whether those before the stage are in the picture */
-      view(how, near) { if (how !== was) { was = how; if (p.clear) p.clear(how); far.constant = how === 1 ? o.front + 2.6 : 9e5; if (paving) paving.visible = !!how; A.visible = how === 1; } B.visible = !!how && near; },
+      view(how, near) { if (how !== was) { was = how; if (p.clear) p.clear(how); far.constant = how === 1 ? o.front + 2.6 : 9e5; if (paving) paving.visible = !!how; A.visible = how === 1 && !few; } B.visible = !!how && near && !few; },
       /* the light of this moment: day 0 to 1, dim 0 to 1 */
       light(S, day, dim) { const k = 1 - 0.55 * dim; mix(L.bg, N.bg, day, S.bg); mix(L.fog[0], N.fog, day, S.fog.color); mix(L.sky, N.sky, day, S.hemi.color); mix(L.ground, N.ground, day, S.hemi.groundColor); S.hemi.intensity = lerp(1.5, 1.9, day) * k; mix(L.key, '#fff1d2', day, S.key.color); S.key.intensity = lerp(1.9, 2.3, day) * k; mix(L.moon, N.moon, day, S.rim.color); S.rim.intensity = lerp(1.9, 1.3, day) * (1 - 0.3 * dim); },
       fog(S, out) { const f = out ? out.fog : [p.light.fog[1], p.light.fog[2]]; S.fog.near = f[0] * K; S.fog.far = f[1] * K; },
       update(t, s) { p.update(t + 40, { calm: false, dim: s.dim, day: s.day, bad: s.bad, bt: t + 40, cam: s.cam.position, vh: s.vh, out: !s.how }); if (p.cull) p.cull(s.cam); if (s.how) { if (A.visible) A.tick(t, s.calm ? 0.4 : s.joy); if (B.visible) B.tick(t + 7, s.calm ? 0.4 : s.joy); } },
-      lighter() { A.visible = false; } };
+      lighter() { few = true; A.visible = B.visible = false; } };
   };
 }
 

@@ -82,6 +82,7 @@ wait
 wait
 one node tests/freeze.mjs   # alone: 13 Universe and the pages never stand still on a slow laptop
 ( one node tests/stops.mjs; one node tests/garage-press.mjs; one node tests/house-light.mjs; one node tests/slow.mjs ) &   # and Impostor never holds the page while its table is made, nor does the garage at any press; the notice of a slow device covers nothing, and Ultra low draws no 3D
+( one node tests/ending-goes.mjs ) &   # Impostor's ending always goes on: on a slow chip, one that hangs, one that is taken away, and without 3D
 ( one node tests/furnish-fit.mjs ) &
 # a garage arranged by whoever lives there: nothing stands in anything, whatever an account says, with mouse, finger and keys
 ( one node tests/arrange.mjs ) &

@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1169.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1169.0';
-import { fit, model } from './models3d.js?v=2.1169.0';
-import { makeRoad, bump } from './race-road.js?v=2.1169.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1169.0';
-import { AIR, airOf } from './race-air.js?v=2.1169.0';
+import { loadCharacter } from './characters3d.js?v=2.1170.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1170.0';
+import { fit, model } from './models3d.js?v=2.1170.0';
+import { makeRoad, bump } from './race-road.js?v=2.1170.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1170.0';
+import { AIR, airOf } from './race-air.js?v=2.1170.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1227,9 +1227,9 @@ const camSpan = { a: 0, b: 0, ready: false }; let camLow = 0;
 const SHADE = { on: false, at: new THREE.Vector3(1e6, 0, 0), dir: new THREE.Vector3() };
 try { SHADE.on = localStorage.getItem('tp_raceShade') !== 'no' && (navigator.hardwareConcurrency || 8) > 4 && (navigator.deviceMemory || 8) > 3; } catch (e) {}
 if (new URLSearchParams(location.search).get('shade') === '1') SHADE.on = true;
-function shadeSun() { SHADE.dir.copy(sun.position).normalize(); SHADE.at.set(1e6, 0, 0); sun.castShadow = SHADE.on; if (!SHADE.on) return; const q = sun.shadow, c = q.camera, r = innerWidth < 700 ? 30 : 46; q.mapSize.setScalar(innerWidth < 700 ? 1024 : 1536); q.autoUpdate = false; q.bias = -0.0008; q.normalBias = 0.12; c.left = c.bottom = -r; c.right = c.top = r; c.near = 5; c.far = 150; c.updateProjectionMatrix(); if (!sun.target.parent) scene.add(sun.target); }
+function shadeSun() { if (sun.__away) { sun.__away = false; sun.target.position.set(0, 0, 0); } SHADE.dir.copy(sun.position).normalize(); SHADE.at.set(1e6, 0, 0); sun.castShadow = SHADE.on; if (!SHADE.on) return; const q = sun.shadow, c = q.camera, r = innerWidth < 700 ? 30 : 46; q.mapSize.setScalar(innerWidth < 700 ? 1024 : 1536); q.autoUpdate = false; q.bias = -0.0008; q.normalBias = 0.12; c.left = c.bottom = -r; c.right = c.top = r; c.near = 5; c.far = 150; c.updateProjectionMatrix(); if (!sun.target.parent) scene.add(sun.target); }
 function shade(made) { road.point((camSpan.a + camSpan.b) / 2, -4, 0, vS); if (!made && vS.distanceTo(SHADE.at) < 7) return; SHADE.at.copy(vS); sun.target.position.copy(vS); sun.position.copy(vS).addScaledVector(SHADE.dir, 75); sun.shadow.needsUpdate = true; }
-function noShade() { SHADE.on = false; sun.castShadow = false; try { localStorage.setItem('tp_raceShade', 'no'); } catch (e) {} }
+function noShade() { SHADE.on = false; window.TPGL.unshade(sun); try { localStorage.setItem('tp_raceShade', 'no'); } catch (e) {} }
 function fitCamera(dt = 1) {
   if (!road) return;
   const w = host.clientWidth || 1, h = host.clientHeight || 1; camera.aspect = w / h; camera.updateProjectionMatrix();

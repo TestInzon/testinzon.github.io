@@ -63,6 +63,28 @@ body .p3-on#gameRecap:not([hidden]), .p3-on{ padding:0 !important; border:0 !imp
 .p3-how{ display:block; margin-top:.18em; font-family:var(--font-body, inherit); font-weight:800; font-size:clamp(1rem, .8rem + 1vw, 1.5rem); line-height:1.25; letter-spacing:0; color:#FFFDF4; -webkit-text-stroke:5px #101114; paint-order:stroke fill; }
 .p3-side[data-win="wolf"] .p3-one{ color:#FFB13A; }
 
+/* Impostor's ending where 3D can't be had, or stood still (drawn() in podium3d.js) */
+.p3-room{ position:absolute; inset:-4%; background:#20305C center 62%/cover no-repeat; animation:p3Room 16s ease-in-out infinite alternate; }
+.p3-room::after{ content:""; position:absolute; inset:0; background:linear-gradient(rgba(10,14,32,0) 45%, rgba(10,14,32,.62)); }
+@keyframes p3Room{ to{ transform:scale(1.07); } }
+.p3-hall{ position:absolute; left:10px; right:10px; top:0; bottom:110px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; }      /* the sizes: fits() in podium3d.js */
+.p3-won, .p3-lost{ display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:6px 10px; }
+.p3-side[data-win="town"] .p3-hall{ flex-flow:row wrap; align-content:flex-end; align-items:flex-end; justify-content:center; gap:6px 10px; }
+.p3-side[data-win="town"] .p3-won, .p3-side[data-win="town"] .p3-lost{ display:contents; }
+.p3-doll{ --w:var(--d, 90px); position:relative; width:max(64px, var(--w)); display:flex; flex-direction:column; align-items:center; gap:3px; animation:p3Come .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay:calc(var(--i) * 70ms); }
+.p3-lost .p3-doll{ --w:var(--l, 60px); }
+.p3-hop{ display:block; width:var(--w); aspect-ratio:1; transform-origin:50% 100%; animation:p3Hop 1.15s ease-in-out infinite; animation-delay:calc(var(--i) * 130ms); }
+.p3-lost .p3-hop{ animation-name:p3Sway; animation-duration:1.7s; }
+.p3-hop .avatar-img{ display:block; width:100%; height:100%; object-fit:contain; margin:0; filter:drop-shadow(0 5px 3px rgba(8,10,24,.4)); }
+.p3-doll .p3-tag{ position:static; max-width:calc(100% + 8px); }
+@keyframes p3Come{ from{ opacity:0; transform:translateY(40px) scale(.6); } }
+@keyframes p3Hop{ 0%, 62%, 100%{ transform:none; } 8%{ transform:scale(1.07, .9); } 32%{ transform:translateY(-24%) scale(.97, 1.04); } 56%{ transform:scale(1.06, .93); } }
+@keyframes p3Sway{ 0%, 100%{ transform:rotate(-5deg); } 50%{ transform:rotate(5deg); } }
+.p3-paper{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.p3-paper i{ position:absolute; top:-18px; width:8px; height:13px; background:var(--c); animation:p3Paper 5s linear infinite; }
+@keyframes p3Paper{ to{ transform:translate3d(26px, 820px, 0) rotate(760deg); } }
+@media (prefers-reduced-motion: reduce){ .p3-paper{ display:none; } }
+.p3-calm .p3-paper{ display:none; }
 .p3-skip{ position:absolute; top:10px; right:10px; min-height:44px; margin:0; padding:0 16px; font:700 .9rem var(--font-body, inherit); color:#FFF; background:rgba(16,17,20,.72); border:2px solid rgba(255,255,255,.75); border-radius:999px; box-shadow:none; cursor:pointer; transition:opacity .25s ease; }
 .p3-skip:hover, .p3-skip:focus-visible{ background:#101114; }
 .p3-skip.off{ opacity:0; visibility:hidden; }
@@ -70,3 +92,4 @@ body .p3-on#gameRecap:not([hidden]), .p3-on{ padding:0 !important; border:0 !imp
 @media (prefers-reduced-motion: reduce){ .p3 *, .p3 *::before, .p3 *::after{ animation:none !important; transition:none !important; } }
 /* Impostor: the table steps aside while the podium stands, so one scene is drawn at a time */
 #impRoundPanel:has(#impPodium:not([hidden])) > #imp3d{ display:none; }
+#stageRoot #stageMain > #impRoundPanel:has(#impPodium:not([hidden])){ animation:none; }      /* the round is over: nothing of the panel moves beside its ending */

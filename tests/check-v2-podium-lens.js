@@ -8,7 +8,7 @@ check("the podium is drawn through it", /if \(glass\) glass\.draw\(scene, cam, l
 check("wide views stay clear: the place from far, and the whole place that celebrates", /lastShot\.party \|\| lastShot\.at < 0\) \{ seenIn = lastShot; return null; \}/.test(S));
 check("sharp as far as the farthest of all who are to be seen, and a bit more", /for \(const a of actors\) if \(a\.out\.visible\) d = Math\.max\(d, a\.out\.position\.distanceTo\(cam\.position\)\); d \+= 1\.2;/.test(S));
 check("the sharpness goes over softly within a shot", /sight\.to = seenIn === lastShot \? lerp\(sight\.to, d, 1 - Math\.exp\(-dt \* 7\)\) : d/.test(S));
-check("a slow device gives the blur up first", /function lighter\(\) \{ if \(glass\) \{ glass\.off = true; glass\.resize\(\); \}/.test(S));
+check("a slow device gives the blur up first", /const LESS = \[\(\) => \{ if \(!glass\) return false; glass\.off = true; glass\.resize\(\); return true; \},/.test(S) && /const LESS = \[\s*\(\) => !!glass,/.test(fs.readFileSync(path.join(root, "podium3d-side.js"), "utf8")));
 check("its shaders are ready before the first picture, and it is thrown away with the podium", /glass\.ready\(\)/.test(S) && /if \(glass\) glass\.dispose\(\);/.test(S));
 /* the sign-in page and Home get these ready before any game is open (ENGINE in ahead.js), and have no list that adds the numbers: so what they import says its number itself,
    or a player downloads the same file twice, once without a number and once with it */

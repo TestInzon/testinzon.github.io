@@ -13,8 +13,8 @@
      · it ends on everybody: the steps sink away and all of them run in for
        one group picture, side by side in the order of their seats. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.1169.0';
-import { lens } from './lens.js?v=2.1169.0';
+import { go, round, slow, fireworks, rising } from './podium3d-show.js?v=2.1170.0';
+import { lens } from './lens.js?v=2.1170.0';
 
 export const RISE = 0.5, BENCH = 0.85, ROW = 1.86;      // ROW: from one row of the picture to the next, so that a tail has room
 const GAP = 1.78, HEIGHTS = { 1: 2.05, 2: 1.4, 3: 0.95 };
@@ -263,7 +263,8 @@ export async function make(o) {
       else { x = p.x; z = p.z; ry = -p.x * 0.05; const u = (e - photoAt) / 1000, w = u % 3.6;
         if (u < 0) { y = p.y; pose = 'wave'; face = 'happy'; } else if (w < 1.3) { y = p.y + hop(w, 0.65, 0.75); pose = 'cheer'; face = 'laughing'; } else { y = p.y; rz = Math.sin((w - 1.3) * TAU / 1.15) * 0.1; pose = w < 2.5 ? 'cheer' : 'wave'; face = 'happy'; } }
     }
-    a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
+    if (calm) { y = e >= oneAt ? lay.one[a.id].y : s.y; rx = rz = spin = 0; }      // a picture that stands still: nobody hangs in the air
+    a.out.visible = on; a.blob.visible = on && (lite || weak > 1); if (!on) { a.fresh = true; return; }
     /* from one part to the next the body turned by up to twenty degrees in a single picture (tests/head-turn.mjs): what would be such a step is carried on and let go of softly */
     { const q = ry - (a.ry0 ?? ry), d = q - Math.round(q / TAU) * TAU, v = d / Math.max(dt, 0.004), step = !a.fresh && a.rate !== null && Math.abs(v - a.rate) * dt > 0.07; if (a.fresh || calm) a.off = a.offV = 0; else if (step) a.off = (a.off || 0) - d; a.rate = a.fresh || step ? null : v; a.ry0 = ry; if (a.off) { const s_ = ((a.offV || 0) + 9 * a.off) * dt, e_ = Math.exp(-9 * dt); a.offV = ((a.offV || 0) - 9 * s_) * e_; a.off = (a.off + s_) * e_; ry += a.off; } }
     a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
@@ -286,7 +287,7 @@ export async function make(o) {
   }
   let lastE = null;
   function draw(e) {
-    if (dead) return;
+    if (dead) return false; let there = true;
     if (calm) e = e >= oneAt ? photoAt + 900 : oneAt - 900;
     const T = calm ? 12 : (o.epoch || 0) + e / 1000, dt = lastE === null ? 0.016 : clamp((e - lastE) / 1000, 0, 0.1); lastE = e;
     for (const p in steps) { const S = steps[p], k = e / 620 - (3 - p) * 0.16; S.g.position.y = calm ? 0 : lerp(-S.s.h - 0.3, 0, back(k)); S.g.visible = e < oneAt && S.g.position.y > -S.s.h - 0.35; const u = (e - at(p) - (p === '1' ? LAND : 0)) / 1000; S.ring.visible = !calm && u > 0 && u < 0.7; if (S.ring.visible) { S.ring.scale.set(1 + u * S.s.w * 1.1, 1, 1 + u * S.s.w * 1.1); S.ring.material.opacity = 0.95 * (1 - u / 0.7); } }
@@ -299,12 +300,16 @@ export async function make(o) {
     if (dropN) { const f = actors.filter(a => a.kind === 'dolphin' && a.sp.place === 1)[0], v = f && f.u !== undefined && e > first + LAND && e < oneAt ? f.u % 4 : 9, u = v - 1.05; drops.visible = u > 0 && u < 0.8; if (drops.visible) { for (let i = 0; i < dropN; i++) { const q = i / dropN * TAU; dm.position.set(f.sp.x + Math.cos(q) * u * (1.6 + rnd(i) * 1.6), f.sp.y + 0.15 + u * (3.4 + rnd(i + 4) * 2) - u * u * 7.5, f.sp.z + Math.sin(q) * u * 1.8); dm.rotation.set(0, 0, 0); dm.scale.setScalar(1.3 - u); dm.updateMatrix(); drops.setMatrixAt(i, dm.matrix); } dm.scale.setScalar(1); drops.instanceMatrix.needsUpdate = true; } }
     const inParty = !!(lastShot && lastShot.party); up.visible = !calm && inParty; if (works) works.tick(inParty ? (e - first - 3900) / 1000 + 1.5 : 0, H * gl.getPixelRatio()); if (rise) rise.tick(inParty ? (e - first - 3900) / 1000 + 2.4 : 0);
     place.update(T, { e, joy, won, calm, cam });
-    if (!window.TPGL.awake || window.TPGL.awake(gl)) { if (glass) glass.draw(scene, cam, look(dt)); else gl.render(scene, cam); }   // a chip that hangs is given nothing more
+    if (!window.TPGL.awake || window.TPGL.awake(gl)) { if (glass) glass.draw(scene, cam, look(dt)); else gl.render(scene, cam); } else there = false;   // a chip that hangs is given nothing more
+    return there;
   }
   function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); if (glass) glass.resize(); direct(); }
   /* where a person's name goes on the screen: just over their head */
   function heads() { return actors.map(a => { if (!a.out.visible || a.run || lastShot && lastShot.party) return { id: a.id, on: false }; { const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z); } V.project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, place: a.sp.place }; }); }
-  function lighter() { if (glass) { glass.off = true; glass.resize(); } if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; key.castShadow = false; if (place.lighter) place.lighter(); }
+  /* too slow: one thing less at a time, and nothing that needs new shaders in the middle of the picture (v2.1170.0); answers whether anything was left to take away */
+  let weak = 0; const fewer = k => { const q = Math.max(0.55, Math.min(window.devicePixelRatio || 1, 1.5) * k); if (q >= px) return false; px = q; window.TPGL.size(gl, W, H, px); return true; };
+  const LESS = [() => { if (!glass) return false; glass.off = true; glass.resize(); return true; }, () => { if (lite) return false; window.TPGL.unshade(key); return true; }, () => fewer(0.7), () => { if (!place.lighter) return false; place.lighter(); return true; }, () => fewer(0.55)];
+  function lighter() { while (weak < LESS.length) if (LESS[weak++]()) return true; return false; }
   function dispose() {
     dead = true; if (place.end) try { place.end(); } catch (e) {}   // the land is shared with the race: it goes back before the rest is thrown away
     if (glass) glass.dispose();
@@ -314,5 +319,5 @@ export async function make(o) {
   }
   /* one picture of each kind of shot before anybody looks, so that no cut waits for what it shows for the first time; only while there is time */
   async function ahead(w, h, time) { if (!w || !h) return; resize(w, h); for (const e of [first + 4600, first + 900, photoAt, 200]) { if (dead || time && !time()) break; draw(e); if (!await window.TPGL.quiet(1200)) break; } lastE = null; for (const a of actors) a.fresh = true; }
-  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => { gl.compile(scene, cam); if (glass) glass.ready(); }, compiled: () => asked(gl.info.programs), info: () => gl.info.render };
+  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => { gl.compile(scene, cam); if (glass) glass.ready(); }, compiled: () => asked(gl.info.programs), lost: () => gl.getContext().isContextLost(), info: () => gl.info.render };
 }

@@ -12,7 +12,7 @@
    Everything is a function of the ending's own clock (ms), so a slow device skips pictures, not time.
    It is shown only once the results are out; it is told which side won, and nothing before that. */
 import { THREE, TAU, HP, P, merge, slab, box, ball, cyl, paint, glow, tex, soft, beam, flags, rnd, clamp, lerp, ease, easeOut, back, clearOf } from './podium3d-kit.js?v=2';
-import { plan, onBench, PARTY, BENCH, RISE, ROW, asked } from './podium3d-scene.js';
+import { plan, onBench, PARTY, BENCH, RISE, ROW } from './podium3d-scene.js';
 import { go, round, fit, now, fireworks, rising, smoke } from './podium3d-show.js';
 import { lens } from './lens.js';
 
@@ -52,6 +52,8 @@ export async function make(o) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.25, 400), glass = lite || calm ? null : lens(gl);
   if (!lite) { gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; }
   const gone = () => dead || !!(o.gone && o.gone());   // they went on while this was being built: nothing more is made
+  /* made in pieces of a few milliseconds (v2.1170.0): in one go it held the page for two seconds, behind "And the winners are..." */
+  const breathe = window.TPGL.breather ? window.TPGL.breather(6) : () => null, rest = async () => { const w = breathe(); if (w) await w; return gone(); }, leave = () => { window.TPGL.free(gl); return null; };
 
   /* where everybody stands: the winning side together on one stage, the others by it, and all of them in the last picture */
   const lay = plan([{ place: 1, ids: o.won }], [], true, o.narrow, o.order, o.narrow ? 3 : 5), step = lay.steps[0], y0 = wolf ? 1.15 : 1.0, L = { w: Math.max(step.w, wolf ? 3.6 : 3.2) + 0.5, h: y0, back: -step.d / 2 - 0.35, front: step.d / 2 + 0.35, rows: step.rows, n: o.won.length, lose: o.lost.length, ow: lay.ow, many: lay.rows };
@@ -61,8 +63,8 @@ export async function make(o) {
   /* those who lost: the caught ones beside the stage; the town, when it was fooled, before it, half on each side of the way */
   o.lost.forEach((id, i) => { const k = Math.floor(i / 2), s = sideOf(i); spot[id] = wolf ? { x: s * (0.95 + k * (o.lost.length > 6 ? 1.14 : 1.2)), y: 0, z: L.front + 3.0 + (k % 2) * 1.25 - k * 0.1, i, n: o.lost.length, turn: Math.PI - s * 0.06 * k, run: s } : { x: s * (L.w / 2 + 1.15 + k * 1.2), y: 0, z: L.front - 0.3 + k * 0.72, i, n: o.lost.length, turn: -s * 0.45, run: s }; });
 
-  const place = await o.place({ lite, half: L.w / 2, front: L.front, back: L.back - (wolf ? 1.1 : 0.4), aisle, lead: wolf && o.lost.length ? 2.3 : 0 });
-  if (gone()) { window.TPGL.free(gl); return null; }
+  if (await rest()) return leave(); const place = await o.place({ lite, half: L.w / 2, front: L.front, back: L.back - (wolf ? 1.1 : 0.4), aisle, lead: wolf && o.lost.length ? 2.3 : 0, rest });
+  if (!place || await rest()) return leave();
   scene.add(place.group); gl.localClippingEnabled = true;
   scene.background = new THREE.Color(); scene.fog = new THREE.Fog('#000', 40, 400); cam.far = place.far || 400;
   const Lit = { bg: scene.background, fog: scene.fog, hemi: new THREE.HemisphereLight(), key: new THREE.DirectionalLight(), rim: new THREE.DirectionalLight() }; scene.add(Lit.hemi, Lit.key, Lit.key.target, Lit.rim);
@@ -82,6 +84,7 @@ export async function make(o) {
   /* bulbs along its edge: they chase one another, and all shine when somebody stands there */
   const bn = Math.round(L.w / 0.42), bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.062, 8, 6), new THREE.MeshBasicMaterial(), bn), dm = new THREE.Object3D(), cc = new THREE.Color(); bulbs.frustumCulled = false;
   for (let i = 0; i < bn; i++) { dm.position.set((i - (bn - 1) / 2) * (L.w - 0.3) / (bn - 1), y0 - 0.36, L.front + 0.06); dm.updateMatrix(); bulbs.setMatrixAt(i, dm.matrix); bulbs.setColorAt(i, cc.set('#fff')); } deck.add(bulbs);
+  if (await rest()) { dispose(); return null; }
   const cloth = { open: () => {}, tick: () => {} }, zb = L.back - 0.35, drop = new THREE.Group(); set.add(drop);
   if (wolf) { /* a theatre's curtain with the wolf of the game's own card behind it */
     const w = Math.max(L.w * 0.86, 4.4), hi = 5.1, A = []; for (const s of [1, -1]) cyl(A, 0.09, 0.11, hi + 0.2, gold, [s * (w / 2 + 0.16), (hi + 0.2) / 2, zb], undefined, 10), ball(A, 0.2, gold, [s * (w / 2 + 0.16), hi + 0.3, zb]);
@@ -99,6 +102,7 @@ export async function make(o) {
     for (let r = 0; r < 2; r++) { const n = Math.round(w / 0.42); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1; F.push([u * w / 2, hi - 0.1 - r * 0.75 - (0.75 + r * 0.25) * (1 - u * u), zb + 0.03 + r * 0.05, 0, 0.34, 0.42, cols[(i + r * 2) % 5]]); } }
     const fl = flags(F, true); drop.add(fl); cloth.tick = t => fl.tick(t);
   }
+  if (await rest()) { dispose(); return null; }
   /* low benches for the last picture, so the rows behind can be seen */
   const bench = new THREE.Group(); scene.add(bench); if (lay.rows > 1) { const A = []; for (let j = 1; j < lay.rows; j++) P(A, slab(lay.ow - 0.6, BENCH * j, 1.45, 0.14), v => v.y > BENCH * j - 0.07 ? '#fff3d8' : '#d9b88a', [0, 0, (lay.rows - 1) * ROW / 2 - j * ROW + 0.55]); const m = new THREE.Mesh(merge(A), paint()); m.receiveShadow = !lite; bench.add(m); }
 
@@ -106,7 +110,7 @@ export async function make(o) {
   const actors = [], everyone = o.won.concat(o.lost), shadowM = new THREE.MeshBasicMaterial({ map: soft('rgba(8,10,24,.6)', 0.1), transparent: true, depthWrite: false }), shadowG = new THREE.PlaneGeometry(2, 1.7).rotateX(-HP);
   await Promise.all(everyone.map(async (id, i) => {
     const who = o.people[id], sp = spot[id], c = await o.character(who.avatarId, { detail: lite || everyone.length > 7 && !sp.won ? 'light' : 'full', seed: id, calm, shadows: !lite, look: who.look });
-    if (gone()) { c.dispose && c.dispose(); return; }
+    if (await rest() || gone()) { c.dispose && c.dispose(); return; }
     const out = new THREE.Group(), turn = new THREE.Group(), inn = new THREE.Group(), blob = new THREE.Mesh(shadowG, shadowM); out.add(turn); turn.position.y = 0.95; turn.add(inn); inn.position.y = -0.95; inn.add(c.root); scene.add(out, blob);
     if (o.dress) try { o.dress(c); } catch (x) { console.warn('podium3d', x); }   // clothes of the place
     if (!lite) c.root.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
@@ -115,12 +119,13 @@ export async function make(o) {
   if (gone()) { dispose(); return null; }
   actors.sort((a, b) => a.i - b.i);
 
+  if (await rest()) { dispose(); return null; }
   /* beams that search, then find them; paper; and what fills the sky over the whole place */
   const beams = [-1, 1].map(k => { const b = beam(0.12, 1.5, 12, wolf ? '#ffdca0' : '#fff3cc', 0); b.position.set(k * 5.2, 10.4, 2.5); set.add(b); return b; });
   const cols = COLS[wolf ? 'wolf' : 'town'], CN = calm ? 0 : lite ? 90 : 280, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.13, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(1, CN)); conf.frustumCulled = false; conf.visible = false; for (let i = 0; i < CN; i++) conf.setColorAt(i, cc.set(cols[i % 6])); scene.add(conf);
   function confetti(u, half) {
     conf.visible = CN > 0 && u > 0; if (!conf.visible) return; const clear = clearOf(cam, actors.filter(a => a.out.visible).map(a => ({ x: a.out.position.x, y: a.out.position.y, z: a.out.position.z, h: a.h })));
-    for (let i = 0; i < CN; i++) {
+    for (let i = 0; i < conf.count; i++) {
       const s = i % 2 ? 1 : -1, d = rnd(i) * 0.25, late = i % 3 === 0; let x, y, z;
       if (!late && u < 7) { const v = Math.max(0, u - d), f = (1 - Math.exp(-1.5 * v)) / 1.5; x = s * (half + 1.6) - s * f * (3 + rnd(i + 5) * 10); y = 0.4 + f * (12 + rnd(i + 9) * 11) - v * v * 0.16 - v * 1.5; z = 1.5 + f * (rnd(i + 3) - 0.6) * 9; if (y < 0.05) y = -5; }
       else { const len = 6 + rnd(i) * 3, v = (u + rnd(i + 2) * len) % len; x = (rnd(i + 4) - 0.5) * (half * 2 + 9); y = 10 - v * 1.75; z = (rnd(i + 6) - 0.55) * 11 + 2; if (y < 0.03 || v > u + 0.01) y = -5; }
@@ -169,7 +174,8 @@ export async function make(o) {
       if (q < 1) { const b = (q * 3) % 1; x = lerp(p.x + s1 * (5.5 + Math.abs(p.x) * 0.3), p.x, easeOut(q)); z = p.z; y = p.y * onBench(lay, x) + 0.45 * 4 * b * (1 - b) * (1 - q * 0.4); ry = -s1 * 0.9 * (1 - ease((q - 0.55) / 0.45)); pose = 'jump'; face = 'excited'; }
       else { x = p.x; z = p.z; ry = -p.x * 0.05; const v = (e - T.photo) / 1000, w = v % 3.6; y = p.y; if (v < 0) { pose = 'wave'; face = 'happy'; } else if (w < 1.3) { y = p.y + hop(w, 0.65, 0.75); pose = 'cheer'; face = 'laughing'; } else { rz = Math.sin((w - 1.3) * TAU / 1.15) * 0.1; pose = w < 2.5 ? 'cheer' : 'wave'; face = 'happy'; } } }
     if (cur && (cur.out || wolf && !s.won && !cur.near && !cur.one)) on = false;   // nobody's back stands before the curtain when it opens
-    a.out.visible = on; a.blob.visible = on && lite; if (!on) { a.fresh = true; return; }
+    if (calm) { y = e >= T.one ? p.y : s.y; rx = rz = spin = 0; }      // a picture that stands still: nobody hangs in the air
+    a.out.visible = on; a.blob.visible = on && (lite || bare); if (!on) { a.fresh = true; return; }
     a.out.position.set(x, y, z); a.turn.rotation.set(rx, ry, rz, 'YXZ'); a.inn.rotation.y = spin; a.out.scale.set(1 + (1 - sq) * 0.5, sq, 1 + (1 - sq) * 0.5);
     const floor = e >= T.one ? p.y : s.y; a.blob.position.set(x, floor + 0.05, z); a.blob.scale.setScalar(clamp(1.1 - Math.abs(y - floor) * 0.25, 0.35, 1.1));
     const snap = !!a.fresh || calm; if (a.pose !== pose) { a.c.pose(pose, { hold: 9e9, instant: snap }); a.pose = pose; } if (a.face !== face) { a.c.express(face, { hold: 9e9, instant: snap }); a.face = face; }
@@ -177,9 +183,10 @@ export async function make(o) {
   }
   const hop = (u, len, h) => { const k = (u % len) / len; return u < 0 ? 0 : h * 4 * k * (1 - k); };
 
-  let lastE = null, shotI = -1;
+  let lastE = null, shotI = -1, bare = false, thin = false;      // bare: no shadows but the soft ones on the ground; thin: nothing in the air, nobody in the stands
+  /* answers whether a picture was drawn: podium3d.js watches that it goes on */
   function draw(e) {
-    if (dead) return; if (calm) e = e >= T.one ? T.photo + 900 : first + 2600;
+    if (dead) return false; if (calm) e = e >= T.one ? T.photo + 900 : first + 2600;
     const t = calm ? 12 : e / 1000, jump = lastE === null || e < lastE || e - lastE > 400, dt = lastE === null ? 0.016 : clamp((e - lastE) / 1000, 0, 0.1); lastE = e;
     let [s, k, i] = now(film, e); if (calm && !s.one) { s = film.filter(q => q.land)[0]; k = 0.8; } cur = s; if (i !== shotI || jump) { shotI = i; for (const a of actors) a.fresh = true; }
     /* the camera */
@@ -198,20 +205,53 @@ export async function make(o) {
     confetti(calm || s.out ? 0 : s.one ? 3 + (e - T.one) / 1000 : uw, s.one ? lay.ow / 2 : L.w / 2);
     const vh = H * gl.getPixelRatio(); up.visible = !!s.party || !!s.one && !place.inside; if (works) works.tick(s.party ? (e - T.party) / 1000 + 1.6 : s.one ? (e - T.one) / 1000 + 3 : 0, vh); if (rise) rise.tick(s.party ? (e - T.party) / 1000 + 2.6 : 0); if (near) near.tick(s.one && !place.inside ? (e - T.one) / 1000 + 4 : 0);
     place.update(t, { how: s.out ? 0 : 1, joy: won ? 1 : e > T.wait ? 0.05 : 0.14, won, calm, cam, day, dim, bad: wolf ? hit * 0.55 : 0, vh });
-    if (window.TPGL.awake && !window.TPGL.awake(gl)) return;   // a chip that hangs is given nothing more
+    if (thin) { up.visible = false; beams.forEach(b => { b.visible = false; }); sun.forEach(b => { b.visible = false; }); }
+    if (window.TPGL.awake && !window.TPGL.awake(gl)) return false;   // a chip that hangs is given nothing more
     if (glass && weak < 1 && s.soft) glass.draw(scene, cam, { from: 0.6, to: s.soft + 1.6 + (L.rows > 1 ? 1.9 : 0), open: 0.13 }); else gl.render(scene, cam);
+    return true;
   }
   function resize(w, h) { W = w; H = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, px); film = shots(T, L, asp, place, o.win, calm); if (glass) glass.resize(); shotI = -1; }
   /* where a person's name goes on the screen: just over their head, in the last picture */
   function heads() { return actors.map(a => { if (!a.out.visible || a.run || !cur || !cur.one && !calm) return { id: a.id, on: false }; const q = a.out.position; V.set(q.x, q.y + a.h + (a.kind === 'cockatoo' ? 0.5 : 0.2), q.z).project(cam); return { id: a.id, on: V.z < 1, x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H }; }); }
-  /* too slow: first the blur, then a smaller picture and no shadows */
-  function lighter() { weak++; if (weak < 2 && glass) return; if (px > 0.7) { px = Math.max(0.7, px * 0.7); window.TPGL.size(gl, W, H, px); } gl.shadowMap.enabled = false; Lit.key.castShadow = false; if (place.lighter) place.lighter(); }
+  /* Too slow: one thing less at a time, what shows least first; answers whether anything was left to take away. Nothing here may ask the chip for a new drawing
+     instruction (v2.1170.0): the shadows used to be switched off for every surface at once, which had all of them put together anew, and the picture stood still
+     for a second in the middle of a jump (TPGL.unshade). */
+  const LESS = [
+    () => !!glass,      // the soft background: weak says so in draw()
+    () => { if (lite) return false; bare = true; window.TPGL.unshade(Lit.key); return true; },
+    () => fewer(0.75),
+    () => { thin = true; conf.count = Math.ceil(CN / 3); if (place.lighter) place.lighter(); return true; },
+    () => fewer(0.55)
+  ];
+  function fewer(k) { const q = Math.max(0.55, Math.min(window.devicePixelRatio || 1, 1.5) * k); if (q >= px) return false; px = q; window.TPGL.size(gl, W, H, px); return true; }
+  function lighter() { while (weak < LESS.length) if (LESS[weak++]()) return true; return false; }
   function dispose() {
     dead = true; for (const a of actors) { try { a.c.dispose && a.c.dispose(); } catch (e) {} } if (glass) glass.dispose();
     scene.traverse(m => { if (m.geometry) m.geometry.dispose(); const l = m.material ? [].concat(m.material) : []; l.forEach(q => { for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose(); q.dispose(); }); if (m.isInstancedMesh) m.dispose(); });
     window.TPGL.free(gl);
   }
-  /* one picture of each kind of shot before anybody looks, so that no cut has to wait for what it shows for the first time */
-  async function ahead(w, h) { if (!w || !h) return; resize(w, h); for (const e of [first + 900, T.behind + 300, T.party + 900, T.one + 1300, 200]) { if (dead) return; draw(e); if (!await window.TPGL.quiet(2500)) return; } }
-  return { canvas, draw, ahead, resize, heads, lighter, dispose, compile: () => gl.compile(scene, cam), compiled: () => asked(gl.info.programs), info: () => gl.info.render, film: () => film, shot: () => cur && cur.name, place: o.placeId };
+  /* One picture of each kind of shot before anybody looks, so that no cut has to wait for what it shows for the first time. Then the same one again, by the clock
+     (v2.1170.0): what is too much for this device goes before the first picture that is seen, not in the middle of the film. Answers false when even the lightest is a
+     slide show: then podium3d.js has a celebration that is drawn. */
+  const done = async ms => { const c = gl.getContext(), t = performance.now(); if (!c.fenceSync || c.isContextLost()) return 0; const m = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); while (!c.isContextLost() && c.getSyncParameter(m, c.SYNC_STATUS) !== c.SIGNALED) { if (performance.now() - t > ms) { c.deleteSync(m); return ms; } await new Promise(go => setTimeout(go, 4)); } c.deleteSync(m); return performance.now() - t; };
+  const MOST = 40, NEVER = 190, took = [];      // took: for the checks, how long a picture took at each step
+  /* A surface that is cut away before the stage (clippingPlanes in podium3d-impostor.js) needs its own instruction, and three.js puts that one together ahead only if the last picture was
+     cut in the same way. It didn't know, so the whole place was put together in the middle of the first picture, with the page standing still (v2.1170.0). */
+  let asked = false;
+  async function compile() {
+    const cut = [], whole = [], met = new Set(); let as = null;
+    scene.traverse(m => { if (!m.material || [].concat(m.material).every(q => met.has(q) && !m.isSkinnedMesh && !m.isInstancedMesh)) return; let c = null; for (const q of [].concat(m.material)) { met.add(q); if (q.clippingPlanes && q.clippingPlanes.length) c = q; } if (c) { cut.push(m); as = as || c; } else whole.push(m); });
+    const T = new THREE.WebGLRenderTarget(4, 4), dot = new THREE.Scene(), eye = new THREE.PerspectiveCamera(), flat = new THREE.PlaneGeometry(0.1, 0.1), sun = gl.shadowMap.autoUpdate;
+    const like = q => { const m = new THREE.Mesh(flat, new THREE.MeshBasicMaterial(q ? { clippingPlanes: q.clippingPlanes, clipIntersection: q.clipIntersection } : {})); m.position.z = -3; dot.clear(); dot.add(m); gl.shadowMap.autoUpdate = false; gl.setRenderTarget(T); gl.render(dot, eye); gl.setRenderTarget(null); gl.shadowMap.autoUpdate = sun; m.material.dispose(); };
+    try { for (const [list, q] of [[cut, as], [whole, null]]) { if (list.length) like(q); for (const m of list) { gl.compile({ traverse: f => f(m), traverseVisible() {} }, cam, scene); if (await rest()) return; } } if (glass) glass.ready(); asked = true; } finally { flat.dispose(); T.dispose(); }
+  }
+  /* every shape and picture reaches the chip by itself, a few milliseconds at a time */
+  async function handOver() { const T = new THREE.WebGLRenderTarget(4, 4, { samples: lite ? 0 : 4, colorSpace: THREE.SRGBColorSpace }); T.isXRRenderTarget = true; T.texture.internalFormat = 'RGBA8'; try { await window.TPGL.handOver(gl, scene, cam, T, gone); } finally { T.dispose(); } }
+  async function ahead(w, h, go, free) {
+    if (!w || !h) return true; resize(w, h); await handOver(); for (const e of [first + 900, T.behind + 300, T.faces + 300, T.party + 900, T.one + 1300, 200]) { if (dead) return true; draw(e); if (await done(free ? 2e4 : 6000) >= 6000 && !free) return false; }
+    if (free) return true; const all = performance.now() + 3000; let ms = 0;
+    for (;;) { ms = 0; for (const e of [300, first + 900, T.party + 1200, T.one + 2300]) { if (dead) return true; draw(e); await done(1500); draw(e + 20); ms = Math.max(ms, await done(1500)); } took.push(Math.round(ms)); if (ms <= MOST || performance.now() > all || !lighter()) break; }
+    return Math.min(...took) < NEVER;
+  }
+  return { canvas, draw, ahead, resize, heads, lighter, dispose, took, above: () => actors.filter(a => a.out.visible).map(a => a.out.position.y - a.blob.position.y + 0.05), compile, compiled: () => asked && window.TPGL.asked(gl), lost: () => gl.getContext().isContextLost(), info: () => gl.info.render, film: () => film, shot: () => cur && cur.name, place: o.placeId };
 }
