@@ -386,7 +386,7 @@ function fitNow(){
 }
 /* longer than its room: whole lines only, the arrow in a strip of its own beside them. The great door's chapters too (door-recite.js) */
 function lines(e){
-  var box = e.closest(".is-afloat .wv-in"), over = function(){ return box && box.scrollHeight > box.clientHeight + 1; }; if (e.scrollHeight <= e.clientHeight + 1 && !over()) return false; var full = e.offsetHeight; e.classList.add("is-long"); var S = getComputedStyle(e), h = parseFloat(S.lineHeight), rim = parseFloat(S.borderTopWidth) + parseFloat(S.borderBottomWidth), n = Math.max(2, Math.floor((full - rim + .5) / h)); e.style.flex = "none"; e.style.height = n * h + rim + "px"; e._line = h; while (n > 2 && over()) e.style.height = --n * h + rim + "px"; /* its least height was more than the window had left */
+  var box = e.closest(".is-afloat .wv-in"), page = e.closest(".wv-paper"), over = function(){ return box && (box.scrollHeight > box.clientHeight + 1 || page && page.scrollHeight > page.clientHeight + 1 /* or its seal lay on the last line */); }; if (e.scrollHeight <= e.clientHeight + 1 && !over()) return false; var full = e.offsetHeight; e.classList.add("is-long"); var S = getComputedStyle(e), h = parseFloat(S.lineHeight), rim = parseFloat(S.borderTopWidth) + parseFloat(S.borderBottomWidth), n = Math.max(2, Math.floor((full - rim + .5) / h)); e.style.flex = "none"; e.style.height = n * h + rim + "px"; e._line = h; while (n > 2 && over()) e.style.height = --n * h + rim + "px"; /* its least height was more than the window had left */
   if (!e._on){ e._on = true; e.addEventListener("scroll", function(){ more(e); }, { passive: true }); } return true;
 }
 /* From the first word to the last the window keeps its height, so the verse in it stands still (the owner, 2 Jan 2027: "Do it like Stamp the Word"). A gap is as wide as its word already; what
@@ -411,9 +411,11 @@ function follow(e, glide){
   var now = e.querySelector(".is-now"); if (!now || e.scrollHeight <= e.clientHeight + 1) return; var h = e._line, most = e.scrollHeight - e.clientHeight, y, from = e._to != null && glide ? e._to : e.scrollTop; if (!h){ e.scrollTop = Math.max(0, now.offsetTop - e.clientHeight / 2 + now.offsetHeight / 2); return more(e); }
   var n = Math.round(e.clientHeight / h), at = Math.round(now.offsetTop / h), tall = Math.max(1, Math.round(now.offsetHeight / h)), first = Math.round(from / h), last = at + tall - 1;
   if (at >= first && (last <= first + n - (n > 2 ? 2 : 1) || from >= most - 1)) y = from; else y = Math.min(most, Math.max(0, at - (n > 2 ? 1 : 0)) * h);
-  e._to = y; if (Math.abs(y - e.scrollTop) > 1){ if (glide && e.scrollTo && !matchMedia("(prefers-reduced-motion:reduce)").matches) e.scrollTo({ top: y, behavior: "smooth" }); else e.scrollTop = y; } more(e);
+  e._to = y; if (Math.abs(y - e.scrollTop) > 1){ if (glide && e.scrollTo && !matchMedia("(prefers-reduced-motion:reduce)").matches) soft(e, y); else e.scrollTop = y; } more(e);
 }
-addEventListener("resize", function(){ if (X && el && !el.hidden){ el.classList.remove("is-snug"); fit(); } });
+/* softly there; a slow device that is still on its way after a moment is simply there */
+function soft(e, y){ e.scrollTo({ top: y, behavior: "smooth" }); clearTimeout(e._soon); e._soon = setTimeout(function(){ if (e._to === y && Math.abs(e.scrollTop - y) > 1) e.scrollTo({ top: y, behavior: "instant" }); }, 420); }
+function anew(){ if (X && el && !el.hidden){ var b = $(".wv-bank"); if (b) b._key = null; el.classList.remove("is-snug"); fit(); } } addEventListener("resize", anew); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", anew); /* letters that arrive late are wider or narrower than those that stood in for them */
 function say(text, bad){ var e = $(".wv-say"); if (e){ e.textContent = text; e.classList.toggle("is-bad", !!bad); } }
 
 function press(a, b){
@@ -514,7 +516,7 @@ function fillIn(){
   var u = typeof RRG !== "undefined" && RRG.user, t = u && RRG.serverNow && RRG.serverNow() || Date.now(); if (filling || !u || u.isAnonymous || !(t < (FULL_AT[location.hostname] || 0)) || FULL.indexOf(markOf(u.uid)) < 0 || ROAD.every(function(p){ return hasIt(house(), p); })) return;
   filling = true; TPShells.wear(function(h){ filled(h, t); }).then(function(){ setTimeout(function(){ filling = false; }, 4000); });
 }
-root.TPWorld = { core: CORE, rows: rows, tallest: tallest, lines: lines, more: more, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
+root.TPWorld = { core: CORE, rows: rows, tallest: tallest, lines: lines, more: more, soft: soft, open: open, recite: recite, close: close, shown: function(){ return !!el && !el.hidden; }, has: function(place){ return hasIt(ahead(), place); }, pages: pagesNow, told: function(){ return toldOf(ahead()); }, chapters: rvNow, said: rvSaid, version: function(){ return learnedIn().then(version); }, setVersion: function(v){ return TPShells.wear(function(h){ world(h).tr = v; }); }, meet: meetNow, met: function(){ return metOf(metNow()); }, last: function(){ return lastOf(metNow()); },
   /* which of the twelve are taken, those on their way to the account too */ got: function(){ return Object.assign(gotOf(house()), taken); }, take: function(p){ taken[p] = 1; return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ take(h, p, Date.now()); }); }).catch(function(){ delete taken[p]; }); },
   hall: function(){ return Promise.all([handAll(), rvIn()]).then(function(){ return TPShells.wear(function(h){ hall(h, Date.now()); }); }); } };
 })(typeof window !== "undefined" ? window : globalThis);

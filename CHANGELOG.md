@@ -14,6 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1112.0] — 2027-01-02 AEDT — Verses keep still on slow phones too
+
+- **Verses in 13 Universe**: letters that arrive late, or a phone that is busy, no longer leave the next box out of sight or the seal on the last line.
 ## 🐛 [2.1111.0] — 2027-01-02 AEDT — The little number posts in the wheat lean aside
 
 - **Why:** found by the check that everything one sees is also there for feet and wheels. Since Harvest Field is full of wheat, people walk through the beds, and the small posts with the verses' numbers stood in the middle of them
