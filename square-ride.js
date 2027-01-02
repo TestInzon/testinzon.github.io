@@ -6,9 +6,9 @@
      J.told(id, line) → true: that was a ride      J.stands(id, line)     J.act(id, what, x)     J.gone(id)     J.seat("s12")  what the others call me
      J.riding   me on a vehicle, my own or a friend's       J.stick(x, y)   the stick while I ride       J.R   all of ride.js       J.end()
    Off in one step: RIDES in square.js. Then nothing of it is fetched. */
-import { THREE } from './square3d.js?v=2.1170.0';
-import { tops } from './tops.js?v=2.1170.0';
-import { riding, rideFloor } from './ride.js?v=2.1170.0';
+import { THREE } from './square3d.js?v=2.1171.0';
+import { tops } from './tops.js?v=2.1171.0';
+import { riding, rideFloor } from './ride.js?v=2.1171.0';
 const EDGE = 104;
 /* the sails of a mill turn too fast to slip through, so they are a round wall: { at: [x, y, z] the middle, turn, reach } → how high they are above x, z, or -99 */
 export function turning(get) { return (x, z) => { const m = get(); if (!m) return -99; const dx = x - m.at[0], dz = z - m.at[2], q = m.q ?? m.turn, c = Math.cos(q), s = Math.sin(q), far = dx * s + dz * c, side = dx * c - dz * s; return Math.abs(far) > .7 || Math.abs(side) > m.reach ? -99 : m.at[1] + Math.sqrt(m.reach * m.reach - side * side); }; }
@@ -46,7 +46,7 @@ export async function rides(V, o) {
     /* the ground as wheels roll over it: with every low thing on it, round as it is. max: how high such a thing may be */
     roll: (x, z, max) => { const g = place.height(x, z); if (bare(x, z, g, V.moves && V.moves.G)) return g; if (away(x, z)) { let h = 0; for (const o of map.solids(x, z, 0)) { const t = o.y1 - g; if (t > h && t <= max) h = Math.max(h, t * Math.sqrt(Math.max(0, 1 - ((x - o.x) ** 2 + (z - o.z) ** 2) / (o.r * o.r)))); } return g + h; } const mg = V.moves && V.moves.G; if (!mg || !mg.known) { const l = late(x, z); return l - g <= max ? Math.max(g, l) : g; } let h = 0; for (let i = 1; i < 5; i++) { const t = mg.wall(x + ROUND[i][0] * .7, z + ROUND[i][1] * .7, g + .02) - g; if (t > 0 && t <= max) h += t / 4; } return g + h; },
     over: (x, z) => { const r = R && R.riding, t = Math.max(V.tall ? V.tall(x, z) : -99, sails(x, z), r && r.h > 1.5 ? T(x, z) : -99); return t > -90 ? t : place.height(x, z); },
-    put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple; }, get water() { return V.water && V.water.height; },
+    put: (m, x, y, z, q) => P.put(m, HERE, x, y, z, q), show: (x, y, z, v) => P.show(HERE, x, y, z, v), get ripple() { return V.water && V.water.ripple && V.rings; }, get water() { return V.water && V.water.height; },
     look: (C, from, to) => { e.eye = from.toArray(); e.at = to.toArray();
       /* the higher one flies, the farther the horizon sinks on this small world: the view tips after it, or one would look at nothing but sky */
       const r = R && R.riding, k = map.land && r && !r.first ? P.dip(Math.max(0, to.y - 14)) * .60 : 0; tip += (k - tip) * .045; if (tip > .004) { const x = from.x - to.x, y = from.y - to.y, z = from.z - to.z, l = Math.hypot(x, z) || .01, a = Math.min(1.25, Math.atan2(y, l) + tip), d = Math.hypot(l, y); e.eye = [to.x + x / l * Math.cos(a) * d, to.y + Math.sin(a) * d, to.z + z / l * Math.cos(a) * d]; } } }, F = rideFloor(() => place);

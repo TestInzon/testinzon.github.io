@@ -34,7 +34,7 @@ const DIST = `uniform sampler2D deep; uniform vec4 z; uniform float far, wide;  
   float counts(float s){ s = clamp(s / ${LOW}, 0., 1.); return max(s * s, .004); }  // how much a point tells in the soft pictures: hardly anything while it is nearly sharp, or it would glow
   float before(float d){ return clamp(wide * (1. / d - 1. / z.z), 0., 1.); }       // what is nearer than \`from\`
 `;
-export function lens(gl) {
+export function lens(gl, marks = false /* does the scene use the stencil, as the village's boats do (boat3d.js, Lids)? */) {
   let sharp = null, A = null, B = null, C = null, M = null, G = null, D = null, E = null, N = null, w = 0, h = 0; const v = new THREE.Vector2(), S = new THREE.Scene(), cam = new THREE.Camera(), quad = new THREE.Mesh(new THREE.BufferGeometry()); S.add(quad); quad.frustumCulled = false;
   quad.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const U = { map: { value: null }, deep: { value: null }, z: { value: new THREE.Vector4() }, far: { value: 0 }, wide: { value: 0 }, one: { value: 0 }, tap: { value: 0 }, px: { value: new THREE.Vector2() }, side: { value: 0 }, b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, ab: { value: null }, fr: { value: null }, hasNear: { value: 0 }, open_: { value: 0 } };
@@ -56,7 +56,7 @@ export function lens(gl) {
   const small = (n, format = THREE.RGBAFormat) => new THREE.WebGLRenderTarget(Math.max(2, w >> n), Math.max(2, h >> n), { type: THREE.HalfFloatType, format, depthBuffer: false });
   function sizes() {
     gl.getDrawingBufferSize(v); if (sharp && v.x === w && v.y === h) return; drop(); w = v.x; h = v.y;
-    sharp = new THREE.WebGLRenderTarget(w, h, { samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), colorSpace: THREE.SRGBColorSpace, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter /* each colour with its own distance: a mixture at an edge would glow */ }); sharp.isXRRenderTarget = true; sharp.texture.internalFormat = 'RGBA8';   // it keeps the finished colours, just as the screen does
+    sharp = new THREE.WebGLRenderTarget(w, h, { samples: 4, stencilBuffer: marks, depthTexture: marks ? new THREE.DepthTexture(w, h, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) : new THREE.DepthTexture(w, h, THREE.UnsignedIntType), colorSpace: THREE.SRGBColorSpace, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter /* each colour with its own distance: a mixture at an edge would glow */ }); sharp.isXRRenderTarget = true; sharp.texture.internalFormat = 'RGBA8';   // it keeps the finished colours, just as the screen does
     A = small(2); B = small(2); M = small(2); G = small(3); D = small(3); E = small(3); N = small(3);
   }
   function drop() { for (const r of [sharp, A, B, C, M, G, D, E, N]) if (r) { if (r.depthTexture) r.depthTexture.dispose(); r.dispose(); } sharp = A = B = C = M = G = D = E = N = null; w = h = 0; }

@@ -5,15 +5,15 @@
    The first is all one needs to walk and talk; the others fade in on top of it, one part a picture. */
 import { THREE, TAU, lerp, clamp, rnd } from './impostor-3d/stage.js';
 import { world, makeWorld, smoke } from './impostor-3d/world.js';
-import { sails, LONG } from './mill-sails.js?v=2.1170.0';
-import { chapelBell } from './chapel-bell.js?v=2.1170.0';
-import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1170.0';
-import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1170.0';
-import { lights, coat } from './world-still.js?v=2.1170.0';
-import { LIMB } from './land-light.js?v=2.1170.0';
-import { shadows } from './world-shadow.js?v=2.1170.0';
-import { worldWater, worldStream } from './world-water.js?v=2.1170.0';
-import { wide } from './world-ground.js?v=2.1170.0';
+import { sails, LONG } from './mill-sails.js?v=2.1171.0';
+import { chapelBell } from './chapel-bell.js?v=2.1171.0';
+import { NEAR_GROUND, tufts } from './ground-near.js?v=2.1171.0';
+import { SUN_ON_WATER, lowered } from './water-sun.js?v=2.1171.0';
+import { lights, coat } from './world-still.js?v=2.1171.0';
+import { LIMB } from './land-light.js?v=2.1171.0';
+import { shadows } from './world-shadow.js?v=2.1171.0';
+import { worldWater, worldStream } from './world-water.js?v=2.1171.0';
+import { wide } from './world-ground.js?v=2.1171.0';
 /* how what one looks at lies: asked first of all, before any dot is left out */
 const LIES = 'vec3 up_ = cross(dFdx(vP), dFdy(vP));';
 export { THREE };
@@ -73,7 +73,7 @@ export async function makeSquare(o = {}) {
   let thin = P.mats.plain; { const L = lights(); if (P.u.uSky) { L.uSky = P.u.uSky; L.uGrey = P.u.uGrey; } /* the sky has it already */ Object.assign(P.u, L); } const lean = new THREE.ShaderMaterial({ uniforms: P.u, vertexShader: thin.vertexShader, fragmentShader: thin.fragmentShader }); /* the same without what is only seen from close by: for weak devices, and quicker, because it never leaves a dot out */
   Object.assign(P.u, { uFine: { value: 0 }, uEye: { value: new THREE.Vector3(0, 3, 10) }, uMe: { value: new THREE.Vector4() }, uRide: { value: 0 } /* riding or flying (land-light.js) */, /* the bench I sit on (land-light.js) */ uSit: { value: new THREE.Vector4() }, uSitA: { value: new THREE.Vector3(1, 0, 0) }, uLow: { value: lowered(P.u.uSu.value) }, uGlare: { value: 0 } }); P.u.sEye = P.u.uEye; P.u.sT = P.u.uT; { const A = P.mats.plain, must = (s, a, b) => { if (!s.includes(a)) throw new Error('the world\'s material changed: ' + a); return s.replace(a, b); };
     Object.assign(A.uniforms, P.u); A.vertexShader = 'varying vec3 vP; varying float vGr; ' + must(A.vertexShader, 'vD = -p.z;', 'vD = -p.z; vP = (modelMatrix * vec4(transformed, 1.)).xyz; vGr = 1. - step(.004, night.a); /* leaves sway, the ground does not */');
-    A.fragmentShader = 'uniform float uFine; uniform vec4 uMe; uniform vec3 uEye; varying vec3 vP; varying float vGr;' + NEAR_GROUND + must(must(A.fragmentShader, 'void main(){', 'void main(){ vec3 dX = dFdx(vP), dY = dFdy(vP); if (vD < 3.4 && (uMe.w > -.5 || vD < .3)) /* through the own eyes nothing stands in the way of anybody: walls, fences and kerbs stay whole */ { vec3 nn_ = cross(dX, dY); if (abs(nn_.y) < .8 * length(nn_) && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > (vD - 1.5) / 1.9) discard; } /* and a crown, a trunk, a post between the eye and whom it follows opens a window on them: in the woods one would look at leaves only */ if (uMe.w > 0. && vD < uMe.w - .5) { vec3 w_ = uMe.xyz - uEye, q_ = vP - uEye; float k_ = clamp(dot(q_, w_) / dot(w_, w_), 0., 1.), o_ = length(q_ - w_ * k_) / (.35 + 1.35 * k_); if (o_ < 1. && vP.y > uMe.y - .3 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= .995 * smoothstep(.62, 1., o_)) discard; }'), 'gl_FragColor', 'if (uFine > .01 && vGr > .9) col = nearGround(col, vP, dX, dY, vD / uFine); gl_FragColor');
+    A.fragmentShader = 'uniform float uFine; uniform vec4 uMe; uniform vec3 uEye; varying vec3 vP; varying float vGr;' + NEAR_GROUND + must(must(A.fragmentShader, 'void main(){', 'void main(){ vec3 dX = dFdx(vP), dY = dFdy(vP), w_ = uMe.xyz - uEye, q_ = vP - uEye; float k_ = clamp(dot(q_, w_) / max(dot(w_, w_), .01), 0., 1.); bool me_ = uMe.w > 0., over_ = me_ && q_.y < w_.y * k_ - .22; /* what the eye looks over on its way to the chest of whom it follows hides nobody and stays whole: kerbs, the bank of the river, a bridge. They broke into white dots before whoever had jumped in (2 Jan 2027) */ if (!over_ && vD < 3.4 && (uMe.w > -.5 || vD < .3)) /* through the own eyes nothing stands in the way of anybody: walls, fences and kerbs stay whole */ { vec3 nn_ = cross(dX, dY); if (abs(nn_.y) < .8 * length(nn_) && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > (vD - 1.5) / 1.9) discard; } /* and a crown, a trunk, a post between the eye and whom it follows opens a window on them: in the woods one would look at leaves only */ if (me_ && !over_ && vD < uMe.w - .5) { float o_ = length(q_ - w_ * k_) / (.35 + 1.35 * k_); if (o_ < 1. && vP.y > uMe.y - .3 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= .995 * smoothstep(.92, 1., o_)) discard; }'), 'gl_FragColor', 'if (uFine > .01 && vGr > .9) col = nearGround(col, vP, dX, dY, vD / uFine); gl_FragColor');
   }
   /* what stands throws its shadow here too (world-still.js), on whatever lies flat; between the houses round the well the ground has its own painted in */
   { const v = lean.vertexShader; lean.vertexShader = 'varying vec3 vP; ' + v.replace('vD = -p.z;', 'vD = -p.z; vP = (modelMatrix * vec4(transformed, 1.)).xyz;'); lean.fragmentShader = 'varying vec3 vP; ' + lean.fragmentShader; for (const m of [P.mats.plain, lean]) coat(m, P.u, 'gnd_ = .6; lie_ = abs(up_.y) / max(length(up_), 1e-9); sun_ = smoothstep(.45, .8, lie_) * smoothstep(27., 46., length(vP.xz));', 'vP', LIES); }
@@ -89,7 +89,7 @@ export async function makeSquare(o = {}) {
     Object.assign(water.mesh.userData, { whole: 1, world: water.mesh.userData.box }); parts.push(water.mesh); group.add(water.mesh); }
   await pause();
   /* the river through the middle of the village, down its own slope (stream.py) */
-  let stream = null; if (W.stream) { brookOf = light => worldStream({ line: W.stream.p, stone: W.stream.stone, light, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null }); stream = brookOf(!!o.light);
+  let stream = null; if (W.stream) { brookOf = light => worldStream({ line: W.stream.p, stone: W.stream.stone, light, calm: o.calm, clock: o.clock, u: P.u, sun: SUN_ON_WATER, moon: lowered(new THREE.Vector3(...NIGHT.at)), lamps: W.glow, onto: Z ? onto : null, wear: shade ? m => shade.wear(m, 'vW', true) : null }); stream = brookOf(!!o.light);
     Object.assign(stream.mesh.userData, { whole: 1, world: stream.mesh.userData.box }); parts.push(stream.mesh); group.add(stream.mesh); if (water) water.stream = stream; }
   await pause();
   const who_ = { value: Array.from({ length: o.light ? 6 : 12 }, () => new THREE.Vector4(0, 0, .001, 0)) }, blades = tufts({ map, day: P.u.uDay, time: P.u.uT, who: who_, sky: P.u.uSky }); blades.group.visible = false; group.add(blades.group); onto(blades.material);

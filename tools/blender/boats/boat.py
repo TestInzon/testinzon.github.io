@@ -35,22 +35,28 @@ def ring(M, at, R, r, col, axis='z', n=36, m=10, bands=None):
         for j in range(m): p = TAU * j / m; q = c * (R + r * math.cos(p)) + np.array([0, 0, r * math.sin(p)]); q = q if axis == 'z' else q[[2, 1, 0]] if axis == 'x' else q[[0, 2, 1]]; V.append(q + np.array(at)); C.append(col_)
     F = [[i * m + j, ((i + 1) % n) * m + j, i * m + (j + 1) % m] for i in range(n) for j in range(m)] + [[i * m + (j + 1) % m, ((i + 1) % n) * m + j, ((i + 1) % n) * m + (j + 1) % m] for i in range(n) for j in range(m)]; M.add(V, np.array(C), F, 0)
 def both(V, F): return V, np.r_[np.array(F), np.array(F)[:, ::-1]]
+RIM = [] # the line of the top edge, [along, half the width, how high]: inside it no water is drawn (boat3d.js, Lids)
 def hull(M, L, beam, sheer, keel, paint, floor=.16, thick=.07, full=.62, nu=40):
     """L long; beam, sheer, keel: lines over 0 (stern) to 1 (bow)"""
     nu = cut(nu); v = np.array([0, .12, .25, .37, .48, .58, .67, .75, .799, .807, .821, .829, .834, .846, .90, .954, .966, 1] if D == 1 else [0, .2, .4, .58, .72, .833, .847, .954, .966, 1]); nv = len(v); t = np.linspace(0, 1, nu); t = t + .06 * np.sin(t * TAU) * -.5; B = curve(beam, t); S = curve(sheer, t); K = curve(keel, t); z = (t - .5) * L
     def side(sg, inn): 
         P = []
-        for i in range(nu): a = v * math.pi / 2; x = np.maximum(B[i] - inn, .012) * np.sin(a)**full; y = K[i] + inn * .8 + (S[i] - K[i] - inn * .8) * (1 - np.cos(a))**.86; P.append(np.stack([sg * x, y, np.full(nv, z[i] - inn * smooth(.86, 1, t[i]) * 2 + inn * (1 - smooth(0, .04, t[i])))], 1))
+        for i in range(nu): a = v * math.pi / 2; x = np.maximum(B[i] - inn, 0) * np.sin(a)**full; y = K[i] + inn * .8 + (S[i] - K[i] - inn * .8) * (1 - np.cos(a))**.86; P.append(np.stack([sg * x, y, np.full(nv, z[i] - inn * smooth(.86, 1, t[i]) * 2 + inn * (1 - smooth(0, .04, t[i])))], 1))
         return np.concatenate(P)
+    # closed all round (the owner, 2 Jan 2027: "boat looks like I can see water through a little bit of it"): inside, the two sides meet in the middle where the beam has run out, a board lies on
+    # the top edge from the outer side to the inner one, also across the stern, and the stem closes the bow. The rail only lies on it. tests/check-v2-hulls.js looks through each from all round
+    def strip(a, b, col, up): # between two lines of points, looking the way `up` says
+        a, b = np.array(a, float), np.array(b, float); n = len(a); Q = np.r_[a, b]; f = np.array([t_ for i in range(n - 1) for t_ in ([i, i + 1, n + i], [i + 1, n + i + 1, n + i])]); k = np.cross(Q[f[:, 1]] - Q[f[:, 0]], Q[f[:, 2]] - Q[f[:, 0]]); w_ = k @ np.array(up, float) < 0; f[w_] = f[w_][:, ::-1]; M.add(Q, hexc(col), f, 0)
     for sg in (1, -1):
         O = side(sg, 0); I = side(sg, thick); u = np.repeat(t, nv); w = np.tile(v, nu); F = np.array(sheet(nu, nv)); F = F if sg < 0 else F[:, ::-1]
         M.add(O, paint(u, w, O), F, 0); I[:, 1] = np.maximum(I[:, 1], floor - .02); plank = .5 + .5 * np.cos(w * TAU * 6); M.add(I, mix(np.broadcast_to(hexc(WARM), I.shape), np.broadcast_to(hexc(DEEP), I.shape), smooth(.93, 1, plank) * .55), F[:, ::-1], 0)
+        e = np.arange(nu) * nv + nv - 1; strip(O[e], I[e], DEEP, (0, 1, 0)); strip([[0, S[0], z[0]], O[nv - 1]], [[0, S[0], z[0] + thick], I[nv - 1]], DEEP, (0, 1, 0)); r = np.arange(nv) + (nu - 1) * nv; strip(O[r], O[r] * [0, 1, 1], DEEP, (0, 0, 1))
     # the floor, boards from stern to bow
-    m = cut(33, 13); V = []; C = []
-    for i in range(nu):
+    m = cut(33, 13); V = []; C = []; nf = max(i for i in range(nu) if K[i] < floor - .02) + 1      # it ends where the keel has come up to it: before, a narrow plank went out through the bow
+    for i in range(nf):
         a = np.arccos(np.clip(1 - np.clip((floor - K[i]) / max(.05, S[i] - K[i]), 0, 1)**(1 / .86), -1, 1)); h = max(.02, (B[i] - thick * .6) * math.sin(a)**full)
-        for x in np.linspace(-1, 1, m): V.append([x * h, floor, z[i] - (.05 if i > nu - 3 else 0)]); g = abs(((x * h) / .23) % 1 - .5) * 2; C.append(mix(hexc(WOOD), hexc(DEEP), .55 * smooth(.86, .98, g)))
-    M.add(V, np.array(C), np.array(sheet(nu, m))[:, ::-1] if False else sheet(nu, m), 0)
+        for x in np.linspace(-1, 1, m): V.append([x * h, floor, z[i]]); g = abs(((x * h) / .23) % 1 - .5) * 2; C.append(mix(hexc(WOOD), hexc(DEEP), .55 * smooth(.86, .98, g)))
+    M.add(V, np.array(C), sheet(nf, m), 0)
     # the board across the stern
     V = []; C = []
     for inn in (0, thick):
@@ -62,7 +68,7 @@ def hull(M, L, beam, sheer, keel, paint, floor=.16, thick=.07, full=.62, nu=40):
         for j in range(nv - 1): p = o + j * 2; f = [[p, p + 1, p + 2], [p + 1, p + 3, p + 2]]; F += f if k in (0, 3) else [q[::-1] for q in f]
     M.add(V, np.array(C), F, 0)
     rail = [[B[i] - thick / 2, S[i] + .012, z[i]] for i in range(0, nu)]; rail = rail[:-1] + [[0, S[-1] + .015, z[-1] - .02]] + [[-x, y, zz] for x, y, zz in rail[:-1]][::-1]; tube(M, rail + [rail[0]], .052, DEEP, 9, False, .75)
-    return dict(t=t, B=B, S=S, z=z)
+    RIM.append([[round(float(x), 3) for x in (z[i], max(0, B[i] - thick * .5), S[i])] for i in range(0, nu, 1 if nu < 24 else 2)] + [[round(float(z[-1] - .02), 3), 0, round(float(S[-1]), 3)]]); return dict(t=t, B=B, S=S, z=z)
 def bench(M, z, w, y=.40, deep=.42, col=WARM, pad=None, x=0): box(M, (x, y - .03, z), (w, .06, deep), col, .025); box(M, (x, .26, z), (w * .82, .22, .06), DEEP, .02); (box(M, (x, y + .035, z), (w * .94, .09, deep * .9), pad, .045) if pad else None)
 def stripes(top, band, low, line=None):
     def f(u, w, P):
@@ -117,7 +123,7 @@ def wheel(M): # turns round z at 0, 0, 0
     return {}
 def made(name, d):
     global D
-    D = d; M = Solid(); info = PARTS[name](M); V, C, F, K = M.done(); F = np.array([f for f in F if len({tuple(np.round(V[i], 5)) for i in f}) == 3]); A, N = shade(V * .45, F); return info, V, np.clip(C * (.54 + .46 * A)[:, None], 0, 1), F, K
+    D = d; M = Solid(); info = PARTS[name](M); V, C, F, K = M.done(); info = dict(info, rim=RIM.pop()) if RIM else info; F = np.array([f for f in F if len({tuple(np.round(V[i], 5)) for i in f}) == 3]); A, N = shade(V * .45, F); return info, V, np.clip(C * (.54 + .46 * A)[:, None], 0, 1), F, K
 def write(name, out):
     for tag, d in (('', 1.), ('-lite', .45)):
         info, v, c, fa, kk = made(name, d); s = .5; info.update(v=1, name=name, s=1 / s, len=round(float(np.ptp(v[:, 2])), 3), nose=round(float(v[:, 2].max()), 3)); info['pts'], info['tris'] = len(v), len(fa); h = json.dumps(info, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)

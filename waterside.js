@@ -15,7 +15,7 @@ var ICON = "<path d='M4 20.5L18.5 4'/><path d='M18.5 4c1.6 3 1.7 6.8 1.7 10.2'/>
 root.TPWaterside = async function(o){
   var F3 = await import("./fish3d.js" + (o.v || "")), B3 = await import("./boat3d.js" + (o.v || "")), T = root.TPFish, V = o.V, HERE = o.place, P = V.P, water = V.water, dead = false, spots = [], spotsAt = -1, near = "", look = 0, gone = [], here = null, tips = null, sent = {};
   function l(p, n){ return p[o.lang() === "ko" ? 1 : 0].replace("{n}", n || ""); }
-  function level(x, z){ return water ? water.height(x, z) : o.level; }
+  function level(x, z){ var r = Math.hypot(x, z), h = water ? water.height(x, z) : o.level, s; if (r < 104.4 || !V.map || !V.map.seaY) return h; s = V.map.level(x, z); return r > 109.8 ? s : h + (s - h) * (r - 104.4) / 5.4; } /* out past the village the sea lies where world-beyond.js draws it */
   function put(ob, x, y, z, q, lean){ return P.put(ob, HERE, x, y, z, q, lean); }
   function show(x, y, z, v){ return P.show(HERE, x, y, z, v); }
   var F = F3.fishes({ S: V.S, C: V.cam, company: V.G, put: put, show: show, water: level, lite: V.light, calm: o.calm(), clock: o.clock, ripple: water && water.ripple ? water.ripple.bind(water) : null, high: function(){ return V.gl.domElement.height; }, happened: function(w, id, m){ if (o.sound && (w === "plop" || w === "out" && id !== o.me().id)){ var p = V.G.people.get(id), d = p ? Math.hypot(p.x - o.me().x, p.z - o.me().z) : 99; if (d < 22) o.sound(w === "plop" ? "fishPlop" : "fishOut", { soft: id !== o.me().id }); } }, left: function(){ if (A) A.left(); } });
@@ -45,8 +45,8 @@ root.TPWaterside = async function(o){
   /* ── too long in one spot ── after four fish and two and a half minutes the fish swim elsewhere for four minutes, and one quiet line sends whoever fishes to another spot */
   function stay(m){ var t = o.clock(), p = o.me(); if (!here || Math.hypot(here.x - p.x, here.z - p.z) > 9) here = { x: p.x, z: p.z, t: t, n: 0 }; here.n++; if (here.n < 4 || t - here.t <= 150000) return; gone.push({ x: p.x, z: p.z, till: t + 4 * 60000 }); here = null; if (o.say) o.say(l(W.away)); }
 
-  function step(dt){
-    if (dead || !o.me()) return; F.draw(dt); B.draw(dt); O.step(dt); A.step(dt); if ((look -= dt) > 0) return; look = .25; tipsOn();
+  var was_ = ""; function step(dt){
+    if (dead || !o.me()) return; F.draw(dt); B.draw(dt); O.step(dt); A.step(dt); if (was_ !== O.id){ was_ = O.id; look = !was_ && O.leapt ? 1.6 : 0; if (near){ near = ""; o.near.drop("fish"); } } if ((look -= dt) > 0) return; look = .25; tipsOn();
     var b = O.id ? "boat" : "", can = !A.on && A.near && (O.id ? O.still() : true), k = can ? "fish" + b : ""; if (k !== near){ near = k; if (k) o.near.add({ id: "fish", far: function(){ return 0; }, in: !!b, word: W.fish, icon: ICON, go: function(){ A.start(); }, last: true }); else o.near.drop("fish"); }
   }
   /* ── whose picture it is ── the rod or the boat; from one to the other it glides */
@@ -59,7 +59,7 @@ root.TPWaterside = async function(o){
   /* one hook in the eyes for good, and the water of the day behind it: new water may come while a window or a vehicle holds the eyes, and they give back what they found */
   if (!V.look.wet) (function(){ var was = V.look.view, H = V.look.wet = { view: null }; V.look.view = function(C, p, dt, K){ return H.view && H.view(C, p, dt, K) || (was ? was(C, p, dt, K) : null); }; })();
   V.look.wet.view = view; if (V.also) V.also.push(step);
-  return { F: F, B: B, fishing: A, boats: O, mood: mood, stay: stay, kept: kept, took: took, get on(){ return A.on || !!O.id; },
+  return { F: F, B: B, fishing: A, boats: O, level: level /* how high the water stands there, as one sees it */, mood: mood, stay: stay, kept: kept, took: took, get on(){ return A.on || !!O.id; },
     heard: function(s, line){ if (typeof line !== "string") return false; if (/^[bB]/.test(line)) return O.heard(s, line);
       var f = T.read(line); if (!f) return false; var p = o.person && o.person(s); if (p) F.told(p.id, f); return true; },
     out: function(id){ F.gone(id); }, end: function(){ if (dead) return; O.end(); A.end(); dead = true; if (V.also && V.also.indexOf(step) >= 0) V.also.splice(V.also.indexOf(step), 1); if (V.look.wet.view === view) V.look.wet.view = null; if (tips) tips(); if (things && things.end) things.end(); F.end(); B.end(); o.near.drop("fish"); }

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1171.0] — 2027-01-02 AEDT — Get into a boat from the water, jump in wherever you are, and no more white dots in the river
+
+- **Get in from the water**: whoever swims beside a boat is offered "Get in" first and "Dive" second, all ten characters alike. Since December 30 a swimmer was taken for somebody high up, and nobody in the water was offered a boat.
+- **Jump in**: from any seat one can leave the boat out on the water. The next one aboard is offered the wheel; an empty boat drifts to a stop and goes back to the jetty by itself.
+- **Buttons at the boat** change the moment something changes: "Get out" no longer stays after one has left.
+- **The boats** lie in the water as boats do: no water inside, no gap at the bow, no hull hanging above the waves. They rise and lean with the waves one sees, and a swimmer no longer swims through them.
+- **The river, the lake and the sea**: jumping in throws small drops and rings instead of white dots and balls, also right before one's own eyes.
 ## 🐛 [2.1170.0] — 2027-01-02 AEDT — Impostor's ending always plays, on slow laptops too
 
 - **The owner, after a real round on a friend's laptop with a graphics chip inside its processor:** "good thing her impostor played 3D animations the whole way ! until the ending celebration page either stuck or not playing but I do see Roo up in the sky", and: "for slower devices this game MUST be optimised", "avoid freezing at all costs"

@@ -22,8 +22,8 @@
 var R = root.TPRide || (typeof require !== "undefined" ? (require("./ride-core.js"), globalThis.TPRide) : null);
 //__BOAT_START__
 var TAU = Math.PI * 2, KINDS = {
-  sail: { room: 3, long: 2.6, wide: 1.06, deck: .16, pad: .48, draft: .10, low: .95, seats: [[-.42, -1.72, 0], [.52, -.42, 0], [-.52, -.42, 0]], stand: [[0, -1.08, 1.57], [.55, .30, 1.57], [-.55, .30, -1.57]] },
-  six:  { room: 6, long: 3.7, wide: 1.40, deck: .16, pad: .48, draft: .12, seats: [[0, -3.12, 0], [.74, -.95, 0], [-.74, -.95, 0], [.74, .62, 0], [-.74, .62, 0], [0, 1.92, 0]], stand: [[-.78, -2.50, -1.57], [.80, -.16, 1.57], [-.80, -.16, -1.57], [.76, 1.27, 1.57], [-.76, 1.27, -1.57], [0, 2.62, 0, .66]] }
+  sail: { room: 3, long: 2.6, wide: 1.06, deck: .16, pad: .48, draft: .17, low: .95, seats: [[-.42, -1.72, 0], [.52, -.42, 0], [-.52, -.42, 0]], stand: [[0, -1.08, 1.57], [.55, .30, 1.57], [-.55, .30, -1.57]] },
+  six:  { room: 6, long: 3.7, wide: 1.40, deck: .16, pad: .48, draft: .19, seats: [[0, -3.12, 0], [.74, -.95, 0], [-.74, -.95, 0], [.74, .62, 0], [-.74, .62, 0], [0, 1.92, 0]], stand: [[-.78, -2.50, -1.57], [.80, -.16, 1.57], [-.80, -.16, -1.57], [.76, 1.27, 1.57], [-.76, 1.27, -1.57], [0, 2.62, 0, .66]] }
 };
 var AS = { sail: { top: 5.4, pick: 1.7, most: 6.0, round: 3.6, grip: 2.6, quick: 2.2, spin: .55, brake: 2.6, roll: .30, air: .010, slide: 0, back: 1.3, long: 2.6, wide: 1.06, kind: 9, wet: true },
   six: { top: 5.0, pick: 1.5, most: 5.6, round: 4.4, grip: 2.4, quick: 1.9, spin: .45, brake: 2.4, roll: .30, air: .010, slide: 0, back: 1.3, long: 3.7, wide: 1.40, kind: 9, wet: true } };
