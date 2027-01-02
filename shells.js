@@ -1078,8 +1078,13 @@
     box.innerHTML = "<div>" + icon() + "<b>" + fmt(n) + "</b><i>" + (up ? "+" : "\u2212") + fmt(Math.abs(d.to - d.from)) + "</i></div>";
     box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = "0";
     document.body.appendChild(box); box.style.left = Math.round(r.right + 12 - box.offsetWidth) + "px"; dropAt = box;
+    if (overTitle(box)){ box.classList.add("is-short"); box.style.left = Math.round(r.right + 12 - box.offsetWidth) + "px"; }      // on a phone: what came in, without the sum, so the page's title stays in sight
     if (!still()) box.firstChild.animate([{ transform: "translateY(-115%)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.22,.61,.21,1)" });
     return box;
+  }
+  function overTitle(box){
+    var q = box.getBoundingClientRect(), R = document.createRange();
+    return Array.prototype.some.call(document.querySelectorAll("h1"), function(h){ R.selectNodeContents(h); var t = R.getBoundingClientRect(); return t.width && t.right > q.left + 4 && t.left < q.right && t.bottom > q.top && t.top < q.bottom - 14; });
   }
   function tuckIn(box){
     var away = function(){ if (!box.parentNode) return; box.remove(); if (dropAt === box) dropAt = null; if (due) dropT = setTimeout(dropTick, 500); };

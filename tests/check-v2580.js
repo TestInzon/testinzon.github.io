@@ -110,41 +110,14 @@ Object.keys(appD).concat(Object.keys(orgD)).forEach(k => {
   check("a stored watchman record draws no tile", ctx.html.indexOf("showdown_watchman") === -1 && ctx.html.indexOf("Watchman") === -1);
   check("the grid has exactly one tile per listed achievement", tiles === DEFS.length);
   check("earned tiles still draw", /data-ach="showdown_pressed" data-ach-earned="1"/.test(ctx.html));
-  check("every tile name sits in a scroll run", (ctx.html.match(/<span class="ach-name"><span class="ach-name-run">/g) || []).length === DEFS.length);
+  check("every tile has its name", (ctx.html.match(/<span class="ach-name">/g) || []).length === DEFS.length);
 }
 check("unlockAchievement refuses an id that is not listed", /RRG\.unlockAchievement = function\(id\)\{\s*const def = achievementDef\(id\);\s*if \(!def /.test(app));
 
-// ── 5. Long names scroll; short ones don't; reduced motion wraps ──
-check("names are one line", /\.ach-tile \.ach-name\{[^}]*white-space:nowrap/.test(css) && !/\.ach-tile \.ach-name\{[^}]*line-clamp/.test(css));
-check("only a measured overflow animates", /\.ach-name\.ach-scroll \.ach-name-run\{[^}]*animation:achNameScroll/.test(css));
-check("the scroll pauses at both ends and comes back", /@keyframes achNameScroll\{ 0%, 20%\{ transform:translateX\(0\); \} 80%, 100%\{ transform:translateX\(var\(--ach-shift/.test(css) && /achNameScroll[^;]*infinite alternate/.test(css));
-{
-  const i = css.indexOf("@keyframes achNameScroll"), rm = css.indexOf("@media (prefers-reduced-motion: reduce)", i);
-  const block = rm > 0 ? css.slice(rm, css.indexOf("\n}\n", rm)) : "";
-  check("reduced motion: no animation, the name wraps, the tile grows", /animation:none/.test(block) && /white-space:normal/.test(block) && /--ach-tile-h:1[2-9]\dpx/.test(block));
-}
-check("names are measured on render, resize and when fonts land", /RRG\.enhanceAchievements = function\(scope\)\{[\s\S]{0,200}achMarquee\(root\);/.test(app) && /document\.fonts\.ready\.then\(function\(\)\{ RRG\.enhanceAchievements\(document\); \}\)/.test(app));
-{
-  const ctx = {};
-  vm.runInNewContext("const ACH_SCROLL_PX_PER_S = 28, ACH_SCROLL_MIN_S = 5;" + sliceFn(app, "achMarqueeTiming") + ";this.t = achMarqueeTiming;", ctx);
-  check("a short overflow still takes the minimum time", ctx.t(10) === 5);
-  check("a long overflow keeps the same glide speed", ctx.t(168) === 10);   // 168 px / 28 px/s = 6 s glide, 60% of a 10 s pass
-}
-{
-  // The marquee itself on stub tiles: overflow scrolls, a fit stays still.
-  function box(clientWidth, runWidth){
-    const props = {}, classes = new Set();
-    return { clientWidth, classList: { add: c => classes.add(c), remove: c => classes.delete(c), has: c => classes.has(c) },
-      style: { setProperty: (k, v) => { props[k] = v; }, removeProperty: k => { delete props[k]; } },
-      querySelector: () => ({ scrollWidth: runWidth }), props, classes };
-  }
-  const long = box(120, 190), fits = box(120, 100), hidden = box(0, 190);
-  const ctx = { root: { querySelectorAll: () => [long, fits, hidden] } };
-  vm.runInNewContext("const ACH_SCROLL_PX_PER_S = 28, ACH_SCROLL_MIN_S = 5;" + sliceFn(app, "achMarqueeTiming") + sliceFn(app, "achMarquee") + ";achMarquee(root);", ctx);
-  check("an overflowing name scrolls by exactly its overflow", long.classes.has("ach-scroll") && long.props["--ach-shift"] === "-70px" && long.props["--ach-scroll-s"] === "5s");
-  check("a name that fits does not move", !fits.classes.has("ach-scroll") && !("--ach-shift" in fits.props));
-  check("a name not on screen yet is left for the next pass", !hidden.classes.has("ach-scroll"));
-}
+// ── 5. Long names stand there whole, on two lines; they glided until Jan 2, 2027 and were cut at every moment one looked ──
+check("a name may take two lines and never moves", /\.ach-tile \.ach-name\{[^}]*text-wrap:balance/.test(css) && !/\.ach-tile \.ach-name\{[^}]*(nowrap|overflow:hidden|line-clamp)/.test(css) && !/achNameScroll|ach-name-run/.test(css + app));
+check("a tile has room for a name and a date on two lines each", +(/--ach-tile-h:(\d+)px/.exec(css) || [])[1] >= 140);
+check("tiles are measured again when fonts land", /document\.fonts\.ready\.then\(function\(\)\{ RRG\.enhanceAchievements\(document\); \}\)/.test(app));
 
 console.log(pass + "/" + (pass + fail));
 process.exit(fail ? 1 : 0);

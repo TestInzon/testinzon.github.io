@@ -2108,10 +2108,10 @@ function achievementsHTML(earned){
         // v2.17.0: the data-ach* attributes are the detail
         // popover's whole contract (which achievement, earned?,
         // when?) — the popover reads nothing else off the tile.
-        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
+        html += '<div class="ach-tile" data-ach="' + def.id + '" data-ach-earned="1"' + (when ? ' data-ach-when="' + when + '"' : "") + '><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name">' + label + "</span>" +
           '<span class="ach-meta">' + (when ? when + " · " : "") + programLabel + "</span></div>";
       } else {
-        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name"><span class="ach-name-run">' + label + "</span></span>" +
+        html += '<div class="ach-tile locked" data-ach="' + def.id + '"><span class="ach-badge">' + rrgBadge(def.art) + '</span><span class="ach-name">' + label + "</span>" +
           '<span class="ach-meta">' + rrgT("ach.notYet") + '</span></div>';
       }
     });
@@ -2211,7 +2211,6 @@ RRG.enhanceAchievements = function(scope){
   const root = scope || document;
   const run = function(){
     if (!root.querySelectorAll) return;
-    achMarquee(root);
     root.querySelectorAll(".ach-collapsible").forEach(function(col){
       if (col.classList.contains("ach-open")) return;
       const grid = col.querySelector(".ach-grid");
@@ -2227,38 +2226,7 @@ RRG.enhanceAchievements = function(scope){
   if (window.requestAnimationFrame) window.requestAnimationFrame(run);
   else run();
 };
-// v2.58.0 (the owner, 23 Dec 2026, on "Watchman on the" being cut
-// off: long names should scroll). A tile's name sits on ONE line;
-// a name wider than its tile glides to its end and back, pausing
-// at each end, and a name that fits never moves. Measured here
-// (on render, on resize, and once web fonts land) because only
-// the browser knows a name's width in the current language and
-// font. With reduced motion asked for, app.css shows the whole
-// name wrapped instead and nothing moves.
-const ACH_SCROLL_PX_PER_S = 28, ACH_SCROLL_MIN_S = 5;
-function achMarqueeTiming(overflowPx){
-  // The glide takes 60% of one pass (the keyframes hold the ends
-  // for the other 40%), so the speed stays the same for any length.
-  const glide = Math.max(0, overflowPx) / ACH_SCROLL_PX_PER_S;
-  return Math.max(ACH_SCROLL_MIN_S, Math.round((glide / 0.6) * 10) / 10);
-}
-RRG.achMarqueeTiming = achMarqueeTiming;
-function achMarquee(root){
-  root.querySelectorAll(".ach-tile .ach-name").forEach(function(box){
-    const run = box.querySelector(".ach-name-run");
-    if (!run || !box.clientWidth) return;   // not on screen yet; the next pass measures it
-    const over = Math.ceil(run.scrollWidth - box.clientWidth);
-    if (over > 1){
-      box.classList.add("ach-scroll");
-      box.style.setProperty("--ach-shift", (-over) + "px");
-      box.style.setProperty("--ach-scroll-s", achMarqueeTiming(over) + "s");
-    } else {
-      box.classList.remove("ach-scroll");
-      box.style.removeProperty("--ach-shift");
-      box.style.removeProperty("--ach-scroll-s");
-    }
-  });
-}
+// Once web fonts land the tiles are measured again: a name may need its second line
 if (document.fonts && document.fonts.ready && document.fonts.ready.then){
   document.fonts.ready.then(function(){ RRG.enhanceAchievements(document); });
 }
@@ -4228,7 +4196,7 @@ const RRG_STRINGS = {
      Korean is Muse's draft, as everywhere. */
   "profile.cementH":   { en: "Make this a proper account", ko: "정식 계정으로 만들기" },
   "profile.cementNote": { en: "Keep this name, character and description as a real account, so your future stats, personal trackers and friends are saved. Your guest session's numbers stay behind — a proper account starts fresh.", ko: "이 이름, 캐릭터, 설명을 정식 계정으로 지켜서 앞으로의 기록, 개인 진도표, 친구를 저장하세요. 게스트 세션의 숫자는 따라가지 않아요 — 정식 계정은 새로 시작해요." },
-  "profile.cementBtn": { en: "Continue to sign in →", ko: "로그인하러 가기 →" },
+  "profile.cementBtn": { en: "Continue to sign in", ko: "로그인하러 가기" },
   /* the Send button of the games' lobby chats */
   "msg.send":          { en: "Send", ko: "보내기" },
   "status.section":    { en: "Status", ko: "상태" },

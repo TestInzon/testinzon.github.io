@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1118.0] — 2027-01-02 AEDT — Nothing lies over a title any more, and every name can be read
+
+- **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". These stood on the list of small things
+- **Shells that come in:** on a phone the count that slides out under one's name lay over the page's title. Where it would, it says only "+40" now (shells.js, overTitle)
+- **Badges on My profile:** a long name stands there whole, on two lines if need be, as in My house. It glided to and fro and was cut at any moment one looked (app.css, app-common.js)
+- **Smoothness check:** the pill with its words lay over half a line of every page. It is a small clock with the seconds now, at the top between the page's own buttons; the result waits at the bottom (smooth.js)
+- **Words that belong together:** the last word of a sentence no longer stands alone on a line, "8-bit" and "retro-game" are not cut at the hyphen, the name of a badge stays in one piece (app.css, music.js, review-page.js)
+- **Home and Origin on a computer:** the blue at the top goes on behind the scroll bar, where a light strip stood (grand.css)
+- **My profile as a guest:** "Continue to sign in" without an arrow typed behind it, like every other button
+- **So it doesn't come back:** tests/full-account.mjs looks at ten widths, in both languages, whether a last word stands alone or a word is cut in two, and whether the shells lie over a title
 ## 🐛 [2.1117.0] — 2027-01-02 AEDT — On opening day the lap records start from nothing, too
 
 - **Switched off until opening day, like the rest of the fresh start:** best laps and verses driven at the race day circuit are kept in the account and on the device, and the two are laid together. After the fresh start a phone with old laps would have put them back. Now the device lets go of them (`tp_circuit_…`, a guest's too, and `tp_skip_best`, the stone skipped furthest), and `circuit.js` asks for the fresh start before it offers its copy.

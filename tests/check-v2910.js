@@ -123,7 +123,7 @@ check("no page shows def.emoji any more", !/def\.emoji|c\.emoji/.test(app + fv +
 const css = read("icons.css"), appcss = read("app.css");
 check("icons.css sizes the badges", /\.tp-badge\{[^}]*width:1\.5em/.test(css) && /\.ach-badge \.tp-badge, \.ach-pop-badge \.tp-badge\{[^}]*width:40px/.test(css));
 check("locked tiles show the badge in grey", /\.ach-tile\.locked \.tp-badge\{ filter:grayscale\(1\); \}/.test(css));
-check("tiles have room for the 40px badge", /--ach-tile-h:124px/.test(appcss));
+check("tiles have room for the 40px badge", /--ach-tile-h:1[4-9]\dpx/.test(appcss));
 check("no style is left for the old emoji spans", !/\.ach-emoji|\.ach-pop-emoji/.test(appcss + css));
 
 console.log("check-v2910: " + pass + " passed, " + fail + " failed");

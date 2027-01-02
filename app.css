@@ -1611,7 +1611,7 @@ button.imp-chip:hover{ border-color:var(--accent); }
    behind a Show more button (RRG.enhanceAchievements reveals
    the button only when a group overflows two rows). */
 html.tc-open, body.tc-open{ overflow:hidden; }
-.ach-section{ --ach-tile-h:124px; --ach-gap:8px; }   /* v2.91.0: room for the 40px drawn badge */
+.ach-section{ --ach-tile-h:144px; --ach-gap:8px; }   /* room for the 40px drawn badge, a name and its date, each on two lines */
 .ach-clip{ max-height:calc(var(--ach-tile-h) * 2 + var(--ach-gap)); overflow:hidden; transition:max-height .35s ease; }
 .ach-collapsible.ach-fits .ach-clip{ max-height:none; }
 .ach-collapsible.ach-open .ach-clip{ max-height:1600px; }
@@ -1619,22 +1619,9 @@ html.tc-open, body.tc-open{ overflow:hidden; }
 .ach-tile{ display:flex; flex-direction:column; gap:2px; height:var(--ach-tile-h); padding:10px var(--space-3);
   border:1px solid var(--hairline); border-radius:var(--radius-4); background:var(--inset); overflow:hidden; }
 .ach-tile .ach-badge{ margin-bottom:2px; }
-/* v2.58.0: one line per name; a name wider than its tile scrolls
-   (achMarquee in app-common.js measures it and sets --ach-shift and
-   --ach-scroll-s). It glides to its end, rests, and glides back
-   (alternate), resting at the start too. Names that fit never move. */
-.ach-tile .ach-name{ font-weight:600; font-size:.92rem; line-height:1.25;
-  display:block; flex:none; overflow:hidden; white-space:nowrap; }
-.ach-tile .ach-name-run{ display:inline-block; white-space:nowrap; }
-.ach-tile .ach-name.ach-scroll .ach-name-run{ will-change:transform;
-  animation:achNameScroll var(--ach-scroll-s, 6s) ease-in-out 1s infinite alternate; }
-@keyframes achNameScroll{ 0%, 20%{ transform:translateX(0); } 80%, 100%{ transform:translateX(var(--ach-shift, 0px)); } }
-@media (prefers-reduced-motion: reduce){
-  /* Nothing moves: the whole name wraps, and the tile grows to hold it. */
-  .ach-section{ --ach-tile-h:132px; }
-  .ach-tile .ach-name, .ach-tile .ach-name-run{ white-space:normal; }
-  .ach-tile .ach-name.ach-scroll .ach-name-run{ animation:none; will-change:auto; }
-}
+/* a name stands there whole, on two lines if need be. On one line it glided to and fro (v2.58.0) and was cut at one end or both
+   at any moment one looked (every screen in pictures, Jan 2, 2027); My house had it on two lines already */
+.ach-tile .ach-name{ font-weight:600; font-size:.9rem; line-height:1.2; text-wrap:balance; overflow-wrap:break-word; }
 .ach-tile .ach-meta{ margin-top:auto; }
 .ach-tile.locked{ opacity:.45; }
 /* v2.89.0: the badges' places while the record loads: blank tiles, no
@@ -1747,6 +1734,8 @@ html[lang="ko"] body{ word-break:keep-all; }
    the friends list's ⋯ and past its card. A word wider than its box now
    breaks; anything that fits is untouched. */
 body{ overflow-wrap:break-word; }
+/* the last word of a line of text doesn't stand alone on a line of its own where there is another way (every screen in pictures, Jan 2, 2027). Not in the games and Origin: their words are laid anew at every letter */
+body:is(.narrow, .whole, .home, .un-page, .house-page, .where-page){ text-wrap:pretty; }
 .imp-vote-btn{ max-width:100%; overflow-wrap:anywhere; }
 
 /* ── v2.22.1: the invites panel's prominence + the invite banner ──

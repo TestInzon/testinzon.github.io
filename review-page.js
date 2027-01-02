@@ -570,7 +570,7 @@ function linksPanel(total){
     (total || stampVerses().length || whereDue() ? linkRow("verses", icon("scroll"), T("vVerses")) : '') +
     linkRow("calendar", icon("cal"), T("vCal")) +
     (total ? linkRow("past", icon("rise"), T("pastH")) +
-      linkRow("grit", '<span class="rs-ic">' + RRG.badge("rv_grit") + '</span>', T("vGrit", { name: RRG.t("ach.rv_grit.name") }), esc(on ? RRG.t("ach.earned") : T("vGritN", { n: g.n, t: g.t }))) : '') + '</nav>';
+      linkRow("grit", '<span class="rs-ic">' + RRG.badge("rv_grit") + '</span>', T("vGrit", { name: RRG.t("ach.rv_grit.name").replace(/ /g, "\u00a0") /* the name stays in one piece */ }), esc(on ? RRG.t("ach.earned") : T("vGritN", { n: g.n, t: g.t }))) : '') + '</nav>';
 }
 function goalChapter(){
   if (!pg.goal || pg.goal.done) return 0;

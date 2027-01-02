@@ -269,7 +269,7 @@
 
   function ko(){ return document.documentElement.getAttribute("lang") === "ko"; }
   window.TPMusic = { TRACKS: TRACKS, SONGS: SONGS, song: song, PLACES: PLACES, byId: byId, own: own, track: track, choice: choice, choose: choose, now: now, apply: apply, ready: ready, arrive: arrive, stepBack: stepBack,
-    title: function(t){ return t ? (ko() && t.ko) || t.title : ""; }, mood: function(t){ return (ko() && t.moodKo) || t.mood; },
+    title: function(t){ return t ? (ko() && t.ko) || t.title : ""; }, mood: function(t){ return ((ko() && t.moodKo) || t.mood).replace(/-/g, "\u2060-\u2060"); /* "8-bit" stays on one line */ },
     sample: function(t){ now(t ? { sample: t, scene: "play" } : null); },   // Settings: the round's part of a game's own
     state: function(){ return { want: want, heard: heardAs, level: E.level }; } };
 })();

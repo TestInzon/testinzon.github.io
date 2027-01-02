@@ -10,7 +10,7 @@
 .td-sub{ margin:6px 0 0; color:var(--ink-mid); text-wrap:pretty; word-break:keep-all; }
 .td-card button.td-go{ margin:16px 0 0; min-height:52px; padding:0 40px; font-size:1.1rem; white-space:nowrap; }
 .td-card button.td-go:not(.primary){ padding:0 28px; }
-.td-rh{ margin:18px 0 0; padding:16px 0 0; border-top:1px solid var(--hairline); font-weight:600; color:var(--ink); word-break:keep-all; }
+.td-rh{ text-wrap:balance; margin:18px 0 0; padding:16px 0 0; border-top:1px solid var(--hairline); font-weight:600; color:var(--ink); word-break:keep-all; }
 .td-b{ min-width:0; padding-top:12px; display:grid; gap:12px; } .td-b button{ margin:0; justify-self:start; white-space:nowrap; min-height:44px; }
 .td-q{ margin:0; color:var(--ink-mid); word-break:keep-all; text-wrap:pretty; }
 .td-note{ margin:14px 0 0; }

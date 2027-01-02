@@ -151,11 +151,11 @@
   }
   if (/[?&]smooth\b/.test(root.location.search) && over()) write(KEY, sessionStorage, fresh());
   if (read(KEY, sessionStorage)) ready(function(){ R.run(); watch(); });
-  /* the pill: at the left edge, over everything, small */
+  /* the pill: at the top, between the page's own two, over everything: a small clock and the seconds left. With its words it lay over half a line of every page (Jan 2, 2027) */
   function show(s){
     if (!d.body) return; if (!pill){ pill = d.createElement("button"); pill.type = "button"; pill.id = "tpSmoothPill"; pill.addEventListener("click", function(){ var s = got(); if (s && !s.left) result(s); }); }
     if (!pill.isConnected) css(function(){ if (got() && !pill.isConnected) d.body.appendChild(pill); });
-    var x = s.left ? t("left", { n: Math.ceil(s.left / 1000) }) : t("done"); if (x !== said){ said = x; pill.textContent = x; pill.classList.toggle("done", !s.left); }
+    var x = s.left ? t("left", { n: Math.ceil(s.left / 1000) }) : t("done"); if (x !== said){ said = x; if (s.left){ pill.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="9" r="5.6"/><path d="M8 6v3l2 1.4M6.4 1.4h3.2"/></svg>' + Math.ceil(s.left / 1000); pill.setAttribute("aria-label", x); } else { pill.textContent = x; pill.removeAttribute("aria-label"); } pill.classList.toggle("done", !s.left); }
   }
   function css(then){      // its looks come with it, never before (smooth.css)
     var c = d.getElementById("tpSmoothCss"); if (c && c.ready) return then();

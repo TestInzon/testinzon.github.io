@@ -44,8 +44,9 @@ body.grand{
       color-mix(in srgb, var(--grand-deep) 20%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .66),
       color-mix(in srgb, var(--grand-deep) 7%, transparent) calc(var(--grand-hero-end) + var(--grand-fade) * .84),
       transparent calc(var(--grand-hero-end) + var(--grand-fade)));
-  background-repeat:no-repeat;
+  background-repeat:repeat-x;     /* on into the strip of the scroll bar, which stood light beside the blue (Jan 2, 2027) */
 }
+html:has(body.grand)::-webkit-scrollbar-track{ background:transparent; }
 html[data-theme="dark"] body.grand{
   --grand-deep:#04173D;
   --grand-mid:#0A3780;
