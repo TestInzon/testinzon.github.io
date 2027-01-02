@@ -48,7 +48,8 @@ var ROWS = {
   breadRead: "++--------++-+-- +++",
   thanks:    "+++++++-+++++++- +++",
   /* the two buttons above Jump and the one for speed, two of the faces, three things in the bag, and the map's way home */
-  fly:       "+<+++++--+---<-- +--",
+  fly:       "+<+++++-++---<-- +--",        /* wheels too: a hang glider that stands open on the ground is one of them, and this button is what it takes off with. Cars and boards have no Fly anyway (ride-ui.js). From v2.1080.0 to v2.1146.0 it said no here, and a pilot
+                                                with a friend under the wing had no button left at all (2 Jan 2027: "when two people are on hang glider wasn't letting us fly") */
   own:       "+<+++++--+---<-- +++",
   boost:     "--------++-----+ +--",
   joy:       "+--------------- +++",

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1151.0] — 2027-01-02 AEDT — Two friends on one hang glider take off again
+
+- **Mended:** with a friend under the wing the pilot had no button left to take off with, so the two stood there for good. Since v2.1080.0 the table of what one can do in which state (world-may.js) said no to Fly "on wheels", and a hang glider that stands on the ground counts as wheels. Alone nobody noticed, a glider without a friend runs off by itself.
+- **Why no check saw it:** they all started the flight themselves instead of looking whether there is a button for it. tests/check-v2-one-button.js now asks that whatever the ride offers in Fly's and Boost's place passes that table, and that a glider on the ground always has exactly one way up; it fails on the old version.
+- **Tried:** two real pages with an account each, one of them slow, one an early account, on flat ground, on a slope and at the circuit. The friend presses Ride along, the pilot presses what stands there, both fly on both pages and come down again.
+- **Status:** On only13 once it is put there, not on Test. No change in Firebase.
+
 ## ✨ [2.1150.0] — 2027-01-02 AEDT — One clear question leads every race
 - **Why:** the owner, after the first race with friends: "we don't know what the question is currently". The verse so far stood in small letters in a strip, and nothing said what was asked
 - **Now:** the verse in large letters with one glowing gap. Lap 1: the words before and after it; lap 2: those before; the last lap: the last few, and empty boxes for the rest. Right or wrong, the words that belonged there fly into the gap, and the next question stands the moment an arch is passed
