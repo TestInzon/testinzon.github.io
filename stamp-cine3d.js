@@ -279,10 +279,11 @@ export async function make(o) {
   function resize(w, h) { glass.resize(); Wd = w; Ht = h; asp = w / h; cam.aspect = asp; cam.updateProjectionMatrix(); window.TPGL.size(gl, w, h, Math.min(px, Math.sqrt((lite ? 1.1e6 : 2.4e6) / (w * h)))); }
   /* everything drawn once ahead, piece by piece, so that nothing is made during the film. Gives back how long one picture takes */
   async function warm(all) {
+    /* its shaders and its pictures first, one picture at a time: 51 MB of them in the first drawing held a slow laptop's lobby for a second (2 Jan 2027) */ const chip = S => window.TPGL.ready(gl, S, cam, null, 8000, () => dead);
     const lost = 260, g = gl.getContext(), buf = new Uint8Array(4), one = async e => { await rest(); let best = 1e9; for (let i = 0; i < 2; i++) { const a = performance.now(); draw(e, true); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, buf); best = Math.min(best, performance.now() - a); if (best > lost) break; } return best; }, ms = [];
-    if (all) { await rest(); if (!out) await buildOut(); if (dead) return 0; await rest(); if (gl.compileAsync) await gl.compileAsync(out, cam); await one(300); ms.push(await one(1500)); if (ms[0] > lost && !o.keep) return ms[0];   // hopeless: no more pictures drawn for nothing
+    if (all) { await rest(); if (!out) await buildOut(); if (dead) return 0; await rest(); await chip(out); if (dead) return 0; await one(300); ms.push(await one(1500)); if (ms[0] > lost && !o.keep) return ms[0];   // hopeless: no more pictures drawn for nothing
       ms.push(await one(5600)); await one(6900); }
-    if (gl.compileAsync) await gl.compileAsync(inn, cam); await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); for (const e of [900, E.up + 300, E.blow + 300]) { await rest(); finale(e, true); } reset(); was = null; spot = ''; return Math.max(...ms);
+    await chip(inn); if (dead) return 0; await one(T.count + 300); ms.push(await one(T.hall + 700)); await one(T.desk + 500); ms.push(await one(T.count + 500)); for (const e of [900, E.up + 300, E.blow + 300]) { await rest(); finale(e, true); } reset(); was = null; spot = ''; return Math.max(...ms);
   }
   /* what a slow device gives up, one thing at a time: first the soft blur, then some of the picture's size, last the shadows. False: nothing left to give */
   function lighter() { if (!glass.off) { glass.off = true; glass.resize(); return true; } if (px > .62) { px = Math.max(0.6, Math.min(px, 1.25) * 0.72); resize(Wd, Ht); return true; } if (key.castShadow) { gl.shadowMap.enabled = false; key.castShadow = false; return true; } return false; }

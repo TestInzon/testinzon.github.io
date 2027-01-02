@@ -58,7 +58,7 @@
     if (due && (done() || now() - since > 180000)){ due = ""; looks = []; return; }
     var free = !document.hidden && !waits();
     if (due && free) show("ask"); else if (box) put(free || mode === "done");
-    beat = setTimeout(tick, 400);
+    beat = setTimeout(tick, busy ? 30 : 400);
   }
   function waits(){
     try { if (window.TPSlowWait && TPSlowWait()) return true; if (window.FVCine && FVCine.scene && FVCine.scene()) return true; if (window.TPFloat && TPFloat.now) return true; /* somebody of the village is talking to me (v2.797.0) */ if (document.querySelector(".ar.big")) return true; /* the stamp of a place one comes to for the first time (arrive.js): the notice had covered it */ } catch(e){}
@@ -100,24 +100,31 @@
     while (w.nextNode()){ e = w.currentNode.parentElement; if (e && w.currentNode.nodeValue.trim() && e.getClientRects().length && ghosts.indexOf(e) < 0 && !e.closest("script, style, .tp-slow, .sr-only, .i3-tags, .r3d-host, .rb-track") && getComputedStyle(e).pointerEvents === "none" && getComputedStyle(e).visibility !== "hidden") ghosts.push(e); }
   }
   function ghost(x, y, w, h){ return ghosts.some(function(e){ var q = e.getBoundingClientRect(); return q.width > 1 && q.left < x + w && q.right > x && q.top < y + h && q.bottom > y; }); }
+  /* the look for a free place is the dearest thing here, and it runs on the very devices that are slow: half a second in one go in a full lobby (2 Jan 2027). So it stops after a few places and goes on
+     where it was with the next picture; busy says that it isn't done yet */
+  var far = null, busy = false, none = {} /* where there was no place a moment ago there is none now */;
   function find(w, h){
+    var key = w + "," + h; if (now() - none[key] < 400) return null; var k0 = far && far.key === key && now() - far.at < 3000 ? far : { key: key, n: 0, j: 0, i: 0, at: now() }, t0 = now(), did = 0; far = null;
     var s = seenPart(), all = [over(), { l: s.l + 10, t: s.t + 64, r: s.r - 10, b: s.b - 10 }];
-    words(); for (var n = 0; n < 3; n++){      // the picture, then a free part of the page; then the picture again, over names if need be. Else it waits
+    words(); for (var n = k0.n; n < 3; n++){      // the picture, then a free part of the page; then the picture again, over names if need be. Else it waits
       var a = all[n % 2]; if (!a || a.r - a.l < w || a.b - a.t < h) continue; var m = (a.l + a.r - w) / 2, X = [m, a.r - w, a.l], Y = [a.t, a.b - h];
       for (var d = 56; a.t + d + h <= a.b; d += 56) Y.push(a.t + d, a.b - h - d);
-      for (var j = 0; j < Y.length; j++) for (var i = 0; i < 3; i++) if (!(n < 2 && ghost(X[i], Y[j], w, h)) && clear(X[i], Y[j], w, h, n % 2 ? "page" : how(), n === 2)) return [Math.round(X[i]), Math.round(Y[j])];
+      for (var j = n === k0.n ? k0.j : 0; j < Y.length; j++) for (var i = n === k0.n && j === k0.j ? k0.i : 0; i < 3; i++){
+        if (did && now() - t0 > 6){ far = { key: key, n: n, j: j, i: i, at: k0.at }; busy = true; return null; }
+        did = 1; if (!(n < 2 && ghost(X[i], Y[j], w, h)) && clear(X[i], Y[j], w, h, n % 2 ? "page" : how(), n === 2)) return [Math.round(X[i]), Math.round(Y[j])];
+      }
     }
-    return null;
+    none[key] = now(); return null;
   }
   var stood = null;
-  function put(may){      // where it stands is looked at again and again: the page under it lives on
+  function put(may){ busy = false;       // where it stands is looked at again and again: the page under it lives on
     words(); var a = over(), wide = a && a.r - a.l >= 230 ? Math.min(innerHeight <= 480 ? 560 : 330, a.r - a.l) : 0, fits = wide ? Math.floor(wide) + "px" : "", w, h, p = null; if (box.style.maxWidth !== fits) box.style.maxWidth = fits;
-    for (var k = 0; may && k < 2 && !p; k++){      // no room for it whole: then without its second line
+    for (var k = 0; may && k < 2 && !p && !busy; k++){      // no room for it whole: then without its second line
       if (k) box.classList.toggle("tiny"); w = box.offsetWidth; h = box.offsetHeight;
       p = stood && (clear(stood[0], stood[1], w, h, how(), true) && inside(stood, w, h) || onScreen(stood, w, h) /* where a screen has just been folded nothing at all is found, which looked like a free place: half of it hung outside (Jan 2, 2027) */ && !ghost(stood[0], stood[1], w, h) && clear(stood[0], stood[1], w, h, "page")) ? stood : find(w, h);
     }
     if (p){ if (!stood || p[0] !== stood[0] || p[1] !== stood[1]){ box.style.left = p[0] + "px"; box.style.top = p[1] + "px"; } stood = p; }
-    var on = !!p; if (on !== box.classList.contains("on")){ box.classList.toggle("on", on); box.inert = !on; if (on){ box.classList.add("new"); setTimeout(function(){ if (box) box.classList.remove("new"); }, 500); } } if (!on) until += 400;
+    var on = !!p; if (on !== box.classList.contains("on")){ box.classList.toggle("on", on); box.inert = !on; if (on){ box.classList.add("new"); setTimeout(function(){ if (box) box.classList.remove("new"); }, 500); } } if (!on && !busy) until += 400;
     return on;
   }
   function onScreen(p, w, h){ var s = seenPart(); return p[0] >= s.l && p[1] >= s.t && p[0] + w <= s.r && p[1] + h <= s.b; }

@@ -6,7 +6,7 @@
    This file is never told who the impostor is, and must stay that way:
    it takes only public moments (REACTIONS below), a player's id and the clock. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=36';
+import { putOn, dyeOf, needs, cutAhead, marked, hang } from './characters3d-own.js?v=37';
 import { Coat, HAIR } from './characters3d-fur.js?v=10';
 
 /* How much room somebody takes up, asked once for each, so that nobody is drawn who is out of the picture. three.js moves every one of their thousands of points by its bones for it, a stop of

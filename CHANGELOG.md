@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ⚡ [2.1169.0] — 2027-01-02 AEDT — The games' lobbies and rounds no longer stand still
+- **Why:** the owner, 2 January: "avoid freezing at all costs". After 13 Universe the games were next, on a computer slowed down four times and without a graphics chip
+- **The notice that offers Ultra low** looked for a free place on the whole screen in one go, every 0.4 seconds, and did so only on devices that were slow already: up to 0.46 seconds each time. It looks at a few places a picture now and goes on where it was
+- **Stamp's lobby:** all 51 MB of the opening film's pictures went to the graphics chip with its first drawing, 1.3 seconds while bots came in. They go one after the other now, the races' too: 0.3 at most
+- **Fast & Victorious:** the music button asked for the page's layout in the middle of every piece of news from the room. Once a picture is enough: longest stop in a round 0.6 seconds before, 0.14 now
+- **Characters with ears or a fin** and a hat on: the opening in the hat is measured in pieces
+- **Left:** the first picture of a round of Stamp still takes 0.8 seconds on that computer
+- **Status:** on only13 once it is put there, not on Test. Not yet on a real phone or a real slow laptop. No change in Firebase
+
 ## 🐛 [2.1168.0] — 2027-01-02 AEDT — Riding along keeps its seat, and boards keep their wheels
 
 - **The seat is kept:** whoever rides along stays on through knocks, jumps and slides, and also while somebody's line is gone for some seconds. Until now a blink of either line took the seat away, and "Ride along" stayed hidden until the driver had got off and on again. The blink was there since friends can ride along (v2.731.0), the hiding since v2.791.0. Now a seat ends only with a wish: one gets off, or the driver sets one down or gets off. After more than fifteen seconds without a line it is asked for again by itself.

@@ -9043,10 +9043,13 @@ function rrgMusicTopHTML(){
   return '<button type="button" class="tb-music lv3-ic ' + (off ? "lv3-ic-mute" : "lv3-ic-sound") + '" id="tbMusicBtn" data-sound-open aria-haspopup="dialog" aria-expanded="false" aria-label="' + escapeHTML(rrgT(says)) +
     '" title="' + escapeHTML(rrgT(says)) + '"' + (rrgMusicTopShown() ? "" : " hidden") + '></button>';
 }
+// once a picture, right before it is drawn: asked in the middle of a room's news it had the browser lay out the whole page each time, a quarter of a second on a slow laptop (2 Jan 2027)
 function rrgMusicTopPaint(){
-  const b = $("tbMusicBtn"); if (!b) return;
-  const hide = !rrgMusicTopShown();
-  if (b.hidden !== hide) b.hidden = hide;
+  if (!rrgMusicTop.due) rrgMusicTop.due = requestAnimationFrame(function(){
+    rrgMusicTop.due = 0; const b = $("tbMusicBtn"); if (!b) return;
+    const hide = !rrgMusicTopShown();
+    if (b.hidden !== hide) b.hidden = hide;
+  });
 }
 // Every speaker on the page and the panel's switches, as the sound stands now.
 RRG.soundPaint = function(){

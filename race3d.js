@@ -7,12 +7,12 @@
    library can't load, Race3D.ok stays false and the DOM road is used. */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { RoundedBoxGeometry } from './vendor/three-0.160.0.RoundedBoxGeometry.js';
-import { loadCharacter } from './characters3d.js?v=2.1168.0';
-import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1168.0';
-import { fit, model } from './models3d.js?v=2.1168.0';
-import { makeRoad, bump } from './race-road.js?v=2.1168.0';
-import CIRCUIT from './race-tracks/circuit.js?v=2.1168.0';
-import { AIR, airOf } from './race-air.js?v=2.1168.0';
+import { loadCharacter } from './characters3d.js?v=2.1169.0';
+import { VEHICLES, mount, helm } from './vehicles3d.js?v=2.1169.0';
+import { fit, model } from './models3d.js?v=2.1169.0';
+import { makeRoad, bump } from './race-road.js?v=2.1169.0';
+import CIRCUIT from './race-tracks/circuit.js?v=2.1169.0';
+import { AIR, airOf } from './race-air.js?v=2.1169.0';
 
 const clamp = THREE.MathUtils.clamp;
 const host = document.createElement('div');
@@ -1421,7 +1421,7 @@ async function warmLine(rows, free) {
   moveIn(rows); const W = innerWidth, H = innerHeight, gl = renderer.getContext(), px = new Uint8Array(4), times = [];
   try {
     size(W, H); pose(W, H, rows, 1, gcam); for (const i of [0, 1, 2]) lamp(i, '#ff3b28'); for (const c of byId.values()) if (c.name3) c.name3.visible = true;   // everything the count shows is drawn once here
-    if (renderer.compileAsync) await renderer.compileAsync(line.scene, gcam); else renderer.compile(line.scene, gcam);
+    await window.TPGL.ready(renderer, line.scene, gcam);
     for (let i = 0; i < 4; i++) { await rest(); if (!free() || running || grid) return; const t = performance.now(); renderer.render(line.scene, gcam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) times.push(performance.now() - t); }
     times.sort((a, b) => a - b); gridOk = times[1] <= SLOW_MS || ALWAYS;
   } finally { if (!grid) moveOut(); }   // stopped half way: gridOk stays as it was, and the next quiet moment tries again
@@ -1504,7 +1504,7 @@ async function warm(rows, free, total) {
     for (const c of spare.values()) c.leave(); spare.clear();
     for (let n = 0; n < 40 && [...byId.values()].some(c => !c.who || (c.ghost && !c.pale.ready)); n++) await new Promise(done => setTimeout(done, 200));
     await rest(); if (!free() || running) return;
-    if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
+    await window.TPGL.ready(renderer, scene, camera);      // shaders and pictures one after the other, not all with the first drawing
     await rest(); if (!free() || running) return;
     const all = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; all.push(o); } });
     const gl = renderer.getContext(), px = new Uint8Array(4), times = [];

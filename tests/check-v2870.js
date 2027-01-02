@@ -69,7 +69,7 @@ check("scroll, resize and the info box re-run it", /addEventListener\('scroll',[
 const mk = (bottom, hidden) => ({ hidden: !!hidden, getBoundingClientRect: () => ({ top: bottom - 30, bottom, height: bottom ? 30 : 0 }) });
 const arrows = { arrowLeft: { style: { top: "" } }, arrowRight: { style: { top: "" } } };
 let boxes;
-const ctx = { window: { innerHeight: 813 }, document: { querySelector: () => boxes.gc, getElementById: id => arrows[id] || boxes[id] } };
+const ctx = { settling: false, window: { innerHeight: 813 }, document: { querySelector: () => boxes.gc, getElementById: id => arrows[id] || boxes[id] } };
 vm.createContext(ctx); vm.runInContext(fn || "function sideArrowsClear(){}", ctx);
 const run = b => { boxes = b; arrows.arrowLeft.style.top = arrows.arrowRight.style.top = "x"; vm.runInContext("sideArrowsClear()", ctx); return [arrows.arrowLeft.style.top, arrows.arrowRight.style.top]; };
 // Top of page at 1440x813 (the bug): controls end at 395, note 425, info box 480.
