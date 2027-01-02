@@ -14,13 +14,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1156.0] — 2027-01-02 AEDT — In a race, the flying words stay inside the picture
+- **Why:** seen while filming the new question line: a long answer on a phone flew into the gap half cut off at the side, and too quickly to read
+- **Now:** the words start fully in the picture, take a little longer and fade only once they have arrived
+- **Prevention:** tests/race-question.mjs looks where the flying words begin, on all its phone sizes
+- **Lyle comes as a whole:** whoever arrived right beside him saw his cap and scarf hang in the air until his body was ready; every other villager waited already (folk.js, whole)
+- **Behind since v2.1150.0:** tests/check-v2-clear-view.js still wanted a fixed height for the dove's line in a race; it asks now that the line follows the measured end of the question, and every upload runs it
+
 ## 🎨 [2.1155.0] — 2027-01-02 AEDT — The Bag doesn't blink when it is opened again halfway
 
 - **Seen in our own film of it:** whoever pressed the Bag's button again while the window was still going back into it saw the window turn round where it was, but everything in it vanished for a moment and came a second time
 - **Now** what lies in it stays as it is (float.js says so with the class "turned", cosy.css)
 - **Prevention:** tests/bag-door.mjs asks it at four sizes, with finger, mouse and key
 - **Status:** For only13. Real phones untried. No Firebase change
-
 ## ✨ [2.1154.0] — 2027-01-02 AEDT — My friends are one press away inside 13 Universe
 - **Why:** the owner: "a good way to look at my friends list in the UI to invite people to join or to me etc, either semi hidden in the ui? or always showing", and to the picture: "ensure Join is not teleporting them to you (unless it's to an activity like the race one) but just leading to there"
 - **New:** a small button under the round map, "Friends" 친구 (key P), with how many are on. It opens a list beside the game: who is in 13 Universe and how far off, who is elsewhere on the site and what they do, and how many aren't on
@@ -49,14 +55,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 - **shell-pills.css, comic.css, rest.js:** the friends' button is made of the same glass as the bell beside it, by day, by night, with every graphics setting
 - **Checks:** pressable measures its number over the worst that may lie behind (at least 4.5 to 1), check-v2-family asks before every push that whoever names the bell names the friends
 - **Status:** For only13. No Firebase change
-
 ## 🐛 [2.1151.0] — 2027-01-02 AEDT — Two friends on one hang glider take off again
 
 - **Mended:** with a friend under the wing the pilot had no button left to take off with, so the two stood there for good. Since v2.1080.0 the table of what one can do in which state (world-may.js) said no to Fly "on wheels", and a hang glider that stands on the ground counts as wheels. Alone nobody noticed, a glider without a friend runs off by itself.
 - **Why no check saw it:** they all started the flight themselves instead of looking whether there is a button for it. tests/check-v2-one-button.js now asks that whatever the ride offers in Fly's and Boost's place passes that table, and that a glider on the ground always has exactly one way up; it fails on the old version.
 - **Tried:** two real pages with an account each, one of them slow, one an early account, on flat ground, on a slope and at the circuit. The friend presses Ride along, the pilot presses what stands there, both fly on both pages and come down again.
 - **Status:** On only13 once it is put there, not on Test. No change in Firebase.
-
 ## ✨ [2.1150.0] — 2027-01-02 AEDT — One clear question leads every race
 - **Why:** the owner, after the first race with friends: "we don't know what the question is currently". The verse so far stood in small letters in a strip, and nothing said what was asked
 - **Now:** the verse in large letters with one glowing gap. Lap 1: the words before and after it; lap 2: those before; the last lap: the last few, and empty boxes for the rest. Right or wrong, the words that belonged there fly into the gap, and the next question stands the moment an arch is passed
