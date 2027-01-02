@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1139.0] — 2027-01-02 AEDT — Leaves no longer cover whoever rides past a tree
+
+- **Mended:** on a vehicle, floating or flying close past a tree its dark inside filled half the picture, and leaves lay over the rider's face. What is nearer to the eye than some four metres melts away now while one rides or flies, and the window on oneself is as wide as a vehicle and stands where the rider is, not where the ground is. On foot, climbing and napping in a tree nothing changes.
+- **How:** uRide (0 to 1, softly) beside uMe in the leaves' shaders; CROWNS in land-light.js says what it does; square-walk.js gives the rider's real height.
+- **Checks:** tests/check-v2-clear-view.js: every file that draws leaves knows uRide.
+- **Status:** On Test, not on Live. No change in Firebase.
+
 ## 🔊 [2.1138.0] — 2027-01-02 AEDT — Paddy's comic sounds keep to the cheerful scale
 - **Why:** three of the site's own checks had been red since v2.1127.0, when Paddy learned to copy a friend's move. His quacks, creaks and wobbles fell between the notes of the music, and a line in Korean had a gap before "님"
 - **Now:** each of his comic sounds begins and ends on the nearest note of the scale all the other sounds keep to (`near`, `wee` in sfx.js). They still slide, wobble and quack. "{n}님" stands right behind the name

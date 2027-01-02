@@ -23,4 +23,9 @@ const FL = fs.readFileSync(path.join(root, "float.js"), "utf8");
 t("in a talk my own back never covers the speaker, and no hill hides either of us", /FREE = 1\.2/.test(FL) && /cam\.back > \.2/.test(FL) && /land && V\.map\.height/.test(FL) && /up_ = Math\.max\(up_/.test(FL));
 /* the door that rolls down before friends come over was white all over the screen in the dark look too; tools/pictures/sheets.py names every picture of the dark look that is bright all over */
 t("the garage door is dark in the dark look", /html\[data-theme="dark"\] \.vl-door\{ background:[^}]*--paper-c/.test(fs.readFileSync(path.join(root, "visit.css"), "utf8")) && /BRIGHT in the dark look/.test(fs.readFileSync(path.join(root, "tools/pictures/sheets.py"), "utf8")));
+/* leaves beside a path filled half the picture and covered the face of whoever rode or floated past them (2 Jan 2027): on a ride what is near the eye goes sooner, the window is wider and stands where they sit, not where the ground is */
+{ const R = f => fs.readFileSync(path.join(root, f), "utf8"), L = R("land-light.js"), K = new Function("COVER", L.replace(/^import .*$/gm, "").replace(/^export /gm, "") + "\nreturn { WINDOW, THROUGH };")("");
+  t("crowns open sooner and wider for whoever rides or flies", (K.THROUGH.match(/uRide/g) || []).length === 4 && !/uRide/.test(K.WINDOW));
+  const use = fs.readdirSync(root).filter(f => /\.js$/.test(f) && f !== "land-light.js" && /\$\{[^}]*\bTHROUGH\b/.test(R(f))); t("whoever draws leaves knows whether I ride: " + use.join(", "), use.length >= 3 && use.every(f => /uniform float uRide;/.test(R(f))));
+  t("and the window stands round the rider, however high the board floats", /r\.y \+ \(r\.lift \|\| 0\) \+ \(r\.leap_ \|\| 0\)/.test(R("square-walk.js")) && /P\.u\.uRide\.value = k\.me && k\.me\[4\]/.test(R("square3d.js")) && /uRide: u\.uRide \|\|/.test(R("world-beyond.js"))); }
 console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
