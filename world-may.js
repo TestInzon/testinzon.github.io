@@ -60,7 +60,7 @@ var ROWS = {
   square:    "+++++++-+++++++- +++"
 };
 /* what stands in the bag: its row above, or "" where it can be opened in any state because it changes nothing in the world (a page to read, a setting); of the vehicles' page each one asks "call" when it is picked. Settings (world-settings.js) hold nothing that is done in the world */
-var BAG = { moves: "", says: "", camera: "camera", tele: "scope", rides: "", book: "", songs: "", bread: "", helper: "", jobs: "", fish: "" };
+var BAG = { moves: "", says: "", camera: "camera", tele: "scope", rides: "", book: "", songs: "", bread: "", helper: "", jobs: "", fish: "", screen: "" };
 /* the things of near.js by their names there. A name fits one line only ("seatshot", the photo on a bench, once counted as a seat, and the button was gone) */
 var IDS = [
   [/^door:(recite|hall)$|^hall-in$/, "hallDoor"], [/^hall-out$/, "hallOut"], [/^gold(-read)?:/, "gold"], [/^(door:(?!recite$|hall$)|shop:)/, "door"], [/^room\d+(read|look|play)$/, "indoors"], [/^(bench|seat(?!shot)|room\d+s\d)/, "seat"], [/^(rise|seatshot)$/, "rise"], [/^rest:/, "rest"],
