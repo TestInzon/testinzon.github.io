@@ -109,6 +109,10 @@ root.TPScreen = function(o){
   /* ── hands ── */
   function jumps(){ if (!J || jump.hidden || o.busy && o.busy("jump")) return false; J.go(); return true; }
   function let_(){ if (held && J && J.up) J.up(); held = false; jump.classList.remove("down"); }
+  /* a round button does its work as the finger comes down, and what stands on the screen changes at once: the click the browser sends after the finger went up would land on whatever stands there by then.
+     Fly opened the glider and the same tap folded it again, by the Put away that had come up under the thumb (2 Jan 2027, seen with a tap as long as a real one) */
+  function spent(b){ b.addEventListener("touchend", function(e){ if (e.cancelable) e.preventDefault(); }, { passive: false }); }
+  spent(jump);
   jump.addEventListener("pointerdown", function(e){ if (e.button > 0) return; e.preventDefault(); held = true; jump.classList.add("down"); try { jump.setPointerCapture(e.pointerId); } catch(x){} jumps(); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ jump.addEventListener(n, let_); });
   /* the two above it work in the same way, each by itself: all three can be down at once. A press goes through at once, however fast they follow each other; what stands there changes only once it was let go and
      nobody has tapped it for a moment, so whoever taps on never finds another button under the finger */
@@ -120,7 +124,7 @@ root.TPScreen = function(o){
       let: function(){ if (held && J && J.up) J.up(); held = false; b.classList.remove("down"); },
       set: function(j){ j = j || null; /* a "no" comes as null, false or nothing: taken for three different answers, the whole screen was drawn anew in every picture for everybody on foot, v2.1060.0 to v2.1154.0, and a press in the Musical Conch met a button that was no longer there */ if (j === J || (j && j.id) === (J && J.id)) return; if (j && J && (held || performance.now() - last < REST)) return; if (J) S.let(); J = j || null; paint(); },
       paint: function(){ if (J) put(b, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(key === "Shift" ? key : key.slice(3)) + (J.ring ? RING : "")); b.hidden = !J || !!off.jump; fit(b); }, ring: function(){ if (J && J.on) { var on = !!J.on(); if (on !== S.lit){ S.lit = on; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); } } if (J && J.ring) b.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); }, get on(){ return !!J; } };
-    b.addEventListener("pointerdown", function(e){ if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch(x){} S.go(); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ b.addEventListener(n, S.let); }); b.addEventListener("contextmenu", function(e){ e.preventDefault(); }); return S; }
+    b.addEventListener("pointerdown", function(e){ if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch(x){} S.go(); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(n){ b.addEventListener(n, S.let); }); spent(b); b.addEventListener("contextmenu", function(e){ e.preventDefault(); }); return S; }
   var own_ = slot(row.children[2], "KeyQ"), fly_ = slot(row.children[3], "KeyZ"), boost_ = slot(row.children[4], "Shift") /* its key is heard by sprint.js, which knows a tap from a hold */, SLOTS = [own_, fly_, boost_];
   function toggle(a){ if (card && (card === a || root_ === a)) shut(); else if (card) shut(function(){ open(a); }, true); else open(a); }
   /* the bag and Settings answer the press itself, not the finger going up a tenth of a second later. Until it is up nothing in the window that comes out can be pressed: it lies right under the finger */

@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1172.0] — 2027-01-02 AEDT — The hang glider opens and waits for you, and for a friend
+
+- **New:** Fly opens the hang glider and it stands there, on the ground or on a roof, instead of running off at once (the owner, 2 Jan 2027: "when hang glider activate give chance to allow someone to join not instantly jump"). A friend beside it gets on with Ride along, the pilot reads who it is, and Take off 이륙 (Space, or Z once more) brings them up. Running over an edge does it too. Alone it is one press out, one press up. Put away 접기 on the blue button folds it, and after a minute without a word it folds by itself.
+- **As before:** in the middle of a jump or a fall, and running along a roof, Fly is off at once. Birds' own wings don't wait, nobody can ride along on them. Lumi's shell ride was looked at: it has always waited.
+- **Mended with it:** two on a roof were meant to wait for the pilot and slid off at once, with Land as their only button. Whoever takes off while a friend is just getting on waits that half second for them.
+- **Found on the way:** a tap as long as a real one (a tenth of a second) opened the glider and folded it again, by the Put away that had come up under the thumb. Every check had tapped for no time at all. The round buttons keep their own tap now.
+- **How:** s.ready and s.hold in ride-core.js, perched(); rise(), soar() and fly(two, bag, stay) in ride3d.js; words and buttons in ride-ui.js; two rows in Settings, Controls.
+- **Checks:** tests/fly-two.mjs: alone, a friend on an open glider, while it takes off, off again, on a roof; three new ones in check-v2-ride.js.
+- **Status:** On only13 once it is put there, not on Test. No change in Firebase.
+
 ## 🐛 [2.1171.0] — 2027-01-02 AEDT — Get into a boat from the water, jump in wherever you are, and no more white dots in the river
 
 - **Get in from the water**: whoever swims beside a boat is offered "Get in" first and "Dive" second, all ten characters alike. Since December 30 a swimmer was taken for somebody high up, and nobody in the water was offered a boat.
