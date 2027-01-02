@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1145.0] — 2027-01-02 AEDT — Every account gets its place in 13 Universe
+- **Why:** the owner: one friend "cannot be seen", and sees nobody, on a laptop and on a phone alike, while everybody else meets
+- **Cause:** a place in 13 Universe is written down in one piece: name, character, clothes, helper, spot. Firebase's rules look at each part, and one part they don't take refused the whole place. The page then walked on alone, without a word. Nine kinds of accounts were refused like that on the private copy
+- **Now:** nobody loses their place over one part. Clothes that are too many or unknown stay away piece by piece; an unknown helper stays at home; an old character stands there as the koala; the name is the one the account holds, to the letter; a spot that is no number becomes the square; a place of last time that is half cleared is given back first
+- **Never silent again:** whoever should be among the others and isn't after a quarter of a minute reads "You walk on your own for a moment. We keep looking for the others." with a letter for what stands in the way: A the account hasn't answered, B no place yet, C the place was refused, D no line. The page goes on trying. Whoever plays without an account reads that an account lets them meet the others
+- **Prevention:** tests/check-v2-seat.js, at every upload: fourteen kinds of accounts against the rules in force, and every character in the most it can wear (268 of 400 letters)
+- **Status:** Which of these the friend's account met isn't known yet. No Firebase change. Tried on the private copy. No real phone
+
 ## 🐛 [2.1144.0] — 2027-01-02 AEDT — People see each other in 13 Universe again
 - **Why:** the owner: "people cannot see each other in the universe!" Two people stood there, and neither saw the other, without a word to either
 - **Cause:** an admin can look in unseen (Ghost Admin, v2.888.0, December 30), and the account notes it, so that a page that wakes up asks before it shows anybody. The same name in the account, `prefs/ghost`, had belonged to racing one's best self since v2.636.0. A race page kept a copy of the admin's "yes" on the device and wrote it back after Ghost Admin was over. From then on that admin was never given a place, whatever their status said, and nobody saw them nor they anybody
