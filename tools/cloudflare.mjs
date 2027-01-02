@@ -1,6 +1,6 @@
 // tools/cloudflare.mjs: lays out what goes to Cloudflare Pages, in a folder of its own. It uploads nothing.
 //   node tools/cloudflare.mjs <new folder> [--hidden]
-// .github/workflows/cloudflare.yml runs it after every push to main and uploads the folder.
+// .github/workflows/cloudflare.yml runs it after every push to live and uploads the folder.
 //   --hidden: search engines are asked not to list the site (before the opening, and always on Test).
 //
 // · What goes along: every file of the site, as git knows it, without tests, tools, notes, the changelog and the database's rules.
@@ -10,7 +10,7 @@
 // · Pages are asked for anew each time, so a release arrives at once. All else may be kept ten minutes, as on GitHub: every script carries
 //   the release's number behind it, and sw.js knows pictures, sounds and 3D by their content.
 // Checks: tests/check-v2-cloudflare.js
-import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url"; import { MARK } from "./lead-on.mjs";
 const root = process.env.TP_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const STAYS = /^(tests|tools|docs)\/|(^|\/)\.|\.md$|^database\.rules\.json$/; const MOST = 20000, BIG = 25 * 1024 * 1024;
 export function files(){ return execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 1 << 26 }).toString().split("\0").filter(f => f && !STAYS.test(f)); }
@@ -32,6 +32,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (fs.existsSync(out)){ console.error(out + " is there already, name a new one"); process.exit(1); }
   const list = files(), v = /\?v=([\d.]+)/.exec(fs.readFileSync(path.join(root, "release.js"), "utf8"))[1]; let sum = 0;
   if (list.length + 3 > MOST){ console.error(list.length + " files, Cloudflare takes " + MOST); process.exit(1); }
+  const leads = list.filter(f => /\.html$/.test(f) && fs.readFileSync(path.join(root, f), "utf8").includes(MARK)); if (leads.length || list.includes("404.html")){ console.error("STOP: " + (leads[0] || "404.html") + " belongs to testinzon.github.io and leads on to only13.pages.dev, which would lead to itself (tools/lead-on.mjs)"); process.exit(1); }
   for (const f of list){
     const from = path.join(root, f), n = fs.statSync(from).size, to = path.join(out, f); sum += n;
     if (n > BIG){ console.error(f + " is larger than the 25 MiB Cloudflare takes"); process.exit(1); }

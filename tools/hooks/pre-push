@@ -2,33 +2,44 @@
 # tools/hooks/pre-push: git itself asks this before every push and stops it on a no. node tools/files.js, which goes with every release, switches it on in a
 # clone (git config core.hooksPath tools/hooks). It looks at the very commit that goes up, whatever script sends it and however late something was joined.
 # Root cause: tests/check-v2-loads.js. A push that must go in spite of it: git push --no-verify, and say why in the commit.
+# live is what only13.pages.dev gets. main is testinzon.github.io, and since 3 January 2027 its pages only lead on to only13 (the owner: "Redirect all
+# testinzon.github.io to only13.pages.dev"; tools/lead-on.mjs). Should main be a site again (MAIN_TOO=1, on the owner's yes), it is looked at just as live is, against what stands there.
+told() { for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done }
 while read -r _ sha ref _; do
-  [ "$ref" = refs/heads/main ] || continue; [ "${sha//0/}" ] || continue
+  case $ref in refs/heads/main|refs/heads/live) ;; *) continue;; esac; [ "${sha//0/}" ] || continue
+  B=origin/${ref#refs/heads/}; git rev-parse -q --verify "$B" > /dev/null || B=origin/main
   D=$(mktemp -d) || exit 1; trap 'rm -rf "$D"' EXIT; git ls-tree -r --name-only "$sha" > "$D/list" || exit 1; mkdir "$D/site"
-  grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
-  [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's main first"; exit 1; }
+  grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest|yml)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
+  [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's ${B#origin/} first"; exit 1; }
+  if [ "$ref" = refs/heads/main ] && [ -z "$MAIN_TOO" ]; then      # none of the site's own checks fits pages that only lead on: these have theirs
+    [ -f "$D/site/tests/check-v2-lead-on.js" ] && env -u TP_ROOT -u GIT_DIR node "$D/site/tests/check-v2-lead-on.js" main || { echo "NOT PUSHED: testinzon.github.io only leads on to only13.pages.dev now. What is for players goes to live: git push origin HEAD:live"; exit 1; }
+    told; continue
+  fi
   env -u TP_ROOT -u GIT_DIR TP_LIST="$D/list" node "$D/site/tests/check-v2-loads.js" || { echo "NOT PUSHED: a page can't load all of its scripts together. Mend it, or join it again"; exit 1; }
   # and the site really opens: 13 Overworld, Home, My house, the games, every module (tests/opens.mjs, about 15 seconds), when anything of the site itself has changed.
   # v2.940.0 kept 13 Overworld shut for everybody for twelve minutes (30 December 2026): two changes that git joined without a word, and nobody had opened the page after joining
-  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
+  if git diff --name-only "$B" "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
     R=$(git rev-parse --show-toplevel); for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/opens.mjs"; ok=$?; [ $ok = 1 ] || break; done      # a busy computer gets a second chance
     [ $ok = 0 ] || { [ $ok = 3 ] && echo "NOT PUSHED: there is no browser on this computer to open the site with. docs/COMMITS.md, \"A browser for the last check\", two commands" || echo "NOT PUSHED: a page doesn't open, see above. Players would stand before a picture. Mend it first"; exit 1; }
+    # and no button leads off the site, whatever was open in the tab before (tests/steps.mjs, half a minute): "Go home" in 13 Universe went to google.com for a friend of the owner's who had opened the world by its address
+    for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/steps.mjs" hook; ok=$?; [ $ok = 0 ] && break; done
+    [ $ok = 0 ] || { echo "NOT PUSHED: a button leads off the site, or the check couldn't run, see above (node tests/steps.mjs, SAY=1)"; exit 1; }
   fi
   # every new button in 13 Universe has an answer for every situation (world-may.js, check-v2-may: somebody fished inside a house, 2 January 2027), and
   # one family of buttons, signs and colours, what is chosen included (half a second together, so every push is asked): v2.1000.0 went up with check-v22890 red
   # (30 December 2026), because whoever changed the colour had only run the new check for it, not the old one
   # and every made sound keeps to the one cheerful scale, every script has one address, and the Korean "님" stands right behind a name (two seconds together): v2.1127.0 went up with all three
   # red and stayed so for nine releases (2 January 2027), because a new move runs its own checks and nobody had asked these
-  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday check-v2-pref-names check-v2-seat check-v2-avatar-id check-v2-steps check-v2-clear-view check-v2-frozen check-v2-garage-press check-v2-lead-on; do [ "$ref" = refs/heads/main ] && [ ! -f "$D/site/tests/$c.js" ] && continue; env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
   [ -z "$bad" ] || { echo "NOT PUSHED: something doesn't match the rest of the site:$bad, see above"; exit 1; }
   # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
   # whoever was quicker got in between, again and again (2 January 2027)
   bare() { git show "$1" 2>/dev/null | LC_ALL=C sed -E 's/\?v=[0-9]+\.[0-9]+\.[0-9]+//g' | cksum; }
-  git diff --name-only origin/main "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "origin/main:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
+  git diff --name-only "$B" "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "$B:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
   # measured once is measured: the long measurements of shapes and moves remember, on this computer, for which files they were right. If not one of those files has changed since (without the ?v= numbers),
   # joining somebody else's release in between doesn't start them anew: on 2 January 2027 releases went up every two minutes, and whoever changed a figure never got in between
   # (each list: every file such a measurement reads, and what those read in turn; found by following their imports)
-  of_() { case $1 in moves) echo '^(vendor/|characters3d|models3d/|together(3d|-moves|-core)|photo3d|folk|guide3?d?\.js|guide3d|coach|merchants3d|helper|walk3d|feelings|ride|shell-ride|own-moves|move-|mountain-slide|square-(walk|move|ride)|rest|two|podium3d-(scene|kit|show)|tests/(head-turn|motion|village-kit)\.mjs)';; riding) echo '^(vendor/|characters3d|models3d/|together3d|walk3d|ride|vehicles3d|race3d|boat|move-|square-(walk|move|ride)|circuit-|world-(race|circuit)|tests/(seated|village-kit)\.mjs)';; seats) echo '^(vendor/|characters3d|vehicles3d|models3d|ride-(core|pack|two)|ride3d|race|walk3d|podium3d-(kit|places)|lens|ownshade|spray|goods|shells|tests/clip(\.mjs|-(allow|kit|seat|wear)))';; *) echo '^(vendor/|characters3d|impostor-3d/|podium|race-|lens|goods|shells|tests/(check-v2-costumes|clip(\.mjs|-(allow|impostor|kit|podium|wear))))';; esac; }
+  of_() { case $1 in moves) echo '^(vendor/|characters3d|models3d/|together(3d|-moves|-core)|photo3d|folk|guide3?d?\.js|guide3d|coach|merchants3d|helper|walk3d|feelings|ride|shell-ride|own-moves|move-|mountain-slide|square-(walk|move|ride)|rest|two|podium3d-(scene|kit|show)|tests/(head-turn|motion|landings|village-kit)\.mjs)';; riding) echo '^(vendor/|characters3d|models3d/|together3d|walk3d|ride|vehicles3d|race3d|boat|move-|square-(walk|move|ride)|circuit-|world-(race|circuit)|tests/(seated|village-kit)\.mjs)';; seats) echo '^(vendor/|characters3d|vehicles3d|models3d|ride-(core|pack|two)|ride3d|race|walk3d|podium3d-(kit|places)|lens|ownshade|spray|goods|shells|tests/clip(\.mjs|-(allow|kit|seat|wear)))';; *) echo '^(vendor/|characters3d|impostor-3d/|podium|race-|lens|goods|shells|tests/(check-v2-costumes|clip(\.mjs|-(allow|impostor|kit|podium|wear))))';; esac; }
   shapes() { [ -s "$D/shapes-$1" ] || { grep -E "$(of_ "$1")" "$D/list" | while IFS= read -r f; do case $f in *.js|*.mjs) echo "$f $(bare "$sha:$f")";; *) echo "$f $(git rev-parse "$sha:$f")";; esac; done; } | sha256sum | cut -c1-64 > "$D/shapes-$1"; cat "$D/shapes-$1"; }
   MEASURED=$(git rev-parse --git-common-dir)/measured; was_right() { grep -qxF "$1 $(shapes "$1")" "$MEASURED" 2>/dev/null && echo "$1: measured already, and none of its files has changed"; }; is_right() { echo "$1 $(shapes "$1")" >> "$MEASURED"; }
   # a place that was built anew brings what belongs to it: plainer versions for the distance and the small files (tools/lighten.mjs, tools/plainer.mjs), and the pictures that stand in for it (tools/square-picture.mjs).
@@ -47,6 +58,12 @@ while read -r _ sha ref _; do
     for c in check-v21920 check-v2-world-songs; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/heard/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
     git worktree remove --force "$D/heard"; [ -z "$bad" ] || { echo "NOT PUSHED: a sound was changed without what belongs to it:$bad, see above"; exit 1; }
   fi
+  # the windows of 13 Universe stand still until something changes, and a press as long as a finger's counts (tests/conch.mjs, half a minute): from v2.1060.0 to v2.1154.0 the whole screen was
+  # drawn anew in every picture, and no button of the Musical Conch answered (2 January 2027). A busy computer gets a second chance
+  if grep -qE '^(square|world-|near|ride-|float|music|sfx|sprint|own-moves|pals|cosy|tests/(conch|village-kit|pretend))' "$D/real"; then
+    for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$(git rev-parse --show-toplevel)" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/conch.mjs" hook > "$D/conch.txt" 2>&1; ok=$?; [ $ok = 0 ] && break; done
+    [ $ok = 0 ] || { cut -c1-400 "$D/conch.txt" | head -20; echo "NOT PUSHED: a window in 13 Universe is drawn again and again, or a press in it gets lost, see above (node tests/conch.mjs, SAY=1)"; exit 1; }
+  fi
   # Impostor's costumes: clean edges on all ten in all seven places (15 seconds), and a round in motion in which nothing goes through anything (about two minutes). They were red from
   # v2.819.0 to v2.996.0 and nobody knew (30 December 2026): whoever changed the measuring never read that part, and one place alone took a quarter of an hour
   if cat "$D/real" | grep -qE '^(impostor-3d/|podium3d-impostor|characters3d|models3d|tests/(clip|check-v2-costumes))' && ! was_right costumes; then
@@ -57,6 +74,20 @@ while read -r _ sha ref _; do
     git worktree remove --force "$D/dressed"; [ -z "$bad" ] || { echo "NOT PUSHED: somebody's costume in Impostor is torn or goes through something:$bad, see above"; exit 1; }
     is_right costumes
   fi
+  # whoever is in 13 Universe together sees each other (tests/meet.mjs, half a minute): an ordinary player, an admin who was a ghost once, and a ghost. From v2.888.0 to v2.1142.0 such an admin
+  # stood alone for good, and everybody else saw them nowhere (2 January 2027). Only what the world, the account and the line are made of is asked about. A busy computer gets a second chance
+  if grep -qE '^(square|status|desk|ghost|conn|plain|soon|alone|app-common|together|move-|crowd3d|characters3d|world-|tests/(meet|village-kit|pretend))' "$D/real"; then
+    for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$(git rev-parse --show-toplevel)" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/meet.mjs" > "$D/meet.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
+    [ $ok = 0 ] || { cut -c1-400 "$D/meet.txt" | head -20; echo "NOT PUSHED: people in 13 Universe don't see each other, see above (node tests/meet.mjs)"; exit 1; }
+  fi
+  # the picture never stands still (tests/freeze.mjs, about a minute): on a laptop four times slower than this one the world stopped for up to three seconds while it opened, and every check was green
+  # (the owner, 2 January 2027: "avoid freezing at all costs"). A busy computer is allowed for in there
+  if grep -qE '^(square|village|world-|painted3d|impostor-3d/|places3d/|drawn-felt|harbour|rest|mountain|hall|ride|race3d|vehicles3d|characters3d|crowd|folk|near|way-|trees?|lens|planet|app-common|cosy|fish3d|boat|photo3d|float|tests/(freeze|village-kit))' "$D/real"; then
+    git worktree prune; git worktree add -q --detach "$D/frozen" "$sha" || exit 1
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/frozen/tests/freeze.mjs" world > "$D/frozen.txt" 2>&1; ok=$?
+    git worktree remove --force "$D/frozen"; [ $ok = 0 ] || { grep -vE '^ok' "$D/frozen.txt" | cut -c1-300 | head -20; echo "NOT PUSHED: 13 Universe stands still too long on a slow laptop, see above (node tests/freeze.mjs world, SHOW=1). Cut the work in pieces or look only at what is near: the top of that file says how"; exit 1; }
+    tail -1 "$D/frozen.txt"
+  fi
   # nobody's head or body jerks (tests/head-turn.mjs): whoever arrives in 13 Universe is watched for their first seconds, picture by picture, at every upload that changes the site (half a minute);
   # has something changed that moves people, so is all that may happen to somebody there: talks, benches, vehicles, others who come and go (two minutes). From v2.704.0 to v2.1049.0 a head
   # shook from side to side on arrival and no check saw it (2 January 2027): they all looked at single pictures. A busy computer gets a second chance
@@ -66,8 +97,10 @@ while read -r _ sha ref _; do
     for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/head-turn.mjs" $part > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done
     # and the same people through all they can do there, every limb of them, sixty times a second (tests/motion.mjs): two of the ten, another two every day, a minute and a half
     if [ $ok = 0 ] && [ -z "$part" ]; then T=(koala magpie dolphin wombat turtle kangaroo cockatoo wallaby platypus kookaburra); i=$(( $(date +%s) / 86400 % 5 * 2 )); for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/motion.mjs" "${T[$i]},${T[$((i + 1))]}" walk,jump,own,fly,sit,feel,two,ride > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done; fi
+    # and nobody comes down into the ground (tests/landings.mjs, under a minute): from v2.1085.0 on whoever jumped with fewer pictures a second sank up to two metres into the grass, and every check of motion was green (2 January 2027)
+    if [ $ok = 0 ] && [ -z "$part" ]; then for try in 1 2; do env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE GIT_PUSH=1 SECS=25 TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/heads/tests/landings.mjs" > "$D/heads.txt" 2>&1; ok=$?; [ $ok = 1 ] || break; done; fi
     [ $ok = 0 ] && [ -z "$part" ] && is_right moves
-    git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, see above (tests/head-turn.mjs, tests/motion.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
+    git worktree remove --force "$D/heads"; [ $ok = 0 ] || { grep -vE '^ok' "$D/heads.txt" | cut -c1-300 | head -40; echo "NOT PUSHED: somebody's head or body jerks in 13 Universe, or sinks into the ground, see above (tests/head-turn.mjs, tests/motion.mjs, tests/landings.mjs). Look at it with SAY=1 DUMP=1"; exit 1; }
   fi
   # everybody stays in their seat while it moves, in the real 13 Universe with pictures as uneven as a real device draws them (tests/seated.mjs, three quarters of a minute): at a race's speed the driver came
   # out through the back of the car, and the stage "seat" below, which looks at people on vehicles without the world they drive through, saw nothing of it (2 January 2027)
@@ -83,6 +116,12 @@ while read -r _ sha ref _; do
     env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/raced/tests/race-light.mjs" > "$D/raced.txt" 2>&1 || { bad=1; grep -vE '^ok' "$D/raced.txt" | cut -c1-300 | head -30; }
     git worktree remove --force "$D/raced"; [ -z "$bad" ] || { echo "NOT PUSHED: a race asks too much of a slower phone, or one sees who is drawn with fewer faces, see above (node tests/race-light.mjs)"; exit 1; }
   fi
+  # can one read what a race asks, at a glance, on eleven sizes and in both languages (tests/race-question.mjs, about a minute; 2 January 2027)
+  if grep -qE '^(circuit-race|circuit-core|tests/race-question)' "$D/real"; then
+    git worktree prune; git worktree add -q --detach "$D/asked" "$sha" || exit 1; bad=
+    env -u TP_ROOT -u GIT_DIR -u GIT_INDEX_FILE node "$D/asked/tests/race-question.mjs" > "$D/asked.txt" 2>&1 || { bad=1; cut -c1-300 "$D/asked.txt" | head -30; }
+    git worktree remove --force "$D/asked"; [ -z "$bad" ] || { echo "NOT PUSHED: what a race asks can't be read at a glance somewhere, see above (node tests/race-question.mjs)"; exit 1; }
+  fi
   # everybody on every vehicle, as a player sees them from all sides, in everything they wear, alone and two together, in the garage and in a race too (about a minute and a half): nothing is let off there.
   # Wally's back came out behind his car and Sunny sat round the saddle (2 January 2027); both had been measured and let off as unseen, and no upload looked
   if cat "$D/real" | grep -qE '^(characters3d|ride3d|ride-two|ride-pack|ride-core|race3d|vehicles3d|models3d|walk3d|square-move|move-|tests/clip-(seat|kit|allow))' && ! was_right seats; then
@@ -92,6 +131,6 @@ while read -r _ sha ref _; do
     is_right seats
   fi
   # and what stands there for good reads well: two first lines went up without their version or far too long (28 and 30 December 2026), and history is never written anew
-  for c in $(git rev-list --no-merges "$sha" --not --remotes=origin); do git log -1 --format=%B "$c" > "$D/message"; [ "$(git log -1 --format=%cn "$c")" = GitHub ] || node "$D/site/tests/check-commits.js" "$D/message" || { echo "NOT PUSHED: reword $c first (docs/COMMITS.md)"; exit 1; }; done
+  told
 done
 exit 0
