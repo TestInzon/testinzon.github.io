@@ -10,6 +10,7 @@
      const M = TPMore({ V, X, near, lead, host, l, lang, play, calm, touch, folk, friend, lobbies, game, free, mayCall, join, ride, face })       square.js, S.more_
         folk()      everybody heard: [{ id, name, x, z, near, friend, face, busy }]       friend(name)
         lobbies()   the lobbies open to everyone: [{ code, g, n, m, people: [{ name, avatarId, look }] }]       game(g) its name       race(o) true: that one races at the circuit       join(o)
+        reach(name)  may I go straight to that friend: null no (I haven't found that place yet), { why } not just now, in words, { go() } yes
         free(own)      nothing else has the picture just now (own: I ask for it myself, so the stamp of arriving is no reason to wait)       mayCall() "all", "friends" or "": whose calls I may hear       ride() my ride comes
      M.step(dt)   once a picture       M.add(name)   that friend and I play together (asked over, invited)       M.mates   their names       M.page()   the four switches       M.corner()   where the faces end       M.end()
 
@@ -22,10 +23,11 @@
 var ON = { mates: true, calls: true, slide: true, short: true }, KEY = "screen", LETTER = { mates: "m", calls: "c", slide: "s", short: "b" };
 var SIDE = 14, TIME = 8, STAY = 10 * 60000, GONE = 20, MOST = 3;      // metres that count as side by side, seconds of it, how long one stays without it, seconds a broken line may take, faces at once
 var STANDS = 12, FRIENDS = 60000, OTHERS = 300000, REST = 30 * 60000, FIRST = 9;      // a call stands so many seconds; between two calls; after "Not now"; seconds after arriving
+var SHOWS = 9;      // seconds "Go there" stands beside a friend's face
 var HOLD = 210, FAR = 12, USES = 3, AGAIN = 14 * 864e5;      // ms the Bag is held, px slid; how often a button is used before its word goes, and after how long unused it comes back
 var W = {
   title: ["On the screen", "화면 표시"], mates: ["Friends I play with, beside the map", "함께하는 친구를 지도 옆에"], calls: ["Calls to races and games", "경주와 게임 초대"], slide: ["Hold the Bag for a shortcut", "가방을 길게 눌러 바로 쓰기"], short: ["Only the sign on buttons I know", "익숙한 버튼은 그림만"],
-  way: ["{name}, {n} m away. Show me the way", "{name}님, {n} m 거리. 길 안내 받기"], by: ["{name} is right here", "{name}님이 바로 곁에 있어요"], stop: ["{name}, {n} m away. Stop showing the way", "{name}님, {n} m 거리. 길 안내 끄기"], more: ["{n} more on the map", "지도에서 {n}명 더 보기"], m: ["{n} m", "{n} m"], group: ["Friends I play with", "함께하는 친구"],
+  way: ["{name}, {n} m away. Show me the way", "{name}님, {n} m 거리. 길 안내 받기"], by: ["{name} is right here", "{name}님이 바로 곁에 있어요"], stop: ["{name}, {n} m away. Stop showing the way", "{name}님, {n} m 거리. 길 안내 끄기"], go: ["Go there", "바로 가기"], goTo: ["Go straight to {name}", "{name}님에게 바로 가기"], more: ["{n} more on the map", "지도에서 {n}명 더 보기"], m: ["{n} m", "{n} m"], group: ["Friends I play with", "함께하는 친구"],
   race: ["{name} is starting a race", "{name}님이 경주를 시작해요"], play: ["{name} is waiting to play", "{name}님이 함께할 사람을 기다려요"], seats: ["{n} of {m} are in", "{m}명 중 {n}명이 모였어요"], join: ["Join", "함께하기"], no: ["Not now", "다음에"],
   ride: ["My ride", "내 탈것"], camera: ["Camera", "카메라"], tele: ["Telescope", "망원경"], quick: ["Straight out of the Bag", "가방에서 바로"], hint: ["Hold the Bag and slide to your ride, camera or telescope", "가방을 누른 채 밀면 탈것, 카메라, 망원경을 바로 써요"], back: ["Point at a button and it says its word again", "버튼에 마우스를 올리면 이름이 다시 보여요"]
 };
@@ -79,7 +81,13 @@ function TPMore(o){
     /* which way, as one looks just now: up is straight ahead */
     if (box.hidden) return; var e = V.ground.eye(), a = V.ground.aim(), q = Math.atan2(e[0] - a[0], e[2] - a[2]), s = Math.sin(q), c = Math.cos(q); Object.keys(faces).forEach(function(n){ var f = faces[n], x = f.p.x - m.x, z = f.p.z - m.z, to = Math.atan2(x * c - z * s, -(x * s + z * c)); if (f.a === null || o.calm) f.a = to; else { var d = to - f.a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; f.a += d * (1 - Math.exp(-dt * 10)); } var low = Math.max(0, -Math.cos(f.a)), r = "rotate(" + f.a.toFixed(2) + "rad) translateY(" + (-20 * low * low).toFixed(1) + "px)"; /* behind me: out from under the words, not hidden by them */ if (f.r !== r) f.to.style.transform = f.r = r; });
   }
-  listen(box, "click", function(e){ var b = e.target.closest("button"); if (!b) return; if (e.detail > 0) b.blur(); if (b.hasAttribute("data-mt-more")) return X.open("map"); var n = b.getAttribute("data-mt"), now = o.lead && o.lead.now; if (!o.lead) return; if (now && now.kind === "friend" && now.id === n) o.lead.stop(); else if (!b.classList.contains("by")) o.lead.follow({ kind: "friend", id: n }); else if (o.wave) o.wave(n); mt = 1; });
+  /* straight to a friend (the owner, 2 Jan 2027: "allow users to go to their friends if they've already discovered that place"): a tap shows the way as ever, and for a while "Go there" stands beside it. Never by itself, never at the first tap */
+  var jump = make("button", "mt-go", { type: "button" }), J = null; jump.hidden = true;
+  function offer(n){ J = null; var r = n && o.reach && o.reach(n); if (r){ J = { n: n, left: SHOWS }; put(jump, "<span>" + escapeHTML(t("go")) + "</span>"); say(jump, t("goTo", { name: n })); } jump.hidden = !J; if (J){ stand(); jump.classList.remove("in"); void jump.offsetWidth; jump.classList.add("in"); } }
+  function stand(){ var f = J && faces[J.n]; if (!f) return; var h = el.getBoundingClientRect(), b = f.b.getBoundingClientRect(), col = getComputedStyle(box).flexDirection === "column"; jump.style.left = col ? Math.round(b.right - h.left + 12) + "px" : Math.round(Math.min(b.left - h.left + b.width / 2 - jump.offsetWidth / 2, h.width - jump.offsetWidth - 10)) + "px"; jump.style.top = Math.round(col ? b.top - h.top + b.height / 2 - 24 : b.bottom - h.top + 12) + "px"; }
+  function jumps(dt){ if (!J) return; var now = o.lead && o.lead.now; if (!faces[J.n] || box.hidden || C || !now || now.id !== J.n || !o.free(true)) return offer(""); if (!jump.matches(":hover, :focus-visible") && (J.left -= dt) <= 0) return offer(""); }
+  listen(jump, "click", function(){ if (!J) return; var n = J.n, r = o.reach(n); offer(""); if (!r) return; if (r.why){ o.play("tap"); if (o.near) o.near.say(r.why, { rank: 3, of: "go" }); return; } o.play("start"); if (o.lead) o.lead.stop(); r.go(); });
+  listen(box, "click", function(e){ var b = e.target.closest("button"); if (!b) return; if (e.detail > 0) b.blur(); if (b.hasAttribute("data-mt-more")) return X.open("map"); var n = b.getAttribute("data-mt"), now = o.lead && o.lead.now; if (!o.lead) return; if (now && now.kind === "friend" && now.id === n) o.lead.stop(); else if (!b.classList.contains("by")) { o.lead.follow({ kind: "friend", id: n }); setTimeout(function(){ if (!dead) offer(n); }, 0); } else if (o.wave) o.wave(n); mt = 1; });
 
   /* ── 2 calls, wherever one is ── */
   var call = make("div", "cl", { role: "status" }), C = null, S = { said: {}, friendAt: -1e9, otherAt: -1e9, rest: 0 }, up = 0, ct = 0; call.hidden = true;
@@ -132,9 +140,9 @@ function TPMore(o){
   X.row({ id: "screen", in: "set", icon: "<rect x='3.500' y='5' width='17' height='14' rx='3'/><circle cx='8' cy='9.500' r='1.700'/><path d='M12 9.500h5M12 15.500h5M7 15.500h2'/>", word: W.title, at: 35, page: page });
   if (o.near && ON.slide) setTimeout(function(){ if (!dead && on("slide") && o.touch()) o.near.say(W.hint, { hint: "bagSlide", by: "bag", can: function(){ return !X.card && things().length > 1; } }); }, 70000);
 
-  here = { step: function(dt){ if (dead) return; mates(dt); calls(dt); shorts(dt); if (!ring.hidden && !o.free(true)) shut(); }, add: function(n){ if (o.friend(n)) add(n); }, get mates(){ return shown.slice(); }, get call(){ return C && C.o.code; }, ask: ask, page: page, changed: changed, open: show, shut: shut, el: box,
+  here = { step: function(dt){ if (dead) return; mates(dt); jumps(dt); calls(dt); shorts(dt); if (!ring.hidden && !o.free(true)) shut(); }, add: function(n){ if (o.friend(n)) add(n); }, get mates(){ return shown.slice(); }, get call(){ return C && C.o.code; }, ask: ask, page: page, changed: changed, open: show, shut: shut, el: box,
     corner: function(){ if (box.hidden || !box.offsetParent) return null; return [box.offsetLeft + box.offsetWidth + 4, box.offsetTop + box.offsetHeight + 4]; },
-    end: function(){ dead = true; shut(); if (H) clearTimeout(H.t); off_.forEach(function(f){ f(); }); [box, call, ring].forEach(function(e){ e.remove(); }); el.classList.remove("cl-on", "bs-open"); here = null; } };
+    end: function(){ dead = true; shut(); if (H) clearTimeout(H.t); off_.forEach(function(f){ f(); }); [box, call, ring, jump].forEach(function(e){ e.remove(); }); el.classList.remove("cl-on", "bs-open"); here = null; } };
   return here;
 }
 root.TPMore = TPMore; TPMore.ON = ON; TPMore.W = W; TPMore.core = CORE; TPMore.on = on;
