@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1162.0] — 2027-01-02 AEDT — Straight to a place one has been to
+
+- **What changed:** On 13 Universe's page each place one has found has a button, "Go there", and the world opens right there. In the world's big map the place's card has the same button: a soft light, and one stands in Harvest Field, at the circuit, on the beach road, at the lake, at the foot of the Mountain or in Village Square
+- **Friends too:** a friend's card in the big map leads straight to the place they are in, if one has been there, and the way to them is shown from there
+- **What stays a way to walk:** a place one hasn't been to yet shows the way instead. One always comes to the middle of a place, never into somebody's climb: the Mountain begins at the foot of its road. Whoever carries something for a job brings it on foot; in a race or with a friend along the card says why not just now
+- **Also:** whoever comes back to a spot in Harvest Field, at the circuit or the beach finds the barn, the stands and the lighthouse there as the page opens, where they used to turn up a moment later; on phones the sign with the name of a place and how many are there is one clear line, clear of the edge and of the Friends button
+
 ## ⚡ [2.1161.0] — 2027-01-02 AEDT — The garage opens, dresses and arranges smoothly on slow devices
 - **Why:** the owner: "there's also lag in the arranging garage feature on slow device. assess whole garage for optimisation", "for slower devices this game MUST be optimised"
 - **Opening:** one garage had the cars of all ten characters built for it, and so had 13 Universe. Now each car is built when it is asked for. A full garage is furnished one piece after the other. Longest stop on a processor slowed four times: from 1.8 to 0.2 seconds (the sky's 23 seconds went with v2.1157.0)

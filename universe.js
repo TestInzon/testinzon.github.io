@@ -5,7 +5,8 @@
    What stands here, and where each part comes from. Nothing is counted or kept here, so nothing can differ from the world:
      the way in        to one's spot or to Village Square, in the same words as on Home (TPSpot, leave-seat.js)        friends out there   status.js, "world"
      today             the noticeboard's three jobs, which of them one has taken or done (jobs-core.js, TPShells.jobs)
-     places            every open place with its postage stamp (TPSongs, TPMusic.SONGS) and what one has from there: song, page, keepsake, and whether shells wait there today
+     places            every open place with its postage stamp (TPSongs, TPMusic.SONGS) and what one has from there: song, page, keepsake, and whether shells wait there today. Each leads there: at once to one
+                       that is found, and on foot, with the way shown, to one that isn't yet (go-there.js)
      my house          the same door as in the bell's list, with the picture My house took last (TPShells.door)         my book             the page out of the bag (TPMyBook)
    The picture behind is Village Square as the world opens, by day and by night, with more paving below (tools/square-picture.mjs, ONLY=page). It is moved until everybody on it has a whole face (place).
    A NEW PLACE comes by itself once it has its song (music.js) and its name (KEEPS in shells.js). A place with a quest of its own for every day: also into QUEST here, as in DAILY in square.js.
@@ -16,7 +17,7 @@ var QUEST = { harvest: 1, circuit: 1, beach: 1 }, $ = function(i){ return docume
 var W = {
   today: ["On the noticeboard today", "오늘 게시판에 걸린 일"], board: ["To the noticeboard", "게시판으로"], done: ["Done", "완료"], on: ["Under way", "하는 중"],
   places: ["Places", "장소"], found: ["{n} of {m} found", "{m}곳 중 {n}곳"], song: ["Song", "노래"], page: ["Page", "책 한 장"], keep: ["Keepsake", "기념품"], has: ["{x}: yours", "{x}: 받았어요"], not: ["{x}: not yet", "{x}: 아직 없어요"], waits: ["{n} shells wait here today", "오늘 여기서 조가비 {n}개를 받을 수 있어요"],
-  more: ["More places are still being built.", "다른 곳도 아직 짓고 있어요."], book: ["My book", "나의 책"], photos: ["Photos", "사진"], garage: ["My garage", "내 차고"], alone: ["Create an account to meet the others there", "계정을 만들면 그곳에서 다른 사람들을 만날 수 있어요"]
+  once: ["Walk to a place once, and from then on you can go straight there.", "한번 걸어서 간 곳은 다음부터 바로 갈 수 있어요."], more: ["More places are still being built.", "다른 곳도 아직 짓고 있어요."], book: ["My book", "나의 책"], photos: ["Photos", "사진"], garage: ["My garage", "내 차고"], alone: ["Create an account to meet the others there", "계정을 만들면 그곳에서 다른 사람들을 만날 수 있어요"]
 };
 function ko(){ return RRG.langPref() === "ko"; } function l(p){ return p[ko() ? 1 : 0]; } function t(k, m){ return l(W[k]).replace(/\{(\w)\}/g, function(_, x){ return m[x]; }); }
 function name(p){ return l((TPShellsCore.KEEPS || {})[p] || [p, p]); }
@@ -49,7 +50,9 @@ function todayHTML(){
       (done ? '<i class="jb-stamp">' + TICK + "<b>" + esc(t("done")) + "</b></i>" : shell(J.pays.job)) + (s ? '<em class="jb-new">' + esc(t("on")) + "</em>" : "") + "</div>"; }).join("") + "</div>" + link(town(), "signpost", t("board")).replace("<a ", '<a data-no-back="" ');
 }
 
-/* ── places ── */
+/* ── places ── the address says when one asked for it: a spot kept later, here or on another device, goes before it (go-there.js). While the page stands the time is that of the last spot, so that nothing is drawn anew for it; a press puts in the time of the press */
+function go(p){ var k = TPSpot.get(); return TPGo.link(p, k ? k.t : Date.now() - 864e5); }
+["pointerdown", "click", "keydown"].forEach(function(e){ document.addEventListener(e, function(x){ var a = x.target.closest && x.target.closest("a[data-go]"); if (a) a.href = TPGo.link(a.getAttribute("data-go"), TPSpot.now()); }, true); });
 function placesHTML(){
   var L = TPMusic.SONGS, found = TPSongs.found(), d = TPShells.known() ? TPShells.world() : null, road = TPWorldCore.ROAD;
   function bit(k, yes){ return '<li class="' + (yes ? "got" : "") + '" aria-label="' + esc(t(yes ? "has" : "not", { x: t(k) })) + '">' + (yes ? TICK : "<i></i>") + "<span>" + esc(t(k)) + "</span></li>"; }
@@ -57,7 +60,8 @@ function placesHTML(){
     var p = s.song, has = found.indexOf(p) >= 0, keep = TPShells.owned("h-keep" + p), lead = TPSongs.LEAD[p], waits = has && d && QUEST[p] && !d.quests[p];
     return '<li class="' + (has ? "has" : "") + '">' + (has ? '<span class="wso-stamp"><img alt="" src="' + esc(s.art) + '" width="150" height="100" decoding="async"></span>' : '<span class="wso-stamp empty">' + TPSongs.sings() + "</span>") + "<b>" + esc(name(p)) + "</b>" +
       (has ? '<ul class="un-has">' + bit("song", true) + (road.indexOf(p) >= 0 ? bit("page", TPWorld.pages().indexOf(p) >= 0) : "") + (keep || QUEST[p] ? bit("keep", keep) : "") + "</ul>" : "<small>" + esc(lead ? l(lead) : "") + "</small>") +
-      (waits ? '<span class="un-waits" role="img" title="' + esc(t("waits", { n: d.quest })) + '" aria-label="' + esc(t("waits", { n: d.quest })) + '">' + shell(d.quest) + "</span>" : "") + "</li>"; }).join("") + "</ul>" + (TPSongs.ALL > L.length ? '<p class="un-small">' + esc(t("more")) + "</p>" : "");
+      '<a class="un-there' + (has ? "" : " way") + '" data-go="' + p + '" data-no-back="" href="' + go(p) + '" aria-label="' + esc(name(p) + ": " + l(TPGo.W[has ? "go" : "way"])) + '">' + esc(l(TPGo.W[has ? "go" : "way"])) + "</a>" +
+      (waits ? '<span class="un-waits" role="img" title="' + esc(t("waits", { n: d.quest })) + '" aria-label="' + esc(t("waits", { n: d.quest })) + '">' + shell(d.quest) + "</span>" : "") + "</li>"; }).join("") + "</ul>" + (found.length < L.length ? '<p class="un-small">' + esc(t("once")) + "</p>" : "") + (TPSongs.ALL > L.length ? '<p class="un-small">' + esc(t("more")) + "</p>" : "");
 }
 
 /* ── my house, my book ── */

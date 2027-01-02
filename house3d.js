@@ -17,7 +17,7 @@
 import * as THREE from './vendor/three-0.160.0.module.min.js';
 import { home, yard } from './homes3d.js';
 import { VEHICLES, mount } from './vehicles3d.js';
-import { model, COAT } from './models3d.js?v=2.1161.0';
+import { model, COAT } from './models3d.js?v=2.1162.0';
 import { shaded } from './ownshade.js';
 import { spotOf, furnish } from './furnish3d.js';
 import { KEEP } from './room-map.js';
@@ -119,7 +119,7 @@ export async function open(canvas, o) {
     if (dead) return; const n = ++seq, look = w.look || {}, dress = JSON.stringify([look.col || '', look.eye || '', look.acc || 0, look.off || '', look.skin || '']);
     const is = w.ride + '|' + (w.paint || ''); if (!had.has(is)) { if (had.size > 11) shed(); had.set(is, await vehicle(w.ride, id, w.paint)); } if (dead) return;
     let c = who; if (!who || dressed !== dress) { c = await loadCharacter(id, { detail: o.lite ? 'light' : 'full', shadows: !o.lite, seed: 'me', calm: o.calm, look }); if (dead) { c.dispose(); return; }
-      if (who && c.coat && c.coat.stale) { c.coat.easy = true; for (let i = 0; i < 600 && c.coat.stale && !dead; i++) { c.coat.fit(); await new Promise(go => setTimeout(go, 0)); } c.coat.easy = false; } /* the fur laid flat under what is new, a little at a time, while the old one still stands there (v2.1161.0) */ }
+      if (who && c.coat && c.coat.stale) { c.coat.easy = true; for (let i = 0; i < 600 && c.coat.stale && !dead; i++) { c.coat.fit(); await new Promise(go => setTimeout(go, 0)); } c.coat.easy = false; } /* the fur laid flat under what is new, a little at a time, while the old one still stands there (v2.1162.0) */ }
     if (JSON.stringify(w.home || 0) !== things.was) { things.was = JSON.stringify(w.home || 0); await things.set(w.home || {}, things.shown && w.fresh); things.shown = true; if (dead) return; if (stuck) stuck.was = ''; }
     if (w.stuck && (stuck || w.stuck.list.length || w.gaze !== undefined)) await stick(w.stuck); if (dead) return;
     /* what is new comes in once the chip has it: until then the picture, or whoever stands there, stays, and the page never waits (TPGL.ready) */
@@ -176,7 +176,7 @@ export async function open(canvas, o) {
     from(eye, to, soft) { if (!tour) return; const e = new THREE.Vector3().fromArray(eye), a = new THREE.Vector3().fromArray(to), v = e.clone().sub(a), d = v.length(), g = { yaw: Math.atan2(v.x, v.z), pitch: Math.asin(clamp(v.y / d, -1, 1)), d }; Object.assign(tour.to, g); tour.to.at.copy(a); if (!soft) { Object.assign(tour, g); tour.at.copy(a); mix = 1; } },
     pose(name) { posing = !!name; if (!who || act) return; who.express(name ? 'happy' : 'smile'); if (!spin && !sat && !(legs && legs.inside)) who.pose(name && name !== 'ready' ? name : want.close || want.arrange ? 'stand' : 'present'); },
     get stands() { return !!who && !spin && !sat && !act && !(legs && legs.inside); }, walks: () => true, get legs() { return legs; },
-    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.1161.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
+    async walk(yes) { if (!yes) { home_(); frame(); return; } if (!legs) { const m = await import('./walk3d.js?v=2.1162.0'); legs = m.walker({ S, C, who: () => who, out: () => [who.root], land: () => room.out, calm: o.calm, sun: d.position.clone().sub(d.target.position), stepped: (out, v) => { if (v > .12 && window.TPSfx) TPSfx.play(out ? 'walkOut' : 'walk'); } }); } if (!tour || !who) return; if (spots) { stood(spots.to); spots = null; } glide = null; free = { ...freeTo }; spun = moved = 0; /* on their own feet, their vehicle beside them, whatever they rode or sat on */ place(true); who.pose('stand', { instant: true }); plate.rotation.y = turn = turnTo; legs.on(true); step(0, at); frame(); },
     get at() { return tour ? { yaw: tour.yaw, pitch: tour.pitch, d: tour.d, x: tour.at.x, y: tour.at.y, turn: TURN, most: farthest() } : null; } };
   const aim = () => { if (!glide) { aim_(); C.updateMatrixWorld(); return; } const e = glide.t * glide.t * (3 - 2 * glide.t), G = glide, mid = {}; for (const q in freeTo) mid[q] = G.free[q] + (freeTo[q] - G.free[q]) * e; free = { ...freeTo }; lens(); aim_(); if (e < 1) { free = mid; lens(); C.position.lerpVectors(G.eye, C.position, e); seenAt.lerpVectors(G.to, seenAt, e); C.lookAt(seenAt); } else glide = null; C.updateMatrixWorld(); };      // the free part changes: straight from the old view to the one that belongs to the new, no detour by the shapes between
   let legs = null; const FOV = C.fov, home_ = () => { if (!legs || !legs.inside) return; legs.on(false); if (who && car && !act) { place(); cam = { ...camTo }; plate.rotation.y = turn = turnTo; step(0, at); } };      // their own steps through it (walk3d.js)
@@ -233,7 +233,7 @@ export async function open(canvas, o) {
   const fingers = new Map(), gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const spot_ = (x, y) => { const b = canvas.getBoundingClientRect(); return [(x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2]; };
   /* whoever wears the throne sits down on it after standing a while (throne3d.js, fetched only then); not beside a chair of their own, on a vehicle or close up */
-  let seatOf = null; const throne = dt => { if (!(who.acc || []).some(q => /-throneseat$/.test(q.userData.key || ''))) return false; if (!seatOf) { if (seatOf === null) { seatOf = 0; import('./throne3d.js?v=2.1161.0').then(m => { seatOf = m.throneOf; }, () => {}); } return false; }
+  let seatOf = null; const throne = dt => { if (!(who.acc || []).some(q => /-throneseat$/.test(q.userData.key || ''))) return false; if (!seatOf) { if (seatOf === null) { seatOf = 0; import('./throne3d.js?v=2.1162.0').then(m => { seatOf = m.throneOf; }, () => {}); } return false; }
     const T = seatOf(who); if (!T) return false; T.update(dt, !spin && !sat && !act && !moving && !want.close && !want.arrange && !arranged() && !(legs && legs.inside)); return T.up; };
   let moving = null; const rayAt = (x, y) => { const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(...spot_(x, y)), C); return ray; };
   const down = e => { if (o.stuckTo && gazing() && !fingers.size) { const k = sticker(e); if (k) { slide = { k, x: e.clientX, y: e.clientY, from: stuck.at(k), at: '' }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} return; } } if (moving && !tour && !fingers.size && moving.down(e, rayAt)) { try { canvas.setPointerCapture(e.pointerId); } catch (x) {} return; } if (moving && moving.held()) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { drag = null; fingers.was = fingers.last = gap(); fingers.near = near; return; } drag = { r: roundTo, x: e.clientX, y: e.clientY, m: moved, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
@@ -251,7 +251,7 @@ export async function open(canvas, o) {
   async function picture() {
     if (!W || !who || act || party > 0) return ''; draw(); const c = document.createElement('canvas'), s = canvas, k = s.width / W, x = free.l * k, y = free.t * k, sw = s.width - x - free.r * k, sh = s.height - y - free.b * k, w = Math.min(sw, sh * 2), h = w / 2; c.width = 640; c.height = 320;
     c.getContext('2d').drawImage(s, x + (sw - w) / 2, y + (sh - h) * .52, w, h, 0, 0, 640, 320);
-    /* reading it back waits for all the chip still has to draw, and the page with it: so it is asked first whether it is done, and a chip that is that far behind is spared the picture (v2.1161.0) */
+    /* reading it back waits for all the chip still has to draw, and the page with it: so it is asked first whether it is done, and a chip that is that far behind is spared the picture (v2.1162.0) */
     const gl = R.getContext(), mark = gl.fenceSync && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (mark) { gl.flush(); let n = 0; while (!gl.isContextLost() && gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED) { if (dead || ++n > 60) return ''; await new Promise(go => setTimeout(go, 33)); } gl.deleteSync(mark); }
     return new Promise(ok => c.toBlob(b => { if (!b) return ok(''); const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ok(''); f.readAsDataURL(b); }, 'image/jpeg', .84));      // packed on the side, the page goes on
   }

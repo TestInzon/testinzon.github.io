@@ -58,7 +58,9 @@ var ROWS = {
   camera:    "+<+++++-+++--+-- +++",
   scope:     "++------+-++-+-- +++",
   call:      "+<-------------- ++-",
-  square:    "+++++++-+++++++- +++"
+  square:    "+++++++-+++++++- +++",
+  /* straight to a place one has been to (go-there.js): not out of a friend's arms, and not in the middle of a race */
+  goto:      "+++++++-++-++--- +++"
 };
 /* what stands in the bag: its row above, or "" where it can be opened in any state because it changes nothing in the world (a page to read, a setting); of the vehicles' page each one asks "call" when it is picked. Settings (world-settings.js) hold nothing that is done in the world */
 var BAG = { moves: "", says: "", camera: "camera", tele: "scope", rides: "", book: "", songs: "", bread: "", helper: "", jobs: "", fish: "", pals: "", pal: "" };
