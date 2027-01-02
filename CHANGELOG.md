@@ -14,6 +14,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1144.0] — 2027-01-02 AEDT — People see each other in 13 Universe again
+- **Why:** the owner: "people cannot see each other in the universe!" Two people stood there, and neither saw the other, without a word to either
+- **Cause:** an admin can look in unseen (Ghost Admin, v2.888.0, December 30), and the account notes it, so that a page that wakes up asks before it shows anybody. The same name in the account, `prefs/ghost`, had belonged to racing one's best self since v2.636.0. A race page kept a copy of the admin's "yes" on the device and wrote it back after Ghost Admin was over. From then on that admin was never given a place, whatever their status said, and nobody saw them nor they anybody
+- **Why not before:** it takes an admin who used Ghost Admin and opened a race page both during it and after it. Ordinary players were never touched, and every check had only asked ordinary players, or the admin's page without a race page in between
+- **Now:** Ghost Admin's note has a name of its own, `prefs/unseen`. An account that is stuck is free again by itself, nothing has to be done. The old note means the race alone
+- **Also mended:** whoever took another name while their old seat still stood was refused every seat; the old one is given back first now. Whoever is refused a place is no longer alone for good: the page asks again after twenty seconds
+- **Swept:** all 34 names an account keeps its settings under were looked through. No other name has two meanings
+- **Prevention:** tests/meet.mjs, at every upload: an ordinary player, an admin after Ghost Admin and a race, and a ghost in one village must see each other, or not, as they should, standing and walking. tests/check-v2-pref-names.js lists every name and whose it is
+- **Status:** That this is what the two players met is inferred: their accounts were not looked into. No Firebase change. Tried on the private copy with the rules in force. No real phone
+
+## 🐛 [2.1143.0] — 2027-01-02 AEDT — Nobody sinks into the ground after a jump any more
+
+- **Why:** the owner's recording from a phone: Paddy sank into the grass after his jumps. Plain landings were clean until v2.1084.0
+- **Cause:** goesOver() went on at the speed of the fall after a landing (since v2.1108.0, up to 2 m at 30 pictures a second); soft_() took a roll or a somersault for a jolt and held it back (v2.1085.0); the roll turned round the hips (v2.821.0). The checks of motion looked for jerks, none at the ground
+- **Now:** all ten stand where they land, whatever they do and get off of, for themselves and for friends
+- **How:** characters3d.js (`carry`, `spins`, `above_`, the root softened round the middle of the body), square-move.js (`spin`, `w.clear`), mime3d.js through it, move-core.js (`follow`: slopes are no steps; ledge: up, then in)
+- **Checked by:** tests/landings.mjs (new; in the upload hook with two of the ten, in run-all with all), motion, head-turn, steady
+- **Status:** On the branch live, for only13; not on Test, not on Live. No Firebase change. Real phones unchecked
+
 ## 🧪 [2.1142.0] — 2027-01-02 — Fixes go to only13 first
 
 - Until Sunday 3 January 2027, 12 PM in Sydney, nothing new goes to testinzon.github.io. Every fix goes to the branch `live`, which is what only13.pages.dev gets.

@@ -96,6 +96,9 @@ wait
 ( one node tests/motion.mjs all; one node tests/seated.mjs ) &
 ( one node tests/steady.mjs ) &
 wait
+# and nobody comes down into the ground, however few pictures their phone shows (two pages at once by itself)
+( one node tests/landings.mjs all ) &
+wait
 # every one started above is told about, and a new one needs nothing here (two had been left out of a list kept by hand)
 want=$(grep '^( one' tests/run-all.sh | grep -o 'one node tests/[a-z0-9-]*' | sed 's/.*\///' | sort -u)
 for n in $want; do

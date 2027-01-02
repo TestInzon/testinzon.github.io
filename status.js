@@ -74,8 +74,13 @@
      every write and lets nothing through to the places other people read. It is
      asked before anything is sent; who has to know asks TPStatus.ghost().
    · It lives at users/<uid>/prefs/onlineStatus = "ghost", which only they can read,
-     so it is known at the very moment the status is. prefs/ghost says it once more
+     so it is known at the very moment the status is. prefs/unseen says it once more
      for a page that wakes up and must ask before it speaks (sure()).
+     It was prefs/ghost until v2.1144.0, the very name under which ghost.js keeps whether one
+     races one's best self. A race page kept a copy of this "true" on the device and wrote
+     it back after Ghost Admin was over: the account said "unseen" for good, and in
+     13 Universe that admin and their friends never saw each other, without a word (the
+     owner, 2 Jan 2027). One name, one meaning: tests/check-v2-pref-names.js.
    · Whoever isn't an admin and writes that word into their own account appears
      offline, no more. */
 (function(){
@@ -556,7 +561,7 @@
   function save(db, uid, st){
     if (!db || !uid || !valid(st) && !(st === GHOST && admin())) return;
     var show = st !== "offline" && st !== GHOST;
-    if (admin()) try { db.ref("users/" + uid + "/prefs/ghost").set(st === GHOST ? true : null).catch(function(){}); } catch(e){}
+    if (admin()) try { db.ref("users/" + uid + "/prefs/unseen").set(st === GHOST ? true : null).catch(function(){}); } catch(e){}
     cacheSet(uid, st);
     try { db.ref("users/" + uid + "/prefs/onlineStatus").set(st).catch(function(){}); } catch(e){}
     try { db.ref("users/" + uid + "/prefs/showStatus").set(show).catch(function(){}); } catch(e){}
@@ -607,13 +612,13 @@
   document.addEventListener("tp-desk-change", function(){ var is = ghost(); if (is !== seenGhost){ seenGhost = is; ghosts.forEach(function(fn){ try { fn(is); } catch(e){} }); notify(); } });
   var seenGhost = false; ghosts.push(function(is){ seenGhost = is; });
   /* A page that slept may not know yet that its admin has become a ghost elsewhere. Before it tells others anything after a
-     break it asks the account itself (prefs/ghost has no listener, so the answer comes from there). Everybody else: at once, no question. */
+     break it asks the account itself (prefs/unseen has no listener, so the answer comes from there). Everybody else: at once, no question. */
   // everybody but an admin speaks at once; an admin's page asks first
   function spoken(w, say){ if (!admin()) say(); else sure(w.db, w.uid).then(function(ok){ if (ok) say(); }); }
   function sure(db, uid){
     if (ghost()) return Promise.resolve(false);
     if (!admin() || !db || !uid) return Promise.resolve(true);
-    return db.ref("users/" + uid + "/prefs/ghost").once("value").then(function(s){ return s.val() !== true; }, function(){ return false; });
+    return db.ref("users/" + uid + "/prefs/unseen").once("value").then(function(s){ return s.val() !== true; }, function(){ return false; });
   }
   /* the account has said which status it is, or nobody is signed in; three seconds at most */
   function known(){

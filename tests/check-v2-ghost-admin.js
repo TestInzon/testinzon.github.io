@@ -18,15 +18,15 @@ function site(role, cached, asked) {
   S.setChosen("available"); check("seen at first", !S.ghost() && S.mine() === "available"); let told = []; S.onGhost(x => told.push(x)); S.setChosen("ghost");
   check("on: whatever writes goes by Appear offline", S.ghost() && S.chosen() === "offline" && S.mine() === "ghost" && told.join() === "true", told);
   S.save(db, "me", "ghost"); S.publish(db, "me", "ghost"); const open = writes.filter(w => !/^users\/me\/prefs\//.test(w[0])); check("others read offline and nothing else", open.length && !/ghost/.test(JSON.stringify(open)) && open.some(w => w[0] === "presence/me/status" && w[1] === "offline"), open);
-  check("the account keeps it twice, for a page that wakes up", writes.some(w => w[0] === "users/me/prefs/onlineStatus" && w[1] === "ghost") && writes.some(w => w[0] === "users/me/prefs/ghost" && w[1] === true));
-  writes = []; S.save(db, "me", "offline"); check("and forgets it with any other choice", writes.some(w => w[0] === "users/me/prefs/ghost" && w[1] === null));
+  check("the account keeps it twice, for a page that wakes up", writes.some(w => w[0] === "users/me/prefs/onlineStatus" && w[1] === "ghost") && writes.some(w => w[0] === "users/me/prefs/unseen" && w[1] === true));
+  writes = []; S.save(db, "me", "offline"); check("and forgets it with any other choice", writes.some(w => w[0] === "users/me/prefs/unseen" && w[1] === null));
   S.setChosen("offline"); check("plain offline ends it", !S.ghost() && told.join() === "true,false", told);
   /* whoever isn't an admin */
   c = site(""); S = c.TPStatus; S.setChosen("ghost"); check("no admin: only offline", !S.ghost() && S.mine() === "offline"); writes = []; S.save(db, "me", "ghost"); check("nor can they save it", !writes.length, writes);
   c = site("", "", false); S = c.TPStatus; S.setChosen("ghost"); check("until the list of admins has answered, unseen", S.ghost()); c.TPDesk.a = true; c.fire("tp-desk-change"); check("then not", !S.ghost());
   c = site("helper", "ghost"); S = c.TPStatus; check("a page that opens is a ghost before the account has said a word", S.ghost() && S.chosen() === null); S.setChosen("available"); check("and stops when the account says otherwise", !S.ghost());
   /* a page that slept asks first */
-  c = site("owner"); S = c.TPStatus; S.setChosen("available"); const ask = v => ({ ref: p => ({ once: async () => ({ val: () => p === "users/me/prefs/ghost" ? v : null }) }) });
+  c = site("owner"); S = c.TPStatus; S.setChosen("available"); const ask = v => ({ ref: p => ({ once: async () => ({ val: () => p === "users/me/prefs/unseen" ? v : null }) }) });
   check("asks the account before it speaks again", await S.sure(ask(null), "me") === true && await S.sure(ask(true), "me") === false); c = site(""); c.TPStatus.setChosen("available"); check("everybody else: no question", await c.TPStatus.sure({ ref() { throw 1; } }, "me") === true);
   /* the guard */
   const no = [["world/p/3", { n: "x" }, "set"], ["world", { "seats/3": "me" }, "update"], ["rooms/ABCDEF", 1, "transaction"], ["rooms/ABCDEF/chat", { a: 1 }, "push"], ["rooms/ABCDEF/players/me", { online: true }, "update"], ["open/ABCDEF", {}, "set"], ["tree/n", 1, "transaction"], ["presence/me", { online: true }, "update"], ["presence/me/conns/a", { t: 1 }, "set"], ["presence/me", 1, "onDisconnect"],
