@@ -2,15 +2,19 @@
 # tools/hooks/pre-push: git itself asks this before every push and stops it on a no. node tools/files.js, which goes with every release, switches it on in a
 # clone (git config core.hooksPath tools/hooks). It looks at the very commit that goes up, whatever script sends it and however late something was joined.
 # Root cause: tests/check-v2-loads.js. A push that must go in spite of it: git push --no-verify, and say why in the commit.
+# main is what testinzon.github.io shows, live is what only13.pages.dev gets: both are looked at alike, each against what stands there now.
 while read -r _ sha ref _; do
-  [ "$ref" = refs/heads/main ] || continue; [ "${sha//0/}" ] || continue
+  case $ref in refs/heads/main|refs/heads/live) ;; *) continue;; esac; [ "${sha//0/}" ] || continue
+  # the owner, 2 January 2027: nothing new on testinzon.github.io until Sunday 3 January, 12 PM in Sydney (01:00 UTC). MAIN_TOO=1 is for a step the owner has said yes to
+  [ "$ref" = refs/heads/main ] && [ "$(date +%s)" -lt 1798938000 ] && [ -z "$MAIN_TOO" ] && { echo "NOT PUSHED: main stands still until Sunday 12 PM in Sydney. Join today's live and push there: git push origin HEAD:live"; exit 1; }
+  B=origin/${ref#refs/heads/}; git rev-parse -q --verify "$B" > /dev/null || B=origin/main
   D=$(mktemp -d) || exit 1; trap 'rm -rf "$D"' EXIT; git ls-tree -r --name-only "$sha" > "$D/list" || exit 1; mkdir "$D/site"
   grep -E '\.(m?js|css|html|json|md|py|sh|txt|webmanifest)$' "$D/list" | tr '\n' '\0' | xargs -0 git --literal-pathspecs archive "$sha" -- | tar xf - -C "$D/site" || exit 1
-  [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's main first"; exit 1; }
+  [ -f "$D/site/tests/check-v2-loads.js" ] || { echo "NOT PUSHED: this copy has no tests/check-v2-loads.js, join today's ${B#origin/} first"; exit 1; }
   env -u TP_ROOT -u GIT_DIR TP_LIST="$D/list" node "$D/site/tests/check-v2-loads.js" || { echo "NOT PUSHED: a page can't load all of its scripts together. Mend it, or join it again"; exit 1; }
   # and the site really opens: 13 Overworld, Home, My house, the games, every module (tests/opens.mjs, about 15 seconds), when anything of the site itself has changed.
   # v2.940.0 kept 13 Overworld shut for everybody for twelve minutes (30 December 2026): two changes that git joined without a word, and nobody had opened the page after joining
-  if git diff --name-only origin/main "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
+  if git diff --name-only "$B" "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
     R=$(git rev-parse --show-toplevel); for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/opens.mjs"; ok=$?; [ $ok = 1 ] || break; done      # a busy computer gets a second chance
     [ $ok = 0 ] || { [ $ok = 3 ] && echo "NOT PUSHED: there is no browser on this computer to open the site with. docs/COMMITS.md, \"A browser for the last check\", two commands" || echo "NOT PUSHED: a page doesn't open, see above. Players would stand before a picture. Mend it first"; exit 1; }
   fi
@@ -24,7 +28,7 @@ while read -r _ sha ref _; do
   # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
   # whoever was quicker got in between, again and again (2 January 2027)
   bare() { git show "$1" 2>/dev/null | LC_ALL=C sed -E 's/\?v=[0-9]+\.[0-9]+\.[0-9]+//g' | cksum; }
-  git diff --name-only origin/main "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "origin/main:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
+  git diff --name-only "$B" "$sha" 2>/dev/null | while IFS= read -r f; do case $f in *.js|*.mjs|*.css|*.html|*.py) [ "$(bare "$B:$f")" = "$(bare "$sha:$f")" ] && continue;; esac; echo "$f"; done > "$D/real"
   # measured once is measured: the long measurements of shapes and moves remember, on this computer, for which files they were right. If not one of those files has changed since (without the ?v= numbers),
   # joining somebody else's release in between doesn't start them anew: on 2 January 2027 releases went up every two minutes, and whoever changed a figure never got in between
   # (each list: every file such a measurement reads, and what those read in turn; found by following their imports)

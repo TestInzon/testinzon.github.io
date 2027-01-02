@@ -63,6 +63,13 @@ The parts keep theirs: 💡 Why, 🔧 What changed, 🔒 What stays the same, �
 
 Commits already on GitHub stay as they are: rewriting them would break every copy. CHANGELOG.md explains them.
 
+## Two branches (since 2 January 2027)
+
+- `live` is what only13.pages.dev gets, `main` is what testinzon.github.io shows.
+- **Until Sunday 3 January 2027, 12 PM in Sydney, every fix is joined and pushed on `live`, never on `main`.** At noon main gets exactly what live has, as a new commit on top.
+- `git fetch origin && git switch live` first, in every copy: the hook that looks at a push comes from the files that are checked out, and an older one lets a push to live through unseen.
+- `tools/hooks/pre-push` looks at both branches alike and stops a push to main until then.
+
 ## Before a push
 
 - `git config commit.template .gitmessage` once in a new copy: the parts then stand ready in the editor.
@@ -75,7 +82,7 @@ On 28 December 2026 three uploads within an hour carried a half joined file: v2.
 didn't open on Test for eight minutes) and v2.741.0 (`CHANGELOG.md`). Each time the joining script had written "conflicts [...]" and the checks "FAIL",
 and the push script went on all the same.
 
-1. Join today's `main` first. "conflicts" must be `[]`. If not, join by hand, and look for `<<<<<<<` in every file you touched.
+1. Join today's branch first: `live` until Sunday 3 January 2027, 12 PM in Sydney, `main` from then on (`live` then only for what goes to only13.pages.dev). "conflicts" must be `[]`. If not, join by hand, and look for `<<<<<<<` in every file you touched.
 2. Raise the numbers and run `node tools/files.js`. It also switches on `tools/hooks/pre-push` in your clone.
 3. From then on **git itself** looks at the very commit you push, whatever script pushes it, and stops the push:
    - `tests/check-v2-loads.js` (two seconds): merge marks, a missing file, a name nobody defines, the same name twice, `?v=` numbers, changelog or `files.json` that don't fit.

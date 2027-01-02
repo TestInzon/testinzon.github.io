@@ -1,7 +1,7 @@
 // clip.mjs — nothing goes through anything: how deep things sink into each other, for all that a player can put together, measured on the
 // models themselves over whole movements, without a screen. (The owner, 26 Dec 2026, of a foot in a rug: "How can we prevent this from
 // happening moving forward? All this clipping".)
-//   node tests/clip.mjs              only what changed since origin/main, by file      node tests/clip.mjs --all      everything
+//   node tests/clip.mjs              only what changed since origin/main or origin/live, the nearer one, by file      node tests/clip.mjs --all      everything
 //   node tests/clip.mjs home:maggie impostor:study      these parts only              --list 60   print the deepest, allowed or not
 //   node tests/clip.mjs impostor --peek                 a dozen pictures of each of the seven places, about a minute: what every upload asks (tools/hooks/pre-push)
 //   node tests/clip.mjs seat                            what a player sees of everybody on every vehicle, from all sides, nothing let off, about a minute: every upload of a figure or a vehicle asks it too
@@ -17,7 +17,7 @@ const all = (await child("--parts")).r; if (!all) { console.log("FAIL  clip.mjs 
 for (const a of args) if (!a.startsWith("--") && !a.includes(":") && isNaN(a) && !all[a]) { console.log(`FAIL  there is no stage "${a}": ${STAGES.join(", ")}`); process.exit(1); }
 const picked = args.flatMap(a => all[a] ? all[a].parts.map(p => a + ":" + p) : /^[a-z]+:/.test(a) ? [a] : []), list = args.includes("--list") ? +args[args.indexOf("--list") + 1] : 0, full = args.includes("--all"); let jobs = Object.entries(all).flatMap(([s, o]) => o.parts.map(p => [s, p]));
 if (picked.length) jobs = picked.map(a => a.split(":")); else if (!full) {
-  const git = c => { try { return execSync("git " + c, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().split("\n").filter(Boolean); } catch (e) { return []; } }, base = process.env.TP_BASE || "origin/main", files = [...new Set([...git("diff --name-only " + base), ...git("ls-files --others --exclude-standard")])];
+  const git = c => { try { return execSync("git " + c, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().split("\n").filter(Boolean); } catch (e) { return []; } }, away = b => +(git("rev-list --count " + b + "..HEAD")[0] || 1e9), base = process.env.TP_BASE || (away("origin/live") < away("origin/main") ? "origin/live" : "origin/main"), files = [...new Set([...git("diff --name-only " + base), ...git("ls-files --others --exclude-standard")])];
   jobs = jobs.filter(([s, p]) => { const L = files.filter(f => new RegExp(all[s].files).test(f)); if (!L.length) return false; const own = L.every(f => /^(characters3d|homes3d|furnish|vehicles3d)\/|^impostor-3d\/place-/.test(f)); return !own || L.some(f => f.includes(p.replace("+worn", "")) || !/(finn|wommy|lumi|koki|koda|paddy|kiki|roo|wally|maggie|place-|dolphin|wombat|turtle|cockatoo|koala|platypus|kookaburra|kangaroo|wallaby|magpie)/.test(f)); });
   if (!jobs.length) { console.log("OK clip: nothing with a shape has changed"); process.exit(0); } }
 const quick = args.includes("--peek") ? "peek" : args.includes("--quick") || !full && !args.includes("--long") && !picked.length ? "quick" : "", { ALLOW, KNOWN, limit } = await import(pathToFileURL(path.join(here, "clip-allow.js")).href), used = new Set(), bad = [], every = []; let frames = 0, broke = 0, n = 0; const t0 = Date.now();

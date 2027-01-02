@@ -1,7 +1,7 @@
 // check-commits.js — commits that a person understands (docs/COMMITS.md).
 // The owner, 26 Dec 2026: "each commit should detail well what was changed. easily understandable by human".
 // Looks only at commits that aren't on GitHub yet; the ones that are there stay as they are.
-// node tests/check-commits.js               the commits in origin/main..HEAD
+// node tests/check-commits.js               the commits that are on no branch at GitHub yet
 // node tests/check-commits.js message.txt   a message that isn't a commit yet
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { createHash } = require("crypto");
 const git = (...a) => execFileSync("git", a, { cwd: path.join(__dirname, ".."), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
@@ -33,8 +33,8 @@ if (require.main === module){
   let list;
   if (process.argv[2]) list = [["the message", fs.readFileSync(process.argv[2], "utf8")]];
   else try {
-    list = git("log", "--no-merges", "--format=%h%x01%cn%x01%B%x02", "origin/main..HEAD").split("\x02").map(c => c.trim().split("\x01")).filter(c => c.length === 3 && c[1] !== "GitHub").map(c => [c[0], c[2]]);
-  } catch(e){ console.log("check-commits: no origin/main here, nothing to look at"); process.exit(0); }
+    list = git("log", "--no-merges", "--format=%h%x01%cn%x01%B%x02", "HEAD", "--not", "--remotes=origin").split("\x02").map(c => c.trim().split("\x01")).filter(c => c.length === 3 && c[1] !== "GitHub").map(c => [c[0], c[2]]);
+  } catch(e){ console.log("check-commits: no git here, nothing to look at"); process.exit(0); }
   let bad = 0;
   for (const [who, text] of list){ const f = faults(text); if (f.length){ bad++; console.log("FAIL  " + who + ' "' + text.split("\n")[0].slice(0, 60) + '": ' + f.join(" ") + " (docs/COMMITS.md; change it with: git commit --amend)"); } }
   console.log("check-commits: " + (list.length ? list.length + " not on GitHub yet, " + bad + " to reword" : "none waiting"));

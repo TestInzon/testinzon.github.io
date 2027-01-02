@@ -28,8 +28,12 @@ const check = (n, ok, more) => { ok ? pass++ : (fail++, console.log("FAIL  " + n
   check("search engines stay away when asked to, and only then", /X-Robots-Tag: noindex/.test(C.headers(true)) && !/Robots/.test(h));
   check("a wrong address says so, in both languages", /lang="ko">[^<]*[가-힣]/.test(C.MISSING) && /noindex/.test(C.MISSING) && !/<script/.test(C.MISSING));
   // 3. every upload
-  const y = read(".github/workflows/cloudflare.yml"), to = /MAIN_GOES_TO: (\S+)/.exec(y);
-  check("main goes to one of our two sites", !!to && /^(only13|testin13)$/.test(to[1]), to && to[1]);
+  const y = read(".github/workflows/cloudflare.yml"), to = /MAIN_GOES_TO: *(\S+)/.exec(y);
+  check("main never goes to only13, which everybody visits: that is for live alone", !!to && /^(""|testin13)$/.test(to[1]) && /= live \]; then echo "SITE=only13"/.test(y), to && to[1]);
+  check("without a place to go nothing is uploaded", (y.match(/if: env\.CLOUDFLARE_API_TOKEN != '' && env\.SITE != ''/g) || []).length === 2);
+  // (the hook isn't in the small copy a push is looked at with: only where it is)
+  const hook = path.join(root, "tools/hooks/pre-push"), k = fs.existsSync(hook) && fs.readFileSync(hook, "utf8");
+  if (k) check("a push to live is looked at as strictly as one to main, each against its own", /refs\/heads\/main\|refs\/heads\/live\)/.test(k) && !/(diff|bare)[^\n]*origin\/main/.test(k));
   check("the key is nowhere in the open", /secrets\.CLOUDFLARE_API_TOKEN/.test(y) && !/API_TOKEN: *["']?[\w-]{30,}/.test(y));
   // 4. one answer to "Live or Test?"
   const LIVE = ["13pages.github.io", "only13.pages.dev"], TEST = ["testinzon.github.io", "testin13.pages.dev"], NOT = ["only13.pages.dev.example.com", "abc.only13.pages.dev", "example.pages.dev", "localhost"];

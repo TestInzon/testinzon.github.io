@@ -14,6 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🧪 [2.1142.0] — 2027-01-02 — Fixes go to only13 first
+
+- Until Sunday 3 January 2027, 12 PM in Sydney, nothing new goes to testinzon.github.io. Every fix goes to the branch `live`, which is what only13.pages.dev gets.
+- The check before an upload looks at `live` as strictly as at `main`, and stops an upload to `main` until then. Bringing an earlier version back works for both.
+- Nothing a player sees has changed. No Firebase change.
+
 ## 🐛 [2.1141.0] — 2027-01-02 AEDT — Everybody stays in their seat at a race's speed
 
 - **The owner,** of a race: "I can see the avatar is clipping through the vehicle partially during this race!"

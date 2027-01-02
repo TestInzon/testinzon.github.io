@@ -1,6 +1,6 @@
 // tools/cloudflare.mjs: lays out what goes to Cloudflare Pages, in a folder of its own. It uploads nothing.
 //   node tools/cloudflare.mjs <new folder> [--hidden]
-// .github/workflows/cloudflare.yml runs it after every push to main and uploads the folder.
+// .github/workflows/cloudflare.yml runs it after every push to live and uploads the folder.
 //   --hidden: search engines are asked not to list the site (before the opening, and always on Test).
 //
 // · What goes along: every file of the site, as git knows it, without tests, tools, notes, the changelog and the database's rules.
