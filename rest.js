@@ -23,7 +23,7 @@
   function wake(){ var l = waiting; waiting = []; l.forEach(function(h){ clearTimeout(h.t); h.due = now(); ask(h); }); }
   w.addEventListener("scroll", wake, { passive: true });
 
-  var TURN = 7000, SWEEP = 2660, PILLS = ".tb-bell, .tb-pill-left, .tb-chip, .tb-session", LOGO = ".logo-shine", runs = [];
+  var TURN = 7000, SWEEP = 2660, PILLS = ".tb-bell, .tb-friends, .tb-pill-left, .tb-chip, .tb-session", LOGO = ".logo-shine", runs = [];
   function quiet(){ return d.hidden || d.documentElement.classList.contains("is-veiled") || (w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function sweep(what){
     if (quiet()) return;

@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1152.0] — 2027-01-02 AEDT — The number of friends online can be read on every page
+
+- **Why:** on "What's that verse again?" it stood white on pale blue, 1.4 to 1. The pages' look for the top bar named the bell, the name and the music, never the friends
+- **shell-pills.css, comic.css, rest.js:** the friends' button is made of the same glass as the bell beside it, by day, by night, with every graphics setting
+- **Checks:** pressable measures its number over the worst that may lie behind (at least 4.5 to 1), check-v2-family asks before every push that whoever names the bell names the friends
+- **Status:** For only13. No Firebase change
+
 ## 🐛 [2.1151.0] — 2027-01-02 AEDT — Two friends on one hang glider take off again
 
 - **Mended:** with a friend under the wing the pilot had no button left to take off with, so the two stood there for good. Since v2.1080.0 the table of what one can do in which state (world-may.js) said no to Fly "on wheels", and a hang glider that stands on the ground counts as wheels. Alone nobody noticed, a glider without a friend runs off by itself.
