@@ -89,7 +89,9 @@ root.TPLyle = function(o){
     if (M) M.flag("swish"); o.play("start"); o.go(RRG.GAME_CARDS.showdown.url);
   }
 
-  here = { at: AT, marked: marked, talk: talk, card: function(){ if (!f) talk(); if (f) card(); }, told: told, made: function(){ return M; }, get stage(){ return stage; }, name: function(){ return l("name"); }, waits: function(){ return !met(); }, get lobby(){ return list[0] || null; },
+  /* a friend is asked to a race from the list of friends (pals.js): the lobby with what I chose the last time, and the invite goes out as it opens */
+  function call(uid){ var Rv = root.TPReview; if (!Rv || !o.race()) return fail(); Rv.load().then(function(r){ if (dead) return; var c = kept(), L = o.race().verses(r.store); o.play("start"); try { sessionStorage.setItem("tp_race", JSON.stringify(note(L[0], c))); sessionStorage.setItem("rrgCreateInvite", JSON.stringify({ game: "showdown", friendUid: uid, ts: Date.now() })); } catch(e){} o.go(RRG.GAME_CARDS.showdown.url); }, fail); }
+  here = { at: AT, call: call, marked: marked, talk: talk, card: function(){ if (!f) talk(); if (f) card(); }, told: told, made: function(){ return M; }, get stage(){ return stage; }, name: function(){ return l("name"); }, waits: function(){ return !met(); }, get lobby(){ return list[0] || null; },
     walk: function(){ return V.walk(AT[0] + Math.sin(AT[2]) * 1.9, AT[1] + Math.cos(AT[2]) * 1.9, AT[2] + Math.PI); },
     end: function(){ dead = true; if (f) f.end(); var i = V.also.indexOf(step); if (i >= 0) V.also.splice(i, 1); if (!o.mute){ o.near.drop("lyle"); o.near.drop("lyleJoin"); TPMet.drop("lyle"); } if (M) M.dispose(); if (next) next.dispose(); M = next = null; here = null; } };
   if (!o.mute) TPMet.add({ id: "lyle", at: [AT[0], AT[1]], name: function(){ return l("name"); }, waits: function(){ return !met(); } }); told(o.lobbies ? o.lobbies() : []); return here;

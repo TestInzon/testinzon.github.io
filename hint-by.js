@@ -4,7 +4,7 @@
    picture, wherever the button was that it spoke of.
 
    Whoever gives a hint says which button it is about, nothing else:      near.say(words, { hint: "rides", by: "bag" })      (near.js)
-     by: "bag" "set" (Settings) "map" "jump" "own" (the character's own move) "fly" "stick" "face" (feelings) "go" (the blue button)      world-screen.js, X.spot, knows where they are
+     by: "bag" "set" (Settings) "map" "jump" "own" (the character's own move) "fly" "stick" "face" (feelings) "pals" (my friends) "go" (the blue button)      world-screen.js, X.spot, knows where they are
    Words that speak of no button, or of several at once ("W A S D to drive, Space to brake"), stay at the top without it. While the button isn't there the hint waits, and it goes when the button goes.
 
      TPHintBy.find({ W, H, w, h, t: [l, t, r, b], B: [[l, t, r, b], …], over })   the sums: where the words go so that they lie on nothing that can be pressed, and how the way from them to the button runs

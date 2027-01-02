@@ -20,7 +20,7 @@
         X.nudge(words)      the first minute's line right above the stick, "" for none. All other words go through near.say (near.js): one line at a time
         X.sign(ms) the wooden sign with the place's name comes down under the round map and goes again (arrive.js calls it)
         X.disc     the round piece in the button at the top left, for the round map (world-map.js). o.map() → the big map's own html, o.mapped(element or null) → it is there, or gone
-        X.spot("bag" | "set" | "map" | "jump" | "own" | "fly" | "stick" | "face")   that button while it can be seen, else null (hint-by.js)
+        X.spot("bag" | "set" | "map" | "jump" | "own" | "fly" | "stick" | "face" | "pals")   that button while it can be seen, else null (hint-by.js)
         X.open("bag" | "set" | "map" | a tile's id)   X.shut(then)   X.card   which one is open       X.stage(0..2)  0: somebody new who hasn't taken a step yet (hints and the places' names wait), 2: they have. Every button stands there all the time
         X.away({ stick, jump, bag, map, set })      true: not just now (fishing, a scene)          X.paint()       X.end()
    icon: the inside of a 24 x 24 drawing, or a name of RRG.ic. Keys go by where they lie (e.code), so a Korean keyboard works. */
@@ -57,7 +57,7 @@ root.TPScreen = function(o){
     nameT = setTimeout(function(){ name_.classList.add("goes"); nameT = setTimeout(function(){ name_.classList.add("rests"); name_.classList.remove("goes"); }, 620); }, ms || 4000);
   }
   function paint(){
-    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
+    if (dead) return; var p = o.place(); put(name_, "<span>" + esc(p.words) + "</span>" + (p.n ? "<b>" + ic(p.mark || "users") + (p.see === "off" ? "" : p.n + (p.nw ? "<u>" + esc(p.nw) + "</u>" : "") /* "here", so that nobody takes it for the number of friends right under it */) + "</b>" : "") + kbd("M")); place.setAttribute("aria-label", p.words + (p.says ? ", " + p.says : "") + ", " + l(W.map)); place.setAttribute("aria-expanded", card === "map");
     put(bag, ic("bag") + "<span>" + esc(l(W.bag)) + "</span>" + kbd("B") + (Object.keys(news).length ? "<em title='" + esc(l(W.fresh)) + "'></em>" : "")); bag.setAttribute("aria-expanded", !!card && root_ === "bag");
     put(gear, ic("gear") + "<span>" + esc(l(W.set)) + "</span>" + kbd("O")); gear.setAttribute("aria-label", l(W.set)); gear.setAttribute("aria-expanded", !!card && root_ === "set"); gear.hidden = off.set === undefined ? !!off.map : !!off.set;
     if (J) put(jump, ic(J.icon) + "<span>" + esc(l(J.word)) + "</span>" + kbd(l(W.key)) + (J.ring ? RING : ""));
@@ -78,13 +78,13 @@ root.TPScreen = function(o){
     E.className = "fl" + (el.clientWidth < 600 ? " is-low" : ""); E.setAttribute("aria-hidden", "true"); E.inert = true; el.appendChild(E); if (root.TPCosy) TPCosy.seal(E.querySelector(".fl-in")); E.offsetHeight; requestAnimationFrame(function(){ requestAnimationFrame(function(){ E.remove(); }); });
   }
   /* the button that what is open belongs to: it comes out of there and goes back into there (float.js) */
-  function door(){ var b = root_ === "set" ? gear : bag; return b.hidden || !b.offsetWidth ? null : b; }
+  function door(){ var b = root_ === "set" ? gear : root_ === "pals" && el.querySelector(".ws-pals") || bag; return b.hidden || !b.offsetWidth ? null : b; }
   function bump(b, to){ if (b && !b.hidden && b.animate && !o.calm) b.animate([{ scale: to }, { scale: "1" }], { duration: 220, easing: "cubic-bezier(.3,.55,.2,1)" }); }
   function draw(){
     var h = "", t = tiles[card];
     if (card === "bag" || card === "set") h = lines();
     else if (card === "map") h = o.map ? o.map() : "";      /* fills the picture and draws itself (world-map.js) */
-    else if (t && t.page) h = head(l(t.word), true) + '<div class="ws-in">' + t.page() + "</div>";
+    else if (t && t.page) h = head(l(t.word), !t.first /* the first page of a button of its own: nothing to go back to */) + '<div class="ws-in">' + t.page() + "</div>";
     if (h && card !== "map") h = framed(h);
     var hangs = !!h && card !== "map" && !!o.float; if (!hangs && fl){ var g = fl; fl = null; pack = packed(); g.leave(); } /* it goes back into its button with all that is in it */ var S = hangs ? pack : sheet, rest = hangs ? sheet : pack, anew = S.dataset.of !== card; if (rest._h){ put(rest, ""); rest.dataset.of = ""; }
     if (h && card === "map"){ if (S._h !== h) put(S, h); } else if (h && S._h && S.dataset.of === card){ if (S._h !== h){ var was = S.querySelector(".ws-in"), y = was ? was.scrollTop : 0; put(S, h); S.firstChild.style.animation = "none"; S.querySelector(".ws-in").scrollTop = y; } } else put(S, h); S.dataset.of = h ? card : "";
@@ -92,7 +92,7 @@ root.TPScreen = function(o){
   }
   /* ── opening and shutting ── one card at a time; the phone's back button shuts it, like Escape, a press beside it and its own key */
   function open(k, from){
-    if (dead || card === k) return; if (o.busy && o.busy(k) === true) return; if (o.opening) o.opening(k); trail = from ? trail.concat(from) : []; card = k; root_ = k === "map" ? "" : k === "set" || tiles[k] && tiles[k].in === "set" ? "set" : "bag"; if (news[k]) { delete news[k]; seen(k); } if (o.play) o.play("open"); if (!pushed) try { history.pushState({ ws: 1 }, ""); pushed = true; } catch(e){} paint(); var b = card !== "map" && fl ? null : sheet.querySelector(".ws-card"); if (b && root.matchMedia("(hover:hover)").matches){ b.tabIndex = -1; b.focus({ preventScroll: true }); }
+    if (dead || card === k) return; if (o.busy && o.busy(k) === true) return; if (o.opening) o.opening(k); trail = from ? trail.concat(from) : []; card = k; root_ = k === "map" ? "" : k === "set" ? k : tiles[k] && tiles[k].in || "bag" /* or "pals": my friends, with a button of their own (pals.js) */; if (news[k]) { delete news[k]; seen(k); } if (o.play) o.play("open"); if (!pushed) try { history.pushState({ ws: 1 }, ""); pushed = true; } catch(e){} paint(); var b = card !== "map" && fl ? null : sheet.querySelector(".ws-card"); if (b && root.matchMedia("(hover:hover)").matches){ b.tabIndex = -1; b.focus({ preventScroll: true }); }
   }
   function shut(then, quiet){ if (!card){ if (then) then(); return; } card = ""; trail = []; if (!quiet && o.play) o.play("close"); paint(); if (o.shut) o.shut(); if (pushed){ pushed = false; mine = performance.now(); if (then){ after = then; setTimeout(ran, 400); } history.back(); } else if (then) then(); }
   function ran(){ var f = after; after = null; if (f) f(); }
@@ -128,7 +128,7 @@ root.TPScreen = function(o){
     b.addEventListener("touchend", function(e){ if (e.cancelable) e.preventDefault(); }, { passive: false }); b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
   }
   function lifted(){ if (pressed || el.classList.contains("ws-pressing")) setTimeout(function(){ pressed = ""; el.classList.remove("ws-pressing"); }, 60); }
-  atPress(bag, "bag"); atPress(gear, "set"); ["pointerup", "pointercancel"].forEach(function(n){ root.addEventListener(n, lifted, true); });
+  atPress(bag, "bag"); atPress(gear, "set"); /* and the one of my friends: pals.js */ ["pointerup", "pointercancel"].forEach(function(n){ root.addEventListener(n, lifted, true); });
   function clicked(e){
     var b = e.target.closest("[data-ws]"); if (!b){ if (e.target === sheet) shut(); return; } var a = b.getAttribute("data-ws"); if (e.detail > 0) b.blur();
     if (pressed === a){ pressed = ""; return; } /* it went at the press already, this is the finger going up */
@@ -149,10 +149,10 @@ root.TPScreen = function(o){
   on.push(function(){ el.removeEventListener("click", clicked); root.removeEventListener("keydown", key, true); root.removeEventListener("keyup", keyUp, true); root.removeEventListener("blur", lets); root.removeEventListener("popstate", popped); ["pointerup", "pointercancel"].forEach(function(n){ root.removeEventListener(n, lifted, true); }); });
   /* the button a hint speaks of (hint-by.js): only while it stands there for everybody to see */
   function spot(k){
-    var e = { bag: bag, set: gear, map: place, jump: jump, own: own_.b, fly: fly_.b, boost: boost_.b, stick: o.stick, face: el.querySelector(".fe-btn") }[k]; if (!e || e.hidden || !e.offsetWidth) return null; return e.checkVisibility && !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) ? null : e;
+    var e = { bag: bag, set: gear, map: place, jump: jump, own: own_.b, fly: fly_.b, boost: boost_.b, stick: o.stick, face: el.querySelector(".fe-btn"), pals: el.querySelector(".ws-pals") }[k]; if (!e || e.hidden || !e.offsetWidth) return null; return e.checkVisibility && !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) ? null : e;
   }
   return {
-    get card(){ return card; }, spot: spot, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, back: back, use: use, warm: warm, jumps: jumps, letter: letter, known: known,
+    get card(){ return card; }, spot: spot, get nudged(){ return nudge.classList.contains("on"); }, nudge: nudged, disc: disc, ic: ic, icons: ICONS, sheet: sheet, paint: paint, open: open, shut: shut, toggle: toggle, atPress: atPress, back: back, use: use, warm: warm, jumps: jumps, letter: letter, known: known,
     tile: function(t){ t.kind = "tile"; tiles[t.id] = t; paint(); }, row: function(t){ t.kind = "row"; tiles[t.id] = t; paint(); }, drop: function(id){ delete tiles[id]; delete news[id]; if (card === id) shut(); else paint(); },
     sign: sign, fresh: function(id, again){ if (again || !known(id)){ news[id] = 1; paint(); } }, jump: function(j, on){ /* on: the finger stays down, and what it held goes over into the new one */ if (J && J.up && held && !on) let_(); J = j; paint(); }, second: own_.set, fly: fly_.set, boost: boost_.set,
     ring: function(){ if (J && J.ring) jump.style.setProperty("--ring", (J.ring() * 100).toFixed(1)); SLOTS.forEach(function(s){ s.ring(); }); },

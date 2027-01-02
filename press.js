@@ -38,7 +38,7 @@
   // the one thing seen in a bare button: a painted child in its middle, at least half as wide. A sign is a mask, never a ground; in a row of words the row itself is pressed
   function core(el){
     if (!bare(getComputedStyle(el))) return null; var R = el.getBoundingClientRect(), best = null, most = 0;
-    for (var i = 0; i < el.children.length; i++){ var k = el.children[i], r = k.getBoundingClientRect(); if (k.matches("svg, img, .tp-ic") || r.width < R.width * .5 || Math.abs(r.left + r.right - R.left - R.right) > 4 && !k.matches(".ws-disc") /* on a phone on its side the map's name stands beside it */ || r.width * r.height <= most || bare(getComputedStyle(k)) || getComputedStyle(k).display === "inline") continue; best = k; most = r.width * r.height; }
+    for (var i = 0; i < el.children.length; i++){ var k = el.children[i], r = k.getBoundingClientRect(); if (k.matches("svg, img, .tp-ic") || (r.width < R.width * .5 || Math.abs(r.left + r.right - R.left - R.right) > 4) && !k.matches(".ws-disc") /* on a phone on its side the map's name stands beside it, with Friends between the two */ || r.width * r.height <= most || bare(getComputedStyle(k)) || getComputedStyle(k).display === "inline") continue; best = k; most = r.width * r.height; }
     return best;
   }
   function mark(el, how){
