@@ -14,6 +14,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1135.0] — 2027-01-02 AEDT — The five game icons are one set, clear at the smallest size
+
+- **Why:** the owner: "The icons of Stamp the Word and What's that verse again should match the same theme. Even if you have to redo them all with your own graphics creator. Make it clean and understandable". Four were chrome pictures full of detail, one was a piece cut out of a painted cover. On a sign in 13 Universe they were a grey smudge and a brown dot
+- **Now:** five drawings of our own, one family: the same dark blue line, the same few colours, light from the upper left, one idea each. A stamp on its red print (Stamp the Word), a verse under a magnifying glass (What's that verse again?), the sword and the trumpet (Fast & Victorious), an open book with light rising out of it (Origin), somebody in a sheep's wool with two eyes in the dark (Impostor, none of our characters)
+- **Where:** the signs over the houses, the small and the large map, the way there, jobs, invites in the bell, the title cards, Home's tiles until their cover is there. A little larger on the signs. Whole in round places too, where corners were cut off before
+- **Lighter:** all five weigh 11 KB instead of 300 KB. The ten old files have left the repository, nothing used them any more
+- **Stays:** the small one-colour signs in the menus
+- **Prevention:** tests/check-v2-game-icons.js: every game's icon comes from tools/game-icons.js, in the set's colours and frame, whole in a circle, and no page asks for one from elsewhere
+- **Status:** On Test, not on Live. No Firebase change. 13 Universe seen on the private copy; real phones unchecked
+
 ## ✨ [2.1134.0] — 2027-01-02 AEDT — The hoverboard spins, floats and throws up a rainbow
 
 - **New, spin:** Jump once more in the air turns the board and whoever stands on it once round, arms out, in a ring of sparks. Coming down clean after the whole turn gives a small push, the size of a drift's smaller one.

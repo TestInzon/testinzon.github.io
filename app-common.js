@@ -9792,7 +9792,7 @@ const GAME_CARDS = {
     url: "origin.html",
     cover: "assets/covers/cover-origin-accessories.webp",
     coverEn: "assets/covers/cover-origin-accessories-en.webp",
-    icon: "assets/icons/icon-origin.webp",
+    icon: "assets/icons/icon-origin.svg",
     music: false,   // reading has no music
     desc: "Read the words of Revelation, hide them, and let them rise back to you."
   },
@@ -9802,7 +9802,7 @@ const GAME_CARDS = {
     url: "where.html",
     cover: "assets/covers/cover-where-accessories.webp",
     coverEn: "assets/covers/cover-where-accessories-en.webp",
-    icon: "assets/icons/icon-where.webp",
+    icon: "assets/icons/icon-where.svg",
     music: true,
     desc: "You see a verse. Find its chapter, then its verse number."
   },
@@ -9811,17 +9811,14 @@ const GAME_CARDS = {
     url: "fast-victorious.html",
     cover: "assets/covers/cover-showdown-accessories.webp",
     coverEn: "assets/covers/cover-showdown-accessories-en.webp",
-    icon: "assets/icons/icon-showdown.webp",
+    icon: "assets/icons/icon-showdown.svg",
     music: true,
     desc: "Recite the passage from memory — fastest and most faithful wins."
   },
   /* v2.28.0 (the owner, 21 Dec 2026): Stamp the Word ships; its
      cover is the hand-drawn SVG stamp (blue/silver, the
-     Project family). v2.29.5 (the owner, 21 Dec 2026): the ICON
-     is now the owner's own crowned design — the rectangular
-     silver-blue seal with the glowing gold base (his
-     ChatGPT try 5) — replacing the v1 placeholder SVG,
-     which never shipped as his pick. v2.30.1 (the owner,
+     Project family). The icon is one of our own set of five
+     (tools/game-icons.js). v2.30.1 (the owner,
      22 Dec 2026): the COVER is now the crowned rebuilt
      Stamp cover (the gold seal slam, Kiki + Maggie +
      Wally); the v2.28.0 SVG cover leaves the repo. */
@@ -9830,7 +9827,7 @@ const GAME_CARDS = {
     url: "stamp.html",
     cover: "assets/covers/cover-stamp-accessories.webp",
     coverEn: "assets/covers/cover-stamp-accessories-en.webp",
-    icon: "assets/icons/icon-stamp.webp",
+    icon: "assets/icons/icon-stamp.svg",
     music: true,
     desc: "The verse is there — with words missing. Stamp them in and race the clock."
   },
@@ -9843,7 +9840,7 @@ const GAME_CARDS = {
     url: "impostor.html",
     cover: "assets/covers/cover-impostor-accessories.webp",
     coverEn: "assets/covers/cover-impostor-accessories-en.webp",
-    icon: "assets/icons/icon-impostor.webp",
+    icon: "assets/icons/icon-impostor.svg",
     music: true,
     desc: "Everyone knows the word but the impostor(s). Give a clue, debate, and find them."
   }

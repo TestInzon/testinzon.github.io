@@ -20,7 +20,7 @@
 /* words above one's own head need no name under them */
 .sq .vl-name[hidden]{ display:none; }
 /* the houses' names, as one comes near */
-.sq-sign{ position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:7px; height:34px; box-sizing:border-box; padding:0 14px 0 6px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:0 3px 12px rgba(16,30,50,.2); font-size:.92rem; font-weight:600; white-space:nowrap; opacity:0; transition:opacity .25s ease; } .sq-sign.on{ opacity:1; } .sq-sign img{ width:24px; height:24px; border-radius:50%; object-fit:cover; }
+.sq-sign{ position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:7px; height:34px; box-sizing:border-box; padding:0 14px 0 6px; border-radius:999px; background:var(--pill-bg); color:var(--ink); box-shadow:0 3px 12px rgba(16,30,50,.2); font-size:.92rem; font-weight:600; white-space:nowrap; opacity:0; transition:opacity .25s ease; } .sq-sign.on{ opacity:1; } .sq-sign img{ width:34px; height:34px; margin:0 -3px; }
 /* in front of a door: what there is inside */
 .sq-door{ padding:10px 10px 12px; } .sq-door > img{ display:block; width:100%; height:auto; aspect-ratio:2.25; margin:0 0 12px; border-radius:16px; object-fit:cover; object-position:50% 12%; } .sq-door h2{ margin:0 4px 2px; font-size:1.2rem; line-height:1.25; } .sq-door p{ margin:0 4px 12px; color:var(--ink-mid); font-size:.95rem; line-height:1.4; }
 .sq-door .vl-shut{ top:16px; right:16px; background:var(--pill-bg); color:var(--ink); box-shadow:0 2px 8px rgba(16,30,50,.2); } .sq-door.plain{ padding-top:14px; } .sq-door.plain h2, .sq-door.plain p{ margin-right:52px; } .sq-door.plain .vl-shut{ background:none; box-shadow:none; top:10px; right:10px; }

@@ -1493,7 +1493,7 @@ body.game-page:has(.leave-wrap .confirm-box:not([hidden])) .rrg-toast{ top:calc(
 @media (max-height:480px){ .tc-cover img{ object-fit:contain; } }   /* a phone held sideways: the whole picture, its title too */
 .tc-body{ flex:none; padding:16px 18px 18px; }
 .tc-head{ display:flex; align-items:center; gap:var(--space-3); }
-.tc-icon{ width:52px; height:52px; flex:none; position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }
+.tc-icon{ width:62px; height:62px; margin:-5px; flex:none; position:relative; z-index:1; filter:drop-shadow(0 3px 6px rgba(23,43,66,.18)); }
 .tc-title{ margin:0; font-size:1.3rem; }
 .tc-desc{ color:var(--ink-mid); margin:10px 0 var(--space-4); }
 .tc-play{ width:100%; padding:var(--space-3) 20px; border:none; border-radius:999px; cursor:pointer;
@@ -1523,13 +1523,9 @@ body.game-page:has(.leave-wrap .confirm-box:not([hidden])) .rrg-toast{ top:calc(
    blue-grey (rgba(23,43,66,.36) at the core, fading out by
    70%), blurred for fluff (2px at the 96px tile size, 1px at
    the 52px card size). Its centre lands ~3px (tile) / ~2px
-   (card) below the artwork's base. The three artworks occupy
-   their square canvases differently — measured from the PNGs'
-   alpha: Origin's book spans x 5–95%, y 20–80% of its canvas;
-   Showdown y 0–98%; Impostor y 1–99.5% — so the vertical
-   landing is set per icon through --fluff-b (and --fluff-w
-   trims Origin's narrower art), keyed off the img's src so
-   the treatment follows the artwork wherever it renders.
+   (card) below the artwork's base. The five icons are one set and
+   stand on one line in their frame (tools/game-icons.js), so one
+   landing fits them all.
    On dark theme the blue-grey would vanish into the dark
    surfaces, so the core deepens to black at higher alpha.
    The old silhouette drop-shadow (0 10px 16px at .25, the
@@ -1544,9 +1540,6 @@ body.game-page:has(.leave-wrap .confirm-box:not([hidden])) .rrg-toast{ top:calc(
   border-radius:50%; pointer-events:none;
   background:radial-gradient(ellipse at center, rgba(23,43,66,.36) 0%, rgba(23,43,66,.17) 45%, rgba(23,43,66,0) 70%);
   filter:blur(2px); }
-.game-tile .tile-visual:has(> img[src$="icon-origin.webp"])::after{ --fluff-w:60px; --fluff-b:9px; }
-.game-tile .tile-visual:has(> img[src$="icon-showdown.webp"])::after{ --fluff-b:-8px; }
-.game-tile .tile-visual:has(> img[src$="icon-impostor.webp"])::after{ --fluff-b:-10px; }
 .tc-head:has(> img.tc-icon){ position:relative; }
 .tc-head:has(> img.tc-icon)::after{
   content:""; position:absolute; left:26px; bottom:var(--fluff-b, -5px);
@@ -1554,9 +1547,6 @@ body.game-page:has(.leave-wrap .confirm-box:not([hidden])) .rrg-toast{ top:calc(
   border-radius:50%; pointer-events:none;
   background:radial-gradient(ellipse at center, rgba(23,43,66,.36) 0%, rgba(23,43,66,.17) 45%, rgba(23,43,66,0) 70%);
   filter:blur(1px); }
-.tc-head:has(> img[src$="icon-origin.webp"])::after{ --fluff-w:33px; --fluff-b:4px; }
-.tc-head:has(> img[src$="icon-showdown.webp"])::after{ --fluff-b:-5px; }
-.tc-head:has(> img[src$="icon-impostor.webp"])::after{ --fluff-b:-6px; }
 [data-theme="dark"] .game-tile .tile-visual:has(> img.tile-icon)::after,
 [data-theme="dark"] .tc-head:has(> img.tc-icon)::after{
   background:radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,.26) 45%, rgba(0,0,0,0) 70%); }
