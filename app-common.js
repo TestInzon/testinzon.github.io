@@ -485,8 +485,11 @@ function validateDescription(raw){
 // Finn the Dolphin (DEFAULT_AVATAR_ID). A stored avatarId that
 // is not in this registry (an old-cast pick, or anything
 // unknown) RENDERS as the Dolphin everywhere via the fallback
-// in avatarHTML below — the stored profile is never rewritten;
-// only the render maps. Paths are relative so they work under
+// in avatarHTML below. Since v2.1146.0 the account itself is set right
+// too, once, as its own page loads (rrgAvatarTidy): only the picture
+// used to be mapped, so an account of the first days saw Finn on its
+// own screen and sent out a character Firebase's list doesn't know.
+// Paths are relative so they work under
 // the GitHub Pages subpath.
 const DEFAULT_AVATAR_ID = "dolphin";
 const AVATARS = [
@@ -570,6 +573,10 @@ window.TPLook = {
     ref.child("look").set(TPLook.some(want)).catch(function(){});
   }
 };
+// the character somebody is, whatever is saved: one of the ten, and whoever holds anything else is who their own screen shows
+function rrgAvatarOf(id){ return avatarById(id) ? id : DEFAULT_AVATAR_ID; }
+// the same for a whole profile that comes in; true when something had to be set right. Without a name yet somebody is still signing up and hasn't chosen
+function rrgAvatarTidy(p){ if (!p || !(p.username || p.displayName) || avatarById(p.avatarId)) return false; p.avatarId = DEFAULT_AVATAR_ID; return true; }
 function avatarById(id){
   for (let i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
   return null;
@@ -1209,7 +1216,7 @@ function rrgCachedIdentity(){
   if (!c) return null;
   const p = c.profile;
   return {
-    name: p.username || p.displayName || "", avatarId: p.avatarId || "",
+    name: p.username || p.displayName || "", avatarId: p.avatarId || p.username ? rrgAvatarOf(p.avatarId) : "",
     description: p.description || "", look: p.look || null, showCounters: p.showCounters,
     showVerses: p.showVerses, showWords: p.showWords,
     friendCode: p.friendCode || "", guest: false
@@ -1779,7 +1786,7 @@ function rrgAttachUserListeners(){
   const db = RRG._db, uid = RRG.user.uid;
   rrgListen(db.ref("users/" + uid + "/profile"), function(snapshot){
     const value = snapshot.val();
-    if (value){ RRG.profile = value; rrgNamesTidy(value.username); rrgEmit(); }
+    if (value){ rrgAvatarTidy(value); RRG.profile = value; rrgNamesTidy(value.username); rrgEmit(); }
     // v2.358.0: all gone? The account may have been deleted on another device. Then
     // this page isn't that person any more; it stayed signed in, and wrote to it.
     else if (RRG.username() && !RRG._gone){
@@ -6346,6 +6353,7 @@ async function rrgLoadAccount(user){
       profile.username = profile.displayName;
       try { await profileRef.child("username").set(profile.username); } catch(e){}
     }
+    if (rrgAvatarTidy(profile)) profileRef.child("avatarId").set(profile.avatarId).catch(function(){});      // one of the first five animals, or none: what the own screen shows is saved
     if (!profile.friendCode){
       profile.friendCode = await rrgClaimFriendCode(uid);
       if (profile.friendCode) await profileRef.child("friendCode").set(profile.friendCode);

@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1146.0] — 2027-01-02 AEDT — Everybody is seen as the character they chose
+- **Why:** the owner: a friend who plays Finn "is showing up as Koda", right after the last version let that friend into 13 Universe
+- **Cause:** an account made between December 17 and 21 may still hold one of the first five animals, which left the site on December 21 (v2.27.0). Every page showed Finn in its place, but never changed the account, so whatever the page sent out still named the old animal. Firebase's list for 13 Universe knows only today's ten and refused the whole place. Since v2.1145.0 the place is given, with a stand-in, and that was Koda
+- **Why not before:** rooms take any character and draw Finn, so nobody saw a difference. 13 Universe is the first place with a list, since it opened on December 28 (v2.704.0). Every check used accounts made with one of the ten
+- **Now:** whoever is saved as anything but one of the ten is who their own screen shows, everywhere: in 13 Universe, at the doors, in races and rooms, at the tree, for friends. The account is set right by its own page, once, as it next loads. Their clothes come along again, they had hung on the old animal
+- **Also:** one stand-in for the whole site; two places had Koda of their own. One odd detail in somebody's look no longer hides a whole open lobby from its door
+- **Prevention:** tests/check-v2-avatar-id.js, at every upload: fourteen saved characters that aren't one of the ten, every door an account comes in by, and no page with a stand-in of its own
+- **Status:** No Firebase change. Private copy only, no real phone
+
 ## 🐛 [2.1145.0] — 2027-01-02 AEDT — Every account gets its place in 13 Universe
 - **Why:** the owner: one friend "cannot be seen", and sees nobody, on a laptop and on a phone alike, while everybody else meets
 - **Cause:** a place in 13 Universe is written down in one piece: name, character, clothes, helper, spot. Firebase's rules look at each part, and one part they don't take refused the whole place. The page then walked on alone, without a word. Nine kinds of accounts were refused like that on the private copy

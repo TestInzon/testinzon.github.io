@@ -437,7 +437,7 @@ function screen(){
   if (V.onBell) V.onBell(function(n, loud){ var m = V.G.me, b = V.bell.hand; if (m) play("chapelBell", { loud: loud * Math.max(.10, 1 - Math.hypot(m.x - b[0], m.z - b[1]) / 75) }); });
   mapMade(); 
   near.add({ id: "seatshot", in: true, icon: X.icons.camera, word: W.photo, can: function(){ return seated() && !!V.sits; }, go: seatShot }); /* the picture is what one sits down for; up again brings the stick, Jump, or "Stand up" behind "+1" */ near.add({ id: "rise", in: true, icon: X.icons.stand, word: W.rise, can: seated, go: rise });
-  sign(); if (n) return; X.stage(0); walked = 0; setTimeout(function(){ if (X.stage() === 0) if (touch()) X.nudge(w("how")); else line(w("howKeys"), 9e5, 3, "how"); }, 900);
+  sign(); if (n) return; X.stage(0); walked = 0; setTimeout(function(){ if (X && X.stage() === 0) if (touch()) X.nudge(w("how")); else line(w("howKeys"), 9e5, 3, "how"); }, 900);
 }
 function touch(){ return matchMedia("(pointer: coarse)").matches; }
 function gfxPage(){ var g = TPGL.gfx(), P = ["auto", "high", "medium", "low", "ultra"]; return '<div class="tp-seg wide ws-gfx" role="group" aria-label="' + esc(RRG.t("gfx.label")) + '">' + P.map(function(k){ return '<button type="button" data-sq="gfx" data-g="' + k + '" class="' + (k === g.pick ? "on" : "") + '" aria-pressed="' + (k === g.pick) + '">' + esc(RRG.t("gfx." + k)) + "</button>"; }).join("") + '</div><p class="ws-note" role="status">' + esc(g.pick === "auto" ? RRG.t("gfx.autoIs", { name: RRG.t("gfx." + g.now) }) : w("gfx" + g.pick.charAt(0).toUpperCase() + g.pick.slice(1))) + "</p>"; }
