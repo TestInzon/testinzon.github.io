@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🎨 [2.1164.0] — 2027-01-02 AEDT — The Friends button makes room for a place's name at once
+
+- **What changed:** Under the round map the Friends button goes down in the same moment as a place's sign comes, and up again once it has gone. Until now it lay on the sign for up to two seconds whenever one came to another place
+
 ## ⚡ [2.1163.0] — 2027-01-02 AEDT — The Musical Conch answers at once, and Pause is a pause
 
 - **world-songs.js:** the page stands; a press only tells what has changed to what is there, nothing is built anew. On a computer slowed down six times the press itself takes 6 to 13 ms, it was up to 84 with v2.1158.0. The sound follows a moment later; pressed on and on, only the song one stops at is fetched and opened. While a song is still on its way the old one plays on, a small bar moves and it says "Coming up…". Stamps not found yet shake when pressed. Play also works when the slider stands at nought

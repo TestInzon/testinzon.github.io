@@ -306,7 +306,7 @@ export function stage(H) {
   /* everything drawn once out of sight, so that the first burst doesn't make a phone think */
   async function warm() {      // first with the haze, then without: what the room is drawn with in the meantime is what it was
     const L = [paper.o, spark.o, drops.o, rays, step, shine, hole], all = f => { const v = L.map(o => o.visible); L.forEach(o => { o.visible = true; }); try { f(); } catch (e) {} S.fog = null; L.forEach((o, i) => { o.visible = v[i]; }); };
-    /* part by part, with a breath between: all at once held a slow laptop for half a second, just when somebody began to look round (v2.1163.0) */
+    /* part by part, with a breath between: all at once held a slow laptop for half a second, just when somebody began to look round (v2.1164.0) */
     const breathe = window.TPGL.breather(6); for (const o of [...S.children]) { if (over || now) return; if (!o.isLight) for (const fog of [haze, null]) { all(() => { S.fog = fog; R.compile(o, C, S); }); const w = breathe(); if (w) await w; } } if (room.out.front) room.out.front(false); /* which posts step aside for a show: worked out now, not at the press */ if (glass) glass.ready(); let there = false; for (let i = 0; i < 20 && !there && !over; i++) there = await window.TPGL.built(R); if (!there || over || now) return;      // a chip that is still at it is left alone: drawing now would hold the page until it is done
     all(() => { if (glass) { S.fog = haze; glass.draw(S, C, { from: 0, to: 6, open: .2 }); glass.resize(); S.fog = null; } H.draw(); });
   }

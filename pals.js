@@ -60,7 +60,7 @@ root.TPPals = function(o){
   /* ── the button ── */
   var b = document.createElement("button"); b.type = "button"; b.className = "ws-b ws-pals"; b.setAttribute("data-pals", "open"); b.setAttribute("data-fades", ""); b.setAttribute("aria-haspopup", "dialog"); el.insertBefore(b, el.querySelector(".ws-row"));
   function button(L){
-    var n = L.filter(function(f){ return f.p || f.st !== "offline"; }).length, h = X.ic(ICON) + "<span>" + esc(t("title")) + "</span><kbd aria-hidden='true'>P</kbd>" + (n ? "<i>" + (n > 99 ? "99" : n) + "</i>" : ""); if (b._h !== h){ b._h = h; b.innerHTML = h; b.setAttribute("aria-label", n ? t("open", { n: n }) : t("title")); } b.setAttribute("aria-expanded", shown()); var s = el.querySelector(".ws-name"); b.classList.toggle("up", !!s && s.classList.contains("rests") && !s.querySelector("b")) /* nothing hangs under the map just now */; b.hidden = !RRG.user;
+    var n = L.filter(function(f){ return f.p || f.st !== "offline"; }).length, h = X.ic(ICON) + "<span>" + esc(t("title")) + "</span><kbd aria-hidden='true'>P</kbd>" + (n ? "<i>" + (n > 99 ? "99" : n) + "</i>" : ""); if (b._h !== h){ b._h = h; b.innerHTML = h; b.setAttribute("aria-label", n ? t("open", { n: n }) : t("title")); } b.setAttribute("aria-expanded", shown()); b.hidden = !RRG.user;
     if (n && !told && X.stage() > 1 && !shown()){ told = true; o.near.say(W.hint, { hint: "pals", by: "pals", ms: 4500 }); }
   }
   function shown(){ return X.card === "pals" || X.card === "pal"; }
