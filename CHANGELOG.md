@@ -14,6 +14,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 💬 [2.1181.0] — 2027-01-03 AEDT — Words in 13 Universe no longer lie on each other
+- 🐛 A long hint at the top of 13 Universe no longer ends under Settings on an open Fold or a tablet, nor under the map and Friends on a phone held sideways. It keeps to the room between them.
+- 🐛 "You're there: The lake" no longer covers what the merchant calls out. Their words wait until the line has gone, and what a villager says stays below it.
+- 🐛 "Hold Up to rise" goes as soon as you are out of the water. It stood at the Jump button for a moment.
+- 🐛 On the narrowest phones "Choose my verses" has its own row again. On days with a job for friends it was squeezed to one or two letters a line.
+- 🐛 In a boat on a phone "You're steering…" no longer lies under Friends.
+- 🐛 In races the yellow hint stays clear of the answers, also when longer ones come while it stands. On a computer the number of each answer's key sits on its corner and no longer covers the first letter.
+
 ## 🐛 [2.1180.0] — 2027-01-03 AEDT — Stamp on a phone: the words to tap are in sight as a verse opens
 
 - **stamp.html, app.css:** since the big clock, the words to tap began below the edge of a phone's screen in about half of all verses, the very first one (1:1) among them, and in two or three long verses they could not be reached at all, because the verse stays on top while one scrolls. Now each new verse opens with at least two rows of words in sight: a long verse is set a little tighter, a very long one scrolls along, and the page goes down only as far as it must. Whoever moves the page by hand is left alone

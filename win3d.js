@@ -9,7 +9,7 @@
    Seen by everybody near, each from where they stand. Nothing here moves anybody or the camera: that is win.js. In the light version a third of it, for whoever asked for less movement none of it.
    Checked by tests/win.mjs */
 import * as THREE from './vendor/three-0.160.0.module.min.js';
-import { card, sheet, paper, glow, beams } from './page-sign3d.js?v=2.1180.0';
+import { card, sheet, paper, glow, beams } from './page-sign3d.js?v=2.1181.0';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = x => { x = clamp(x); return x * x * (3 - 2 * x); }, out = x => 1 - Math.pow(1 - clamp(x), 3), back = (x, c = 1.9) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }, mix = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 const MIX = { transparent: true, depthWrite: false, premultipliedAlpha: true, toneMapped: false };
 /* seconds: the page is there, the seal comes down, it leaves for its place, it has it, the light comes down, bursts, the camera lets go, all is over.   all: the pages become the book, the book opens */
