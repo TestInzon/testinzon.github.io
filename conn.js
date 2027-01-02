@@ -46,7 +46,7 @@
      note is about rooms alone.
    · If a connection is wanted but hasn't come within 12 seconds while
      the device is online, a small note says so, and that solo practice and
-     Origin still work. v2.249.0: it says "Lots of people are playing" only when
+     Origin still work. v2.249.0: it says that the site is full only when
      a plain web request found half the places or more taken (tally.js counts
      them); otherwise "Still connecting you…", because then it is this
      person's own line. The 12 seconds are counted while they are looking: a
@@ -55,6 +55,9 @@
      and "Try now" retries at once. Offline devices get a plain
      "you're offline" note instead. The note goes the moment the
      connection lands.
+   · v@V: a site that is only full has no note at all. Everything that needs
+     nobody else works without a place, so a small window says it once, a quiet
+     sign stays, and a cheerful line comes when there is room: soon.js.
    No Firebase settings or rules change: this only decides when this
    page opens and closes its own connection (db.goOnline/goOffline).
 
@@ -310,6 +313,24 @@
     wantedSince = now();
     setBusyText();
   }
+  /* Every place is taken, and nothing else is wrong: no note, one plays alone for the moment and
+     hears it from a small window and a quiet sign (soon.js, v@V; the owner, 2 Jan 2027: "Yes can
+     sign up and play alone even the universe, just notify them"). */
+  var FULL_KEY = "tpcFull", VER = (/\?v=[\d.]+/.exec((document.currentScript || {}).src || "") || [""])[0], soonIn = null, said_ = "off";
+  function full(){ return busyShown && crowd && !why && navigator.onLine !== false; }
+  function wasFull(){ try { return now() - (+sessionStorage.getItem(FULL_KEY) || 0) < 5 * 60000; } catch(e){ return false; } }
+  function soon(what){
+    if (what === "on") try { sessionStorage.setItem(FULL_KEY, String(now())); } catch(e){}
+    else if (what === "in") try { sessionStorage.removeItem(FULL_KEY); } catch(e){}
+    if (what === said_) return; said_ = what;
+    if (window.TPSoon){ TPSoon[what](); return; }
+    if (what !== "on" || soonIn || !document.head) return;
+    soonIn = new Promise(function(ok){
+      var s = document.createElement("script"); s.src = "soon.js" + VER;
+      s.onload = function(){ if (window.TPSoon && said_ === "on") TPSoon.on(); ok(); }; s.onerror = function(){ soonIn = null; said_ = "off"; ok(); };
+      document.head.appendChild(s);
+    });
+  }
   /* The note: small, glassy, bottom-centre, polite to screen readers. */
   var note = null;
   function texts(){
@@ -331,22 +352,21 @@
     var rest = ko
       ? (who() && reached ? "혼자 플레이(봇과도 가능)와 Origin은 그대로 되고 모두 저장돼요." : "혼자 플레이(봇과도 가능)와 Origin은 할 수 있어요.")
       : (who() && reached ? "Single player, with bots too, and Origin work, and everything is saved." : "Single player, with bots too, and Origin still work.");
-    if (crowd) return ko
-      ? { t: "지금 함께하는 분이 많아요!", s: "누군가 나가면 바로 자리가 나요. 계속 시도하고 있어요. " + rest, b: "지금 다시 시도" }
-      : { t: "Lots of people are playing right now!", s: "A place opens as soon as someone leaves. We keep trying for you. " + rest, b: "Try now" };
     return ko
       ? { t: "아직 연결하는 중이에요…", s: "인터넷이 잠시 느린 것 같아요. 계속 시도하고 있어요. " + rest, b: "지금 다시 시도" }
       : { t: "Still connecting you…", s: "Your internet may be slow right now. We keep trying for you. " + rest, b: "Try now" };
   }
   function put(el, t){ if (el && el.textContent !== t) el.textContent = t; }
   function setBusyText(){
+    soon(full() ? "on" : "off");
     if (!note) return;
-    var x = texts();
+    if (full() || !busyShown) note.classList.remove("on"); else if (!fold()) note.classList.add("on");
+    var x = full() ? { t: "", s: "" } : texts();
     put(note.querySelector(".tpc-t"), x.t);
     put(note.querySelector(".tpc-s"), x.s);
     /* A page's own "Loading your friends…" would stand there for ever. */
     if (busyShown && document.querySelectorAll){
-      var cant = (document.documentElement.lang || "").indexOf("ko") === 0 ? "지금은 불러올 수 없어요. 저장한 내용은 그대로 있어요." : "This can't load right now. What you've saved is safe.";
+      var cant = (document.documentElement.lang || "").indexOf("ko") === 0 ? (full() ? "자리가 나면 저절로 열려요. 저장한 내용은 그대로 있어요." : "지금은 불러올 수 없어요. 저장한 내용은 그대로 있어요.") : full() ? "This opens by itself as soon as there's room. What you've saved is safe." : "This can't load right now. What you've saved is safe.";
       Array.prototype.forEach.call(document.querySelectorAll("[data-tp-loading]"), function(el){ put(el, cant); });
     }
     var b = note.querySelector(".tpc-b");
@@ -355,7 +375,7 @@
   /* Closed for weeks: OK puts the note away until this tab is closed, or until
      they press something that needs a room. */
   function fold(on){ try { if (on === undefined) return sessionStorage.getItem("tpcFolded") === "1"; if (on) sessionStorage.setItem("tpcFolded", "1"); else sessionStorage.removeItem("tpcFolded"); } catch(e){} return false; }
-  function unfold(){ fold(false); if (busyShown && note) note.classList.add("on"); }
+  function unfold(){ fold(false); if (busyShown && note && !full()) note.classList.add("on"); }
   function showBusy(){
     if (busyShown || !document.body) return;
     busyShown = true;
@@ -368,10 +388,9 @@
       document.body.appendChild(note);
     }
     setBusyText();
-    if (!fold()) note.classList.add("on");
-    else findWhy().then(function(){ if (why !== "off") unfold(); });
+    if (fold()) findWhy().then(function(){ if (why !== "off") unfold(); });
   }
-  function hideBusy(){ busyShown = false; why = ""; whyAt = 0; crowd = false; takeNoteBack(); if (note) note.classList.remove("on"); }
+  function hideBusy(){ soon(connected && said_ === "on" ? "in" : "off"); busyShown = false; why = ""; whyAt = 0; crowd = false; takeNoteBack(); if (note) note.classList.remove("on"); }
 
   /* v2.111.0: did this page's own connection go for a while? A locked phone
      stops the clock here too, so a long gap between ticks counts. */
@@ -393,8 +412,9 @@
     setOnline(on);
     if (on && !connected && dbs.length){
       var gone = now() - wantedSince;
-      if (gone >= BUSY_AFTER_MS - 5000 && !hidden) findWhy();      /* so that the note knows its reason when it comes */
-      if (gone >= BUSY_AFTER_MS){ if (!hidden) showBusy(); scheduleRetry(); }
+      var known = wasFull();      /* full a moment ago, on the page before this one: the sign is there at once */
+      if (gone >= (known ? 2500 : BUSY_AFTER_MS - 5000) && !hidden) findWhy();      /* so that the note knows its reason when it comes */
+      if (gone >= BUSY_AFTER_MS || known && crowd && gone >= 2500){ if (!hidden) showBusy(); scheduleRetry(); }
       if (busyShown){ setBusyText(); if (now() - noteAt >= 20000) leaveNote(); }
     }
     listen(away() >= AWAY_MS);
@@ -473,18 +493,20 @@
     /* For a press that needs the database: true once we're in, false after
        BUSY_AFTER_MS without (the note is up by then, and says why). */
     open: function(){
-      var until = now() + BUSY_AFTER_MS;
+      var until = now() + BUSY_AFTER_MS, busy = full();
       this.need(60000);
+      if (busy && !connected){ retryNow(); return Promise.resolve(soonIn).then(function(){ return false; }); }      /* known to be full: nobody waits twelve seconds to hear it again. The press goes on by itself once there is room */
       return new Promise(function(done){
         (function wait(){
           if (connected) return done(true);
           if (now() < until && navigator.onLine !== false) return setTimeout(wait, 150);
-          showBusy(); unfold(); findWhy().then(function(){ done(false); });
+          showBusy(); unfold(); findWhy().then(function(){ return soonIn; }).then(function(){ done(false); });
         })();
       });
     },
     /* The note's own first line, for the page's status line. */
-    says: function(){ return texts().t; },
+    says: function(){ return full() && window.TPSoon ? TPSoon.says() : texts().t; },
+    full: full,      /* every place is taken: what needs nobody else is done alone */
     /* Just back after being cut off long enough for a room to clear the seat?
        Then a missing seat means that, and not the host. Says so once. */
     cutOff: function(){ var y = now() - backAt < 60000; backAt = 0; return y; },

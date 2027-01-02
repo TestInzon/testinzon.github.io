@@ -32,6 +32,8 @@ wait
 ( one node tests/bottles.mjs ) &
 # Harvest Field: which beds shine, what is shared there
 ( one node tests/field.mjs; one node tests/bread.mjs play ) &
+# every one of the 100 places is taken: one plays alone, is told so once, and is in by oneself once there is room
+( one node tests/soon.mjs; TP_FULL=1 one node tests/field.mjs lights ) &
 # every sign in its button, measured as painted
 ( one node tests/center.mjs --all ) &
 # what can be pressed never looks switched off, and the switched off all look the same; the impostor's page against everybody else's

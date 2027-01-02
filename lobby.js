@@ -118,7 +118,7 @@
     var p = $("impChatPill") || $("sdChatPill"); if (!p) return;
     var acts = document.querySelector("#pgBar .pg-bar-actions"), inBar = document.body.classList.contains("pgbar-on") && acts, home = inBar ? acts : document.body;
     if (p.parentNode !== home){ if (inBar){ var m = $("mpMuteBtn"); acts.insertBefore(p, m && m.parentNode === acts ? m.nextSibling : acts.firstChild); } else home.appendChild(p); }
-    var bell = !inBar && !p.hidden && document.body.classList.contains("imp-page") && document.querySelector(".topbar .tb-bell"), r = bell && bell.getBoundingClientRect(), at = !!(r && r.width);
+    var bell = !inBar && !p.hidden && document.body.classList.contains("imp-page") && document.querySelector(".topbar #tbBell"), r = bell && bell.getBoundingClientRect(), at = !!(r && r.width);
     p.classList.toggle("at-bell", at);
     // the name beside it is drawn anew, or comes in its own letters a moment later: the bell moves, and the button with it
     var chip = at && $("profileChipBtn"); if (chip && chip !== chatChip && window.ResizeObserver){ chatChip = chip; if (chatRO) chatRO.disconnect(); chatRO = new ResizeObserver(chatPlace); chatRO.observe(chip); }

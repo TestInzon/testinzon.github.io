@@ -156,6 +156,8 @@ const clean = (l, s) => !["rrgActiveSession", "tpSeatLeft"].concat(Object.keys(M
     tp_cosy: 1,
     // how often this tab has opened the world again after its 3D failed, and for which release (square.js)
     tp_sq_3d: 1, tp_sq_3d_new: 1,
+    // whether every place was taken a moment ago, and whether this tab has heard of it (conn.js, soon.js)
+    tpcFull: 1, tpSoonTold: 1,
     // helpers whose key is an argument
     rrgActiveSession: 1, tp_fv_solo_live_counter: 1
   };

@@ -394,7 +394,7 @@ var lineAt = 0;   /* v2.652.0: when a big room's news last came in (news) */
 var fresh = true, beat = Date.now(), naps = 0, asking = null, askedFor = "", heardAt = Date.now(), restUntil = 0;
 function heard(){ fresh = true; beat = heardAt = Date.now(); }
 function doubt(){ fresh = false; naps++; }
-function known(){ if (typeof mpState !== "undefined" && mpState.alone) return true;   /* v2.398.0: that room is in this page */
+function known(){ if (typeof mpState !== "undefined" && mpState.alone || typeof impState !== "undefined" && impState.alone) return true;   /* v2.398.0: that room is in this page */
   if (Date.now() - beat > AWAY_GAP_MS){ doubt(); beat = Date.now(); } return fresh; }
 function here(){
   var mp = typeof mpState !== "undefined", s = mp ? mpState : typeof impState !== "undefined" ? impState : null, r = s && s.room;

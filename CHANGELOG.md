@@ -14,6 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## ✨ [2.1130.0] — 2027-01-02 AEDT — When all 100 places are taken, everybody else plays alone and is told so kindly
+- **Why:** Firebase's free plan holds 100 connections. Whoever came after them could already play most things alone, but met a large note over their character and over other windows, repeated on every page, and Impostor could not be played at all. The owner, for Sunday's opening: "Yes can sign up and play alone even the universe, just notify them".
+- **Now:** one small window says it once: many people are here, you play on your own for the moment, everything you do is kept, and friends and lobbies open by themselves as soon as there's room. Then a small round sign stays beside the bell (in 13 Universe under Settings), and one cheerful line comes when there is room. English and Korean, in the look of each page (soon.js, soon.css).
+- **Impostor:** "Create a match" opens a lobby at once in the page's own memory, with bots, whole rounds and results, and it goes on after a refresh. Between rounds, as soon as there is room, it moves up to Firebase as it stands, and friends can join.
+- **Invites and matches:** somebody who came by a friend's link or pressed "Create a match" hears at once that it opens by itself, and it does. Nobody waits twelve seconds to be told again.
+- **Also mended:** the card with the first shells came up over 13 Universe while it was still loading; three quick checks that had fallen behind, and one that failed by chance one time in thirty.
+- **Prevention:** any browser check can now be played as number 101 (TP_FULL=1); tests/soon.mjs plays the world, nine pages and Impostor that way, tests/check-v2-soon.js reads the words and the rules.
+- **Status:** tried on the private copy with all places taken, under the rules in force: signing up, earning, a friend's link in all three games, and a place getting free. No Firebase change, nobody already in loses a place. Not seen on real phones or with a real crowd.
+
 ## ⚡ [2.1129.0] — 2027-01-02 AEDT — Vehicles beat flying, and the motorbike boosts and jumps
 
 - **Faster:** skateboard and hoverboard go half as fast again, and the skateboard keeps most of it on grass; car and motorbike about a fifth. From the square to the lake a board takes 20 seconds (30 before), a car 16 (19 before), a hang glider 27. At the stick's edge they ease off by themselves, so a bend is no wider than it was. Races and their one speed are as they were (circuit-wheel.js has its own numbers now).

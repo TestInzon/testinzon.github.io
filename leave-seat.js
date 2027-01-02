@@ -39,7 +39,7 @@
   // What belongs to the person, by where it is kept. "x*" = every key that starts with x.
   var THEIRS = {
     // the room and the round they were in (this tab)
-    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog", "tpWhereShown"],
+    room: ["rrgSeatToken", "impKey:*", "impDeal:*", "impTalk", "impMyClue", "impChoice", "impNotes", "sdRoundDraft", "sdSavedRooms", "stRoundLog", "stMatchLog", "tpWhereShown", "tpSoonRoom"],
     // a match alone with bots (alone.js), invites on their way in or out, the passage they came to study, a guest on the way to an account (this tab)
     tab: ["rrgCreateInvite", "rrgJoinInvite", "tpStudyPassage", "tpStampPractice", "rrgCementGuest", "rrgNoAutoHome", "tpAlone:*", "tpAloneBots:*", "tp_shells_unseen", "tp_bring", "tp_race", "tp_let", "tp_open", "tp_vl_back", "tp_photo_with", "tpRoomAgreed", "tpWhereRound", "tpGhostRun", "tp_bell_line", "tp_report_draft", "tp_errs", "tp_visit", "tpBackGo", "tpBackSeen"],
     // the device: the invites they sent, a half-made Google link, switches whose account copy comes back on sign-in, and which 3D pictures they saw locked, the verses card as it stood (review.js), and what the bell has shown them, and whether their name stands in the list at the village's tree

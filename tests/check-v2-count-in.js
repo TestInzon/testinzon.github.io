@@ -23,6 +23,6 @@ for (const p of ["ready", "ref", "lights", "lights i", "lights i.on", "num", "nu
 const col = (css, k) => (new RegExp(k + ":\\s*(#[0-9A-Fa-f]{6})").exec(css) || [])[1]; check("the same gold and red", col(A, "--ci-gold") === col(read("comic.css"), "--comic-gold") && col(A, "--ci-red") === col(read("comic.css"), "--comic-red"));
 
 /* who uses it */
-check("the race day circuit counts with it, and with nothing of its own", /TPCountIn\.open\(/.test(race) && /LIGHTS = root\.TPCountIn\.LONG/.test(race) && !/play\("count"\)/.test(race)); check("it is there before the race", /"count-in\.js circuit-race-core\.js circuit-race\.js"/.test(sq) && /"count-in\.css circuit-race\.css"/.test(sq));
+check("the race day circuit counts with it, and with nothing of its own", /TPCountIn\.open\(/.test(race) && /LIGHTS = root\.TPCountIn\.LONG/.test(race) && !/play\("count"\)/.test(race)); check("it is there before the race", /"count-in\.js circuit-race-core\.js circuit-wheel\.js circuit-race\.js"/.test(sq) && /"count-in\.css circuit-race\.css"/.test(sq));
 { const shut = +/SHUT = (\d+)/.exec(race)[1], soon = +/R\.info\.t = now\(\) \+ (\d+)/.exec(race)[1]; check("nobody joins into the count, and a start called early leaves room for all of it", shut > C.LONG && soon >= C.LONG && soon < C.LONG + 400, [shut, soon]); }
 console.log((bad.length ? "FAILED " : "OK ") + ok + " passed, " + bad.length + " failed"); process.exit(bad.length ? 1 : 0);

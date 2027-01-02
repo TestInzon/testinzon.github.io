@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm"), src = fs.readFileSync(path.join(__dirname, "..", "conn.js"), "utf8");
 let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : (fail++, console.log("FAIL  " + n)); };
 const settle = async () => { for (let i = 0; i < 40; i++) await null; await new Promise(r => setImmediate(r)); };
-const LOTS = /^(Lots of people are playing right now!|지금 함께하는 분이 많아요!)/, LINE = /^(Still connecting you…|아직 연결하는 중이에요…)/;
+const LOTS = /^full$/ /* soon.js says it since v@V, with its own words: a stand-in here */, LINE = /^(Still connecting you…|아직 연결하는 중이에요…)/;
 function world({ lang = "en", taken = 0, answers = true, user = "me" } = {}){
   let t = 1e6, open = true, frozen = false; const timers = [], on = {}, W = { taken, answers };
   const el = () => { const s = new Set(), k = {}; return { classList: { add: c => s.add(c), remove: c => s.delete(c), contains: c => s.has(c) }, setAttribute(){}, set innerHTML(v){ ["tpc-t", "tpc-s", "tpc-b"].forEach(n => k[n] = { textContent: "", addEventListener(){} }); }, querySelector: q => k[q.slice(1)], k }; };
@@ -16,14 +16,16 @@ function world({ lang = "en", taken = 0, answers = true, user = "me" } = {}){
   const win = { addEventListener(e, f){ (on["w " + e] = on["w " + e] || []).push(f); }, document: doc, navigator: { onLine: true }, Math, URL, Promise, Date: { now: () => t },
     fetch: async u => { if (!W.answers) throw new Error("net"); return { ok: true, status: 200, text: async () => "", json: async () => /tally\/seats/.test(u) ? Object.fromEntries(Array.from({ length: W.taken }, (_, i) => [i, t])) : {} }; },
     setTimeout(fn, ms){ timers.push({ at: t + (ms || 0), fn }); return timers.length; }, clearTimeout(id){ if (timers[id - 1]) timers[id - 1].fn = null; }, setInterval(fn, ms){ timers.push({ at: t + ms, fn, every: ms }); return timers.length; } };
+  win.TPSoon = { on(){ W.full = true; }, off(){ W.full = false; }, in(){ W.full = false; W.cheered = (W.cheered || 0) + 1; }, says: () => "full" };
   win.window = win; vm.createContext(win); vm.runInContext(src, win);
   const db = { goOffline(){ db.cb && db.cb({ val: () => false }); }, goOnline(){ db.cb && db.cb({ val: () => open }); }, ref: p => ({ on(e, cb){ if (p === ".info/connected"){ db.cb = cb; cb({ val: () => open }); } }, off(){}, toString: () => "https://db.test/" + p }) };
-  Object.assign(W, { T: win.TPConn, attach(){ win.TPConn.attach(db, { wanted: () => true, who: () => user, token: () => Promise.resolve("tok") }); }, line(v){ open = v; if (!v || !frozen) db.cb({ val: () => v }); }, silent(v){ open = v; },
-    say: () => doc.note && doc.note.classList.contains("on") ? doc.note.k["tpc-t"].textContent + " " + doc.note.k["tpc-s"].textContent : "",
+  Object.assign(W, { doc, T: win.TPConn, attach(){ win.TPConn.attach(db, { wanted: () => true, who: () => user, token: () => Promise.resolve("tok") }); }, line(v){ open = v; if (!v || !frozen) db.cb({ val: () => v }); }, silent(v){ open = v; },
+    say: () => W.full ? "full" : doc.note && doc.note.classList.contains("on") ? doc.note.k["tpc-t"].textContent + " " + doc.note.k["tpc-s"].textContent : "",
     async vis(front){ doc.hidden = !front; for (const f of on.visibilitychange) f(); await settle(); }, async sleep(ms){ t += ms; timers.forEach(x => { if (x.every && x.at < t) x.at = t; }); },
     async go(ms){ const end = t + ms, said = []; for (;;){ let n = null; timers.forEach(x => { if (x.fn && x.at <= end && (!n || x.at < n.at)) n = x; }); if (!n) break; t = Math.max(t, n.at); const f = n.fn; if (n.every) n.at += n.every; else n.fn = null; f(); await settle(); if (W.say()) said.push(W.say()); } t = end; return said; } });
   return W;
 }
+const doc_ = w => w.doc.note;
 (async () => {
   for (const [name, away] of [["a minute", 60000], ["an hour", 3600000]]) for (const locked of [false, true]){
     const w = world(); w.attach(); await w.go(20000); await w.vis(false); w.line(false); if (locked){ await w.go(3000); await w.sleep(away); } else await w.go(away);
@@ -37,11 +39,13 @@ function world({ lang = "en", taken = 0, answers = true, user = "me" } = {}){
     for (const [name, o, re] of [["full", { taken: 99 }, LOTS], ["half taken", { taken: 50 }, LOTS], ["20 taken", { taken: 20 }, LINE], ["nobody else there", { taken: 0 }, LINE], ["no answer at all", { taken: 99, answers: false }, LINE]]){
       const w = world(Object.assign({ lang, user }, o)); w.silent(false); w.attach(); const early = await w.go(11000), said = await w.go(9000);
       check(who + ", " + name + ": nothing in the first seconds, then the right words from the start", !early.length && said.length > 0 && said.every(s => re.test(s)));
+      if (re === LOTS){ check("  and no note beside it", !(doc_(w) && doc_(w).classList.contains("on"))); continue; }
       check("  says what works meanwhile", lang === "en" ? /Single player, with bots too, and Origin/.test(w.say()) : /혼자 플레이\(봇과도 가능\)와 Origin/.test(w.say()));
       check("  saved only when signed in and answered", /everything is saved|모두 저장돼요/.test(w.say()) === !!(user && w.answers)); check("  no dash", !/[—–]/.test(w.say()));
     }
   }
   { const w = world({ taken: 99 }); w.silent(false); w.attach(); await w.go(20000); w.taken = 12; await w.go(40000); check("places come free but the line stays shut: it stops saying lots", LINE.test(w.say())); w.silent(true); await w.go(40000); check("in: the note goes", w.say() === ""); }
+  { const w = world({ taken: 99 }); w.silent(false); w.attach(); await w.go(20000); check("full: the sign", w.say() === "full"); w.silent(true); await w.go(40000); check("in: it goes, with one cheerful line", w.say() === "" && w.cheered === 1); }
   { // Signing out: the counted seat is emptied with the pass they had; the server's own clean-up may not any more.
     const cb = {}, sent = []; let id = null; const w = { setTimeout, clearTimeout, console, Date, Math, Promise, Object, JSON, URL, encodeURIComponent, fetch: async (u, o) => { sent.push(o.method + " " + u); return {}; } }; w.window = w; vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "tally.js"), "utf8"), w);
     const ref = p => ({ child: c => ref(p + "/" + c), on: (e, f) => { cb[p] = f; }, get: async () => ({ val: () => null }), update: async () => {}, remove: async () => {}, toString: () => "https://db.test/" + p, onDisconnect: () => ({ remove: async () => {}, cancel: async () => {} }) });

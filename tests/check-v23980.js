@@ -63,7 +63,7 @@ function world(o = {}){
   }
   check("F&V: saved as a game alone", /recordGame\(grade, mpState\.alone \? "solo" : modePlayed/.test(fv));
   check("the results' buttons say what they do", /set\(btn, "hidden", !open \|\| solo\)/.test(read("ready.js")) && /solo \? "sd\.changeVerses" : "rd\.toLobby"/.test(read("ready.js")));
-  check("a write of this page's own needs no answer from Firebase", /function known\(\)\{ if \(typeof mpState !== "undefined" && mpState\.alone\) return true;/.test(read("live.js")) && /s\.leaving \|\| s\.alone\) return null/.test(read("live.js")));
+  check("a write of this page's own needs no answer from Firebase", /function known\(\)\{ if \(typeof mpState !== "undefined" && mpState\.alone \|\| typeof impState !== "undefined" && impState\.alone\) return true;/.test(read("live.js")) && /s\.leaving \|\| s\.alone\) return null/.test(read("live.js")));
   check("signing out takes the match along", /tab: \[[^\]]*"tpAlone:\*", "tpAloneBots:\*"/.test(read("leave-seat.js")));
   // ── once every person is done, the bots' clock runs by ──
   { const c = { mpState: { room: { round: 1, players: { me: {}, b: { isBot: true } }, submissions: {}, graceEndsAt: 0 }, roomCode: "A", roundStartedAt: 0, bots: { b: { round: 1, durationMs: 200000 } } }, t: 10000 }; delete c.mpState.room.graceEndsAt; c.mpState.roundStartedAt = 1; c.mpNow = () => c.t; vm.createContext(c); vm.runInContext(/const BOT_REST_MS = \d+;/.exec(fv)[0] + fn(fv, "botElapsed") + "\nthis.f = botElapsed;", c);

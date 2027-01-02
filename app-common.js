@@ -6866,6 +6866,7 @@ function rrgPressAgain(say, btn){
     if (moved) say(rrgT("sd.roomNow")); else { say(""); btn.click(); }
   }, 400);
 }
+RRG.pressOver = function(){ if (rrgPress) rrgPress.end(); };      // the press went on another way (impostor.html, a lobby of one's own)
 RRG.roomsOpen = async function(say, btn){
   if (rrgPress) rrgPress.end();
   if (!window.TPConn || !TPConn.open || TPConn.state().connected){ if (window.TPConn) TPConn.need(60000); return true; }

@@ -92,7 +92,7 @@ function store(tree, changed){
       remove: function(){ return r.set(null); },
       update: function(o){ Object.keys(o).forEach(function(k){ lay(p + "/" + k, o[k]); }); tell(); return ok(); },
       push: function(v){ var c = ref(p + "/-A" + Date.now().toString(36) + ("00000" + (++n).toString(36)).slice(-6)); if (v !== undefined) c.set(v); return Object.assign(ok(c), c); },
-      transaction: function(f){ var v = f(listed(copy(read(p)))), yes = v !== undefined; if (yes){ lay(p, v); tell(); } return ok({ committed: yes, snapshot: shot(p) }); },
+      transaction: function(f, done){ var v = f(listed(copy(read(p)))), yes = v !== undefined; if (yes){ lay(p, v); tell(); } var is = shot(p); if (done) Promise.resolve().then(function(){ done(null, yes, is); }); return ok({ committed: yes, snapshot: is }); },
       once: function(){ return ok(shot(p)); },
       on: function(what, f){ var e = { p: p, what: what, f: f, last: last }; ears.push(e); Promise.resolve().then(function(){ if (e.seen === undefined) hear(e); }); return f; },
       off: function(what, f){ for (var i = ears.length; i--;) if (ears[i].p === p && (!what || ears[i].what === what) && (!f || ears[i].f === f)){ ears[i].off = true; ears.splice(i, 1); } },
