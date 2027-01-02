@@ -14,6 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1124.0] — 2027-01-02 AEDT — Long lines no longer end under Settings
+
+- **Why:** at 720 px wide with a mouse the end of a long line at the top of 13 Universe lay under "Settings" (found while looking at a new piece)
+- **Now:** the line's width leaves room for the cog and the map on both sides (world-screen.css); under 900 px wide the cog stands without its word
+- **Checked by:** tests/line-room.mjs, eleven sizes, in run-all
+- **Status:** On Test, not on Live. No Firebase change, nothing new stored or sent. Real phones unchecked
+
 ## ✨ [2.1123.0] — 2027-01-02 AEDT — Daytime in 13 Universe for the opening
 
 - **Why:** the owner, 2 January 2027, asked whether it should be day for the opening on Sunday 3 January, 12 noon in Sydney, when a night would just begin there: "Day time"

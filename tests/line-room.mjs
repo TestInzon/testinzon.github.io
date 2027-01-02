@@ -1,0 +1,8 @@
+/* line-room.mjs · a long line at the top of the world never lies under Settings or the map, with a mouse and with a finger, small windows too: at 720 px wide the end of it lay under "Settings" (2 Jan 2027).
+        node tests/line-room.mjs */
+import { village } from "./village-kit.mjs"; const L = ["Copied from Grace: flying! Well, nearly. A line as long as some of them are", "끝까지 읽을 수 있어야 하는 꽤 긴 한 줄이에요. 이름도 들어 있고요, 정말로 길어요"]; let bad = 0;
+for (const mouse of [1, 0]){ const K = await village({ mouse, quiet: true }); if (!K){ console.log("line-room: no browser here, not looked at"); process.exit(0); }
+  for (const [w, h] of mouse ? [[600, 500], [660, 480], [720, 480], [880, 600], [920, 600], [1280, 720]] : [[320, 568], [366, 740], [660, 360], [740, 366], [900, 720]]){ const p = await K.open([w, h, mouse], "en", { gfx: "low", blind: true });
+    const r = await p.evaluate(async L => { const R = [], wait = ms => new Promise(r => setTimeout(r, ms)); await wait(1200); for (const t of L){ const e = document.getElementById("sqLine"); e.textContent = t; e.className = e.className.replace(/ ?(kind|by)/g, "") + " on"; await wait(350); const q = e.getBoundingClientRect(); for (const s of [".ws-cog", ".ws-place"]){ const a = document.querySelector(s).getBoundingClientRect(); if (a.width && Math.min(a.right, q.right) > Math.max(a.left, q.left) && Math.min(a.bottom, q.bottom) > Math.max(a.top, q.top)) R.push(s + " lies on: " + t.slice(0, 24)); } } return R; }, L);
+    if (r.length){ bad++; console.log("FAIL", mouse ? "mouse" : "finger", w + "x" + h, r.join("; ")); } await p.close(); } await K.end(); }
+console.log(bad ? "line-room: " + bad + " sizes fail" : "line-room: a long line stays clear at eleven sizes"); process.exit(bad ? 1 : 0);
