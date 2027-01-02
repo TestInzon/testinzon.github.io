@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1160.0] — 2027-01-02 AEDT — 3D places wait for the chip on the side again
+- **Mended:** in v2.1157.0 a comment in app-common.js had taken the next line with it, the one that waits until the graphics chip has made its shaders. Every 3D place asked too early and stood still until the chip was done. It was never on only13
+- **Prevention:** tests/check-v2-loads.js, asked before every push, finds any work that has slipped behind a "//". It fails on v2.1157.0; in all other scripts and pages there is none
+- **Status:** on only13 once it is put there, not on Test. No change in Firebase
+
 ## 🐛 [2.1159.0] — 2027-01-02 AEDT — The world stands still behind "Seal it" after a race
 
 - **Why:** at "Seal it" after a race the whole world behind "Do you still know it?" jumped aside and back, many times in half a second (the owner: "on this page there is flickering in the beginning", "world behind it"). The race's camera took back the window's sideways shift of the picture with every frame, and the window gave it back only once it had moved by half a dot.

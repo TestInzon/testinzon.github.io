@@ -190,7 +190,8 @@ window.TPGL = (function(){
         const used = r.compile(o, cam, to || null);
         /* something on its way into a scene waits for its own shaders alone, not for all that the chip is still putting together for later (a keepsake waited 12 s for the
            show's, v2.1158.0); a whole scene for all asked so far, not for what somebody else asks for meanwhile */
-        const own = new Set(); if (to && used && r.properties) used.forEach(function(m){ const L = r.properties.get(m).programs; if (L) L.forEach(function(p){ own.add(p); }); }); const mine = own.size ? Array.from(own) : Array.from(r.info.programs), news = mine.filter(function(p){ return !p.__known; }), there = news.length ? TPGL.built(r, ms, news) : true;      // known: drawn with here before, so there is nothing to wait for await Promise.all(open); if (!await there) return;
+        const own = new Set(); if (to && used && r.properties) used.forEach(function(m){ const L = r.properties.get(m).programs; if (L) L.forEach(function(p){ own.add(p); }); }); const mine = own.size ? Array.from(own) : Array.from(r.info.programs), news = mine.filter(function(p){ return !p.__known; }), there = news.length ? TPGL.built(r, ms, news) : true;      // known: drawn with here before, so there is nothing to wait for
+        await Promise.all(open); if (!await there) return;
         let t0 = performance.now(); for (const p of mine){ if (r.info.programs.indexOf(p) < 0) continue; p.getUniforms(); p.getAttributes(); p.__known = true; if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
         for (const t of maps){ if (gone && gone()) return; if (t.isRenderTargetTexture || t.isVideoTexture) continue; r.initTexture(t); if (performance.now() - t0 > 5){ await breathe(); if (gone && gone()) return; t0 = performance.now(); } }
       })().catch(function(e){ console.warn("3D made ready", e); });

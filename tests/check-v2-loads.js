@@ -20,6 +20,8 @@ const all = []; (function walk(d){ for (const e of fs.readdirSync(at(d || "."), 
 
 // 1. No unfinished merge
 all.filter(f => /\.(m?js|css|html|json|py|sh|md|txt|webmanifest)$/.test(f)).forEach(f => check("an unfinished merge in " + f, !/^(<{7}|>{7}|\|{7})( |$)/m.test(read(f))));
+// and no work that has slipped behind a "//" (v2.1157.0, 2 January 2027: a comment got longer and took the next line's "await ..." with it. Nothing broke, every 3D place only stood still again until the chip was done)
+const SLIPPED = /[;{})\s]\/\/ .*(\bawait [\w.]+\(|\breturn;|\); ?(if|for|const|let) ?).*;\s*$/; all.filter(f => /\.(js|html)$/.test(f) && !/^(tests|tools|docs|vendor|testing)\//.test(f)).forEach(f => read(f).split("\n").forEach((l, i) => check("work behind a // in " + f + ":" + (i + 1), !(l.includes("//") && SLIPPED.test(l)))));
 
 // 2. The pages and what they ask for
 const ours = f => !/^(tests|tools|docs|vendor|testing)\//.test(f), scripts = all.filter(f => /\.js$/.test(f) && ours(f)), pages = all.filter(f => /^[\w-]+\.html$/.test(f)), bare = u => u.replace(/[?#].*$/, ""), away = u => /^(https?:)?\/\/|^(data|blob|mailto):/.test(u);
