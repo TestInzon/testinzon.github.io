@@ -38,6 +38,7 @@ if (typeof document === "undefined") return;
 
 var W = {
   from: { plan: ["The world asks your study plan: {r}", "어디서나 공부 계획: {r}"], pick: ["The world asks the ones you chose: {r}", "어디서나 고른 구절: {r}"], all: ["The world asks all of Revelation", "어디서나 요한계시록 전체"] }, soon: { plan: ["From the next verse on, the world asks {r}", "다음 구절부터 어디서나 {r}"], all: ["From the next verse on, the world asks all of Revelation", "다음 구절부터 어디서나 요한계시록 전체"] },
+  /* on a small phone one line, so that the verse has the room (the owner's picture of 2 Jan 2027 showed barely three lines of it) */ small: { plan: ["Your study plan", "공부 계획"], pick: ["Your chosen ones", "고른 구절"], all: ["All of Revelation", "계시록 전체"], next: ["From the next one on", "다음 구절부터"] },
   to: { plan: ["Use my study plan", "공부 계획으로 하기"], pick: ["Use my chosen ones", "고른 구절로 하기"], all: ["Use all of Revelation", "계시록 전체로 하기"] },
   plan: ["Study plan: {n} of {t} verses learned · until {d}", "공부 계획: {t}절 중 {n}절 외움 · {d}까지"], whole: ["Type it all from memory", "모두 기억해서 써 보기"], wholeP: ["Then it counts for your study plan.", "그러면 공부 계획에 더해져요."],
   quest: ["Complete this verse, and {n} are yours.", "이 말씀을 완성하면 {n}를 드려요."], again: ["Complete this verse once more.", "이 말씀을 다시 한번 완성해 보세요."],
@@ -62,8 +63,8 @@ function keepsake(p){ var C = root.TPShellsCore, k = C && C.KEEPS && C.KEEPS[p];
 function brings(n, more){ return '<div class="wv-got wv-shells">' + (n > 0 ? TPShells.icon("big") : "") + '<p role="status">' + escapeHTML(n > 0 ? l(W.got, { n: TPShells.amount(n) }) : l(n < 0 ? W.late : W.had)) + (more ? "<small>" + escapeHTML(more) + "</small>" : "") + "</p></div>"; }
 /* the line on the verse: where it comes from, and the other one a tap away. Nothing for whoever has neither a plan nor chosen verses. begun: a word is in already, so
    this verse stays and the next one follows the new choice */
-function line(then){
-  var V = root.TPVerses, s = V && V.now(), o = V && V.other(); if (!V || (s.m === "all" && !o)) return ""; var to = s.m === "all" ? o.m : "all", words = then ? W.soon[s.m === "all" ? "all" : "plan"] : W.from[s.m];
+function line(then, small){
+  var V = root.TPVerses, s = V && V.now(), o = V && V.other(); if (!V || (s.m === "all" && !o)) return ""; var to = s.m === "all" ? o.m : "all", words = small ? then ? W.small.next : W.small[s.m] : then ? W.soon[s.m === "all" ? "all" : "plan"] : W.from[s.m];
   return '<span>' + escapeHTML(l(words, { r: V.name(s) })) + '</span><button type="button" data-wv="from">' + escapeHTML(l(W.to[to])) + "</button>";
 }
 /* how far along the plan is, under a right answer */
@@ -97,5 +98,5 @@ function asked(o, kind, place, out, free){
 }
 /* a place whose quest is something else than one asked verse (the field in Harvest, field.js): once a day the first right one pays what the quest pays. → a promise of html, "" when the day had its share */
 function pays(place){ if (!left("quest", place)) return Promise.resolve(""); var slow = new Promise(function(ok){ setTimeout(function(){ ok("slow"); }, 3500); }); return Promise.race([TPShells.quest(place), slow]).then(function(r){ var n = r === "slow" || !r ? -1 : r.parts.reduce(function(a, x){ return x.k === "quest" ? a + x.n : a; }, 0); return keepsake(r && r.keep || "") + brings(n); }, function(){ return ""; }); }
-root.TPQuest = { core: CORE, ask: ask, left: left, verse: verse, pays: pays };
+root.TPQuest = { core: CORE, ask: ask, line: line, left: left, verse: verse, pays: pays };
 })(typeof window !== "undefined" ? window : globalThis);

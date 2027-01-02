@@ -14,6 +14,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1115.0] — 2027-01-02 AEDT — More of the verse on small phones, every word to tap in sight
+
+- **Verses in 13 Universe**: with a study plan, a small phone shows four lines of the verse instead of two. Where the verse comes from stands in one short line.
+- Now and then a word to tap stayed unseen. All of them show now.
 ## 💬 [2.1114.0] — 2027-01-02 AEDT — The door to your garage is dark in the dark look
 
 - **Why:** the owner: "take screenshots of everything and analyse if it looks right or not". The last part of the second whole run, every window again, found two more

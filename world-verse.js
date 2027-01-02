@@ -343,7 +343,7 @@ function draw(){
   $(".wv-in").innerHTML = headHTML() + '<div class="wv-line"><span class="wv-ref">' + esc(ref()) + '</span><span class="wv-ver"></span></div>' + (X.free && o_from() ? '<div class="wv-from">' + o_from() + "</div>" : "") +
     (X.steps ? '<div class="wv-dots" role="img" aria-label="' + esc(t("step", { i: X.at + 1, n: X.steps.length })) + '">' + X.steps.map(function(k, i){ return '<i class="' + (i < X.at ? "is-done" : i === X.at ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
     (many ? '<div class="wv-dots" role="img" aria-label="' + esc(t("of", { i: X.i + 1, n: X.keys.length })) + '">' + X.keys.map(function(k, i){ return '<i class="' + (i < X.i ? "is-done" : i === X.i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" : "") +
-    (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all && !X.o.f ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join("") + "</div>"
+    (X.all ? waysHTML() : "") + (ask ? '<div class="wv-verse' + (X.all && !X.o.f ? " is-whole" : "") + '" aria-live="off"></div><p class="wv-say" role="status"></p><div class="wv-bank" role="group" aria-label="' + esc(t("words")) + '">' + chipsHTML() + "</div>"
       : '<form class="wv-form" novalidate><textarea id="wvBox" class="wv-box" rows="5" maxlength="1200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="' + esc(t("box")) + '"></textarea><p class="wv-say" role="status"></p>' + (X.o.know ? '<div class="wv-two"><button type="button" data-wv="forgot">' + esc(t("forgot")) + '</button><button type="submit" class="primary">' + esc(t("check")) + "</button></div>" : '<button type="submit" class="primary wv-go">' + esc(t("check")) + "</button>") + "</form>");
   versionRow(); if (ask) verse();
   if (X.all) say(X.o.f && X.o.f.el.classList.contains("is-tight") ? "" : t(ask ? "allTap" : "type")); else say(X.first ? t("firsts") + (X.room ? " " + t("fine" + X.room) + "." : "") : X.steps && !ask ? t(X.once ? "onceMore" : "byHeart") : ask ? t("tap") + (X.room ? " " + t("fine" + X.room) + "." : "") : t("type"));
@@ -352,7 +352,9 @@ function draw(){
 }
 /* where the verse comes from, and the other one a tap away (verse-quest.js) */
 function begun(){ return X.way < 100 && (X.wi > 0 || X.slips > 0); }
-function o_from(then){ return X.o.from && !X.whole ? X.o.from.html(then) : ""; }
+function chipsHTML(){ return X.chips.map(function(c, i){ return '<button type="button" class="wv-chip" data-wv="word" data-i="' + i + '" style="--i:' + i + '">' + esc(bare(c.raw)) + "</button>"; }).join(""); }
+function small(){ return !!X.o.f && X.o.f.el.classList.contains("is-tight"); }
+function o_from(then){ X.small = small(); X.then = then; return X.o.from && !X.whole ? X.o.from.html(then, X.small) : ""; }
 function other(){
   var on = begun(), d = X.o.from.tap(on, X.last), e = $(".wv-from"); sound("tap"); if (!d){ if (e) e.innerHTML = o_from(true); }
   else { X.keys = d.keys; X.p = d.keys[0]; X.last = Object.assign({}, d.last); X.i = 0; X.state = "wait"; X.tr = d.tr || version(); X.text = null; fetchText().then(put); return; } put();
@@ -394,7 +396,9 @@ function lines(e){
 function still(){
   var p = $(".wv-say"), b = $(".wv-bank"); if (!b || !p || X.state !== "ask" || X.way >= 100) return;
   tallest(p, X.all ? ["", t("allTap"), t("notNext")] : Array.apply(null, Array(X.room || 0)).map(function(x, i){ return t("fine" + i) + "."; }));
-  var snug = el.classList.contains("is-snug"); if (b._key === X && b._w === b.clientWidth && b._snug === snug) return; b._key = X; b._w = b.clientWidth; b._snug = snug; b.style.minHeight = ""; b.style.minHeight = (X.o.f ? rows(b, X.chips, X.tokens, X.mask, X.wi, X.next) : b.offsetHeight) + "px";
+  var snug = el.classList.contains("is-snug"); if (b._key === X && b._w === b.clientWidth && b._snug === snug) return; b._key = X; b._w = b.clientWidth; b._snug = snug; b.style.minHeight = ""; var high = X.o.f ? rows(b, X.chips, X.tokens, X.mask, X.wi, X.next) : b.offsetHeight, one = b.firstChild ? b.firstChild.offsetHeight : 0;
+  if (X.o.f && small() && !X.wi && X.next > 3 && X.chips.length > 3 && X.next <= X.mask.length && high > one * 2.6){ X.next--; X.chips = tiles(X.tokens, X.mask.slice(0, X.next)); b.innerHTML = chipsHTML(); b._key = null; return still(); }      // small phones: a word less at a time rather than a third row, or the verse had two lines left
+  b.style.minHeight = high + "px";
 }
 /* the room a line needs at most: with what it says now, or with one of these */
 function tallest(p, says){ var now = p.innerHTML, high; p.style.minHeight = ""; high = p.offsetHeight; says.forEach(function(s){ p.textContent = s; high = Math.max(high, p.offsetHeight); }); p.innerHTML = now; p.style.minHeight = high + "px"; }
@@ -415,8 +419,12 @@ function follow(e, glide){
 }
 /* softly there; a slow device that is still on its way after a moment is simply there */
 function soft(e, y){ e.scrollTo({ top: y, behavior: "smooth" }); clearTimeout(e._soon); e._soon = setTimeout(function(){ if (e._to === y && Math.abs(e.scrollTop - y) > 1) e.scrollTo({ top: y, behavior: "instant" }); }, 420); }
-function anew(){ if (X && el && !el.hidden){ var b = $(".wv-bank"); if (b) b._key = null; el.classList.remove("is-snug"); fit(); } } addEventListener("resize", anew); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", anew); /* letters that arrive late are wider or narrower than those that stood in for them */
-function say(text, bad){ var e = $(".wv-say"); if (e){ e.textContent = text; e.classList.toggle("is-bad", !!bad); } }
+function anew(){ if (X && el && !el.hidden){ var b = $(".wv-bank"); if (b) b._key = null; var s = $(".wv-from"); if (s && X.small !== small()) s.innerHTML = o_from(X.then); el.classList.remove("is-snug"); fit(); } } addEventListener("resize", anew); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", anew); /* letters that arrive late are wider or narrower than those that stood in for them */
+/* on a small phone the line on where the verse comes from and the line of help are one, or the verse had two lines left: it says what to know as soon as there is something (a slip) */
+function say(text, bad){
+  var e = $(".wv-say"), f = X && X.small && X.way < 100 && $(".wv-from span"); if (!e) return; e.textContent = text; e.classList.toggle("is-bad", !!bad);
+  if (f && (X.slips || bad)){ f.setAttribute("role", "status"); f.textContent = text.replace(/\.$/, ""); }
+}
 
 function press(a, b){
   if (a === "x" || a === "later") return close();

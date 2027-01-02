@@ -5,25 +5,33 @@
 //   every gap is exactly as wide as the word that fills it, and no word of the verse moves, in its lines or with them
 //   the window, the verse, the line of help and the rows of words keep their height from the first word to the last, a slip included
 //   the next gap is in sight, whole; a long verse goes on only when it must, never by a line at every word
+//   every word to tap is really drawn (2 January 2027: one in six wasn't, its little entrance had been kept for good)
 //   at most one sign says that there is more, and it lies on no word
 //   the longest verses too, a whole verse (the tree), a verse one learns (the field) and the chapters at the great door, in English and Korean
-// node tests/verse-still.mjs [en|ko] [asked|whole|door|learnt] [pictures]   — without a language both, one after the other. Needs a browser like tests/still.mjs.
+// node tests/verse-still.mjs [en|ko] [asked|plan|whole|door|learnt] [pictures]   — without a language both, one after the other. Needs a browser like tests/still.mjs.
 import { village } from "./village-kit.mjs"; import fs from "fs"; import path from "path";
-const ONLY = ["asked", "whole", "door", "learnt"].find(x => process.argv.includes(x)), LANGS = ["en", "ko"].filter(l => !process.argv.slice(2).some(a => a === "en" || a === "ko") || process.argv.includes(l)), PICS = process.argv.includes("pictures") && (process.env.TP_OUT || "/tmp");
+const ONLY = ["asked", "plan", "whole", "door", "learnt"].find(x => process.argv.includes(x)), LANGS = ["en", "ko"].filter(l => !process.argv.slice(2).some(a => a === "en" || a === "ko") || process.argv.includes(l)), PICS = process.argv.includes("pictures") && (process.env.TP_OUT || "/tmp");
 const SIZES = [[373, 542], [320, 568], [390, 780], [600, 540], [469, 681], [1280, 720], [740, 360]], VERSES = ["1:9", "20:4", "21:4"];
 const K = await village({ quiet: true }); let bad = 0, all = 0; const ok = (yes, what, more) => { all++; if (!yes) bad++; if (!yes || process.env.LOUD) console.log((yes ? "  ✓ " : "  ✗ ") + what + (yes || !more ? "" : " — " + more)); };
 for (const lang of LANGS){
   const p = await K.open([...SIZES[0], 0], lang, { gfx: "low", who: "cockatoo", blind: true }); await p.waitForFunction(() => window.TPSquare && TPSquare.water && window.TPQuest && V.G.me, { timeout: 90000 });
-  const CASES = []; SIZES.forEach(([w, h], i) => { VERSES.forEach((k, j) => { if ((i + j) % 3 !== 2 || k === "20:4") CASES.push([w, h, k, "asked"]); }); CASES.push([w, h, "1:9", ["whole", "door", "learnt", "door", "whole", "door", "learnt"][i]]); });
+  const CASES = []; SIZES.forEach(([w, h], i) => { if (w < 400) CASES.push([w, h, "1:9", "plan"]); VERSES.forEach((k, j) => { if ((i + j) % 3 !== 2 || k === "20:4") CASES.push([w, h, k, "asked"]); }); CASES.push([w, h, "1:9", ["whole", "door", "learnt", "door", "whole", "door", "learnt"][i]]); });
   for (const [w, h, k, how] of CASES){
     if (ONLY && how !== ONLY) continue;
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); await new Promise(f => setTimeout(f, 250)); const name = `${lang} ${w}x${h} ${k}${how === "asked" ? "" : ", " + how}`;
     await p.evaluate(async (k, how) => {
       const wait = ms => new Promise(f => setTimeout(f, ms)); window.F_ = TPFloat({ V, host: document.querySelector(".sq") || document.body, at: () => [V.G.me.x, V.G.me.z], high: 1, calm: () => false, label: "Fish", quiet: true });
       const on = s => document.querySelector(s); if (how === "door"){ if (!window.TPRecite) await new Promise(f => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "door-recite.css"; document.head.appendChild(l); const s = document.createElement("script"); s.src = "door-recite.js"; s.onload = f; document.head.appendChild(s); }); TPRecite.open({ f: F_, on(){} }); for (let i = 0; i < 80 && !on('[data-c="1"]'); i++) await wait(100); await wait(300); on('[data-c="1"]').click(); await wait(100); on('[data-dr="go"]').click(); for (let i = 0; i < 80 && !on('[data-dr="way"]'); i++) await wait(100); on('[data-dr="way"][data-v="tap"]').click(); }
-      else TPWorld.recite({ keys: [k], hide: how === "asked" ? 50 : undefined, whole: how === "whole" || undefined, learn: how === "learnt" || undefined, f: F_, title: () => "Say the verse", right: () => "", done: () => {} });
+      else { if (how === "plan" && window.TPVerses) Object.assign(TPVerses, { now: () => ({ m: "plan" }), other: () => ({ m: "all" }), name: () => RRG.refText("Revelation 1") });
+      TPWorld.recite({ keys: [k], hide: how === "asked" || how === "plan" ? 50 : undefined, from: how === "plan" ? { html: TPQuest.line, tap(){}, ver(){} } : undefined, whole: how === "whole" || undefined, learn: how === "learnt" || undefined, f: F_, title: () => "Say the verse", right: () => "", done: () => {} }); }
       if (how === "learnt") { for (let i = 0; i < 80 && !on('[data-wv="know"]'); i++) await wait(100); on('[data-wv="know"]').click(); } if (how === "whole") { for (let i = 0; i < 80 && !on('[data-wv="know"], [data-wv="way"]'); i++) await wait(100); if (on('[data-wv="know"]')) on('[data-wv="know"]').click(); await wait(200); const a = on('[data-wv="way"][data-v="tap"]'); if (a) a.click(); } for (let i = 0; i < 80 && !document.querySelector(".wv-chip"); i++) await wait(100); await document.fonts.ready; await wait(900);
     }, k, how);
+    const unseen = async () => {
+      const B = await p.evaluate(() => [...document.querySelectorAll(".wv-chip:not(.is-spent)")].map(c => { const r = c.getBoundingClientRect(); return [c.textContent, r.left, r.top, r.width, r.height]; })), png = await p.screenshot({ encoding: "base64" });
+      return await p.evaluate(async (B, png) => { const i = new Image(); i.src = "data:image/png;base64," + png; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); return B.filter(([, l, t, w, h]) => { const d = x.getImageData(l + 4, t + 4, Math.max(1, w - 8), Math.max(1, h - 10)).data; let a = 255, b = 0; for (let k = 0; k < d.length; k += 4){ a = Math.min(a, d[k + 1]); b = Math.max(b, d[k + 1]); } return b - a < 60; }).map(b => b[0]); }, B, png);
+    };
+    let gone = await unseen(); if (gone.length){ const was = gone.join(", "); await new Promise(f => setTimeout(f, 700)); gone = await unseen(); if (!gone.length) console.log(`  (${name}: ${was} came a moment later, the letters were still on their way)`); }
+    ok(!gone.length, name + ": every word to tap is drawn", gone.join(", "));
     if (PICS) await p.screenshot({ path: path.join(PICS, `vs-${lang}-${w}x${h}-${k.replace(":", "_")}${how === "asked" ? "" : "-" + how}.png`) });
     const r = await p.evaluate(async how => {
       const bare = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), q = s => document.querySelector(s), out = { words: [], frame: [], sight: [], sign: [], steps: 0, taps: 0, lines: 0, hidden: 0 };

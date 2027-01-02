@@ -1,4 +1,4 @@
-{"v":"2.1114.0","f":{
+{"v":"2.1115.0","f":{
 "account.html":"_3hq-qFWo07",
 "ach-toast.js":"eY0HksDU30e",
 "add.html":"YgUGrbmFikc",
@@ -5313,7 +5313,7 @@
 "vendor/three-0.160.0.RoundedBoxGeometry.js":"ZS2blBHZ3p2",
 "vendor/three-0.160.0.module.min.js":"PmkKx9GAedi1",
 "verse-picker.css":"1Bomk0r44m7",
-"verse-quest.js":"FNVp0NuIb4b",
+"verse-quest.js":"R6fJ_Gbfbfg",
 "verse-source.js":"ndP6Uwuk8ex",
 "village-houses.js":"UylMRiyaag4",
 "village-painted.js":"MmLYdpNXd3p",
@@ -5367,8 +5367,8 @@
 "world-songs.js":"dmNOKpTaa1d",
 "world-still.js":"y2G_g2f8qf7",
 "world-tracks.js":"xse59b4F7hv",
-"world-verse.css":"ydXiuYxec0e",
-"world-verse.js":"AHJ-ZbwV1bqf",
+"world-verse.css":"aO_9fwrfckt",
+"world-verse.js":"0oL3jPUQ1cik",
 "world-voice.js":"BtwM_Lvl535",
 "world-water.js":"CJIvpDYikfo",
 "world-weather.js":"8xAXF32Cdxy",
