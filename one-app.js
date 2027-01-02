@@ -20,7 +20,7 @@
   var API = 1;   // raise it when inside and outside no longer understand each other: then the next page is a real load
 
   /* What the page that stays is made of. A page of a later release compares: only if this has changed must the page that stays be opened anew */
-  var SELF = [API, PAGES, outside, ls, ss, on, name, ours, abs, bare].join("\n");
+  var SELF = [API, PAGES, outside, ls, ss, on, name, ours, abs, bare, steps].join("\n");
 
   var w = window, d = document, top = null, box = null, V = (/\?v=([\d.]+)/.exec((d.currentScript || {}).src || "") || [])[1] || "";
   try { if (w.top !== w && w.top.location.origin === w.location.origin && w.top.TPOne && w.frameElement && w.frameElement.tpPage){ top = w.top.TPOne; box = w.frameElement; } } catch(e){ return; }
@@ -34,6 +34,26 @@
   function ours(u){ return u.origin === w.location.origin && PAGES.indexOf(name(u)) >= 0; }
   function abs(u, base){ try { return new URL(u, base || w.location.href); } catch(e){ return null; } }
   function bare(u){ return u.origin + "/" + name(u) + u.search; }
+
+  /* ═══ One step back, and never off the site ═══ (a friend of the owner's, 2 Jan 2027, had opened square.html by its address: "when he pressed "My home" it sent
+     his tab to google.com"). The browser says neither where one step back leads nor whether that is ours: history.length counts whatever was open in this tab
+     before, and inside the frame document.referrer is always our own address. So
+       TPStep.before()         the address of the page one step back in this tab, "" when it isn't one of ours or nobody can tell
+       TPStep.before("home")   is it that page?
+     and history.back() from any script of ours does nothing when the step would lead off the site. The browser's own button stays as it is.
+     A browser with the Navigation API knows its own steps of this site. For all others (iPhones before iOS 26.2, older Firefox) every step of ours carries
+     its number and the address before it in its state (tpi, tpb); whatever isn't sure counts as the first one. tests/check-v2-steps.js, tests/steps.mjs */
+  var native_ = { back: w.history.back, go: w.history.go, push: w.history.pushState, put: w.history.replaceState };
+  function steps(W){
+    function api(){ var n = W.navigation; try { return n && n.entries && n.currentEntry && n.currentEntry.index >= 0 ? n : null; } catch(e){ return null; } }
+    function st(){ try { return W.history.state || {}; } catch(e){ return {}; } }
+    /* several steps asked for at once: the browser takes them a moment later, and until then this one still stands where it stood */
+    var due = 0, when = 0, stood = 0; function can(n){ var a = api(), i = a ? a.currentEntry.index : +st().tpi || 0, t = Date.now(); due = t - when > 1000 ? 0 : Math.max(0, due - Math.max(0, stood - i)); stood = i; if (i - due < n) return false; due += n; when = t; return true; }
+    return { api: api, state: st, can: can, before: function(page){ var n = api(), e = n && n.entries()[n.currentEntry.index - 1], u = n ? e && e.url || "" : +st().tpi > 0 ? st().tpb || "" : ""; if (u && abs(u).origin !== W.location.origin) u = ""; return page ? !!u && name(abs(u)) === page : u; },
+      /* what the next step's state carries, over what the page itself wants kept in it */
+      mark: function(s, how){ if (api()) return s; var o = {}, c = st(); if (s && typeof s === "object") for (var k in s) o[k] = s[k]; else if (s !== null && s !== undefined) return s; o.tpi = (+c.tpi || 0) + (how === "pushState" ? 1 : 0); o.tpb = how === "pushState" ? W.location.href : c.tpb || ""; return o; } };
+  }
+  var ST = steps(box ? w.top : w); w.TPStep = { before: ST.before };
 
   var stays = false;      // this page is the one that stays
   if (box) inside(); else if (w.top === w) outside();
@@ -49,6 +69,15 @@
     var c = d.documentElement.classList, end = function(){ if (end){ end = null; c.remove("hold"); } }; c.add("hold"); var css = d.createElement("style"); css.textContent = "html.hold:not(.from-room) body > *{visibility:hidden}" /* from one garage to the other its picture stands there all the while (garage-room.js) */; (d.head || d.documentElement).appendChild(css); setTimeout(function(){ if (end) end(); }, ms);
     d.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ whole().then(function(){ var go = function(){ if (end) end(); }; w.requestAnimationFrame(function(){ w.requestAnimationFrame(function(){ setTimeout(go, 0); }); }); /* the page and the browser have scrolled to where one was by then */ setTimeout(go, 160); }); }, 0); });
   }
+  /* a page by itself: the same, and where the browser can't tell, its step gets its number here. Come by a link of ours: one further than the page before it. In its
+     place (location.replace), or anything else: the history isn't longer, and nothing is sure but that page's own number */
+  if (!box && w.top === w && !stays) (function(){
+    var H = w.history; H.back = function(){ if (ST.can(1)) native_.back.call(H); }; H.go = function(n){ if (!(n < 0) || ST.can(-n)) native_.go.apply(H, arguments); }; if (ST.api()) return;
+    var was = null, c = ST.state(); try { was = JSON.parse(ss("tp_step") || "null"); } catch(e){} var from = d.referrer && abs(d.referrer), own = was && from && from.origin === w.location.origin && from.pathname === abs(was.u).pathname;
+    if (c.tpi === undefined) try { var o = {}; for (var k in c) o[k] = c[k]; o.tpi = own && H.length === was.n + 1 ? was.i + 1 : 0; o.tpb = o.tpi ? was.u : ""; native_.put.call(H, o, ""); } catch(e){}
+    ["pushState", "replaceState"].forEach(function(h, j){ H[h] = function(s, t, u){ var a = [ST.mark(s, h), t]; if (arguments.length > 2) a.push(u); return native_[j ? "put" : "push"].apply(H, a); }; });
+    w.addEventListener("pagehide", function(){ ss("tp_step", JSON.stringify({ i: +ST.state().tpi || 0, n: H.length, u: w.location.href })); });
+  })();
   if (!box && w.top === w && !stays){ var ko = /^ko/.test(ls("tp_lang") || navigator.language || ""); if (ko || ls("tp_came") || ls("rrgGuestProfile")) hold(ko ? 4000 : 2500); }
   try { ls("tp_came", "1"); var seen_ = " " + (ss("tp_came") || "") + " ", me_ = name(w.location) || "x"; if (seen_.indexOf(" " + me_ + " ") >= 0 && !(box && box.tpPage && !box.tpPage.shown)) d.documentElement.classList.add("came"); else if (seen_.indexOf(" " + me_ + " ") < 0) ss("tp_came", (seen_ + me_).trim()); } catch(e){}
 
@@ -104,7 +133,7 @@
     function old(){ try { return !!now.self && now.self !== SELF && !room(); } catch(e){ return false; } }
     function lost(p){ if (p === now || p === next){ ss("tp_one_off", ((parseInt(ss("tp_one_off"), 10) || 0) + 1) + ":" + Date.now()); w.location.replace(p.url); if (abs(p.url).hash) w.location.reload(); } }
     function real(u, replace){ if (replace) w.location.replace(u); else w.location.href = u; }
-    function put(p, how, s){ var st = { tp: p.key, s: s === undefined ? null : s }; try { w.history[how](st, "", p.url); } catch(e){} }
+    function put(p, how, s){ var st = { tp: p.key, s: s === undefined ? null : s }; try { w.history[how](ST.mark(st, how), "", p.url); } catch(e){} }
 
     /* from: the page that asks. One made ready ahead asks for nothing: it is let go of, and the real move finds out by itself */
     function go(href, o, from){
@@ -253,7 +282,7 @@
     var state = null;
     H.pushState = function(s, t, u){ if (gone) return; var a = abs(u === undefined || u === null ? w.location.href : u); native.replace.call(H, s, "", a.href); state = s; top.push(p, a.href, s); };
     H.replaceState = function(s, t, u){ if (gone) return; var a = abs(u === undefined || u === null ? w.location.href : u); native.replace.call(H, s, "", a.href); state = s; if (p === top.now()) top.replace(p, a.href, s); else p.url = a.href; };
-    H.back = function(){ w.top.history.back(); }; H.forward = function(){ w.top.history.forward(); }; H.go = function(n){ if (n) w.top.history.go(n); else w.location.reload(); };
+    H.back = function(){ if (ST.can(1)) w.top.history.back(); }; H.forward = function(){ w.top.history.forward(); }; H.go = function(n){ if (n < 0 && !ST.can(-n)) return; if (n) w.top.history.go(n); else w.location.reload(); };
     p.back = function(u, s){
       var hash = w.location.hash; native.replace.call(H, s, "", u); state = s;
       w.dispatchEvent(new w.PopStateEvent("popstate", { state: s })); if (hash !== w.location.hash) w.dispatchEvent(new w.HashChangeEvent("hashchange"));

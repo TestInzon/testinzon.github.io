@@ -96,7 +96,7 @@
     saved().then(function(){
       put(SEEN, keys && keys.length ? { id: id, keys: keys, at: Date.now() } : null);
       var there = function(){ w.location.replace(PLACES[id] + (F ? "?village=" + F.t.toString(36) : "")); };
-      if (!F && w.history.state && w.history.state.tpBack === id){ w.history.back(); setTimeout(function(){ if (going) there(); }, 1500); } else there();
+      if (!F && w.history.state && w.history.state.tpBack === id && (!w.TPStep || w.TPStep.before(PLACES[id].split(".")[0]))){ w.history.back(); setTimeout(function(){ if (going) there(); }, 1500); } else there();
     });
   }
   function leave(town){

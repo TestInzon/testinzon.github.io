@@ -81,7 +81,7 @@ function pressed(e){
 
 /* ---------- back into it ---------- */
 function route(){ var id = location.hash.slice(1), o = L && /^[a-z2-7]{12}$/.test(id) ? has(L, id) : null; if (V && (!o || V.o.id !== o.id)) shut(); if (o && !V) into(o); else if (!o && id && L && /^[a-z2-7]{12}$/.test(id)){ RRG.toast(w("gone")); history.replaceState(null, "", location.pathname + location.search); } }
-function leave(){ if (V && V.came) history.back(); else { history.replaceState(null, "", location.pathname + location.search); route(); } }
+function leave(){ if (V && V.came && (!window.TPStep || TPStep.before("photos"))) history.back(); else { history.replaceState(null, "", location.pathname + location.search); route(); } }
 function into(o){
   var el = document.createElement("div"), T = V = { o: o, el: el, came: T_.album, t: performance.now() }, m = withWho(o), u = URL.createObjectURL(o.pic); T.url = u; el.className = "pv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", P.called(o.r, ko()));
   el.innerHTML = '<div class="pv-soft" style="background-image:url(' + u + ')"></div><canvas class="pv-3d" tabindex="0" aria-label="' + esc(P.called(o.r, ko())) + '"></canvas><img class="pv-flat" src="' + u + '" alt="' + esc(P.called(o.r, ko()) + (m ? " " + m : "")) + '"><div class="pv-top"></div><p class="pv-how" role="status"></p><div class="pv-dock" role="toolbar"></div>';

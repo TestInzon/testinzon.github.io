@@ -17,13 +17,16 @@ while read -r _ sha ref _; do
   if git diff --name-only "$B" "$sha" 2>/dev/null | grep -qvE '^(tests|docs|tools|\.claude)/|\.md$'; then
     R=$(git rev-parse --show-toplevel); for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/opens.mjs"; ok=$?; [ $ok = 1 ] || break; done      # a busy computer gets a second chance
     [ $ok = 0 ] || { [ $ok = 3 ] && echo "NOT PUSHED: there is no browser on this computer to open the site with. docs/COMMITS.md, \"A browser for the last check\", two commands" || echo "NOT PUSHED: a page doesn't open, see above. Players would stand before a picture. Mend it first"; exit 1; }
+    # and no button leads off the site, whatever was open in the tab before (tests/steps.mjs, half a minute): "Go home" in 13 Universe went to google.com for a friend of the owner's who had opened the world by its address
+    for try in 1 2; do env -u GIT_DIR TP_ROOT="$D/site" TP_GIT="$R" TP_SHA="$sha" TP_BROWSER="${TP_BROWSER:-/home/claude/rig}" node "$D/site/tests/steps.mjs" hook; ok=$?; [ $ok = 0 ] && break; done
+    [ $ok = 0 ] || { echo "NOT PUSHED: a button leads off the site, or the check couldn't run, see above (node tests/steps.mjs, SAY=1)"; exit 1; }
   fi
   # every new button in 13 Universe has an answer for every situation (world-may.js, check-v2-may: somebody fished inside a house, 2 January 2027), and
   # one family of buttons, signs and colours, what is chosen included (half a second together, so every push is asked): v2.1000.0 went up with check-v22890 red
   # (30 December 2026), because whoever changed the colour had only run the new check for it, not the old one
   # and every made sound keeps to the one cheerful scale, every script has one address, and the Korean "님" stands right behind a name (two seconds together): v2.1127.0 went up with all three
   # red and stayed so for nine releases (2 January 2027), because a new move runs its own checks and nobody had asked these
-  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday check-v2-pref-names check-v2-seat check-v2-avatar-id; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
+  bad=; for c in check-v22890 check-v2-family check-v2-cosy check-v2430 check-v2-one-name check-v2-overworld check-v2-wind check-v2-hint-by check-v2-ride-pace check-v2-tricks check-v2-may check-v2-steady check-v2500 check-v23160 check-v2-first-sunday check-v2-pref-names check-v2-seat check-v2-avatar-id check-v2-steps; do env -u GIT_DIR -u GIT_INDEX_FILE TP_ROOT="$D/site" TP_LIST="$D/list" node "$D/site/tests/$c.js" > "$D/$c.txt" 2>&1 || { grep -E "FAIL|Error" "$D/$c.txt" | cut -c1-400; bad="$bad $c"; }; done
   [ -z "$bad" ] || { echo "NOT PUSHED: something doesn't match the rest of the site:$bad, see above"; exit 1; }
   # what has really changed. Every release raises the number behind "?v=" in hundreds of files: counted as changes they had every push measure places, sounds and costumes for six minutes, and
   # whoever was quicker got in between, again and again (2 January 2027)

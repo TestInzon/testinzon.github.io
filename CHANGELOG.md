@@ -14,6 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow 
 
 ---
 
+## 🐛 [2.1153.0] — 2027-01-02 AEDT — No button of ours leads off the site
+
+- **A friend of the owner's** had opened 13 Universe by its address, and when he pressed the button home "it sent his tab to google.com"
+- **Why:** "Go home" in 13 Universe went one step back in the browser whenever the history was longer than one page and the page before was ours. Both answers are worthless: the history also counts what was open before (a search page), and inside the one app the page before always looks like ours. In it since the village's first day (v2.704.0, 28 Dec 2026), because the one app was there already
+- **Now** "Go home" goes Home, always: one step back only if Home is that step, by its address otherwise. And no script of ours can take a step back any more that would leave the site (one-app.js, TPStep). A browser that knows its own steps is asked; for the others (iPhones before iOS 26.2) every step of ours carries its number. The browser's own back button stays as it is
+- **Looked at with it:** every other step back of the site (backgrounds, windows, garage view, photos, diving, visits, the way back out of the games, Bag and Settings). They only took back steps of their own, but two quick presses at once could have gone one too far
+- **My book** lies in the Bag from the first moment. It came 3 to 12 seconds after the others and pushed the Conch aside under the finger
+- **Why no check saw it:** all of them came in through Home or in an empty tab, and on our computer pages ran without the one app around them
+- **Prevention:** tests/steps.mjs opens 21 addresses in a tab that had another site open, by a link on another site, in an empty tab and after a refresh, in the one app and without it, and presses everything that says home, back, close or leave, twice. Half a minute of it and tests/check-v2-steps.js run before every upload
+- **Status:** For only13. Real phones untried. No Firebase change
+
 ## 🎨 [2.1152.0] — 2027-01-02 AEDT — The number of friends online can be read on every page
 
 - **Why:** on "What's that verse again?" it stood white on pale blue, 1.4 to 1. The pages' look for the top bar named the bell, the name and the music, never the friends
